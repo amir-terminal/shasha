@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -60,6 +61,10 @@ interface ChannelDao {
 
     @Query("SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId AND staged = 0")
     fun count(sourceId: String): Int
+
+    /** Live groups in playlist order (Edit profile › Channel group). */
+    @Query("SELECT groupName FROM channels WHERE staged = 0 AND groupName IS NOT NULL AND groupName != '' GROUP BY groupName ORDER BY MIN(sourceId), MIN(position) LIMIT :limit")
+    suspend fun groups(limit: Int = 40): List<String>
 
     @Query("SELECT COUNT(*) FROM channels WHERE staged = 0")
     fun observeTotal(): Flow<Int>
@@ -165,6 +170,20 @@ interface ProfileDao {
     suspend fun all(): List<ProfileEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(profile: ProfileEntity): Long
+
+    @Query("SELECT * FROM profiles WHERE id = :id")
+    suspend fun get(id: Long): ProfileEntity?
+
+    @Query("SELECT * FROM profiles WHERE id = :id")
+    fun observe(id: Long): Flow<ProfileEntity?>
+
+    @Update suspend fun update(profile: ProfileEntity)
+
+    @Query("DELETE FROM profiles WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("UPDATE profiles SET lastUsedMs = :atMs WHERE id = :id")
+    suspend fun touch(id: Long, atMs: Long)
 
     @Query("DELETE FROM profiles")
     suspend fun clear()

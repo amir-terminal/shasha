@@ -1,5 +1,6 @@
 package app.shasha.tv.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -144,19 +145,30 @@ data class AddonEntity(
     val hasSubtitles: Boolean,
 )
 
-/** Minimal profile for milestone 3; milestone 4 adds avatars, PIN flow and kids limits. PIN hash is in SecretStore. */
+/** A person using the TV (01-05, 02-02, 02-03). The PIN hash is in SecretStore, never here. */
 @Entity(tableName = "profiles")
 data class ProfileEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val colorIndex: Int,
     val kids: Boolean,
-    /** StartScreen name. */
+    /** [StartScreen] name. */
     val startScreen: String,
     val pinEnabled: Boolean,
     val position: Int,
     val createdAtMs: Long,
-)
+    /** The first profile; it can reset other profiles' PINs and can't be deleted. */
+    @ColumnInfo(defaultValue = "0") val owner: Boolean = false,
+    /** BCP-47 tag for menus and preferred audio; null = the app's current language. */
+    val language: String? = null,
+    /** Live TV group opened by [StartScreen.CHANNEL_GROUP]. */
+    val channelGroup: String? = null,
+    /** [app.shasha.core.service.AgeLimit] name; only used by kids profiles. */
+    @ColumnInfo(defaultValue = "AGE_12") val ageLimit: String = "AGE_12",
+    val lastUsedMs: Long? = null,
+) {
+    val start: StartScreen get() = runCatching { StartScreen.valueOf(startScreen) }.getOrDefault(StartScreen.HOME)
+}
 
 @Entity(tableName = "followed_teams", primaryKeys = ["profileId", "teamId"])
 data class FollowedTeamEntity(
@@ -166,5 +178,8 @@ data class FollowedTeamEntity(
     val competition: String?,
 )
 
-/** Where a profile opens (01-05, 02-03). */
+/**
+ * Where a profile opens (02-03). [KIDS_CHANNELS] is only the onboarding chip (01-05): it is saved as
+ * [CHANNEL_GROUP] with the group "Kids".
+ */
 enum class StartScreen { HOME, LAST_CHANNEL, SPORTS, KIDS_CHANNELS, DISCOVER, CHANNEL_GROUP, TV_GUIDE }

@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.tv.ui.components.ProfileColors
+
 import android.app.Application
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -16,7 +18,9 @@ import app.shasha.tv.ui.screens.sources.describeTest
 import app.shasha.tv.data.SourceRepository
 import app.shasha.tv.data.SyncCoordinator
 import app.shasha.tv.data.db.FollowedTeamEntity
+import app.shasha.tv.data.KIDS_GROUP
 import app.shasha.tv.data.db.ProfileEntity
+import app.shasha.tv.data.db.StartScreen
 import app.shasha.tv.data.db.ShashaDatabase
 import app.shasha.tv.platform.ClockFormat
 import app.shasha.tv.platform.LocaleController
@@ -222,7 +226,12 @@ class OnboardingViewModel @Inject constructor(
             var ownerId = 0L
             d.profiles.forEachIndexed { i, p ->
                 val id = db.profiles().insert(
-                    ProfileEntity(name = p.name, colorIndex = p.colorIndex, kids = p.kids, startScreen = p.start.name, pinEnabled = p.pin, position = i, createdAtMs = System.currentTimeMillis()),
+                    ProfileEntity(
+                        name = p.name, colorIndex = p.colorIndex, kids = p.kids, pinEnabled = p.pin, position = i, createdAtMs = System.currentTimeMillis(),
+                        owner = p.owner,
+                        startScreen = (if (p.start == StartScreen.KIDS_CHANNELS) StartScreen.CHANNEL_GROUP else p.start).name,
+                        channelGroup = if (p.start == StartScreen.KIDS_CHANNELS) KIDS_GROUP else null,
+                    ),
                 )
                 if (p.owner) ownerId = id
             }

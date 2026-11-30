@@ -46,6 +46,9 @@ data class AppSettings(
     val nightlyDeadCheck: Boolean = true,
     val crashReports: Boolean = false,
     val lastSyncMs: Long? = null,
+    /** Show Who's watching on every start (Settings › Profiles). Off = open [lastProfileId] directly. */
+    val askWhoIsWatching: Boolean = true,
+    val lastProfileId: Long? = null,
 ) {
     val cleanup: CleanupChoices
         get() = CleanupChoices(hideAdult, hideLoops, hideOtherLanguages, contentLanguages)
@@ -86,6 +89,8 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         nightlyDeadCheck = p[K.deadCheck] ?: true,
         crashReports = p[K.crash] ?: false,
         lastSyncMs = p[K.lastSync],
+        askWhoIsWatching = p[K.askWho] ?: true,
+        lastProfileId = p[K.lastProfile],
     )
 
     private fun write(p: MutablePreferences, s: AppSettings) {
@@ -110,6 +115,8 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         p[K.deadCheck] = s.nightlyDeadCheck
         p[K.crash] = s.crashReports
         if (s.lastSyncMs != null) p[K.lastSync] = s.lastSyncMs else p.remove(K.lastSync)
+        p[K.askWho] = s.askWhoIsWatching
+        if (s.lastProfileId != null) p[K.lastProfile] = s.lastProfileId else p.remove(K.lastProfile)
     }
 
     private object K {
@@ -134,5 +141,7 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         val deadCheck = booleanPreferencesKey("nightly_dead_check")
         val crash = booleanPreferencesKey("crash_reports")
         val lastSync = longPreferencesKey("last_sync_ms")
+        val askWho = booleanPreferencesKey("ask_who_is_watching")
+        val lastProfile = longPreferencesKey("last_profile_id")
     }
 }

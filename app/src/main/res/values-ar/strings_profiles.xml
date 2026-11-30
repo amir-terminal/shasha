@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 02-02 من يشاهد -->
+    <string name="who_title">من يشاهد؟</string>
+    <string name="who_opens_on">يفتح على %1$s</string>
+    <string name="who_group_channels">قنوات %1$s</string>
+    <string name="who_add">إضافة ملف</string>
+    <plurals name="who_up_to">
+        <item quantity="zero">حتى %d</item>
+        <item quantity="one">حتى %d</item>
+        <item quantity="two">حتى %d</item>
+        <item quantity="few">حتى %d</item>
+        <item quantity="many">حتى %d</item>
+        <item quantity="other">حتى %d</item>
+    </plurals>
+    <string name="who_manage">إدارة الملفات</string>
+    <string name="who_done">تم</string>
+    <string name="who_edit">تعديل</string>
+    <string name="who_delete">حذف الملف</string>
+    <string name="who_locked">%1$s، محمي برمز PIN</string>
+    <string name="who_kids">ملف للأطفال</string>
+    <string name="who_deleted">تم حذف %1$s</string>
+
+    <!-- 02-03 تعديل الملف -->
+    <string name="pe_kicker">تعديل الملف</string>
+    <string name="pe_kicker_add">إضافة ملف</string>
+    <string name="pe_colour">اللون %1$d</string>
+    <string name="pe_name">الاسم</string>
+    <string name="pe_name_new">ملف %1$d</string>
+    <string name="pe_pin">قفل PIN</string>
+    <string name="pe_pin_sub">اطلب رمز PIN لهذا الملف</string>
+    <string name="pe_language">اللغة</string>
+    <string name="pe_language_sub">القوائم والصوت المفضّل</string>
+    <string name="pe_language_app">مثل التطبيق</string>
+    <string name="pe_kids">ملف للأطفال</string>
+    <string name="pe_kids_sub">مجموعات الأطفال فقط وعناوين حتى %1$s</string>
+    <string name="pe_kids_limit">الحدّ العمري</string>
+    <string name="pe_start_title">من أين يبدأ هذا الملف؟</string>
+    <string name="pe_start_body">يفتح هنا في كل مرة بعد «من يشاهد؟». اضغط «الرئيسية» في القائمة للعودة إلى الصفحة الرئيسية.</string>
+    <string name="pe_desc_home">متابعة المشاهدة وأبرز المحتوى</string>
+    <string name="pe_desc_last">يشغّل آخر قناة بملء الشاشة</string>
+    <string name="pe_desc_sports">النتائج المباشرة والمباريات الجارية</string>
+    <string name="pe_desc_group">البث المباشر مفتوحًا على مجموعة واحدة، مثل الأطفال</string>
+    <string name="pe_desc_discover">كتالوجات Stremio والإصدارات الجديدة</string>
+    <string name="pe_desc_guide">الجدول، عند الوقت الحالي</string>
+    <string name="pe_group_label">مجموعة القنوات:</string>
+    <string name="pe_save">حفظ</string>
+    <string name="pe_cancel">إلغاء</string>
+    <string name="pe_delete">حذف الملف</string>
+    <string name="pe_delete_title">حذف %1$s؟</string>
+    <string name="pe_delete_body">ستُحذف المفضّلة والسجل والفرق المتابَعة ورمز PIN. لا يمكن التراجع عن ذلك.</string>
+    <string name="pe_cant_delete_owner">لا يمكن حذف ملف المالك.</string>
+    <string name="pe_cant_delete_last">لا يمكن حذف آخر ملف.</string>
+    <string name="pe_name_needed">أضف اسمًا أولًا.</string>
+    <string name="pe_saved">تم الحفظ</string>
+    <string name="pe_discard_title">المغادرة دون حفظ؟</string>
+    <string name="pe_discard">مغادرة</string>
+    <string name="pe_keep_editing">متابعة التعديل</string>
+    <string name="hint_choose">اختيار</string>
+    <string name="hint_cancel">إلغاء</string>
+    <string name="hint_save">حفظ</string>
+    <string name="age_all">كل الأعمار</string>
+    <string name="age_6">+6</string>
+    <string name="age_12">+12</string>
+    <string name="age_16">+16</string>
+    <string name="age_18">+18</string>
+
+    <!-- 02-04 قفل PIN -->
+    <string name="pin_enter">أدخل رمز PIN</string>
+    <string name="pin_protected">%1$s محمي. استخدم لوحة الأرقام أو أزرار الاتجاه.</string>
+    <string name="pin_protected_edit">أدخل رمز PIN الخاص بـ%1$s أو بملف المالك لتعديله.</string>
+    <string name="pin_owner_needed">أدخل رمز PIN الخاص بالمالك لتغيير قيود الأطفال.</string>
+    <string name="pin_forgot">نسيته؟ يمكن لملف المالك إعادة تعيين الرمز من الإعدادات › الرقابة الأبوية.</string>
+    <string name="pin_unlocked">تم الفتح</string>
+    <string name="pin_welcome">مرحبًا بعودتك، %1$s.</string>
+    <string name="pin_continue">متابعة</string>
+    <string name="pin_lock_again">القفل مجددًا</string>
+    <string name="pin_stays">يبقى مفتوحًا 4 ساعات أو حتى يدخل التلفاز في وضع السكون.</string>
+    <plurals name="pin_wrong">
+        <item quantity="zero">رمز خاطئ. لم تبقَ محاولات.</item>
+        <item quantity="one">رمز خاطئ. بقيت محاولة واحدة.</item>
+        <item quantity="two">رمز خاطئ. بقيت محاولتان.</item>
+        <item quantity="few">رمز خاطئ. بقيت %d محاولات.</item>
+        <item quantity="many">رمز خاطئ. بقيت %d محاولة.</item>
+        <item quantity="other">رمز خاطئ. بقيت %d محاولة.</item>
+    </plurals>
+    <plurals name="pin_wait">
+        <item quantity="zero">محاولات كثيرة. حاول مجددًا الآن.</item>
+        <item quantity="one">محاولات كثيرة. حاول مجددًا بعد ثانية.</item>
+        <item quantity="two">محاولات كثيرة. حاول مجددًا بعد ثانيتين.</item>
+        <item quantity="few">محاولات كثيرة. حاول مجددًا بعد %d ثوانٍ.</item>
+        <item quantity="many">محاولات كثيرة. حاول مجددًا بعد %d ثانية.</item>
+        <item quantity="other">محاولات كثيرة. حاول مجددًا بعد %d ثانية.</item>
+    </plurals>
+    <string name="pin_clear">مسح</string>
+    <string name="pin_delete">حذف</string>
+    <string name="pin_choose">اختر رمز PIN</string>
+    <string name="pin_choose_sub">4 أرقام لـ%1$s. ستحتاجه لفتح هذا الملف.</string>
+    <string name="pin_confirm">أدخله مرة أخرى</string>
+    <string name="pin_confirm_sub">للتأكد من صحته.</string>
+    <string name="pin_mismatch">الرمزان غير متطابقين. اختر رمزًا مجددًا.</string>
+    <string name="pin_digits">تم إدخال %1$d من 4 أرقام</string>
+</resources>

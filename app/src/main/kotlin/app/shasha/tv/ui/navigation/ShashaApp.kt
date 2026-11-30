@@ -62,7 +62,17 @@ import app.shasha.tv.ui.components.RailDest
 import app.shasha.tv.ui.components.RemoteActionHost
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.screens.placeholder.PlaceholderScreen
-import app.shasha.tv.ui.screens.placeholder.ProfilesPlaceholder
+import app.shasha.tv.ui.screens.profiles.EditProfileScreen
+import app.shasha.tv.ui.screens.profiles.WhoScreen
+import app.shasha.tv.ui.components.LocalRailProfile
+import app.shasha.tv.ui.components.RailProfile
+import app.shasha.tv.ui.components.profileColors
+import app.shasha.tv.ui.components.profileInitial
+import app.shasha.tv.data.db.ProfileEntity
+import app.shasha.tv.platform.LocaleController
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import app.shasha.tv.ui.screens.styleguide.StyleGuideScreen
 import app.shasha.tv.ui.screens.welcome.WelcomeScreen
 import app.shasha.tv.ui.theme.ShashaColors
@@ -134,10 +144,27 @@ private fun AppNavHost(
     val styleGuide = { nav.navigate(StyleGuideRoute) }
     val startVm: StartViewModel = hiltViewModel()
     val start by startVm.start.collectAsStateWithLifecycle()
+    val active by startVm.activeProfile.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+
+    /** After Who's watching: the profile's language, then its start screen one level above Home. */
+    val openProfile: (ProfileEntity) -> Unit = { p ->
+        val route = startRouteFor(p.start)
+        if (!nav.popBackStack(HomeRoute, inclusive = false)) {
+            nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+        }
+        if (route != HomeRoute) nav.navigate(route) { popUpTo(HomeRoute); launchSingleTop = true }
+        val tag = p.language
+        if (tag != null && activity != null) LocaleController.set(activity, tag)
+    }
+    // Who's watching, or straight to the last profile when "Ask who's watching" is off.
+    val askWho = { scope.launch { startVm.profileWithoutAsking()?.let(openProfile) ?: profiles() } }
     // Clears everything behind Home, then asks who's watching.
     val enterApp = {
         nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
-        profiles()
+        askWho()
+        Unit
     }
     val startRoute = start ?: run {
         Box(Modifier.fillMaxSize().background(ShashaColors.Bg))
@@ -145,9 +172,11 @@ private fun AppNavHost(
     }
     var askedWho by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(startRoute) {
-        if (startRoute == HomeRoute && !askedWho) { askedWho = true; profiles() }
+        if (startRoute == HomeRoute && !askedWho) { askedWho = true; askWho() }
     }
+    val railProfile = active?.let { RailProfile(it.name, profileInitial(it.name), profileColors(it.colorIndex).first) } ?: LocalRailProfile.current
 
+    CompositionLocalProvider(LocalRailProfile provides railProfile) {
     NavHost(
         navController = nav,
         startDestination = startRoute,
@@ -187,10 +216,23 @@ private fun AppNavHost(
                 RailDest.Home -> Unit
             }
         }
-        composable<ProfilesRoute> { ProfilesPlaceholder(onBack = { nav.popBackStack() }) }
+        composable<ProfilesRoute> {
+            WhoScreen(
+                hiltViewModel(),
+                onOpen = openProfile,
+                onEdit = { nav.navigate(ProfileEditRoute(it)) },
+                onAdd = { nav.navigate(ProfileEditRoute(0)) },
+                onSettings = onNotReady,
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable<ProfileEditRoute> {
+            EditProfileScreen(hiltViewModel(), goTo, profiles, onDone = { nav.popBackStack() })
+        }
         composable<StyleGuideRoute> {
             StyleGuideScreen(forceRtl, onForceRtl, reduceMotion, onReduceMotion)
         }
+    }
     }
 }
 

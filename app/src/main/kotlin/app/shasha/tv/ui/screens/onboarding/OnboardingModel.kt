@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.tv.ui.components.ProfileColors
+
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
@@ -89,16 +91,6 @@ data class OnboardingDraft(
     val hideOther: Boolean = true,
     /** 01-08 toggles in design order. */
     val prefs: List<Boolean> = listOf(true, true, true, true, true, false, true, false),
-)
-
-/** Profile colours from ObProfiles/ProfileEdit (background, initial). */
-val ProfileColors: List<Pair<Color, Color>> = listOf(
-    Color(0xFF2F6FD6) to Color.White,
-    Color(0xFFC8423A) to Color.White,
-    Color(0xFFC99A1C) to Color(0xFF1A1405),
-    Color(0xFF3FA34D) to Color.White,
-    Color(0xFF6E56CF) to Color.White,
-    Color(0xFF2A8F9C) to Color.White,
 )
 
 const val MAX_PROFILES = 8

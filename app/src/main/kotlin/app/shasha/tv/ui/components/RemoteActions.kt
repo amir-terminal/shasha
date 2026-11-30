@@ -25,6 +25,8 @@ data class RemoteOption(
     val label: String,
     val colorKey: ColorKey? = null,
     val enabled: Boolean = true,
+    /** When this is the only option, Hold OK runs it straight away (Edit profile: Hold OK = Save). */
+    val direct: Boolean = false,
     val onSelect: () -> Unit,
 )
 
@@ -73,6 +75,7 @@ class RemoteActionHost {
         if (menu != null) return true
         val options = currentOptions()
         if (options.isEmpty()) return false
+        options.singleOrNull()?.takeIf { it.direct }?.let { it.onSelect(); return true }
         onMenuOpening()
         menu = options
         return true

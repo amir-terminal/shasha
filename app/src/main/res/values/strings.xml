@@ -50,7 +50,6 @@
     <string name="hint_options">Options</string>
     <string name="options_title">OPTIONS</string>
     <string name="placeholder_body">This screen arrives in milestone %1$d.</string>
-    <string name="placeholder_profiles">Who\'s watching</string>
     <string name="sg_rtl">Right-to-left preview</string>
     <string name="sg_reduce_motion">Reduce motion</string>
     <string name="sg_options_hint">Hold OK on a button to open its options.</string>

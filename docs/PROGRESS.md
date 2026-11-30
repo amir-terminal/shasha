@@ -7,7 +7,7 @@ Claude Code updates this file after each milestone.
 | 1 Core | done (2026-11-30) | `:core` pure Kotlin/JVM, 93 unit tests passing. See below. |
 | 2 App shell & design system | done (2026-11-30) | Both flavors build, lint clean, 105 unit tests. Checked on the Android TV emulator. See below. |
 | 3 Onboarding & sources | done (2026-11-30) | Both flavors build, lint clean, 119 core + 15 app unit tests. Full first-run flow checked on the emulator with a real playlist. See below. |
-| 4 Profiles | not started | |
+| 4 Profiles | done (2026-11-30) | Both flavors build, lint clean, 128 core + 16 app unit tests. Checked on the emulator in English and Arabic. See below. |
 | 5 Live TV & player | not started | |
 | 6 Guide & catch-up | not started | |
 | 7 VOD & Stremio | not started | |
@@ -124,17 +124,53 @@ Claude Code updates this file after each milestone.
 - Home is still the M2 placeholder under the Tour.
 
 **Stubbed / deferred**
-- Who's watching, profile data and PIN: M4. Sports job: fake feed in M9. Dead-channel check job: M10 (currently counts 0).
+- Who's watching, profile data and PIN: done in M4. Sports job: fake feed in M9. Dead-channel check job: M10 (currently counts 0).
 - Coil is set up but there is no remote artwork yet. Placeholder art only.
 
 **VERIFY**
 - Stremio account API (email sign-in, addon collection) is unofficial and tested only against fixtures. It is behind `FeatureFlags.STREMIO_ACCOUNT` (on). Link-code / QR approval is behind `STREMIO_LINK_CODE` (off until verified).
+
+## Milestone 4 · Profiles
+
+**Done**
+- Core: `PinPolicy` (4 digits, PBKDF2-HMAC-SHA256 hash, 5 wrong tries → 60 s wait, unlock lasts 4 h) and `KidsPolicy` (age limits, rating → minimum age, kids-group names in several languages), with tests.
+- Room v2: profiles gain owner, language, channel group, age limit and last used. `MIGRATION_1_2` keeps existing data (first profile becomes the owner, “Kids channels” becomes the channel group “Kids”). Schema `2.json` exported.
+- `ProfileRepository`, `PinRepository` (only the hash is stored, encrypted in `SecretStore`; wrong-try counters in their own DataStore file so a restart doesn't skip the wait), `ProfileSession` (who is watching, unlocks in memory, all profiles lock again when the screen turns off).
+- `02-02` Who's watching: profiles + Add profile (up to 8), lock icon and start screen under each name, focus on the last used profile. Manage profiles = edit mode on the same screen (pencil on each avatar, OK opens Edit). Hold OK: Edit / Delete profile (Delete hidden for the owner).
+- `02-03` Edit profile (also Add profile): avatar, 6 colours, name, PIN lock, language, Kids + age limit, 6 start screens with their backdrop, channel-group chips from the real playlist groups, Save / Cancel / Delete. Hold OK = Save. Back with changes asks before leaving.
+- `02-04` PIN: number keys or the on-screen pad, wrong-try and wait messages (plurals), Continue / Lock again. Also used to choose + confirm a new PIN and to ask for the owner's PIN.
+- Picking a profile opens its start screen and switches the app language when the profile has one. The rail shows the active profile.
+- “Ask who's watching” setting (on by default; the toggle arrives with Settings in M13).
+
+**Checked on the emulator**
+- v1 → v2 migration on existing data. Add profile with a PIN, lock icon, wrong PIN (“4 tries left”), 5 wrong tries → wait, the wait survives an app restart, right PIN → Continue → start screen (Live TV for a channel-group profile).
+- Edit: channel-group chips, backdrop follows the tile, Leave dialog, Hold OK save. Delete from the Hold OK menu with its dialog; the owner has no Delete.
+- Language on pick: Arabic profile → whole app in Arabic, RTL. Who's watching, Edit profile, language list and Home checked in RTL.
+- Not checked on the emulator: turning Kids off with an owner PIN (code path only; the test owner had no PIN).
+
+**Screens vs screenshots**
+- `02-02`: matches. The “Pick up where you left off” strip stays hidden until there is watch history (M5/M7); its space is kept so the layout doesn't jump. Clock follows the device 12/24 h setting.
+- `02-03`: matches. Added a Kids row + age limit (decided). The backdrop uses a uniform dim instead of the design's gradient, which left a visible band.
+- `02-04`: matches. The footer wraps to 2 lines (1 in the design). Copy says the unlock lasts “until the TV sleeps”.
+
+**Deviations / decisions to confirm**
+- One PIN per profile (decided). The owner's PIN also works for editing or deleting a locked profile, and for resetting another profile's PIN.
+- A profile locked during setup without a PIN asks to choose one the first time it's picked.
+- Turning Kids off needs the owner's PIN (when the owner has one).
+- The PIN footer points to “Settings › Parental controls”, which arrives in M13. Until then the owner resets a PIN from Edit profile.
+- Settings button on Who's watching shows “not ready yet” until M13.
+- Deleting the active profile switches the rail to the last used profile or the owner.
+
+**Stubbed / deferred**
+- `KidsPolicy` is not applied to lists yet (no lists until M5/M7). Per-profile favourites and history arrive with those lists.
+- No Room migration test: `room-testing` is not on the dependency list. The migration was checked on the emulator instead.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
 - Extra dependencies approved: kxml2 (compileOnly + tests), JUnit 5 (JUnit 6.x line)
 - M3 stack added (all on the CLAUDE.md list): Hilt, Room, DataStore, WorkManager, Coil, KSP
+- M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions

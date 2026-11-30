@@ -18,6 +18,11 @@ import androidx.compose.ui.graphics.Color
 import app.shasha.tv.ui.design.DesignData
 import app.shasha.tv.ui.theme.Tokens
 
+/** The profile shown on the rail avatar. Design sample data until the app provides the active profile. */
+val LocalRailProfile = androidx.compose.runtime.compositionLocalOf {
+    RailProfile(DesignData.PROFILE_NAME, DesignData.PROFILE_INITIAL, Color(DesignData.PROFILE_COLOR))
+}
+
 /**
  * Menu screen shell (SCREENS.md › Shell): full-bleed [Backdrop] + collapsing [Rail] + content + [HintBar].
  * Content starts right of the collapsed rail (176 px) and stays above the hint bar.
@@ -50,7 +55,7 @@ fun MenuShell(
         HintBar(hints, Modifier.align(Alignment.BottomCenter).padding(start = Tokens.Space.RailCollapsed))
         Rail(
             active = active,
-            profile = RailProfile(DesignData.PROFILE_NAME, DesignData.PROFILE_INITIAL, Color(DesignData.PROFILE_COLOR)),
+            profile = LocalRailProfile.current,
             onSelect = { if (it != active) onNavigate(it) else contentFocus.requestFocus() },
             onProfile = onProfiles,
             contentFocus = contentFocus,

@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.tv.ui.components.ProfileColors
+
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.widget.Toast

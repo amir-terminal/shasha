@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.tv.ui.components.ProfileColors
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

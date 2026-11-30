@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 /** Type-safe Navigation Compose routes. One route per rail destination so each keeps its own back-stack entry. */
 @Serializable data object WelcomeRoute
 @Serializable data object ProfilesRoute
+/** 02-03 Edit profile; [profileId] 0 = Add profile. */
+@Serializable data class ProfileEditRoute(val profileId: Long)
 @Serializable data object StyleGuideRoute
 @Serializable data object LaunchRoute
 @Serializable data object TourRoute
@@ -59,3 +61,14 @@ val RailDest.milestone: Int
         RailDest.Sources -> 3
         RailDest.Settings -> 13
     }
+
+/** Where a profile opens after Who's watching (02-03). Screens that arrive later open their placeholder. */
+fun startRouteFor(start: app.shasha.tv.data.db.StartScreen): Any = when (start) {
+    app.shasha.tv.data.db.StartScreen.HOME -> HomeRoute
+    app.shasha.tv.data.db.StartScreen.LAST_CHANNEL,
+    app.shasha.tv.data.db.StartScreen.KIDS_CHANNELS,
+    app.shasha.tv.data.db.StartScreen.CHANNEL_GROUP -> LiveRoute
+    app.shasha.tv.data.db.StartScreen.SPORTS -> SportsRoute
+    app.shasha.tv.data.db.StartScreen.DISCOVER -> DiscoverRoute
+    app.shasha.tv.data.db.StartScreen.TV_GUIDE -> GuideRoute
+}

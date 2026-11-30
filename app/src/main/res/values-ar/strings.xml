@@ -50,7 +50,6 @@
     <string name="hint_options">خيارات</string>
     <string name="options_title">خيارات</string>
     <string name="placeholder_body">تصل هذه الشاشة في المرحلة %1$d.</string>
-    <string name="placeholder_profiles">من يشاهد؟</string>
     <string name="sg_rtl">معاينة من اليمين إلى اليسار</string>
     <string name="sg_reduce_motion">تقليل الحركة</string>
     <string name="sg_options_hint">اضغط مطولاً على OK فوق زر لفتح خياراته.</string>

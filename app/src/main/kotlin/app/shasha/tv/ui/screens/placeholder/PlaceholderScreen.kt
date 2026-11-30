@@ -62,15 +62,3 @@ fun PlaceholderScreen(
     }
     LaunchedEffect(Unit) { first.requestFocus() }
 }
-
-/** Who's watching (milestone 4) until profiles exist. Back returns to the page. */
-@Composable
-fun ProfilesPlaceholder(onBack: () -> Unit) {
-    val first = remember { FocusRequester() }
-    Column(Modifier.padding(start = 88.dp, top = 54.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.placeholder_profiles), color = ShashaColors.TextPrimary, style = ShashaType.ScreenTitle)
-        Text(stringResource(R.string.placeholder_body, 4), color = ShashaColors.TextSecondary, style = ShashaType.Body)
-        ShashaButton(stringResource(R.string.hint_back), onBack, Modifier.focusRequester(first), kind = ButtonKind.Primary)
-    }
-    LaunchedEffect(Unit) { first.requestFocus() }
-}

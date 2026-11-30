@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -77,7 +78,10 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, mod
             .focusRing(interaction, 6.dp)
             .background(if (focused) ShashaColors.Control else if (selected) ShashaColors.RowSelected else ShashaColors.Row, RoundedCornerShape(6.dp))
             .clickable(interaction, indication = null, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 7.dp),
+            // Fixed height: Arabic and other scripts with taller font metrics would otherwise grow the row.
+            .height(27.5.dp)
+            .padding(horizontal = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label, color = if (selected) ShashaColors.Accent else ShashaColors.TextPrimary,

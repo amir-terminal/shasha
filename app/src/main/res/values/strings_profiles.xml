@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 02-02 Who's watching -->
+    <string name="who_title">Who’s watching?</string>
+    <string name="who_opens_on">Opens on %1$s</string>
+    <string name="who_group_channels">%1$s channels</string>
+    <string name="who_add">Add profile</string>
+    <plurals name="who_up_to">
+        <item quantity="one">Up to %d</item>
+        <item quantity="other">Up to %d</item>
+    </plurals>
+    <string name="who_manage">Manage profiles</string>
+    <string name="who_done">Done</string>
+    <string name="who_edit">Edit</string>
+    <string name="who_delete">Delete profile</string>
+    <string name="who_locked">%1$s, locked with a PIN</string>
+    <string name="who_kids">Kids profile</string>
+    <string name="who_deleted">%1$s was deleted</string>
+
+    <!-- 02-03 Edit profile -->
+    <string name="pe_kicker">EDIT PROFILE</string>
+    <string name="pe_kicker_add">ADD PROFILE</string>
+    <string name="pe_colour">Colour %1$d</string>
+    <string name="pe_name">Name</string>
+    <string name="pe_name_new">Profile %1$d</string>
+    <string name="pe_pin">PIN lock</string>
+    <string name="pe_pin_sub">Ask for PIN on this profile</string>
+    <string name="pe_language">Language</string>
+    <string name="pe_language_sub">Menus and preferred audio</string>
+    <string name="pe_language_app">Same as app</string>
+    <string name="pe_kids">Kids profile</string>
+    <string name="pe_kids_sub">Only kids groups and titles up to %1$s</string>
+    <string name="pe_kids_limit">Age limit</string>
+    <string name="pe_start_title">Where should this profile start?</string>
+    <string name="pe_start_body">Opens here every time after “Who’s watching?”. Press Home on the menu to get back to the main Home.</string>
+    <string name="pe_desc_home">Continue watching and highlights</string>
+    <string name="pe_desc_last">Starts playing the last channel full screen</string>
+    <string name="pe_desc_sports">Live scores and games on now</string>
+    <string name="pe_desc_group">Live TV opened on one group, e.g. Kids</string>
+    <string name="pe_desc_discover">Stremio catalogs and new releases</string>
+    <string name="pe_desc_guide">The grid, scrolled to now</string>
+    <string name="pe_group_label">Channel group:</string>
+    <string name="pe_save">Save</string>
+    <string name="pe_cancel">Cancel</string>
+    <string name="pe_delete">Delete profile</string>
+    <string name="pe_delete_title">Delete %1$s?</string>
+    <string name="pe_delete_body">Their favourites, history, followed teams and PIN are removed. This can’t be undone.</string>
+    <string name="pe_cant_delete_owner">The owner profile can’t be deleted.</string>
+    <string name="pe_cant_delete_last">The last profile can’t be deleted.</string>
+    <string name="pe_name_needed">Add a name first.</string>
+    <string name="pe_saved">Saved</string>
+    <string name="pe_discard_title">Leave without saving?</string>
+    <string name="pe_discard">Leave</string>
+    <string name="pe_keep_editing">Keep editing</string>
+    <string name="hint_choose">Choose</string>
+    <string name="hint_cancel">Cancel</string>
+    <string name="hint_save">Save</string>
+    <string name="age_all">All ages</string>
+    <string name="age_6">6+</string>
+    <string name="age_12">12+</string>
+    <string name="age_16">16+</string>
+    <string name="age_18">18+</string>
+
+    <!-- 02-04 PIN lock -->
+    <string name="pin_enter">Enter PIN</string>
+    <string name="pin_protected">%1$s is protected. Use the number pad or the D-pad.</string>
+    <string name="pin_protected_edit">Enter the PIN of %1$s or of the owner profile to edit it.</string>
+    <string name="pin_owner_needed">Enter the owner’s PIN to change kids limits.</string>
+    <string name="pin_forgot">Forgot it? The owner profile can reset the PIN in Settings › Parental controls.</string>
+    <string name="pin_unlocked">Unlocked</string>
+    <string name="pin_welcome">Welcome back, %1$s.</string>
+    <string name="pin_continue">Continue</string>
+    <string name="pin_lock_again">Lock again</string>
+    <string name="pin_stays">Stays unlocked for 4 hours or until the TV sleeps.</string>
+    <plurals name="pin_wrong">
+        <item quantity="one">Wrong PIN. %d try left.</item>
+        <item quantity="other">Wrong PIN. %d tries left.</item>
+    </plurals>
+    <plurals name="pin_wait">
+        <item quantity="one">Too many tries. Try again in %d second.</item>
+        <item quantity="other">Too many tries. Try again in %d seconds.</item>
+    </plurals>
+    <string name="pin_clear">Clear</string>
+    <string name="pin_delete">Delete</string>
+    <string name="pin_choose">Choose a PIN</string>
+    <string name="pin_choose_sub">4 digits for %1$s. You’ll need it to open this profile.</string>
+    <string name="pin_confirm">Enter it again</string>
+    <string name="pin_confirm_sub">To make sure it’s right.</string>
+    <string name="pin_mismatch">Those didn’t match. Choose a PIN again.</string>
+    <string name="pin_digits">%1$d of 4 digits entered</string>
+</resources>

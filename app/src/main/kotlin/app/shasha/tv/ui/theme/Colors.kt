@@ -91,6 +91,18 @@ object ShashaColors {
     val DoneScrimStart = Color(0xEB05070A)
     val DoneScrimMid = Color(0x9E05070A)
     val DoneScrimEnd = Color(0x7305070A)
+    // Who's watching / Edit profile / PIN lock (Profiles, ProfileEdit, PinLock .dc.html).
+    val ProfilesScrimStart = Color(0xCC05070A)
+    val ProfilesScrimEnd = Color(0xB305070A)
+    val ProfileNameIdle = Color(0xFFB6C2CE)
+    val AddProfileTone = Color(0xFF1A2230)
+    val TileScrim = Color(0xD905070A)
+    val InputBg = Color(0x9905070A)
+    val PinBg = Color(0xFF070A0E)
+    val PinDialog = Color(0xF00A0E14)
+    val PinKey = Color(0xFF1A222C)
+    val PinKeyFocused = Color(0xFF1C2633)
+    val PinIcon = Color(0xFF1F2A37)
 }
 
 object ShashaFocus {
