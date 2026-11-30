@@ -1,17 +1,25 @@
-# Make targets used by CI (.github/workflows/ci.yml) and locally.
-# Milestone 1: only :core exists. :app builds (google/aosp) and Android lint join in Milestone 2.
+# Make targets for CI and local use.
 
-.PHONY: setup test lint check
+.PHONY: setup test lint build check install
 
 setup:
 	./gradlew --version
 
+# Unit tests: core, the token generator (buildSrc) and the app (KeyRouter).
 test:
-	./gradlew :core:test
+	./gradlew :core:test :app:testGoogleDebugUnitTest :app:testAospDebugUnitTest
+	./gradlew -p buildSrc test
 
-# Kotlin compiles with warnings as errors; Android lint arrives with :app.
+# Kotlin compiles with warnings as errors in :core; Android lint aborts on errors in :app.
 lint:
-	./gradlew :core:compileKotlin :core:compileTestKotlin
+	./gradlew :core:compileKotlin :core:compileTestKotlin :app:lintGoogleDebug :app:lintAospDebug
 
-check:
-	./gradlew :core:build
+# Android TV / Google TV and Fire TV / no-Play-Services debug builds.
+build:
+	./gradlew :app:assembleGoogleDebug :app:assembleAospDebug
+
+check: test lint build
+
+# Install the Google TV build on the connected emulator or device.
+install:
+	./gradlew :app:installGoogleDebug

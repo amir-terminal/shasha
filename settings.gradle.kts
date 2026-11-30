@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "shasha"
 
 include(":core")
+include(":app")

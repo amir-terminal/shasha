@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from assets/brand/shasha-mark-on-light.svg by tools/brand/svg2vd.py. Do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M48,10h48a14,14 0 0 1 14,14v24a14,14 0 0 1 -14,14h-48a14,14 0 0 1 -14,-14v-24a14,14 0 0 1 14,-14z"
+        android:fillColor="#FF1A8FD1"
+        android:fillAlpha=".3" />
+    <path
+        android:pathData="M37,24h50a15,15 0 0 1 15,15v26a15,15 0 0 1 -15,15h-50a15,15 0 0 1 -15,-15v-26a15,15 0 0 1 15,-15z"
+        android:fillColor="#FF1A8FD1"
+        android:fillAlpha=".6" />
+    <path
+        android:pathData="M25,40h52a17,17 0 0 1 17,17v28a17,17 0 0 1 -17,17h-52a17,17 0 0 1 -17,-17v-28a17,17 0 0 1 17,-17z"
+        android:fillColor="#FF05070A" />
+    <path
+        android:pathData="M42 56v30l26-15z"
+        android:fillColor="#FF4CC2FF" />
+    <path
+        android:pathData="M93,18a9,9 0 1 0 18,0a9,9 0 1 0 -18,0z"
+        android:fillColor="#FFFF8A3D" />
+</vector>
