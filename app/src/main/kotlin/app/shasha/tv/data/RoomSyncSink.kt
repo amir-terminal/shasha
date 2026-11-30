@@ -9,6 +9,7 @@ import app.shasha.core.model.VodItem
 import app.shasha.core.model.VodType
 import app.shasha.core.model.XtreamAccount
 import app.shasha.core.service.ContentFilters
+import app.shasha.core.service.LiveIndex
 import app.shasha.core.service.SyncJob
 import app.shasha.core.service.SyncSink
 import app.shasha.tv.data.db.AddonEntity
@@ -81,6 +82,8 @@ class RoomSyncSink(
                     adult = flags.adult,
                     loop = flags.loop,
                     language = flags.language,
+                    mergeKey = LiveIndex.mergeKey(c.tvgId, c.name, c.group),
+                    displayNumber = 0,
                 )
             },
         )

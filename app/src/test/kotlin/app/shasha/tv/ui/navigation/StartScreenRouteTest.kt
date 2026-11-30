@@ -19,4 +19,10 @@ class StartScreenRouteTest {
         assertEquals(StartScreen.entries.toSet(), expected.keys)
         expected.forEach { (screen, route) -> assertEquals(route, startRouteFor(screen), screen.name) }
     }
+
+    @Test
+    fun `last channel plays it when there is one`() {
+        assertEquals(PlayerRoute("id:news24"), startRouteFor(StartScreen.LAST_CHANNEL, "id:news24"))
+        assertEquals(HomeRoute, startRouteFor(StartScreen.HOME, "id:news24"))
+    }
 }

@@ -28,6 +28,7 @@ class StartViewModel @Inject constructor(
     private val settings: SettingsRepo,
     private val profiles: ProfileRepository,
     private val session: ProfileSession,
+    private val live: app.shasha.tv.data.LiveRepository,
 ) : ViewModel() {
     private val _start = MutableStateFlow<Any?>(null)
     val start: StateFlow<Any?> = _start.asStateFlow()
@@ -57,6 +58,9 @@ class StartViewModel @Inject constructor(
         session.select(p)
         return p
     }
+
+    /** The channel the profile watched last, for the "Last channel" start screen. */
+    suspend fun lastChannel(profileId: Long): String? = runCatching { live.recent(profileId, 1).firstOrNull()?.key }.getOrNull()
 
     fun tourDone() {
         viewModelScope.launch { settings.update { it.copy(tourDone = true) } }

@@ -98,6 +98,34 @@ object ShashaColors {
     val AddProfileTone = Color(0xFF1A2230)
     val TileScrim = Color(0xD905070A)
     val InputBg = Color(0x9905070A)
+
+    // Live TV, player, quick zap, stream error (04-01, 05-01, 05-04, 06-03)
+    val SurfaceSelected = Tokens.Colors.SurfaceSelected
+    val SurfaceControl = Tokens.Colors.SurfaceControl
+    val SurfacePanel = Tokens.Colors.SurfacePanel
+    /** Secondary text on video panels (#B6C2CE). */
+    val TextOnVideo = Color(0xFFB6C2CE)
+    /** Live TV channel panel, 72 %. */
+    val ChannelPanel = Color(0xB80B0F14)
+    /** Live preview chip and quick-zap digits, 80–90 %. */
+    val VideoChip = Color(0xCC0B0F14)
+    val ZapPanel = Color(0xE60B0F14)
+    val ZapHint = Color(0xD90B0F14)
+    /** Player OSD bars (top 92 %, bottom 94 %). */
+    val OsdTop = Color(0xEB0B0F14)
+    val OsdBottom = Color(0xF00B0F14)
+    /** Timeshift: what can be watched again (lighter than the played part). */
+    val SeekAvailable = Color(0xFF2D4A63)
+    val ErrorDialog = Color(0xEB0A0E14)
+    val ErrorDialogBorder = Color(0x14FFFFFF)
+    val ErrorIconBg = Color(0xFF3A2A14)
+    val ErrorAutoBg = Color(0xFF0F2230)
+    val VideoBg = Color(0xFF000000)
+    /** Letter tiles for channels without a logo (design sample tones). */
+    val LogoTones = listOf(
+        Color(0xFF24476B), Color(0xFF2A4D55), Color(0xFF4A4424), Color(0xFF2F5A3A),
+        Color(0xFF5A2F3A), Color(0xFF33335A), Color(0xFF3B2E5A),
+    )
     val PinBg = Color(0xFF070A0E)
     val PinDialog = Color(0xF00A0E14)
     val PinKey = Color(0xFF1A222C)

@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object StyleGuideRoute
 @Serializable data object LaunchRoute
 @Serializable data object TourRoute
+/** 05-01 full-screen player on a channel (merge key). */
+@Serializable data class PlayerRoute(val channelKey: String)
 
 /** First-run setup (section 1). One graph so all steps share one OnboardingViewModel. */
 @Serializable data object OnboardingGraph
@@ -62,10 +64,13 @@ val RailDest.milestone: Int
         RailDest.Settings -> 13
     }
 
-/** Where a profile opens after Who's watching (02-03). Screens that arrive later open their placeholder. */
-fun startRouteFor(start: app.shasha.tv.data.db.StartScreen): Any = when (start) {
+/**
+ * Where a profile opens after Who's watching (02-03). "Last channel" plays it full screen over Live TV,
+ * or opens Live TV when the profile has not watched anything yet ([lastChannel] null).
+ */
+fun startRouteFor(start: app.shasha.tv.data.db.StartScreen, lastChannel: String? = null): Any = when (start) {
     app.shasha.tv.data.db.StartScreen.HOME -> HomeRoute
-    app.shasha.tv.data.db.StartScreen.LAST_CHANNEL,
+    app.shasha.tv.data.db.StartScreen.LAST_CHANNEL -> lastChannel?.let { PlayerRoute(it) } ?: LiveRoute
     app.shasha.tv.data.db.StartScreen.KIDS_CHANNELS,
     app.shasha.tv.data.db.StartScreen.CHANNEL_GROUP -> LiveRoute
     app.shasha.tv.data.db.StartScreen.SPORTS -> SportsRoute

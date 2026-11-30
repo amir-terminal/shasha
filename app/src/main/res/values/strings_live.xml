@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 04-01 Live TV -->
+    <string name="live_title">Live TV</string>
+    <plurals name="live_sources">
+        <item quantity="one">All sources · %d playlist</item>
+        <item quantity="other">All sources · %d playlists</item>
+    </plurals>
+    <string name="live_favorites">Favorites</string>
+    <string name="live_ungrouped">Other channels</string>
+    <string name="live_sort_label">Sort: %s</string>
+    <string name="live_sort_number">Number</string>
+    <string name="live_sort_name">Name</string>
+    <string name="live_sort_source">Source order</string>
+    <string name="live_sort_by">Sort by %s</string>
+    <string name="live_preview">LIVE PREVIEW</string>
+    <string name="live_muted">muted</string>
+    <string name="live_next">Next</string>
+    <string name="live_later">Later</string>
+    <string name="live_full_screen">Full screen</string>
+    <string name="live_full_guide">Full guide</string>
+    <string name="live_edit_list">Edit list</string>
+    <string name="live_catchup">Catch-up</string>
+    <string name="live_no_guide">No guide information for this channel.</string>
+    <string name="live_hint_favorite">Favorite</string>
+    <string name="live_hint_search">Search in group</string>
+    <string name="live_hint_page">Page up / down</string>
+    <string name="live_hint_sort">Sort &amp; filter</string>
+    <string name="live_fav_add">Add to Favorites</string>
+    <string name="live_fav_remove">Remove from Favorites</string>
+    <string name="live_favorite">Favorite</string>
+    <string name="live_empty_title">No channels yet</string>
+    <string name="live_empty_body">Add a playlist or an Xtream server to see live channels.</string>
+    <string name="live_add_source">Add a source</string>
+    <string name="live_group_empty">No channels in this group.</string>
+    <string name="live_fav_empty">Press the blue key on a channel to add it to Favorites.</string>
+    <string name="live_loading">Loading channels…</string>
+    <string name="live_error">Couldn\'t load the channel list.</string>
+    <string name="live_retry">Retry</string>
+    <string name="offline_banner">You\'re offline. Live channels need a network connection.</string>
+    <string name="live_unavailable">Not available right now</string>
+    <string name="live_starting">Starting…</string>
+
+    <!-- 05-01 Player -->
+    <string name="player_back">Back</string>
+    <string name="player_prev">Previous channel</string>
+    <string name="player_next_channel">Next channel</string>
+    <string name="player_rewind">Back 10 seconds</string>
+    <string name="player_forward">Forward 10 seconds</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_channels">Channels</string>
+    <string name="player_tracks">Audio &amp; subtitles</string>
+    <string name="player_quality">Quality</string>
+    <string name="player_more">More…</string>
+    <string name="player_multiview">Multiview</string>
+    <string name="player_go_live">%s · GO LIVE</string>
+    <string name="player_live">LIVE</string>
+    <string name="player_next_programme">Next: %1$s · %2$s</string>
+    <string name="player_hint_zap">▲▼ / CH ± change channel</string>
+    <string name="player_hint_seek">◀▶ seek</string>
+    <string name="player_hint_back">Back hides</string>
+    <string name="player_hint_hold">Hold OK for options</string>
+    <string name="player_close">Close</string>
+    <string name="player_last_channel">Last channel</string>
+    <string name="player_go_live_option">Go live</string>
+    <string name="player_no_previous">No previous channel yet.</string>
+    <string name="player_mono">Mono</string>
+    <string name="player_stereo">Stereo</string>
+    <string name="player_surround">%d.1</string>
+    <string name="player_mbps">%.1f Mbps</string>
+
+    <!-- 05-04 Quick zap -->
+    <string name="zap_matching">Matching: %s</string>
+    <string name="zap_no_match">No channel %s</string>
+    <string name="zap_next">Next · %s</string>
+    <string name="zap_hint">▲▼ or CH ± zap  ·  ◀▶ browse strip  ·  number keys on the remote or phone  ·  OK watch  ·  Back close</string>
+
+    <!-- 06-03 Stream error -->
+    <string name="err_title_timeout">This channel isn\'t responding</string>
+    <string name="err_body_timeout">The server took too long to send video. This is usually the provider, not your device.</string>
+    <string name="err_title_not_allowed">The provider refused this channel</string>
+    <string name="err_body_not_allowed">The account may have expired or be in use on too many screens.</string>
+    <string name="err_title_not_found">This channel is no longer on the server</string>
+    <string name="err_body_not_found">The provider removed or moved it. Refreshing the source may fix the list.</string>
+    <string name="err_title_server">The provider\'s server has a problem</string>
+    <string name="err_body_server">This is usually temporary and on the provider\'s side.</string>
+    <string name="err_title_network">Can\'t reach the provider</string>
+    <string name="err_body_network">Check the TV\'s internet connection, then try again.</string>
+    <string name="err_title_format">This stream can\'t be read</string>
+    <string name="err_body_format">The server sent something the player doesn\'t understand. Another format or source may work.</string>
+    <string name="err_title_decoder">This TV can\'t play this stream</string>
+    <string name="err_body_decoder">The video uses a format this device can\'t decode. Another source may use a different one.</string>
+    <string name="err_title_unknown">This channel stopped playing</string>
+    <string name="err_body_unknown">Something went wrong while playing. Another source may work.</string>
+    <string name="err_title_no_streams">No playable stream for this channel</string>
+    <string name="err_body_no_streams">Its sources only offer links this app can\'t play.</string>
+    <string name="err_trying">Trying the same channel from another source</string>
+    <string name="err_in">in %d s</string>
+    <string name="err_others">SAME CHANNEL, OTHER SOURCES</string>
+    <string name="err_no_others">No other source has this channel.</string>
+    <string name="err_play_selected">Play selected source</string>
+    <string name="err_stop_auto">Stop auto-switch</string>
+    <string name="err_retry">Retry this source</string>
+    <string name="err_other_channels">Other channels</string>
+    <string name="err_tech">Technical details</string>
+    <string name="err_tech_hide">Hide details</string>
+    <string name="err_working">Working</string>
+    <string name="err_untested">Untested</string>
+    <string name="err_checking">Checking…</string>
+    <string name="err_not_responding">Not responding</string>
+    <string name="err_checked">Checked just now · responds in %s s</string>
+    <string name="err_same_provider">Same provider, different stream</string>
+    <string name="err_other_format">Some channels play better as %s</string>
+    <string name="err_format_row">%1$s · %2$s format</string>
+    <string name="err_source_row">%1$s · %2$s</string>
+</resources>

@@ -32,6 +32,7 @@ class SyncCoordinator @Inject constructor(
     private val db: ShashaDatabase,
     private val http: OkHttpClient,
     private val settings: SettingsRepo,
+    private val indexer: ChannelIndexer,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow<SyncSnapshot?>(null)
@@ -90,6 +91,7 @@ class SyncCoordinator @Inject constructor(
             }
         }
         db.guide().prune(EpgIndex.pruneBefore(now, CATCHUP_DAYS))
+        indexer.rebuild()
         settings.update { it.copy(lastSyncMs = now) }
     }
 

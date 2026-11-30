@@ -1,5 +1,8 @@
 package app.shasha.tv
 
+import app.shasha.tv.playback.PlayerController
+import javax.inject.Inject
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
@@ -17,6 +20,8 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var player: PlayerController
+
     private val keyRouter = KeyRouter()
     private val actions = RemoteActionHost()
 
@@ -27,6 +32,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { ShashaApp(host = actions, onExit = ::finish) }
+    }
+
+    /** Free the decoder and the stream connection in the background; screens start playback again on return. */
+    override fun onStop() {
+        super.onStop()
+        player.release()
     }
 
     /**

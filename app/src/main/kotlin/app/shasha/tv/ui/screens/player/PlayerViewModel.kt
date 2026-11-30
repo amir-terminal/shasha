@@ -1,0 +1,238 @@
+package app.shasha.tv.ui.screens.player
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import app.shasha.tv.data.LiveChannel
+import app.shasha.tv.data.LiveGroup
+import app.shasha.tv.data.LiveRepository
+import app.shasha.tv.data.LiveSession
+import app.shasha.tv.data.LiveSort
+import app.shasha.tv.data.OnNow
+import app.shasha.tv.data.ProfileRepository
+import app.shasha.tv.data.ProfileSession
+import app.shasha.tv.data.db.ProfileEntity
+import app.shasha.tv.data.db.ProgrammeEntity
+import app.shasha.tv.platform.ClockFormat
+import app.shasha.tv.platform.SettingsRepo
+import app.shasha.tv.playback.PlayMode
+import app.shasha.tv.playback.PlayerController
+import app.shasha.tv.ui.navigation.PlayerRoute
+import app.shasha.tv.ui.screens.live.ZapEntry
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+sealed interface PlayerEvent {
+    data class Message(val text: Int) : PlayerEvent
+}
+
+/** The quick-zap strip (05-04): which channel of the list is highlighted while browsing with ◀▶. */
+data class StripState(val visible: Boolean = false, val index: Int = 0)
+
+/** 05-01 Player, with 05-04 Quick zap and 06-03 Stream error on top. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class PlayerViewModel @Inject constructor(
+    handle: SavedStateHandle,
+    private val live: LiveRepository,
+    private val liveSession: LiveSession,
+    profiles: ProfileRepository,
+    profileSession: ProfileSession,
+    val player: PlayerController,
+    settings: SettingsRepo,
+) : ViewModel() {
+    private val startKey = handle.toRoute<PlayerRoute>().channelKey
+
+    val profile: StateFlow<ProfileEntity?> = profileSession.activeId
+        .flatMapLatest { id -> id?.let(profiles::observe) ?: flowOf(null) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val favourites: StateFlow<Set<String>> = profile
+        .flatMapLatest { live.favouriteKeys(it?.id) }
+        .map { it.toSet() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    val clock: StateFlow<ClockFormat> = settings.settings.map { it.clock }.stateIn(viewModelScope, SharingStarted.Eagerly, ClockFormat.AUTO)
+
+    val playback = player.state
+
+    private val _list = MutableStateFlow(liveSession.list)
+    /** The channels CH ± and the strip go through: the group the user came from. */
+    val list: StateFlow<List<LiveChannel>> = _list.asStateFlow()
+    val listGroup: LiveGroup? get() = liveSession.listGroup
+
+    private val _onNow = MutableStateFlow<Map<String, OnNow>>(emptyMap())
+    val onNow: StateFlow<Map<String, OnNow>> = _onNow.asStateFlow()
+
+    private val _upcoming = MutableStateFlow<List<ProgrammeEntity>>(emptyList())
+    val upcoming: StateFlow<List<ProgrammeEntity>> = _upcoming.asStateFlow()
+
+    private val _strip = MutableStateFlow(StripState())
+    val strip: StateFlow<StripState> = _strip.asStateFlow()
+
+    private val _events = Channel<PlayerEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    val zap = ZapEntry(viewModelScope, live, { profile.value }) { play(it) }
+
+    private var stripJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val current = player.state.value.channel
+            val channel = current?.takeIf { it.key == startKey } ?: live.channel(startKey)
+            if (channel == null) return@launch
+            if (_list.value.none { it.key == channel.key }) {
+                // Opened without Live TV (start screen "Last channel"): zap through the channel's group.
+                val group = channel.group?.let { LiveGroup.Named(it) } ?: LiveGroup.Named("")
+                liveSession.listGroup = group
+                _list.value = live.channels(group, profile.value, LiveSort.NUMBER).ifEmpty { listOf(channel) }
+                liveSession.list = _list.value
+            }
+            player.play(channel, PlayMode.FULL)
+        }
+        // Each channel watched full screen goes into the profile's history (last channel, Watch Next later).
+        viewModelScope.launch {
+            player.state.map { it.channel?.key }.distinctUntilChanged().filterNotNull().collect { key ->
+                liveSession.focusKey = key
+                val p = profile.value ?: profile.filterNotNull().first()
+                live.watched(p.id, key)
+                refreshGuide()
+                preload()
+            }
+        }
+        viewModelScope.launch {
+            while (true) {
+                delay(30_000)
+                refreshGuide()
+            }
+        }
+    }
+
+    /** Back from the background: the player was released in onStop, start the channel again. */
+    fun resume() {
+        val s = player.state.value
+        val c = s.channel ?: return
+        if (s.status == app.shasha.tv.playback.PlayStatus.IDLE || player.player.value == null) player.play(c, PlayMode.FULL)
+    }
+
+    private fun index(key: String?): Int = _list.value.indexOfFirst { it.key == key }
+
+    /** ▲▼ / CH ±: the next or previous channel in the list (wraps around). */
+    fun zapBy(delta: Int) {
+        val list = _list.value
+        if (list.isEmpty()) return
+        val from = index(player.state.value.channel?.key).coerceAtLeast(0)
+        val target = list[Math.floorMod(from + delta, list.size)]
+        play(target)
+        showStrip(Math.floorMod(from + delta, list.size))
+    }
+
+    fun play(channel: LiveChannel) {
+        if (channel.key == player.state.value.channel?.key) return
+        if (index(channel.key) < 0) _list.value = _list.value + channel
+        player.play(channel, PlayMode.FULL)
+    }
+
+    /** Yellow: back to the channel watched before this one. */
+    fun lastChannel() {
+        val p = profile.value ?: return
+        viewModelScope.launch {
+            val current = player.state.value.channel?.key
+            val previous = live.recent(p.id, 3).firstOrNull { it.key != current }
+            if (previous == null) _events.send(PlayerEvent.Message(app.shasha.tv.R.string.player_no_previous)) else play(previous)
+        }
+    }
+
+    fun toggleFavourite() {
+        val p = profile.value ?: return
+        val key = player.state.value.channel?.key ?: return
+        viewModelScope.launch { live.setFavourite(p.id, key, key !in favourites.value) }
+    }
+
+    // ---- strip
+
+    fun showStrip(index: Int = index(player.state.value.channel?.key).coerceAtLeast(0)) {
+        _strip.value = StripState(true, index)
+        armStrip()
+    }
+
+    fun browseStrip(delta: Int) {
+        val size = _list.value.size
+        if (size == 0) return
+        _strip.value = StripState(true, Math.floorMod(_strip.value.index + delta, size))
+        armStrip()
+    }
+
+    fun watchStrip() {
+        _list.value.getOrNull(_strip.value.index)?.let(::play)
+        hideStrip()
+    }
+
+    fun hideStrip() {
+        stripJob?.cancel()
+        _strip.value = StripState()
+    }
+
+    private fun armStrip() {
+        stripJob?.cancel()
+        stripJob = viewModelScope.launch {
+            refreshOnNowAroundStrip()
+            delay(STRIP_HIDE_MS)
+            _strip.value = StripState()
+        }
+    }
+
+    // ---- guide
+
+    private suspend fun refreshGuide() {
+        val c = player.state.value.channel ?: return
+        _upcoming.value = runCatching { live.upcoming(c, System.currentTimeMillis()) }.getOrDefault(emptyList())
+        refreshOnNowAroundStrip()
+    }
+
+    /** What's on for the channels the strip and the channel list can show (around the current one). */
+    private suspend fun refreshOnNowAroundStrip() {
+        val list = _list.value
+        if (list.isEmpty()) return
+        val center = if (_strip.value.visible) _strip.value.index else index(player.state.value.channel?.key).coerceAtLeast(0)
+        val window = (-WINDOW..WINDOW).map { list[Math.floorMod(center + it, list.size)] }.distinct()
+        val found = runCatching { live.onNow(window, System.currentTimeMillis()) }.getOrDefault(emptyMap())
+        _onNow.value = _onNow.value + found
+    }
+
+    /** Loads what's on for the channel list panel as it scrolls. */
+    fun loadOnNow(channels: List<LiveChannel>) {
+        viewModelScope.launch { _onNow.value = _onNow.value + runCatching { live.onNow(channels, System.currentTimeMillis()) }.getOrDefault(emptyMap()) }
+    }
+
+    private fun preload() {
+        val list = _list.value
+        val i = index(player.state.value.channel?.key)
+        if (i < 0 || list.size < 2) return player.preloadAround(emptyList())
+        player.preloadAround(listOf(list[Math.floorMod(i + 1, list.size)], list[Math.floorMod(i - 1, list.size)]).distinct())
+    }
+
+    private companion object {
+        const val STRIP_HIDE_MS = 5_000L
+        const val WINDOW = 8
+    }
+}

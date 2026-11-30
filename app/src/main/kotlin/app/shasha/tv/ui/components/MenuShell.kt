@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRequester
@@ -38,21 +39,28 @@ fun MenuShell(
     onNavigate: (RailDest) -> Unit,
     onProfiles: () -> Unit,
     dim: Float? = null,
+    /** Replaces the artwork backdrop (Live TV draws the muted preview video there). */
+    background: (@Composable BoxScope.() -> Unit)? = null,
+    /** Where content starts; Live TV's panels begin right at the collapsed rail. */
+    contentStart: Dp = Tokens.Space.ContentLeft,
+    /** Live TV panels run down behind the hint bar. */
+    contentBottom: Dp = Tokens.Space.HintBarHeight,
+    solidHints: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val contentFocus = remember { FocusRequester() }
     Box(Modifier.fillMaxSize()) {
-        Backdrop(backdrop, dim = dim)
+        if (background != null) background() else Backdrop(backdrop, dim = dim)
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(start = Tokens.Space.ContentLeft, bottom = Tokens.Space.HintBarHeight)
+                .padding(start = contentStart, bottom = contentBottom)
                 .focusRequester(contentFocus)
                 .focusRestorer()
                 .focusGroup(),
             content = content,
         )
-        HintBar(hints, Modifier.align(Alignment.BottomCenter).padding(start = Tokens.Space.RailCollapsed))
+        HintBar(hints, Modifier.align(Alignment.BottomCenter).padding(start = Tokens.Space.RailCollapsed), solid = solidHints)
         Rail(
             active = active,
             profile = LocalRailProfile.current,

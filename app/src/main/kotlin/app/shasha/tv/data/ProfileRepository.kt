@@ -65,6 +65,7 @@ class ProfileRepository @Inject constructor(
         if (!canDelete(profile)) return false
         db.withTransaction {
             db.teams().clear(profile.id)
+            db.live().clearProfile(profile.id)
             db.profiles().delete(profile.id)
         }
         pins.clear(profile.id)

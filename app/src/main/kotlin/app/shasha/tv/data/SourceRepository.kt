@@ -24,6 +24,7 @@ class SourceRepository @Inject constructor(
     private val secrets: SecretStore,
     private val http: OkHttpClient,
     @ApplicationContext context: Context,
+    private val indexer: ChannelIndexer,
 ) {
     val opener = AndroidLocalOpener(context)
 
@@ -58,6 +59,7 @@ class SourceRepository @Inject constructor(
             db.sources().delete(id)
         }
         secrets.remove(SecretKeys.source(id))
+        indexer.rebuild()
     }
 
     suspend fun secretsOf(id: String): SourceSecrets? =

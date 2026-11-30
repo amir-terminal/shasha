@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import app.shasha.tv.BuildConfig
 import app.shasha.tv.data.db.MIGRATION_1_2
+import app.shasha.tv.data.db.MIGRATION_2_3
 import app.shasha.tv.data.db.ShashaDatabase
 import dagger.Module
 import dagger.Provides
@@ -19,7 +20,7 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): ShashaDatabase =
-        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2).build()
+        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
     /** Shared client. No logging interceptor: request URLs can contain credentials. */
     @Provides @Singleton

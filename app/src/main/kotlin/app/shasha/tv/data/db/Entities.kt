@@ -45,7 +45,10 @@ data class SourceEntity(
 
 @Entity(
     tableName = "channels",
-    indices = [Index("sourceId", "staged"), Index("groupName"), Index("tvgId"), Index("key")],
+    indices = [
+        Index("sourceId", "staged"), Index("groupName"), Index("tvgId"), Index("key"),
+        Index("staged", "isPrimary", "groupName", "displayNumber"), Index("mergeKey"), Index("displayNumber"),
+    ],
 )
 data class ChannelEntity(
     @PrimaryKey(autoGenerate = true) val rowId: Long = 0,
@@ -69,6 +72,14 @@ data class ChannelEntity(
     val adult: Boolean,
     val loop: Boolean,
     val language: String?,
+    /** Same channel in other sources shares this key (core `LiveIndex.mergeKey`). */
+    @ColumnInfo(defaultValue = "") val mergeKey: String = "",
+    /** The row shown in lists for its [mergeKey] (first in source order); set by `ChannelIndexer`. */
+    @ColumnInfo(defaultValue = "1") val isPrimary: Boolean = true,
+    /** Channel number shown and typed in quick zap; shared by merged rows. 0 until indexed. */
+    @ColumnInfo(defaultValue = "0") val displayNumber: Int = 0,
+    /** Position in the merged list (groups are ordered by their first channel). */
+    @ColumnInfo(defaultValue = "0") val ordinal: Int = 0,
 )
 
 @Entity(
@@ -110,7 +121,10 @@ data class GuideChannelEntity(
     val icon: String?,
 )
 
-@Entity(tableName = "programmes", indices = [Index("guideId", "channelId", "startMs"), Index("sourceId", "staged"), Index("stopMs")])
+@Entity(
+    tableName = "programmes",
+    indices = [Index("guideId", "channelId", "startMs"), Index("sourceId", "staged"), Index("stopMs"), Index("channelId", "startMs")],
+)
 data class ProgrammeEntity(
     @PrimaryKey(autoGenerate = true) val rowId: Long = 0,
     val sourceId: String,
@@ -183,3 +197,32 @@ data class FollowedTeamEntity(
  * [CHANNEL_GROUP] with the group "Kids".
  */
 enum class StartScreen { HOME, LAST_CHANNEL, SPORTS, KIDS_CHANNELS, DISCOVER, CHANNEL_GROUP, TV_GUIDE }
+
+/** A favourite live channel of one profile, by merge key so it survives syncs and source changes. */
+@Entity(tableName = "favourites", primaryKeys = ["profileId", "channelKey"])
+data class FavouriteEntity(
+    val profileId: Long,
+    val channelKey: String,
+    val addedAtMs: Long,
+)
+
+/** Live channels a profile watched; the newest is the last channel, the one before it the previous. */
+@Entity(tableName = "channel_history", primaryKeys = ["profileId", "channelKey"], indices = [Index("profileId", "watchedAtMs")])
+data class ChannelHistoryEntity(
+    val profileId: Long,
+    val channelKey: String,
+    val watchedAtMs: Long,
+)
+
+/**
+ * How a stream played before, for StreamRanker. [key] is a SHA-256 of the stream's history key, because
+ * that key contains the link and Xtream links contain the login.
+ */
+@Entity(tableName = "stream_stats")
+data class StreamStatsEntity(
+    @PrimaryKey val key: String,
+    val successes: Int,
+    val failures: Int,
+    val startupMsTotal: Long,
+    val updatedAtMs: Long,
+)

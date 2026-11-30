@@ -8,7 +8,7 @@ Claude Code updates this file after each milestone.
 | 2 App shell & design system | done (2026-11-30) | Both flavors build, lint clean, 105 unit tests. Checked on the Android TV emulator. See below. |
 | 3 Onboarding & sources | done (2026-11-30) | Both flavors build, lint clean, 119 core + 15 app unit tests. Full first-run flow checked on the emulator with a real playlist. See below. |
 | 4 Profiles | done (2026-11-30) | Both flavors build, lint clean, 128 core + 16 app unit tests. Checked on the emulator in English and Arabic. See below. |
-| 5 Live TV & player | not started | |
+| 5 Live TV & player | done (2026-11-30) | Both flavors build, lint clean, 134 core + 17 app unit tests. Checked on the emulator in English and Arabic with local test streams. See below. |
 | 6 Guide & catch-up | not started | |
 | 7 VOD & Stremio | not started | |
 | 8 Search & My list | not started | |
@@ -165,12 +165,54 @@ Claude Code updates this file after each milestone.
 - `KidsPolicy` is not applied to lists yet (no lists until M5/M7). Per-profile favourites and history arrive with those lists.
 - No Room migration test: `room-testing` is not on the dependency list. The migration was checked on the emulator instead.
 
+## Milestone 5 · Live TV & player
+
+**Done**
+- Core: `LiveIndex` (merge key per channel: tvg-id, else normalised name + group; one primary row per key; channel numbers keep the playlist's `tvg-chno` when free, the rest get the next free number), `QuickZap` (3 digits, 1.5 s commit, prefix matches) and `FallbackPlan` (playable streams in rank order, then the other Xtream format `.m3u8` ↔ `.ts`), with tests.
+- Media3 1.11.1 (exoplayer, hls, dash, datasource-okhttp, ui-compose). One shared `PlayerController`: Live TV's muted preview and the full-screen player use the same player, so OK goes full screen without loading again. Small buffers, audio focus, match frame rate (only if seamless) from settings, released when the app stops.
+- Room v3: channels gain `mergeKey`, `isPrimary`, `displayNumber`, `ordinal`; new tables `favourites`, `channel_history` (per profile) and `stream_stats` (success / failure / start-up time per stream, keyed by a SHA-256 hash, never the URL). `MIGRATION_2_3`, schema `3.json`. `ChannelIndexer` rebuilds the index after each sync and after removing a source, so lists are built in SQL and nothing loads the whole playlist into memory.
+- `04-01` Live TV: groups (Favorites first), channels with number, logo, now + progress and favourite star, muted preview behind the panels (600 ms after focus settles), now / next / later and Full screen / Full guide / Edit list / Catch-up (when the channel has catch-up). CH ± pages 7 rows, number keys zap, Blue = favourite, Hold OK = favourite / sort by number, name or source / search. Loading, error + Retry, no sources + Add a source, empty group, empty favourites and offline states. Remembers the last group per profile and follows the player's channel when you come back.
+- `05-01` Player: top bar (back, logo, number · name · source, programme, quality and audio chips, clock), seek bar over the programme (or the server's timeshift window when there is no guide), LIVE / “−m:ss · GO LIVE”, −10 / +10, previous / next channel, Channels (mini channel list), hints with Next programme. Controls hide after 5 s. ▲▼ and CH ± zap through the group you came from (wraps around); ◀▶ seek while the controls are hidden; OK shows them; Back hides them, then leaves to Live TV. Hold OK: Last channel (Yellow), Favorite (Blue), Channels, Go live, Audio & subtitles, Quality, More…, Multiview.
+- `05-04` Quick zap: strip of 5 channels after a zap (◀▶ browse, OK watch, Back close, hides after 5 s), number entry top right with matches.
+- `06-03` Stream error: cause in plain words (timeout, refused, removed, server, network, format, decoder, no playable stream), “Trying the same channel from another source in N s” countdown, other sources with a live check (Working / Not responding / Untested), Play selected source, Stop auto-switch / Retry, Other channels, Technical details (host, format, HTTP status, user agent, attempt — never a login or full URL). In the preview a failing stream silently moves on to the next.
+- Instant zapping: the next and previous channel are preloaded only for Xtream accounts with 2+ connections, not on low-RAM devices, not for the preview (decided).
+- Last channel: “Last channel” start screen opens the player on the profile's last channel (Live TV when there is none); Yellow returns to the channel before.
+- Playlist logos (user content) load through Coil sized to their slot, letter tiles otherwise (decided). Kids profiles only see kids groups, never adult channels (decided).
+
+**Checked on the emulator** (local test-pattern HLS streams generated with ffmpeg, served from the scratchpad)
+- v2 → v3 migration on the M4 data, then index rebuild after a source refresh (merged duplicate tvg-ids, playlist numbers kept).
+- Live TV preview, guide panel, groups; OK → full screen with no reload; zap ▲▼ with the strip; strip browse + OK; number keys (10 → 101, 105 → Relay News); mini channel list; Hold OK menu and focus back on the controls after it; −10 seek and timeshift window; Back → Live TV on the same channel.
+- Stream error: 404 → “no longer on the server” with countdown, other source checked as Working, auto-switch plays it. Timeout (15 s) with no other source → Retry focused, technical details.
+- Last channel start screen, and a profile with no history landing on Live TV.
+- English and Arabic (RTL: panels, strip, seek bar and ◀▶ mirrored; times, digits and technical lines kept left to right).
+- No URL in the app's logcat.
+
+**Screens vs screenshots**
+- `04-01`: matches. Rows without guide data show no programme line or progress.
+- `05-01`: matches. Previous / next use media glyphs; the bitrate chip only shows when the stream reports a bitrate (single-variant HLS doesn't). Seek bar shows the server's timeshift window when there is no guide.
+- `05-04`: matches (GOAL toast arrives with Sports in M9). Fewer than 5 channels in a group show all of them.
+- `06-03`: matches; warning icon is a “!” disc instead of the triangle.
+
+**Deviations / decisions to confirm**
+- With the controls showing, ◀▶ move between buttons (−10 / +10 seek); ◀▶ seek directly only while the controls are hidden. The design's hint “◀▶ seek” is kept.
+- Zapping goes through the group you opened the player from (the whole group for the Last channel start screen).
+- Merged channels: same tvg-id, or same name + group. No transitive links (A=B by id, B=C by name) yet.
+- Guide matching is by exact tvg-id until M6 adds `ChannelMatcher` on the guide.
+- Back from the player returns to Live TV (in-app picture-in-picture arrives in M11).
+- Frame-rate matching only in “if seamless” mode; an “always” mode is deferred.
+
+**Stubbed / deferred**
+- Audio & subtitles, Quality, More…, Multiview, Full guide, Edit list, Catch-up and Search show “not ready yet” (M6, M7, M8, M10, M11).
+- No Room migration test (`room-testing` not on the dependency list); checked on the emulator.
+- VERIFY on a real device and real providers: HLS DVR windows, Xtream `.ts` fallback, decoder errors, preloading with real connection limits.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
 - Extra dependencies approved: kxml2 (compileOnly + tests), JUnit 5 (JUnit 6.x line)
 - M3 stack added (all on the CLAUDE.md list): Hilt, Room, DataStore, WorkManager, Coil, KSP
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
+- M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions

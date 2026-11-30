@@ -53,6 +53,8 @@ import app.shasha.tv.ui.screens.onboarding.StremioStep
 import app.shasha.tv.ui.screens.onboarding.TourOverlay
 import app.shasha.tv.ui.screens.sync.LaunchScreen
 import app.shasha.tv.ui.screens.sources.SourcesScreen
+import app.shasha.tv.ui.screens.live.LiveScreen
+import app.shasha.tv.ui.screens.player.PlayerScreen
 import app.shasha.tv.R
 import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.GlassPanel
@@ -150,11 +152,20 @@ private fun AppNavHost(
 
     /** After Who's watching: the profile's language, then its start screen one level above Home. */
     val openProfile: (ProfileEntity) -> Unit = { p ->
-        val route = startRouteFor(p.start)
-        if (!nav.popBackStack(HomeRoute, inclusive = false)) {
-            nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+        scope.launch {
+            val last = if (p.start == app.shasha.tv.data.db.StartScreen.LAST_CHANNEL) startVm.lastChannel(p.id) else null
+            val route = startRouteFor(p.start, last)
+            if (!nav.popBackStack(HomeRoute, inclusive = false)) {
+                nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+            }
+            if (route is PlayerRoute) {
+                // Back from the player lands on Live TV.
+                nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
+                nav.navigate(route)
+            } else if (route != HomeRoute) {
+                nav.navigate(route) { popUpTo(HomeRoute); launchSingleTop = true }
+            }
         }
-        if (route != HomeRoute) nav.navigate(route) { popUpTo(HomeRoute); launchSingleTop = true }
         val tag = p.language
         if (tag != null && activity != null) LocaleController.set(activity, tag)
     }
@@ -204,7 +215,14 @@ private fun AppNavHost(
         RailDest.entries.filter { it != RailDest.Home }.forEach { dest ->
             when (dest) {
                 RailDest.Search -> composable<SearchRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Live -> composable<LiveRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Live -> composable<LiveRoute> {
+                    LiveScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onOpenPlayer = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                        onSources = { goTo(RailDest.Sources) },
+                        onNotReady = onNotReady,
+                    )
+                }
                 RailDest.Sports -> composable<SportsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Guide -> composable<GuideRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Movies -> composable<MoviesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
@@ -215,6 +233,13 @@ private fun AppNavHost(
                 RailDest.Settings -> composable<SettingsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Home -> Unit
             }
+        }
+        composable<PlayerRoute> {
+            val leave: () -> Unit = {
+                if (nav.previousBackStackEntry?.destination?.hasRoute<LiveRoute>() == true) nav.popBackStack()
+                else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
+            }
+            PlayerScreen(hiltViewModel(), onBack = leave, onNotReady = onNotReady)
         }
         composable<ProfilesRoute> {
             WhoScreen(
