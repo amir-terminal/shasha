@@ -34,6 +34,25 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.navigation
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraphBuilder
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.shasha.tv.ui.screens.onboarding.BuildingStep
+import app.shasha.tv.ui.screens.onboarding.DoneStep
+import app.shasha.tv.ui.screens.onboarding.InterestsStep
+import app.shasha.tv.ui.screens.onboarding.LanguageStep
+import app.shasha.tv.ui.screens.onboarding.OnboardingViewModel
+import app.shasha.tv.ui.screens.onboarding.PrefsStep
+import app.shasha.tv.ui.screens.onboarding.ProfilesStep
+import app.shasha.tv.ui.screens.onboarding.SourcesStep
+import app.shasha.tv.ui.screens.onboarding.SportsStep
+import app.shasha.tv.ui.screens.onboarding.StremioStep
+import app.shasha.tv.ui.screens.onboarding.TourOverlay
+import app.shasha.tv.ui.screens.sync.LaunchScreen
+import app.shasha.tv.ui.screens.sources.SourcesScreen
 import app.shasha.tv.R
 import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.GlassPanel
@@ -110,21 +129,44 @@ private fun AppNavHost(
             restoreState = true
         }
     }
-    val profiles = { nav.navigate(ProfilesRoute) }
+    // Single top: a second request (start effect, Launch auto-continue, a key press) never stacks Who's watching twice.
+    val profiles = { nav.navigate(ProfilesRoute) { launchSingleTop = true } }
     val styleGuide = { nav.navigate(StyleGuideRoute) }
+    val startVm: StartViewModel = hiltViewModel()
+    val start by startVm.start.collectAsStateWithLifecycle()
+    // Clears everything behind Home, then asks who's watching.
+    val enterApp = {
+        nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+        profiles()
+    }
+    val startRoute = start ?: run {
+        Box(Modifier.fillMaxSize().background(ShashaColors.Bg))
+        return
+    }
+    var askedWho by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(startRoute) {
+        if (startRoute == HomeRoute && !askedWho) { askedWho = true; profiles() }
+    }
 
     NavHost(
         navController = nav,
-        startDestination = WelcomeRoute,
+        startDestination = startRoute,
         enterTransition = { fadeIn(androidx.compose.animation.core.tween(Tokens.Motion.PanelMs)) },
         exitTransition = { fadeOut(androidx.compose.animation.core.tween(Tokens.Motion.PanelMs)) },
     ) {
         composable<WelcomeRoute> {
-            WelcomeScreen(
-                onGetStarted = { nav.navigate(HomeRoute) { popUpTo(WelcomeRoute) { inclusive = true } } },
-                onNotReady = onNotReady,
-            )
+            WelcomeScreen(onGetStarted = { nav.navigate(OnboardingGraph) }, onNotReady = onNotReady)
             BackHandler(onBack = onStartScreenBack)
+        }
+        onboardingGraph(nav, enterApp)
+        composable<LaunchRoute> {
+            LaunchScreen(hiltViewModel(), onContinue = { if (nav.currentDestination?.hasRoute<LaunchRoute>() == true) enterApp() })
+        }
+        composable<TourRoute> {
+            TourOverlay(
+                home = { PlaceholderScreen(RailDest.Home, goTo, profiles, styleGuide, onNotReady) },
+                onFinish = { startVm.tourDone(); enterApp() },
+            )
         }
         composable<HomeRoute> {
             PlaceholderScreen(RailDest.Home, goTo, profiles, styleGuide, onNotReady)
@@ -140,7 +182,7 @@ private fun AppNavHost(
                 RailDest.Series -> composable<SeriesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Discover -> composable<DiscoverRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.MyList -> composable<MyListRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Sources -> composable<SourcesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Sources -> composable<SourcesRoute> { SourcesScreen(hiltViewModel(), goTo, profiles, onNotReady) }
                 RailDest.Settings -> composable<SettingsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Home -> Unit
             }
@@ -150,6 +192,35 @@ private fun AppNavHost(
             StyleGuideScreen(forceRtl, onForceRtl, reduceMotion, onReduceMotion)
         }
     }
+}
+
+/** Section 1: nine steps sharing one [OnboardingViewModel] scoped to the graph. Back walks the steps. */
+private fun NavGraphBuilder.onboardingGraph(nav: NavHostController, enterApp: () -> Unit) {
+    navigation<OnboardingGraph>(startDestination = ObLanguageRoute) {
+        val back: () -> Unit = { nav.popBackStack() }
+        fun step(next: Any): () -> Unit = { nav.navigate(next) }
+        composable<ObLanguageRoute> { LanguageStep(nav.onboardingVm(it), back, step(ObSourcesRoute)) }
+        composable<ObSourcesRoute> { SourcesStep(nav.onboardingVm(it), back, step(ObStremioRoute)) }
+        composable<ObStremioRoute> { StremioStep(nav.onboardingVm(it), back, step(ObProfilesRoute)) }
+        composable<ObProfilesRoute> { ProfilesStep(nav.onboardingVm(it), back, step(ObSportsRoute)) }
+        composable<ObSportsRoute> { SportsStep(nav.onboardingVm(it), back, step(ObInterestsRoute)) }
+        composable<ObInterestsRoute> { InterestsStep(nav.onboardingVm(it), back, step(ObPrefsRoute)) }
+        composable<ObPrefsRoute> { PrefsStep(nav.onboardingVm(it), back, step(ObBuildingRoute)) }
+        composable<ObBuildingRoute> { BuildingStep(hiltViewModel(), back, step(ObDoneRoute)) }
+        composable<ObDoneRoute> {
+            DoneStep(
+                hiltViewModel(), onStart = enterApp,
+                onTour = { nav.navigate(TourRoute) { popUpTo(nav.graph.id) { inclusive = true } } },
+                onBack = back,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NavHostController.onboardingVm(entry: NavBackStackEntry): OnboardingViewModel {
+    val parent = remember(entry) { getBackStackEntry<OnboardingGraph>() }
+    return hiltViewModel(parent)
 }
 
 @Composable

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="src_subtitle">كل ما يجلبه المشغّل. يُحدَّث عند التشغيل وكل 12 ساعة.</string>
+    <string name="src_health">الحالة</string>
+    <string name="src_empty">لا مصادر بعد</string>
+    <string name="src_empty_d">أضف قائمة تشغيل أو حساب Xtream أو دليلًا أو إضافة Stremio من الجهة الأخرى.</string>
+    <string name="src_synced">متزامن</string>
+    <string name="src_updating">جارٍ التحديث</string>
+    <string name="src_failed">فشل</string>
+    <string name="src_active">نشط</string>
+    <string name="src_refresh">تحديث المصدر</string>
+    <string name="src_remove">إزالة المصدر</string>
+    <string name="src_hint_edit">تعديل الحقل</string>
+    <string name="src_hint_type">نوع المصدر</string>
+    <string name="src_refreshed">حُدّث %1$s</string>
+    <string name="src_addon">إضافة Stremio</string>
+    <string name="src_addon_named">Stremio · %1$s</string>
+    <plurals name="src_live">
+        <item quantity="zero">%1$s مباشرة</item>
+        <item quantity="one">%1$s مباشرة</item>
+        <item quantity="two">%1$s مباشرة</item>
+        <item quantity="few">%1$s مباشرة</item>
+        <item quantity="many">%1$s مباشرة</item>
+        <item quantity="other">%1$s مباشرة</item>
+    </plurals>
+    <plurals name="src_movies">
+        <item quantity="zero">%1$s أفلام</item>
+        <item quantity="one">فيلم واحد</item>
+        <item quantity="two">فيلمان</item>
+        <item quantity="few">%1$s أفلام</item>
+        <item quantity="many">%1$s فيلمًا</item>
+        <item quantity="other">%1$s فيلم</item>
+    </plurals>
+    <plurals name="src_series">
+        <item quantity="zero">%1$s مسلسلات</item>
+        <item quantity="one">مسلسل واحد</item>
+        <item quantity="two">مسلسلان</item>
+        <item quantity="few">%1$s مسلسلات</item>
+        <item quantity="many">%1$s مسلسلًا</item>
+        <item quantity="other">%1$s مسلسل</item>
+    </plurals>
+    <plurals name="count_guide_channels">
+        <item quantity="zero">لا قنوات في الدليل</item>
+        <item quantity="one">قناة واحدة في الدليل</item>
+        <item quantity="two">قناتان في الدليل</item>
+        <item quantity="few">%1$d قنوات في الدليل</item>
+        <item quantity="many">%1$d قناة في الدليل</item>
+        <item quantity="other">%1$d قناة في الدليل</item>
+    </plurals>
+    <string name="src_add_title">إضافة مصدر</string>
+    <string name="src_tab_m3u">قائمة M3U</string>
+    <string name="src_tab_xtream">Xtream Codes</string>
+    <string name="src_tab_epg">دليل (XMLTV)</string>
+    <string name="src_tab_addon">إضافة Stremio</string>
+    <string name="src_default_m3u">قائمتي M3U</string>
+    <string name="src_default_xtream">خادم Xtream الخاص بي</string>
+    <string name="src_default_epg">دليل إضافي</string>
+    <string name="src_default_addon">إضافة جديدة</string>
+    <string name="src_name">الاسم</string>
+    <string name="src_m3u_url">رابط القائمة (.m3u / .m3u8)</string>
+    <string name="src_m3u_epg">رابط الدليل (اختياري — يُقرأ من url-tvg إن تُرك فارغًا)</string>
+    <string name="src_user_agent">User-Agent (اختياري)</string>
+    <string name="src_default">افتراضي</string>
+    <string name="src_server">رابط الخادم</string>
+    <string name="src_xtream_note">يستورد البث المباشر والأفلام والمسلسلات ودليل الخادم تلقائيًا. صيغة البث: HLS (.m3u8) مع MPEG-TS بديلًا.</string>
+    <string name="src_epg_url">رابط XMLTV (.xml أو .xml.gz)</string>
+    <string name="src_shift">فرق التوقيت (ساعات)</string>
+    <string name="src_epg_note">تُطابَق القنوات بـ tvg-id ثم بالاسم. يمكن ربط القنوات غير المطابقة يدويًا.</string>
+    <string name="src_manifest">رابط ملف الإضافة (manifest)</string>
+    <string name="src_preview">معاينة الإضافة</string>
+    <string name="src_preview_d">يفحص «اختبار الاتصال» الملف ويعرض اسم الإضافة هنا قبل التثبيت.</string>
+    <string name="src_cta_m3u">إضافة القائمة</string>
+    <string name="src_cta_xtream">دخول واستيراد</string>
+    <string name="src_cta_epg">إضافة الدليل</string>
+    <string name="src_cta_addon">تثبيت الإضافة</string>
+    <string name="src_phone">اكتبه على هاتفك</string>
+    <string name="src_phone_d">امسح الرمز، أو افتح العنوان المحلي الظاهر هنا وأدخل الرمز</string>
+    <string name="src_phone_later">ربط الهاتف يصل في تحديث لاحق</string>
+    <string name="src_added">أُضيف %1$s — جارٍ التحديث</string>
+    <string name="src_refresh_busy">هناك تحديث يعمل بالفعل</string>
+    <string name="src_remove_title">إزالة %1$s؟</string>
+    <string name="src_cancel">إلغاء</string>
+    <string name="src_remove_body">ستختفي قنواته وعناوينه ودليله من هذا التلفاز، وتُحذف بيانات الدخول أيضًا.</string>
+</resources>

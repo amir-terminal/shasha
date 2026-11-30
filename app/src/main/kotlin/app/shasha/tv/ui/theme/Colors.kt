@@ -61,6 +61,36 @@ object ShashaColors {
     /** Hint bar background (Hints.dc.html: solid .92, over video .82). */
     val HintBarSolid = Color(0xEB05070A)
     val HintBarGlass = Color(0xD105070A)
+
+    // Text on white cards (tour tips, ObTour.dc.html).
+    val OnLightBody = Color(0xFF2A3442)
+    val OnLightMuted = Color(0xFF55606C)
+    val OnLightKicker = Color(0xFF2F6FD6)
+    val OnLightFocusBg = Color(0x1405070A)
+    val TourScrim = Color(0xBD030508)
+
+    // White overlays used by progress tracks, dots and key caps (design rgba(255,255,255,a)).
+    val White6 = Color(0x0FFFFFFF)
+    val White10 = Color(0x1AFFFFFF)
+    val White12 = Color(0x1FFFFFFF)
+    val White14 = Color(0x24FFFFFF)
+    val White16 = Color(0x29FFFFFF)
+    val White7 = Color(0x12FFFFFF)
+    val White13 = Color(0x21FFFFFF)
+    val White20 = Color(0x33FFFFFF)
+    val Glass74 = Color(0xBD080B10)
+    val WarningSoft = Color(0x29FFB547)
+    val Glass78 = Color(0xC7080B10)
+    val Glass66 = Color(0xA8080B10)
+    val Glass72 = Color(0xB8080B10)
+    val KeyCap = Color(0xFF26313D)
+    // Launch & sync (Splash.dc.html): flat 55 % scrim and the faint decorative rings.
+    val LaunchScrim = Color(0x8C05070A)
+    val LaunchRing = Color(0xFF17212C)
+    // "All set" scrim stops (ObDone.dc.html).
+    val DoneScrimStart = Color(0xEB05070A)
+    val DoneScrimMid = Color(0x9E05070A)
+    val DoneScrimEnd = Color(0x7305070A)
 }
 
 object ShashaFocus {

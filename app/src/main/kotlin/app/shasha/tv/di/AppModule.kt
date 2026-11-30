@@ -1,0 +1,42 @@
+package app.shasha.tv.di
+
+import android.content.Context
+import androidx.room.Room
+import app.shasha.tv.BuildConfig
+import app.shasha.tv.data.db.ShashaDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext context: Context): ShashaDatabase =
+        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").build()
+
+    /** Shared client. No logging interceptor: request URLs can contain credentials. */
+    @Provides @Singleton
+    fun http(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .addInterceptor { chain ->
+            val req = chain.request()
+            chain.proceed(if (req.header("User-Agent") == null) req.newBuilder().header("User-Agent", "Shasha/${BuildConfig.VERSION_NAME}").build() else req)
+        }
+        .build()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object ClientModule {
+    /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */
+    @Provides @Singleton
+    fun stremioAccount(http: OkHttpClient): app.shasha.core.client.IStremioAccountClient =
+        app.shasha.core.client.StremioAccountClient(http)
+}

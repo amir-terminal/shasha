@@ -137,6 +137,9 @@ class M3uParser(private val groupOverrides: Map<String, M3uKind> = emptyMap()) {
 
                 line.startsWith("#") -> Unit // #KODIPROP, #EXT-X-…, comments
 
+                // Only stream links count: an HTML login page or other text must not become channels.
+                !looksLikeStreamUrl(line) -> { info = null; extGroup = null; vlcHeaders.clear() }
+
                 else -> {
                     val (url, pipeHeaders) = splitPipeHeaders(line)
                     val attrs = info?.attributes ?: emptyMap()
@@ -162,6 +165,11 @@ class M3uParser(private val groupOverrides: Map<String, M3uKind> = emptyMap()) {
     }
 
     /** Convenience for small playlists and tests. */
+    private fun looksLikeStreamUrl(line: String): Boolean {
+        val i = line.indexOf("://")
+        return i > 0 && line.substring(0, i).all { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' } && line.none { it == '<' || it == '>' }
+    }
+
     fun parseAll(text: String): Pair<M3uHeader?, List<M3uEntry>> {
         var header: M3uHeader? = null
         val entries = ArrayList<M3uEntry>()

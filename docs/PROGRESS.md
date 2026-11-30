@@ -6,7 +6,7 @@ Claude Code updates this file after each milestone.
 |---|---|---|
 | 1 Core | done (2026-11-30) | `:core` pure Kotlin/JVM, 93 unit tests passing. See below. |
 | 2 App shell & design system | done (2026-11-30) | Both flavors build, lint clean, 105 unit tests. Checked on the Android TV emulator. See below. |
-| 3 Onboarding & sources | not started | |
+| 3 Onboarding & sources | done (2026-11-30) | Both flavors build, lint clean, 119 core + 15 app unit tests. Full first-run flow checked on the emulator with a real playlist. See below. |
 | 4 Profiles | not started | |
 | 5 Live TV & player | not started | |
 | 6 Guide & catch-up | not started | |
@@ -89,16 +89,57 @@ Claude Code updates this file after each milestone.
 - Rail: collapsed 96 px / expanded 320 px; `space.railWidth: 128` ignored.
 - Type scale: Style guide 09-01 (hero 92, screen title 40, row 24, item 19, body 18, meta 15, kicker 14).
 
+## Milestone 3 · Onboarding & sources
+
+**Done**
+- Storage: Hilt (`ShashaApplication`, `di/AppModule`), Room `ShashaDatabase` (sources, channels, VOD, guide channels, programmes, addons, profiles, followed teams; schema exported to `app/schemas/`), DataStore `SettingsRepo`, `LocaleController` (app locale via `locales_config`).
+- Secrets: `SecretStore` encrypts each secret with AES-256-GCM under an Android Keystore key. Room rows hold only `{{sN:…}}` placeholders (`core/security/SecretTemplate`), so Xtream logins and playlist/guide/addon links never sit in the database in clear text. Sync failures log the exception class only.
+- Core: `SourceSync` (7 jobs: live, VOD, guide, addons, your choices, sports, dead-channel check; one source failing keeps its old data and the others go on), `SourceTester` (the “Test connection” result), `StremioAccountClient` (VERIFY: unofficial API), `ContentFilters`, `EpgIndex`. `M3uParser` now ignores lines that aren't stream links, so an HTML login page is reported as “not a playlist” instead of becoming channels.
+- `SyncCoordinator` (single sync at a time, progress as `StateFlow`) and WorkManager: sources every 12 h, guides daily, both on any network.
+- Section 1: Welcome → 9 steps (Language, Sources, Stremio, Profiles, Sports, Interests, Preferences, Building your TV, All set) → Tour (4 spotlight tips). One `OnboardingViewModel` scoped to the graph; Back walks the steps.
+- `02-01` Launch & sync: shown when the last sync is missing or older than 12 h. It goes straight on when the sync finishes within 1.5 s, otherwise shows progress and continues 0.4 s after it ends. Skip and Back both continue.
+- `07-01` Sources: list with status, Blue = refresh, Yellow = remove (both also in Hold OK), add panel with M3U / Xtream / EPG / Stremio tabs, Test connection, then add + sync just that source.
+- Start route: first run → Welcome; otherwise Launch or Home, then Who's watching (placeholder until M4).
+- Cleartext HTTP is allowed (`network_security_config`): many IPTV servers are http only. System CAs only, no user CAs.
+- English + Arabic strings for every new screen, plurals for all counts.
+
+**Checked on the emulator** (Television_1080p, API 36; fixtures served locally)
+- Full first run with a test playlist + guide: Building showed the real counts (3 channels, 1 title, 5 programmes) → All set → Tour → Home → Who's watching.
+- Test connection: unreachable host, HTML instead of a playlist, and a good playlist each show the right message. Focus stays on the button while testing.
+- Sources: add, Blue refresh, Yellow remove with the confirm dialog, Hold OK menu. After the dialog, focus goes back to the same row.
+- Relaunch: a recent sync goes straight on. Back from Who's watching → Home with focus on the page → Back → “Leave Shasha?”. Checked in English and Arabic.
+
+**Screens vs screenshots**
+- `01-01`…`01-10`, Tour `01-11`: layout, copy and focus match. Title lines needed small manual trims (CSS line boxes vs Compose).
+- `01-09` Building: the ETA line shows “Still working…” because there is no real estimate. The “Demo” button is left out because the app ships no content.
+- `02-01` Launch: one row per *job* (Live, VOD, Guide, Addons, Sports) instead of one per source, with a kind tag (XTREAM/M3U/EPG/ADDON/SPORT).
+- `07-01` Sources: matches after layout fixes. The “Health” pill has no dead-channel count and shows “arrives later” until M10. The phone code is “––––” until the cast server exists (M12). The guide row shows the programme count instead of “% matched” (matching arrives in M6).
+
+**Deviations / decisions to confirm**
+- Remove asks for confirmation (not in the design). OK on a source row opens its options menu.
+- Add-panel tabs select on focus. Name fields are prefilled (“My playlist”, …) so Add works with the remote alone.
+- No genres or teams are preselected. The PIN switch defaults to off. The profile menu is reached with Hold OK.
+- Stremio email sign-in replaces the QR card inline. Every addon in the account is listed as “Will install”.
+- Languages without a translation show “English for now”. The wordmark `shasha` is not translated.
+- Home is still the M2 placeholder under the Tour.
+
+**Stubbed / deferred**
+- Who's watching, profile data and PIN: M4. Sports job: fake feed in M9. Dead-channel check job: M10 (currently counts 0).
+- Coil is set up but there is no remote artwork yet. Placeholder art only.
+
+**VERIFY**
+- Stremio account API (email sign-in, addon collection) is unofficial and tested only against fixtures. It is behind `FeatureFlags.STREMIO_ACCOUNT` (on). Link-code / QR approval is behind `STREMIO_LINK_CODE` (off until verified).
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
 - Extra dependencies approved: kxml2 (compileOnly + tests), JUnit 5 (JUnit 6.x line)
+- M3 stack added (all on the CLAUDE.md list): Hilt, Room, DataStore, WorkManager, Coil, KSP
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions
 - Final `applicationId` (suggested `app.shasha.tv`)
 - Sports data provider for `ISportsFeed`
-- Commits are blocked: `.claude/hooks/block-secrets.sh` calls `scripts/scan-secrets.sh`, which does not exist yet
 - Options menu (Hold OK) has no design — current version described under Milestone 2
 - Remaining doc conflicts:
   - `SCREENS.md` says 49 screens + 4 boards; `design/screenshots/` has 47 screens + 5 boards

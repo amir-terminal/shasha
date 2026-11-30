@@ -1,6 +1,7 @@
 package app.shasha.tv
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -8,13 +9,20 @@ import androidx.activity.compose.setContent
 import app.shasha.tv.platform.AndroidKeys
 import app.shasha.tv.platform.KeyResult
 import app.shasha.tv.platform.KeyRouter
+import app.shasha.tv.platform.LocaleController
 import app.shasha.tv.platform.RemoteAction
 import app.shasha.tv.ui.components.RemoteActionHost
 import app.shasha.tv.ui.navigation.ShashaApp
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val keyRouter = KeyRouter()
     private val actions = RemoteActionHost()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleController.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

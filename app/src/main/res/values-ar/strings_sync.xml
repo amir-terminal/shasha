@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_build_kicker">اقتربنا</string>
+    <string name="ob_build_title">نجهّز تلفازك</string>
+    <string name="ob_build_body">نستورد القنوات ونطابق الدليل ونطبّق اختياراتك. يمكنك المشاهدة الآن — وسيكتمل الباقي في الخلفية.</string>
+    <string name="ob_build_ready">جاهز للمشاهدة</string>
+    <string name="ob_build_eta">ما زلنا نعمل…</string>
+
+    <string name="job_live">القنوات المباشرة</string>
+    <string name="job_vod">أفلام ومسلسلات</string>
+    <string name="job_guide">دليل البرامج</string>
+    <string name="job_addons">إضافات Stremio</string>
+    <string name="job_choices">اختياراتك</string>
+    <string name="job_sports">الرياضة</string>
+    <string name="job_dead">فحص القنوات المعطّلة</string>
+    <string name="job_waiting">في الانتظار</string>
+    <string name="job_working">جارٍ العمل…</string>
+    <string name="job_failed">تعذّر التحديث — أبقينا القائمة السابقة</string>
+    <string name="job_sports_later">يصل مع تحديث الرياضة</string>
+    <string name="job_dead_tonight">يعمل الليلة</string>
+    <string name="job_off">متوقف</string>
+    <string name="job_nothing">لا شيء للقيام به</string>
+    <string name="job_done">تم</string>
+    <string name="job_nothing_hidden">لم يُخفَ شيء</string>
+    <plurals name="job_found">
+        <item quantity="zero">لم يُعثر على شيء</item>
+        <item quantity="one">عُثر على %1$d</item>
+        <item quantity="two">عُثر على %1$d</item>
+        <item quantity="few">عُثر على %1$d</item>
+        <item quantity="many">عُثر على %1$d</item>
+        <item quantity="other">عُثر على %1$d</item>
+    </plurals>
+    <plurals name="job_programmes">
+        <item quantity="zero">لا برامج</item>
+        <item quantity="one">برنامج واحد</item>
+        <item quantity="two">برنامجان</item>
+        <item quantity="few">%1$d برامج</item>
+        <item quantity="many">%1$d برنامجًا</item>
+        <item quantity="other">%1$d برنامج</item>
+    </plurals>
+    <plurals name="job_installed">
+        <item quantity="zero">لم يُثبَّت شيء</item>
+        <item quantity="one">ثُبّتت %1$d</item>
+        <item quantity="two">ثُبّتت %1$d</item>
+        <item quantity="few">ثُبّتت %1$d</item>
+        <item quantity="many">ثُبّتت %1$d</item>
+        <item quantity="other">ثُبّتت %1$d</item>
+    </plurals>
+    <plurals name="job_tidied">
+        <item quantity="zero">لم تُخفَ أي قناة</item>
+        <item quantity="one">أُخفيت قناة واحدة</item>
+        <item quantity="two">أُخفيت قناتان</item>
+        <item quantity="few">أُخفيت %1$d قنوات</item>
+        <item quantity="many">أُخفيت %1$d قناة</item>
+        <item quantity="other">أُخفيت %1$d قناة</item>
+    </plurals>
+    <plurals name="job_sources_failed">
+        <item quantity="zero">لم يفشل أي مصدر</item>
+        <item quantity="one">فشل مصدر واحد</item>
+        <item quantity="two">فشل مصدران</item>
+        <item quantity="few">فشلت %1$d مصادر</item>
+        <item quantity="many">فشل %1$d مصدرًا</item>
+        <item quantity="other">فشل %1$d مصدر</item>
+    </plurals>
+
+    <string name="ob_done_title">كل شيء جاهز</string>
+    <string name="ob_done_body">كل شيء جاهز على هذا التلفاز. سيواصل الدليل الامتلاء لبضع دقائق، ويمكنك تغيير أي من هذا من الإعدادات.</string>
+    <string name="ob_done_start">ابدأ المشاهدة</string>
+    <string name="ob_done_tour">جولة في 30 ثانية</string>
+    <string name="ob_done_tips">من المفيد معرفته</string>
+    <string name="ob_tip_menu">القائمة على الجانب</string>
+    <string name="ob_tip_menu_d">اضغط نحو القائمة من أي مكان لفتحها</string>
+    <string name="ob_tip_key_mic">الميكروفون</string>
+    <string name="ob_tip_search">ابحث عن أي شيء</string>
+    <string name="ob_tip_search_d">اضغط زر الميكروفون في جهاز التحكم وتحدّث</string>
+    <string name="ob_tip_options">خيارات أثناء المشاهدة</string>
+    <string name="ob_tip_options_d">عرض متعدد، مؤقت النوم، الصوت والمزيد</string>
+    <string name="ob_tip_phone">الهاتف كجهاز تحكم</string>
+    <string name="ob_tip_phone_d">الإعدادات › البث والأجهزة</string>
+    <plurals name="sum_sources">
+        <item quantity="zero">مصادر</item>
+        <item quantity="one">مصدر</item>
+        <item quantity="two">مصدران</item>
+        <item quantity="few">مصادر</item>
+        <item quantity="many">مصدرًا</item>
+        <item quantity="other">مصدر</item>
+    </plurals>
+    <plurals name="sum_channels">
+        <item quantity="zero">قنوات</item>
+        <item quantity="one">قناة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">قنوات</item>
+        <item quantity="many">قناة</item>
+        <item quantity="other">قناة</item>
+    </plurals>
+    <string name="sum_titles">أفلام ومسلسلات</string>
+    <plurals name="sum_addons">
+        <item quantity="zero">إضافات</item>
+        <item quantity="one">إضافة</item>
+        <item quantity="two">إضافتان</item>
+        <item quantity="few">إضافات</item>
+        <item quantity="many">إضافة</item>
+        <item quantity="other">إضافة</item>
+    </plurals>
+    <plurals name="sum_profiles">
+        <item quantity="zero">ملفات شخصية</item>
+        <item quantity="one">ملف شخصي</item>
+        <item quantity="two">ملفان شخصيان</item>
+        <item quantity="few">ملفات شخصية</item>
+        <item quantity="many">ملفًا شخصيًا</item>
+        <item quantity="other">ملف شخصي</item>
+    </plurals>
+    <plurals name="sum_teams">
+        <item quantity="zero">فرق متابَعة</item>
+        <item quantity="one">فريق متابَع</item>
+        <item quantity="two">فريقان متابَعان</item>
+        <item quantity="few">فرق متابَعة</item>
+        <item quantity="many">فريقًا متابَعًا</item>
+        <item quantity="other">فريق متابَع</item>
+    </plurals>
+
+    <string name="tour_tip_of">نصيحة %1$d من %2$d</string>
+    <string name="tour_1_t">القائمة على الجانب</string>
+    <string name="tour_1_s">اضغط نحو القائمة من أي مكان فتفتح مع التسميات. ملفك الشخصي في الأعلى — اختره لتبديل الشخص.</string>
+    <string name="tour_2_t">تابع من حيث توقفت</string>
+    <string name="tour_2_s">OK يستأنف. الزر الأزرق يضيف إلى قائمتي. الخلفية والتفاصيل تتبع ما تختاره في الأسفل.</string>
+    <string name="tour_3_t">صفوفك بترتيبك</string>
+    <string name="tour_3_s">متابعة المشاهدة تأتي أولًا. أنهِ شيئًا وستأخذ الحلقة التالية مكانه تلقائيًا.</string>
+    <string name="tour_4_t">فرقك مباشرة</string>
+    <string name="tour_4_s">مباريات الفرق التي تتابعها تظهر أولًا مع النتيجة. اضغط OK للمشاهدة على أفضل قناة.</string>
+    <string name="tour_skip">تخطَّ الجولة</string>
+    <string name="tour_next">التالي</string>
+    <string name="tour_got_it">فهمت</string>
+
+    <string name="launch_tagline">البث المباشر والأفلام والمسلسلات وإضافات Stremio في مشغّل واحد مصمّم لجهاز التحكم.</string>
+    <string name="launch_getting_ready">نجهّز قنواتك…</string>
+    <string name="launch_skip">تخطَّ — استخدم آخر مزامنة</string>
+    <string name="launch_tip_label">نصيحة</string>
+    <string name="launch_tip">%1$s أثناء المشاهدة للعرض المتعدد ومؤقت النوم والمزيد.</string>
+    <string name="launch_row_guide">دليل البرامج · 7 أيام</string>
+    <string name="launch_row_sports">النتائج المباشرة</string>
+    <string name="launch_downloading">جارٍ التنزيل</string>
+    <string name="a11y_sync_progress">تقدّم المزامنة</string>
+</resources>

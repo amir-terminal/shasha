@@ -7,6 +7,20 @@ import kotlinx.serialization.Serializable
 @Serializable data object WelcomeRoute
 @Serializable data object ProfilesRoute
 @Serializable data object StyleGuideRoute
+@Serializable data object LaunchRoute
+@Serializable data object TourRoute
+
+/** First-run setup (section 1). One graph so all steps share one OnboardingViewModel. */
+@Serializable data object OnboardingGraph
+@Serializable data object ObLanguageRoute
+@Serializable data object ObSourcesRoute
+@Serializable data object ObStremioRoute
+@Serializable data object ObProfilesRoute
+@Serializable data object ObSportsRoute
+@Serializable data object ObInterestsRoute
+@Serializable data object ObPrefsRoute
+@Serializable data object ObBuildingRoute
+@Serializable data object ObDoneRoute
 
 @Serializable data object HomeRoute
 @Serializable data object SearchRoute

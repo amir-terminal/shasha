@@ -1,7 +1,9 @@
 package app.shasha.core.client
 
 import app.shasha.core.security.Redactor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
@@ -60,8 +62,9 @@ internal suspend fun <T> OkHttpClient.getAndRead(
             401, 403 -> throw SourceException.AuthFailed("HTTP ${it.code} for $safeUrl")
             else -> throw SourceException.Http(it.code, "HTTP ${it.code} for $safeUrl")
         }
+        // Reading the body blocks; never do it on the caller's (possibly main) thread.
         return try {
-            read(it)
+            withContext(Dispatchers.IO) { read(it) }
         } catch (e: SourceException) {
             throw e
         } catch (e: Exception) {
