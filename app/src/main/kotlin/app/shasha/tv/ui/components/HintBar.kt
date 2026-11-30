@@ -102,7 +102,8 @@ fun KeyGlyph(key: HintKey) {
             )
         }
         is HintKey.Pill -> Text(
-            key.label,
+            // Symbol-only pills ("◀ ▶", "CH ±") keep their left-to-right order in Arabic.
+            if (key.label.none { it.isLetter() && it.code > 0x7F }) "\u2066${key.label}\u2069" else key.label,
             color = ShashaColors.TextPrimary,
             style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp),
             modifier = Modifier.background(Tokens.RemoteKeys.Pill, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.5.dp),

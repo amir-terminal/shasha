@@ -114,6 +114,8 @@ fun LiveScreen(
     onProfiles: () -> Unit,
     onOpenPlayer: (String) -> Unit,
     onSources: () -> Unit,
+    onGuide: () -> Unit,
+    onCatchup: (String) -> Unit,
     onNotReady: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -180,6 +182,7 @@ fun LiveScreen(
                 is RemoteAction.Channel -> { page(-action.delta); true }
                 is RemoteAction.Digit -> { vm.zap.type(action.value); true }
                 RemoteAction.Search -> { onNotReady(); true }
+                RemoteAction.Guide -> { onGuide(); true }
                 else -> false
             }
         },
@@ -280,7 +283,7 @@ fun LiveScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 focused?.takeIf { state.channels.isNotEmpty() }?.let { c ->
-                    InfoPanel(c, upcoming, now, time, onFull = { vm.open(c) }, onNotReady = onNotReady)
+                    InfoPanel(c, upcoming, now, time, onFull = { vm.open(c) }, onGuide = onGuide, onCatchup = { onCatchup(c.key) }, onNotReady = onNotReady)
                 }
             }
         }
@@ -398,7 +401,16 @@ private fun ChannelRow(c: LiveChannel, onNow: OnNow?, now: Long, favourite: Bool
 }
 
 @Composable
-private fun InfoPanel(c: LiveChannel, upcoming: List<ProgrammeEntity>, now: Long, time: (Long) -> String, onFull: () -> Unit, onNotReady: () -> Unit) {
+private fun InfoPanel(
+    c: LiveChannel,
+    upcoming: List<ProgrammeEntity>,
+    now: Long,
+    time: (Long) -> String,
+    onFull: () -> Unit,
+    onGuide: () -> Unit,
+    onCatchup: () -> Unit,
+    onNotReady: () -> Unit,
+) {
     val current = upcoming.firstOrNull()?.takeIf { it.startMs <= now }
     val later = if (current != null) upcoming.drop(1) else upcoming
     Column(
@@ -433,9 +445,9 @@ private fun InfoPanel(c: LiveChannel, upcoming: List<ProgrammeEntity>, now: Long
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             val pad = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
             ShashaButton(stringResource(R.string.live_full_screen), onFull, kind = ButtonKind.Primary, padding = PaddingValues(horizontal = 15.dp, vertical = 8.dp), fontSize = 9f, radius = 6.dp)
-            ShashaButton(stringResource(R.string.live_full_guide), onNotReady, padding = pad, fontSize = 9f, radius = 6.dp)
+            ShashaButton(stringResource(R.string.live_full_guide), onGuide, padding = pad, fontSize = 9f, radius = 6.dp)
             ShashaButton(stringResource(R.string.live_edit_list), onNotReady, padding = pad, fontSize = 9f, radius = 6.dp)
-            if (c.catchupDays > 0) ShashaButton(stringResource(R.string.live_catchup), onNotReady, padding = pad, fontSize = 9f, radius = 6.dp)
+            if (c.catchupDays > 0) ShashaButton(stringResource(R.string.live_catchup), onCatchup, padding = pad, fontSize = 9f, radius = 6.dp)
         }
     }
 }

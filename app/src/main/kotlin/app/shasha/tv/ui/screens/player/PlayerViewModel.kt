@@ -16,7 +16,9 @@ import app.shasha.tv.data.db.ProfileEntity
 import app.shasha.tv.data.db.ProgrammeEntity
 import app.shasha.tv.platform.ClockFormat
 import app.shasha.tv.platform.SettingsRepo
+import app.shasha.tv.data.ReplayRepository
 import app.shasha.tv.playback.PlayMode
+import app.shasha.tv.playback.Replay
 import app.shasha.tv.playback.PlayerController
 import app.shasha.tv.ui.navigation.PlayerRoute
 import app.shasha.tv.ui.screens.live.ZapEntry
@@ -58,8 +60,10 @@ class PlayerViewModel @Inject constructor(
     profileSession: ProfileSession,
     val player: PlayerController,
     settings: SettingsRepo,
+    private val replays: ReplayRepository,
 ) : ViewModel() {
-    private val startKey = handle.toRoute<PlayerRoute>().channelKey
+    private val route = handle.toRoute<PlayerRoute>()
+    private val startKey = route.channelKey
 
     val profile: StateFlow<ProfileEntity?> = profileSession.activeId
         .flatMapLatest { id -> id?.let(profiles::observe) ?: flowOf(null) }
@@ -100,6 +104,15 @@ class PlayerViewModel @Inject constructor(
             val current = player.state.value.channel
             val channel = current?.takeIf { it.key == startKey } ?: live.channel(startKey)
             if (channel == null) return@launch
+            if (route.replayStartMs > 0) {
+                val p = live.programmeAt(channel, route.replayStartMs)
+                if (p == null) {
+                    _events.send(PlayerEvent.Message(app.shasha.tv.R.string.guide_no_replay))
+                    return@launch
+                }
+                player.playReplay(channel, Replay(p.startMs, p.stopMs, p.title))
+                return@launch
+            }
             if (_list.value.none { it.key == channel.key }) {
                 // Opened without Live TV (start screen "Last channel"): zap through the channel's group.
                 val group = channel.group?.let { LiveGroup.Named(it) } ?: LiveGroup.Named("")
@@ -111,7 +124,7 @@ class PlayerViewModel @Inject constructor(
         }
         // Each channel watched full screen goes into the profile's history (last channel, Watch Next later).
         viewModelScope.launch {
-            player.state.map { it.channel?.key }.distinctUntilChanged().filterNotNull().collect { key ->
+            player.state.map { s -> s.channel?.key?.takeIf { s.replay == null } }.distinctUntilChanged().filterNotNull().collect { key ->
                 liveSession.focusKey = key
                 val p = profile.value ?: profile.filterNotNull().first()
                 live.watched(p.id, key)
@@ -125,19 +138,53 @@ class PlayerViewModel @Inject constructor(
                 refreshGuide()
             }
         }
+        // Replay progress for Catch-up's "Watched" / "n % watched".
+        viewModelScope.launch {
+            while (true) {
+                delay(PROGRESS_EVERY_MS)
+                saveReplayProgress()
+            }
+        }
+    }
+
+    /** Remembers how far the replay got (also called when leaving the player). */
+    fun saveReplayProgress() {
+        val s = player.state.value
+        val r = s.replay ?: return
+        val c = s.channel ?: return
+        val exo = player.player.value ?: return
+        val pid = profile.value?.id ?: return
+        if (s.status != app.shasha.tv.playback.PlayStatus.PLAYING && !s.ended) return
+        val duration = exo.duration.takeIf { it > 0 && it != androidx.media3.common.C.TIME_UNSET } ?: (r.stopMs - r.startMs)
+        val position = if (s.ended) duration else exo.currentPosition
+        lastReplayPositionMs = position
+        viewModelScope.launch { replays.saveProgress(pid, c.key, r.startMs, position, duration) }
+    }
+
+    private var lastReplayPositionMs = 0L
+
+    /** Replay → the channel live. */
+    fun watchLive() {
+        val c = player.state.value.channel ?: return
+        if (_list.value.none { it.key == c.key }) _list.value = _list.value + c
+        player.play(c, PlayMode.FULL)
     }
 
     /** Back from the background: the player was released in onStop, start the channel again. */
     fun resume() {
         val s = player.state.value
         val c = s.channel ?: return
-        if (s.status == app.shasha.tv.playback.PlayStatus.IDLE || player.player.value == null) player.play(c, PlayMode.FULL)
+        if (s.status == app.shasha.tv.playback.PlayStatus.IDLE || player.player.value == null) {
+            val r = s.replay
+            if (r != null) player.playReplay(c, r, lastReplayPositionMs) else player.play(c, PlayMode.FULL)
+        }
     }
 
     private fun index(key: String?): Int = _list.value.indexOfFirst { it.key == key }
 
     /** ▲▼ / CH ±: the next or previous channel in the list (wraps around). */
     fun zapBy(delta: Int) {
+        if (player.state.value.replay != null) return
         val list = _list.value
         if (list.isEmpty()) return
         val from = index(player.state.value.channel?.key).coerceAtLeast(0)
@@ -234,5 +281,6 @@ class PlayerViewModel @Inject constructor(
     private companion object {
         const val STRIP_HIDE_MS = 5_000L
         const val WINDOW = 8
+        const val PROGRESS_EVERY_MS = 15_000L
     }
 }

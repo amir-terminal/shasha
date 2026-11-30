@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 04-02 TV guide -->
+    <string name="guide_watch">Watch</string>
+    <string name="guide_play_from_start">Play from start</string>
+    <string name="guide_remind_me">Remind me</string>
+    <string name="guide_reminder_on">Reminder set</string>
+    <string name="guide_no_info">No information</string>
+    <plurals name="guide_catchup_days">
+        <item quantity="one">Catch-up %d day</item>
+        <item quantity="other">Catch-up %d days</item>
+    </plurals>
+    <string name="guide_season_episode">S%1$d E%2$d</string>
+    <string name="guide_episode">Episode %d</string>
+    <string name="guide_today">Today</string>
+    <string name="guide_tomorrow">Tomorrow</string>
+    <string name="guide_yesterday">Yesterday</string>
+    <string name="guide_day">%1$s, %2$s</string>
+    <string name="guide_hint_watch">Watch / details</string>
+    <string name="guide_hint_remind">Remind me</string>
+    <string name="guide_hint_now">Jump to now</string>
+    <string name="guide_hint_day">±24 hours</string>
+    <string name="guide_hint_group">Change group</string>
+    <string name="guide_next_day">Next day</string>
+    <string name="guide_prev_day">Previous day</string>
+    <string name="guide_next_group">Next group</string>
+    <string name="guide_prev_group">Previous group</string>
+    <string name="guide_end_of_guide">The guide doesn\'t go further ahead.</string>
+    <string name="guide_start_of_guide">The guide doesn\'t go further back.</string>
+    <string name="guide_no_replay">This programme can\'t be replayed.</string>
+    <string name="guide_remind_future_only">Reminders are for programmes that haven\'t started yet.</string>
+    <string name="guide_reminder_set">We\'ll remind you a minute before it starts.</string>
+    <string name="guide_reminder_removed">Reminder removed.</string>
+
+    <!-- 04-03 Catch-up -->
+    <string name="catchup_title">Catch-up</string>
+    <string name="catchup_subtitle">Channels that keep past shows</string>
+    <plurals name="catchup_days_back">
+        <item quantity="one">%d day back</item>
+        <item quantity="other">%d days back</item>
+    </plurals>
+    <string name="catchup_today">Today</string>
+    <string name="catchup_replay">Replay</string>
+    <string name="catchup_watched">Watched</string>
+    <string name="catchup_percent_watched">%d%% watched</string>
+    <string name="catchup_on_now">On now</string>
+    <string name="catchup_later">Later</string>
+    <string name="catchup_not_available">Not available</string>
+    <string name="catchup_minutes">%d min</string>
+    <string name="catchup_add_to_list">Add to My list</string>
+    <string name="catchup_in_list">In My list</string>
+    <string name="catchup_saved">Saved to My list.</string>
+    <string name="catchup_unsaved">Removed from My list.</string>
+    <string name="catchup_watch_live">Watch live</string>
+    <string name="catchup_badge">REPLAY</string>
+    <string name="catchup_hint_play">Play</string>
+    <string name="catchup_hint_day">Previous / next day</string>
+    <string name="catchup_hint_channel">Change channel</string>
+    <string name="catchup_empty_title">No catch-up yet</string>
+    <string name="catchup_empty_body">None of your channels keep past shows. Providers that offer catch-up say so in the playlist or on the Xtream server.</string>
+    <string name="catchup_no_guide">No guide for this day.</string>
+    <string name="catchup_day_beyond">%s, beyond the archive</string>
+    <string name="catchup_prev_channel">Previous channel</string>
+    <string name="catchup_next_channel">Next channel</string>
+
+    <!-- Reminder toast and replay in the player -->
+    <string name="reminder_title">Starting in a minute</string>
+    <string name="reminder_body">%1$s on %2$s</string>
+    <string name="reminder_watch">Watch</string>
+    <string name="reminder_dismiss">Dismiss</string>
+    <string name="player_replay">REPLAY</string>
+    <string name="player_watch_live">Watch live</string>
+    <string name="player_full_guide">Full guide</string>
+    <string name="err_title_replay_not_found">This recording isn\'t on the server</string>
+    <string name="err_body_replay_not_found">The provider\'s archive doesn\'t have this programme. It may be older than the archive keeps.</string>
+</resources>

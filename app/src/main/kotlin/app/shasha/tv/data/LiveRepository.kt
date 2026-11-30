@@ -4,6 +4,11 @@ import androidx.room.withTransaction
 import app.shasha.core.model.SourceConfig
 import app.shasha.core.model.SourceKind
 import app.shasha.core.model.StreamCandidate
+import app.shasha.core.model.StreamFormat
+import app.shasha.core.model.StreamKind
+import app.shasha.core.security.SecretTemplate
+import app.shasha.core.service.CatchupRules
+import app.shasha.core.service.CatchupUrls
 import app.shasha.core.service.FallbackPlan
 import app.shasha.core.service.KidsPolicy
 import app.shasha.core.service.LiveIndex
@@ -50,11 +55,16 @@ class ChannelIndexer @Inject constructor(private val db: ShashaDatabase) {
     suspend fun rebuild() = lock.withLock {
         withContext(Dispatchers.IO) {
             db.withTransaction {
-                val rows = db.live().indexRows().map { r ->
+                val all = db.live().indexRows()
+                val rows = all.map { r ->
                     LiveIndex.Row(r.rowId, r.mergeKey.ifEmpty { LiveIndex.mergeKey(r.tvgId, r.name, r.groupName) }, r.number)
                 }
                 val keys = rows.associate { it.id to it.mergeKey }
-                for (e in LiveIndex.index(rows)) db.live().setIndex(e.id, keys.getValue(e.id), e.primary, e.number, e.ordinal)
+                val guide = GuideLinks.of(all, keys, db.live().guideChannels())
+                for (e in LiveIndex.index(rows)) {
+                    val key = keys.getValue(e.id)
+                    db.live().setIndex(e.id, key, e.primary, e.number, e.ordinal, guide.epg[key], guide.archive[key] ?: 0)
+                }
             }
         }
         _version.value++
@@ -81,7 +91,10 @@ data class LiveChannel(
     val logo: String?,
     val tvgId: String?,
     val sourceId: String,
+    /** Days of replay (0 = no catch-up). */
     val catchupDays: Int,
+    /** Matched guide channel id; null = no guide. */
+    val epgId: String? = null,
 )
 
 /** What is on now; [progress] is 0..1. */
@@ -148,9 +161,9 @@ class LiveRepository @Inject constructor(
             .filter { allowed(profile, it.groupName) }.take(limit).map { it.toChannel() }
     }
 
-    /** What's on now for each channel with a guide id (exact match; name matching comes with the guide in M6). */
+    /** What's on now for each channel matched to the guide. */
     suspend fun onNow(channels: List<LiveChannel>, nowMs: Long): Map<String, OnNow> {
-        val byId = channels.mapNotNull { c -> c.tvgId?.let { it to c.key } }.groupBy({ it.first }, { it.second })
+        val byId = channels.mapNotNull { c -> c.epgId?.let { it to c.key } }.groupBy({ it.first }, { it.second })
         val out = HashMap<String, OnNow>()
         byId.keys.chunked(500).forEach { ids ->
             db.live().nowPlaying(ids, nowMs).forEach { r: NowRow ->
@@ -162,7 +175,57 @@ class LiveRepository @Inject constructor(
 
     /** Now, next and later for one channel. */
     suspend fun upcoming(channel: LiveChannel, nowMs: Long): List<ProgrammeEntity> =
-        channel.tvgId?.let { db.live().upcoming(it, nowMs, 3) }.orEmpty()
+        channel.epgId?.let { db.live().upcoming(it, nowMs, 3) }.orEmpty()
+
+    /** Channels that keep past shows (04-03), for the profile. */
+    suspend fun withArchive(profile: ProfileEntity?): List<LiveChannel> {
+        indexer.ensure()
+        val f = filters(profile)
+        return db.live().withArchive(f.adult, f.loops, f.other, f.keep).filter { allowed(profile, it.groupName) }.map { it.toChannel() }
+    }
+
+    /** Programmes of these channels' guides overlapping [fromMs] … [toMs], by guide channel id. */
+    suspend fun programmes(epgIds: Collection<String>, fromMs: Long, toMs: Long): Map<String, List<ProgrammeEntity>> {
+        if (epgIds.isEmpty()) return emptyMap()
+        val out = HashMap<String, MutableList<ProgrammeEntity>>()
+        epgIds.distinct().chunked(400).forEach { ids ->
+            // Several guides can list the same channel: keep the first programme per start time.
+            db.live().programmes(ids, fromMs, toMs).forEach { p ->
+                val list = out.getOrPut(p.channelId) { ArrayList() }
+                if (list.lastOrNull()?.startMs != p.startMs) list += p
+            }
+        }
+        return out
+    }
+
+    suspend fun programmeAt(channel: LiveChannel, startMs: Long): ProgrammeEntity? =
+        channel.epgId?.let { db.live().programmeAt(it, startMs) }
+
+    /**
+     * The ways to replay a programme: every source of the channel with a supported archive that reaches
+     * back to [startMs], in source order (core [CatchupUrls]). Links hold logins: never log them.
+     */
+    suspend fun replayAttempts(key: String, startMs: Long, stopMs: Long, nowMs: Long = System.currentTimeMillis()): List<PlayAttempt> {
+        val configs = sources.configs().associateBy { it.id }
+        val zones = db.sources().all().associate { it.id to it.serverTimezone }
+        val request = CatchupUrls.Request(startMs, stopMs, nowMs)
+        return db.live().archiveMembers(key).flatMap { m ->
+            val c = configs[m.sourceId] ?: return@flatMap emptyList()
+            if (!CatchupRules.canReplay(startMs, nowMs, m.catchupDays, null)) return@flatMap emptyList()
+            val template = m.catchupSource?.let { SecretTemplate.open(it, c.secrets) }
+            val agent = (c as? SourceConfig.M3u)?.userAgent ?: (c as? SourceConfig.Xtream)?.userAgent
+            val mode = if (c is SourceConfig.Xtream) "xtream" else m.catchupMode
+            StreamSealer.decode(m.streams, c.id, c.kind, c.secrets)
+                .filter { it.kind == StreamKind.DIRECT && it.url != null }
+                .mapNotNull { s ->
+                    val url = CatchupUrls.build(mode, s.url!!, template, request, zones[c.id]) ?: return@mapNotNull null
+                    val headers = if (agent.isNullOrBlank() || s.headers.keys.any { it.equals("User-Agent", true) }) s.headers else s.headers + ("User-Agent" to agent)
+                    s.copy(url = url, format = StreamFormat.fromUrl(url), headers = headers, label = s.label)
+                }
+                .distinctBy { it.url }
+                .map { PlayAttempt(it, c.name, c.kind) }
+        }
+    }
 
     fun favouriteKeys(profileId: Long?): Flow<List<String>> = profileId?.let { db.live().favouriteKeys(it) } ?: flowOf(emptyList())
 
@@ -223,7 +286,7 @@ class LiveRepository @Inject constructor(
 
     private fun statKey(c: StreamCandidate) = hash(c.historyKey)
 
-    private fun LiveChannelRow.toChannel() = LiveChannel(mergeKey, displayNumber, name, groupName, logo, tvgId, sourceId, catchupDays)
+    private fun LiveChannelRow.toChannel() = LiveChannel(mergeKey, displayNumber, name, groupName, logo, tvgId, sourceId, catchupDays, epgId)
 
     private companion object {
         fun hash(text: String): String =

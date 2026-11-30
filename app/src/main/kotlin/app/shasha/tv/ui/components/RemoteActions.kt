@@ -68,6 +68,9 @@ class RemoteActionHost {
         return item + screen
     }
 
+    /** Keys no screen handled (the GUIDE key opens the TV guide from anywhere). */
+    var onUnhandled: (RemoteAction) -> Boolean = { false }
+
     /** Called just before the menu takes focus, so the page can save its focused child. */
     var onMenuOpening: () -> Unit = {}
 
@@ -90,7 +93,8 @@ class RemoteActionHost {
         if (action is RemoteAction.Color) {
             currentOptions().firstOrNull { it.colorKey == action.key }?.let { it.onSelect(); return true }
         }
-        return scopes.lastOrNull()?.onAction?.invoke(action) ?: false
+        if (scopes.lastOrNull()?.onAction?.invoke(action) == true) return true
+        return onUnhandled(action)
     }
 }
 

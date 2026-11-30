@@ -41,6 +41,8 @@ data class SourceEntity(
     val maxConnections: Int? = null,
     val activeConnections: Int? = null,
     val isTrial: Boolean = false,
+    /** Xtream `server_info.timezone`; catch-up links are written in this zone (VERIFY). */
+    val serverTimezone: String? = null,
 )
 
 @Entity(
@@ -48,6 +50,7 @@ data class SourceEntity(
     indices = [
         Index("sourceId", "staged"), Index("groupName"), Index("tvgId"), Index("key"),
         Index("staged", "isPrimary", "groupName", "displayNumber"), Index("mergeKey"), Index("displayNumber"),
+        Index("staged", "isPrimary", "archiveDays"),
     ],
 )
 data class ChannelEntity(
@@ -80,6 +83,10 @@ data class ChannelEntity(
     @ColumnInfo(defaultValue = "0") val displayNumber: Int = 0,
     /** Position in the merged list (groups are ordered by their first channel). */
     @ColumnInfo(defaultValue = "0") val ordinal: Int = 0,
+    /** Guide channel id matched by `ChannelIndexer` (core ChannelMatcher), shared by merged rows. */
+    val epgId: String? = null,
+    /** Days of replay for the merged channel (largest supported archive of its rows); set by the indexer. */
+    @ColumnInfo(defaultValue = "0") val archiveDays: Int = 0,
 )
 
 @Entity(
@@ -225,4 +232,39 @@ data class StreamStatsEntity(
     val failures: Int,
     val startupMsTotal: Long,
     val updatedAtMs: Long,
+)
+
+/** A programme a profile asked to be reminded of (Blue in the TV guide). Removed once it has ended. */
+@Entity(tableName = "reminders", primaryKeys = ["profileId", "channelKey", "startMs"], indices = [Index("startMs")])
+data class ReminderEntity(
+    val profileId: Long,
+    val channelKey: String,
+    val startMs: Long,
+    val stopMs: Long,
+    val title: String,
+    val channelName: String,
+    @ColumnInfo(defaultValue = "0") val notified: Boolean = false,
+)
+
+/** How far a profile got in a replayed programme (Catch-up "Watched" / "n % watched"). */
+@Entity(tableName = "replay_progress", primaryKeys = ["profileId", "channelKey", "startMs"])
+data class ReplayProgressEntity(
+    val profileId: Long,
+    val channelKey: String,
+    val startMs: Long,
+    val positionMs: Long,
+    val durationMs: Long,
+    val updatedAtMs: Long,
+)
+
+/** A past programme saved to My list from Catch-up (shown by My list in milestone 8). */
+@Entity(tableName = "saved_programmes", primaryKeys = ["profileId", "channelKey", "startMs"])
+data class SavedProgrammeEntity(
+    val profileId: Long,
+    val channelKey: String,
+    val startMs: Long,
+    val stopMs: Long,
+    val title: String,
+    val channelName: String,
+    val addedAtMs: Long,
 )

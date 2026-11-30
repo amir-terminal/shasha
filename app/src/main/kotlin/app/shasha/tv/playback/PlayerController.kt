@@ -55,8 +55,13 @@ sealed interface ProbeState {
 /** Quality and codec chips (05-01) and the Live TV preview chip. */
 data class StreamInfo(val height: Int?, val bitrate: Int?, val format: StreamFormat, val audioChannels: Int?, val audioLanguage: String?)
 
+/** A past programme played from the channel's archive (catch-up). */
+data class Replay(val startMs: Long, val stopMs: Long, val title: String)
+
 data class PlaybackState(
     val channel: LiveChannel? = null,
+    /** Set while a past programme plays instead of the live channel. */
+    val replay: Replay? = null,
     val mode: PlayMode = PlayMode.PREVIEW,
     val attempts: List<PlayAttempt> = emptyList(),
     val index: Int = 0,
@@ -68,6 +73,8 @@ data class PlaybackState(
     val probes: Map<Int, ProbeState> = emptyMap(),
     val info: StreamInfo? = null,
     val preloaded: Boolean = false,
+    /** A replay reached its end. */
+    val ended: Boolean = false,
 ) {
     val current: PlayAttempt? get() = attempts.getOrNull(index)
 }
@@ -105,10 +112,12 @@ class PlayerController @Inject constructor(
     private var probeJob: Job? = null
     private var startedAtMs = 0L
     private var forcedHls = false
+    private var replayPositionMs = 0L
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_READY) onReady()
+            if (playbackState == Player.STATE_ENDED) _state.update { it.copy(ended = true) }
         }
 
         override fun onPlayerError(error: PlaybackException) = onError(error)
@@ -135,16 +144,33 @@ class PlayerController @Inject constructor(
     /** Plays [channel] (or switches mode if it is already playing). */
     fun play(channel: LiveChannel, mode: PlayMode) {
         val s = _state.value
-        if (s.channel?.key == channel.key && s.status != PlayStatus.IDLE && _player.value != null) {
+        if (s.channel?.key == channel.key && s.replay == null && s.status != PlayStatus.IDLE && _player.value != null) {
             setMode(mode)
             return
         }
+        load(channel, null, mode) { live.attempts(channel.key) }
+    }
+
+    /**
+     * Plays a past programme of [channel] full screen (Catch-up, the guide), from its start or from
+     * [positionMs] (coming back from the background).
+     */
+    fun playReplay(channel: LiveChannel, replay: Replay, positionMs: Long = 0L) {
+        val s = _state.value
+        if (s.channel?.key == channel.key && s.replay == replay && s.status != PlayStatus.IDLE && _player.value != null) return
+        preloader.clear()
+        replayPositionMs = positionMs
+        load(channel, replay, PlayMode.FULL) { live.replayAttempts(channel.key, replay.startMs, replay.stopMs) }
+    }
+
+    private fun load(channel: LiveChannel, replay: Replay?, mode: PlayMode, attemptsOf: suspend () -> List<PlayAttempt>) {
         cancelJobs()
-        _state.value = PlaybackState(channel = channel, mode = mode, status = PlayStatus.LOADING)
+        _state.value = PlaybackState(channel = channel, replay = replay, mode = mode, status = PlayStatus.LOADING)
         applyVolume(mode)
         startJob = scope.launch {
-            val attempts = live.attempts(channel.key)
-            if (_state.value.channel?.key != channel.key) return@launch
+            val attempts = attemptsOf()
+            val now = _state.value
+            if (now.channel?.key != channel.key || now.replay != replay) return@launch
             if (attempts.isEmpty()) {
                 _player.value?.stop()
                 _state.update { it.copy(status = PlayStatus.NO_STREAMS) }
@@ -204,7 +230,7 @@ class PlayerController @Inject constructor(
     fun preloadAround(neighbours: List<LiveChannel>) {
         scope.launch {
             val s = settings.current()
-            val allowed = s.instantSwitching && !lowRam && _state.value.mode == PlayMode.FULL
+            val allowed = s.instantSwitching && !lowRam && _state.value.mode == PlayMode.FULL && _state.value.replay == null
             val items = if (!allowed) emptyList() else neighbours.mapNotNull { c ->
                 if (!live.allowsPreload(c.sourceId)) return@mapNotNull null
                 live.attempts(c.key).firstOrNull()?.let { c.key to it }
@@ -222,8 +248,12 @@ class PlayerController @Inject constructor(
         forcedHls = false
         _state.update { it.copy(index = i, status = PlayStatus.LOADING, failure = null, switchAtMs = null, info = null, preloaded = false) }
         val key = s.channel?.key
-        val preloaded = if (i == 0 && key != null) preloader.take(key) else null
-        if (preloaded != null) player.setMediaSource(preloaded) else player.setMediaItem(mediaItemFor(attempt.candidate))
+        val preloaded = if (i == 0 && key != null && s.replay == null) preloader.take(key) else null
+        when {
+            preloaded != null -> player.setMediaSource(preloaded)
+            s.replay != null && replayPositionMs > 0 -> player.setMediaItem(mediaItemFor(attempt.candidate), replayPositionMs)
+            else -> player.setMediaItem(mediaItemFor(attempt.candidate))
+        }
         _state.update { it.copy(preloaded = preloaded != null) }
         player.prepare()
         player.playWhenReady = true
@@ -245,7 +275,8 @@ class PlayerController @Inject constructor(
         timeoutJob?.cancel()
         _state.update { it.copy(status = PlayStatus.PLAYING) }
         updateInfo()
-        s.current?.let { a -> scope.launch { live.recordResult(a.candidate, true, System.currentTimeMillis() - startedAtMs) } }
+        // Replay links change with every programme: only live streams feed the ranking.
+        if (s.replay == null) s.current?.let { a -> scope.launch { live.recordResult(a.candidate, true, System.currentTimeMillis() - startedAtMs) } }
     }
 
     private fun onError(e: PlaybackException) {
@@ -281,7 +312,7 @@ class PlayerController @Inject constructor(
         val s = _state.value
         val a = s.current ?: return
         Log.w(TAG, "Stream failed: ${cause.name} attempt ${s.index + 1}/${s.attempts.size}") // no link: it can hold a login
-        scope.launch { live.recordResult(a.candidate, false, null) }
+        if (s.replay == null) scope.launch { live.recordResult(a.candidate, false, null) }
         _player.value?.stop()
         val details = listOf(
             "attempt: ${s.index + 1} of ${s.attempts.size}",
@@ -319,7 +350,7 @@ class PlayerController @Inject constructor(
                 if (i == s.index || _state.value.probes[i] is ProbeState.Working) continue
                 _state.update { it.copy(probes = it.probes + (i to ProbeState.Checking)) }
                 val r = StreamProbe.check(http, a.candidate)
-                if (_state.value.channel?.key != s.channel?.key) return@launch
+                if (_state.value.channel?.key != s.channel?.key || _state.value.replay != s.replay) return@launch
                 _state.update { it.copy(probes = it.probes + (i to (r?.let(ProbeState::Working) ?: ProbeState.Failed))) }
             }
         }

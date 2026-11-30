@@ -53,6 +53,7 @@ class RoomSyncSink(
                 maxConnections = account.maxConnections,
                 activeConnections = account.activeConnections,
                 isTrial = account.isTrial,
+                serverTimezone = account.serverTimezone,
             ),
         )
     }

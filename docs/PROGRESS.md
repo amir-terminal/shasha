@@ -9,7 +9,7 @@ Claude Code updates this file after each milestone.
 | 3 Onboarding & sources | done (2026-11-30) | Both flavors build, lint clean, 119 core + 15 app unit tests. Full first-run flow checked on the emulator with a real playlist. See below. |
 | 4 Profiles | done (2026-11-30) | Both flavors build, lint clean, 128 core + 16 app unit tests. Checked on the emulator in English and Arabic. See below. |
 | 5 Live TV & player | done (2026-11-30) | Both flavors build, lint clean, 134 core + 17 app unit tests. Checked on the emulator in English and Arabic with local test streams. See below. |
-| 6 Guide & catch-up | not started | |
+| 6 Guide & catch-up | done (2026-11-30) | Both flavors build, lint clean, 142 core + 17 app unit tests. Checked on the emulator in English and Arabic with a local XMLTV guide and archive. See below. |
 | 7 VOD & Stremio | not started | |
 | 8 Search & My list | not started | |
 | 9 Sports | not started | |
@@ -197,14 +197,49 @@ Claude Code updates this file after each milestone.
 - With the controls showing, ◀▶ move between buttons (−10 / +10 seek); ◀▶ seek directly only while the controls are hidden. The design's hint “◀▶ seek” is kept.
 - Zapping goes through the group you opened the player from (the whole group for the Last channel start screen).
 - Merged channels: same tvg-id, or same name + group. No transitive links (A=B by id, B=C by name) yet.
-- Guide matching is by exact tvg-id until M6 adds `ChannelMatcher` on the guide.
+- Guide matching is by exact tvg-id until M6 adds `ChannelMatcher` on the guide (done in M6).
 - Back from the player returns to Live TV (in-app picture-in-picture arrives in M11).
 - Frame-rate matching only in “if seamless” mode; an “always” mode is deferred.
 
 **Stubbed / deferred**
-- Audio & subtitles, Quality, More…, Multiview, Full guide, Edit list, Catch-up and Search show “not ready yet” (M6, M7, M8, M10, M11).
+- Audio & subtitles, Quality, More…, Multiview, Full guide (M6: done), Edit list, Catch-up (M6: done) and Search show “not ready yet” (M6, M7, M8, M10, M11).
 - No Room migration test (`room-testing` not on the dependency list); checked on the emulator.
 - VERIFY on a real device and real providers: HLS DVR windows, Xtream `.ts` fallback, decoder errors, preloading with real connection limits.
+
+## Milestone 6 · Guide & catch-up
+
+**Done**
+- Core: `CatchupUrls` (replay links for `xtream`/`xc`, `default`, `append`, `shift`, `flussonic`/`fs`, with the `catchup-source` placeholders), `GuideGrid` (rows with gaps split into hour chunks, focus that keeps its time anchor, ◀▶ / ▲▼ / page / now / ±24 h moves) and `CatchupRules` (replay states, day strip), with tests.
+- Guide matching now uses core `ChannelMatcher` (tvg-id, then names, confidence ≥ 90) in `ChannelIndexer`; each channel stores its guide id and the longest archive its merged sources can replay.
+- Room v4: `serverTimezone` on sources (Xtream `server_info.timezone`), `epgId` / `archiveDays` on channels, new per-profile tables `reminders`, `replay_progress`, `saved_programmes`. `MIGRATION_3_4` forces a reindex; schema `4.json`.
+- `04-02` TV guide: preview with LIVE badge, details and chips (genre, episode, HD/4K only when the preview reports it, catch-up days), Watch + Remind me / Catch-up, half-hour grid with now line, 8 rows drawn at a time (programmes loaded ±8 rows and ±8 h). OK: on now → full screen, past → replay, future → reminder. Blue remind, Yellow now, CH ± ±24 h, group selector in the header (▲ from the top row, then ◀▶), Hold OK menu with all of them.
+- `04-03` Catch-up: channels with an archive, 8-day strip (days outside the archive disabled), programmes with Replay / Watched / n % watched / On now / Later, aside with REPLAY artwork, Play from start, Add to My list (saved now, listed in M8). ◀▶ and L1/R1 change day, CH ± channel, Blue saves.
+- Replays in the player: green REPLAY chip, seek bar over the programme, Watch live, progress saved every 15 s and on pause (→ Watched at 90 %). A missing recording gets its own error copy.
+- Reminders: per profile, checked every 15 s, in-app card a minute before the start with Watch (Back dismisses, closes after 30 s).
+- Live TV's Full guide and Catch-up buttons, and the player's “Full guide”, are wired. The GUIDE key opens the guide from any page once a profile is chosen.
+- Core library desugaring (`desugar_jdk_libs` 2.1.5, approved) so `java.time` works on API 24–25. This also fixes guide parsing from M1 (`XmltvTime`) on those devices.
+
+**Checked on the emulator** (local XMLTV covering −8…+9 days, catch-up channels in `default`, `append`, `shift` modes, a 3-minute archive file)
+- v3 → v4 migration and reindex; “World Report” matched to the guide's “World Report HD” by name.
+- Guide: ◀▶ / ▲▼ moves (◀ goes forward in time in Arabic), header group selector, CH ± next day, Yellow now, Blue reminder (dot, “Reminder set”, toast), Hold OK menu, ▲ from the header to the buttons, OK on a past show → replay, Back → guide with focus kept.
+- Catch-up: opened from the guide and its menu, day strip with disabled days (5-day channel), Watched n % after a replay, Add to My list → “In My list”, missing recording → error with no other source.
+- Reminder card: shows on Home and in the guide, Watch opens the channel full screen, Back dismisses. It keeps focus when the activity is recreated (e.g. the profile's language switches): the page's own first focus used to take it, so OK hit the page instead of Watch. Fixed and checked on the emulator. Notified reminders keep their dot in the guide.
+- English and Arabic (RTL: grid, day strip and panels mirrored; arrow pills kept left to right).
+- No URL in logcat.
+
+**Screens vs screenshots**
+- `04-02`: matches. Remind me shows only for future shows, Catch-up for on-now and past ones; the header shows the day until it gets focus, then the “◀ group ▶” selector. Hint says “Remind me” (no recording, decided). Times follow the device's 12/24-hour setting.
+- `04-03`: matches. The aside stops at the safe area (design runs past it); first focus is the latest show you can replay rather than the channel.
+
+**Deviations / decisions to confirm**
+- ◀▶ change the group only from the header (the grid needs ◀▶ to move in time); L1/R1 and Hold OK also change it (decided). Catch-up: ◀▶ change the day from the day strip.
+- Reminders are in-app only (no system notification); a reminder for a profile shows only while that profile is in use.
+- A gap without guide data is one block per hour (“No information”), OK on it watches live.
+
+**Stubbed / deferred**
+- My list screen (saved programmes) arrives in M8.
+- On this Android TV emulator image (API 36) the system takes the GUIDE key, so the app never sees it; the rail and Live TV buttons open the guide. VERIFY on real remotes.
+- VERIFY with a real Xtream server: the timeshift link format and the server time zone; `flussonic` links and real archive lengths.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
@@ -213,6 +248,7 @@ Claude Code updates this file after each milestone.
 - M3 stack added (all on the CLAUDE.md list): Hilt, Room, DataStore, WorkManager, Coil, KSP
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
+- M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions
@@ -223,4 +259,3 @@ Claude Code updates this file after each milestone.
   - `SCREENS.md` says 49 screens + 4 boards; `design/screenshots/` has 47 screens + 5 boards
   - `DATA_SOURCES.md`: `Launcher.LaunchUriAsync` (Windows API) → Android `ACTION_VIEW` intent; "screen 21" → `06-03`
   - `CASTING.md`: mDNS type `_iptvconnect._tcp` — rename to `_shasha._tcp`?
-  - minSdk 24 likely needs core library desugaring (`desugar_jdk_libs`) in `:app` — not on the dependency list

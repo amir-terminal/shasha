@@ -66,6 +66,9 @@ class ProfileRepository @Inject constructor(
         db.withTransaction {
             db.teams().clear(profile.id)
             db.live().clearProfile(profile.id)
+            db.replay().clearReminders(profile.id)
+            db.replay().clearProgress(profile.id)
+            db.replay().clearSaved(profile.id)
             db.profiles().delete(profile.id)
         }
         pins.clear(profile.id)

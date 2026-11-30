@@ -89,6 +89,7 @@ import app.shasha.tv.playback.PlayStatus
 import app.shasha.tv.playback.PlaybackState
 import app.shasha.tv.playback.PlayerController
 import app.shasha.tv.playback.ProbeState
+import app.shasha.tv.playback.Replay
 import app.shasha.tv.playback.StreamInfo
 import app.shasha.tv.ui.components.Backdrop
 import app.shasha.tv.ui.components.ButtonKind
@@ -127,7 +128,7 @@ private data class LivePosition(
 
 /** 05-01 Player, 05-04 Quick zap strip, the mini channel list and 06-03 Stream error. */
 @Composable
-fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit) {
+fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, onNotReady: () -> Unit) {
     val playback by vm.playback.collectAsStateWithLifecycle()
     val exo by vm.player.player.collectAsStateWithLifecycle()
     val list by vm.list.collectAsStateWithLifecycle()
@@ -160,7 +161,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
     }
     LifecycleResumeEffect(Unit) {
         vm.resume()
-        onPauseOrDispose { }
+        onPauseOrDispose { vm.saveReplayProgress() }
     }
     val view = LocalView.current
     DisposableEffect(Unit) {
@@ -168,6 +169,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
         onDispose { view.keepScreenOn = false }
     }
 
+    val replay = playback.replay
     val failed = playback.mode == PlayMode.FULL && (playback.status == PlayStatus.FAILED || playback.status == PlayStatus.NO_STREAMS)
     val showOsd = osd && !failed && !strip.visible && !listOpen
 
@@ -189,7 +191,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
     LaunchedEffect(exo, showOsd) {
         while (true) {
             now = System.currentTimeMillis()
-            exo?.let { position = it.livePosition() }
+            exo?.let { position = it.livePosition(replay != null) }
             delay(if (showOsd) 500 else 5_000)
         }
     }
@@ -199,7 +201,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
         val p = exo ?: return
         if (!p.isCurrentMediaItemSeekable) return
         p.seekTo((p.currentPosition + delta).coerceAtLeast(0))
-        position = p.livePosition()
+        position = p.livePosition(replay != null)
         osd = true
         touch()
     }
@@ -207,17 +209,25 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
     fun togglePlay() {
         val p = exo ?: return
         if (p.isPlaying) p.pause() else p.play()
-        position = p.livePosition()
+        position = p.livePosition(replay != null)
         touch()
     }
     fun zap(delta: Int) {
+        // A replay doesn't zap: ▲▼ show the controls instead.
+        if (replay != null) { osd = true; touch(); return }
         osd = false
         listOpen = false
         vm.zapBy(delta)
     }
 
     val favourite = playback.channel?.key in favourites
-    val options = listOf(
+    val replayOptions = listOf(
+        RemoteOption(stringResource(R.string.player_watch_live)) { vm.watchLive() },
+        RemoteOption(stringResource(R.string.player_tracks)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
+    )
+    val liveOptions = listOf(
         RemoteOption(stringResource(R.string.player_last_channel), colorKey = ColorKey.Yellow) { vm.lastChannel() },
         RemoteOption(stringResource(if (favourite) R.string.live_fav_remove else R.string.live_fav_add), colorKey = ColorKey.Blue) { vm.toggleFavourite() },
         RemoteOption(stringResource(R.string.player_channels)) { listOpen = true },
@@ -225,9 +235,10 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
         RemoteOption(stringResource(R.string.player_tracks)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_full_guide)) { onGuide() },
         RemoteOption(stringResource(R.string.player_multiview)) { onNotReady() },
     )
-    RemoteActions(options = options) { action ->
+    RemoteActions(options = if (replay != null) replayOptions else liveOptions) { action ->
         touch()
         when (action) {
             is RemoteAction.Channel -> { zap(action.delta); true }
@@ -243,7 +254,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
                 true
             }
             RemoteAction.Info -> { osd = !osd; true }
-            RemoteAction.Guide, RemoteAction.Search -> { onNotReady(); true }
+            RemoteAction.Guide -> { onGuide(); true }
+            RemoteAction.Search -> { onNotReady(); true }
             else -> false
         }
     }
@@ -302,9 +314,9 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
         if (showOsd && channel != null) {
             TopBar(channel, playback, onNow[channel.key], clock, onBack)
             BottomPanel(
-                position, onNow[channel.key], upcoming, now, time, playButton,
+                position, onNow[channel.key], upcoming, now, time, playButton, replay,
                 onZap = ::zap, onSeek = ::seek, onTogglePlay = ::togglePlay, onGoLive = ::goLive,
-                onChannels = { listOpen = true }, onNotReady = onNotReady,
+                onChannels = { listOpen = true }, onWatchLive = vm::watchLive, onNotReady = onNotReady,
             )
         }
         if (listOpen) {
@@ -331,7 +343,17 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onNotReady: () -> Unit
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-private fun ExoPlayer.livePosition(): LivePosition {
+private fun ExoPlayer.livePosition(replay: Boolean = false): LivePosition {
+    if (replay) {
+        // A replay is a recording: position and length of the programme.
+        val known = duration != C.TIME_UNSET && duration > 0
+        return LivePosition(
+            seekable = isCurrentMediaItemSeekable,
+            windowMs = if (known) duration else 0,
+            positionMs = currentPosition.coerceAtLeast(0),
+            playing = playWhenReady,
+        )
+    }
     val dynamic = isCurrentMediaItemDynamic && isCurrentMediaItemSeekable && duration != C.TIME_UNSET
     val offset = currentLiveOffset.takeIf { it != C.TIME_UNSET } ?: 0L
     return LivePosition(
@@ -367,7 +389,7 @@ private fun TopBar(c: LiveChannel, playback: PlaybackState, now: OnNow?, clock: 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             val source = playback.current?.sourceName
             Text(listOfNotNull("${c.number}", c.name, source).joinToString(" · "), color = ShashaColors.TextFaint, maxLines = 1, style = body(9.sp))
-            Text(now?.title ?: c.name, color = ShashaColors.TextRail, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp))
+            Text(playback.replay?.title ?: now?.title ?: c.name, color = ShashaColors.TextRail, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp))
         }
         playback.info?.let { info ->
             qualityChip(info)?.let { OsdChip(it) }
@@ -411,11 +433,13 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
     now: Long,
     time: (Long) -> String,
     playButton: FocusRequester,
+    replay: Replay?,
     onZap: (Int) -> Unit,
     onSeek: (Long) -> Unit,
     onTogglePlay: () -> Unit,
     onGoLive: () -> Unit,
     onChannels: () -> Unit,
+    onWatchLive: () -> Unit,
     onNotReady: () -> Unit,
 ) {
     Column(
@@ -426,6 +450,10 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
         // Seek bar: the programme when the guide knows it, else the server's timeshift window.
         val playedAt = now - position.behindMs
         val (start, end, available, played) = when {
+            replay != null -> {
+                val len = position.windowMs.takeIf { it > 0 } ?: (replay.stopMs - replay.startMs).coerceAtLeast(1)
+                SeekWindow(replay.startMs, replay.stopMs, 1f, position.positionMs / len.toFloat())
+            }
             onNow != null -> {
                 val len = (onNow.stopMs - onNow.startMs).coerceAtLeast(1).toFloat()
                 SeekWindow(onNow.startMs, onNow.stopMs, (now - onNow.startMs) / len, (playedAt - onNow.startMs) / len)
@@ -439,33 +467,38 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
             Text(end?.let(time).orEmpty(), color = ShashaColors.TextOnVideo, style = body(9.sp), modifier = Modifier.width(30.dp))
             val behind = position.behindMs > BEHIND_LIVE_MS
             Text(
-                if (behind) stringResource(R.string.player_go_live, "−" + minutesSeconds(position.behindMs)) else stringResource(R.string.player_live),
-                color = ShashaColors.OnLive,
+                when {
+                    replay != null -> stringResource(R.string.player_replay)
+                    behind -> stringResource(R.string.player_go_live, "−" + minutesSeconds(position.behindMs))
+                    else -> stringResource(R.string.player_live)
+                },
+                color = if (replay != null) ShashaColors.Bg else ShashaColors.OnLive,
                 style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.5.sp),
-                modifier = Modifier.background(ShashaColors.Live, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
+                modifier = Modifier.background(if (replay != null) ShashaColors.Replay else ShashaColors.Live, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            RoundButton(stringResource(R.string.player_prev), 36.dp, { onZap(-1) }) { Text("⏮", color = it, style = body(13.sp)) }
+            if (replay == null) RoundButton(stringResource(R.string.player_prev), 36.dp, { onZap(-1) }) { Text("⏮", color = it, style = body(13.sp)) }
             RoundButton(stringResource(R.string.player_rewind), 36.dp, { onSeek(-SEEK_MS) }, enabled = position.seekable) { Text("−10", color = it, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.5.sp)) }
             RoundButton(
                 stringResource(if (position.playing) R.string.player_pause else R.string.player_play), 48.dp, onTogglePlay,
                 modifier = Modifier.focusRequester(playButton), light = true,
             ) { Text(if (position.playing) "❚❚" else "▶", color = it, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)) }
-            RoundButton(stringResource(R.string.player_forward), 36.dp, { onSeek(SEEK_MS) }, enabled = position.seekable && position.behindMs > BEHIND_LIVE_MS) { Text("+10", color = it, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.5.sp)) }
-            RoundButton(stringResource(R.string.player_next_channel), 36.dp, { onZap(1) }) { Text("⏭", color = it, style = body(13.sp)) }
+            RoundButton(stringResource(R.string.player_forward), 36.dp, { onSeek(SEEK_MS) }, enabled = position.seekable && (replay != null || position.behindMs > BEHIND_LIVE_MS)) { Text("+10", color = it, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.5.sp)) }
+            if (replay == null) RoundButton(stringResource(R.string.player_next_channel), 36.dp, { onZap(1) }) { Text("⏭", color = it, style = body(13.sp)) }
             Spacer(Modifier.weight(1f))
-            if (position.behindMs > BEHIND_LIVE_MS) PanelButton(stringResource(R.string.player_go_live_option), onGoLive)
-            PanelButton(stringResource(R.string.player_channels), onChannels)
+            if (replay != null) PanelButton(stringResource(R.string.player_watch_live), onWatchLive)
+            if (replay == null && position.behindMs > BEHIND_LIVE_MS) PanelButton(stringResource(R.string.player_go_live_option), onGoLive)
+            if (replay == null) PanelButton(stringResource(R.string.player_channels), onChannels)
             PanelButton(stringResource(R.string.player_tracks), onNotReady)
             PanelButton(stringResource(R.string.player_quality), onNotReady)
             PanelButton(stringResource(R.string.player_more), onNotReady)
             PanelButton(stringResource(R.string.player_multiview), onNotReady)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            val next = upcoming.firstOrNull { it.startMs > now }
+            val next = upcoming.firstOrNull { it.startMs > now }.takeIf { replay == null }
             if (next != null) Text(stringResource(R.string.player_next_programme, next.title, time(next.startMs)), color = ShashaColors.TextOnVideo, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(8.sp), modifier = Modifier.widthIn(max = 220.dp))
-            for (h in listOf(R.string.player_hint_zap, R.string.player_hint_seek, R.string.player_hint_back, R.string.player_hint_hold)) {
+            for (h in listOfNotNull(R.string.player_hint_zap.takeIf { replay == null }, R.string.player_hint_seek, R.string.player_hint_back, R.string.player_hint_hold)) {
                 Text(stringResource(h), color = ShashaColors.TextOnVideo, maxLines = 1, style = body(8.sp))
             }
         }
@@ -689,8 +722,8 @@ private fun StreamError(controller: PlayerController, playback: PlaybackState, c
                     Text("!", color = ShashaColors.Warning, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(if (noStreams) R.string.err_title_no_streams else errTitle(cause)), color = ShashaColors.TextRail, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp))
-                    Text(stringResource(if (noStreams) R.string.err_body_no_streams else errBody(cause)), color = ShashaColors.TextOnVideo, style = body(9.5.sp).copy(lineHeight = 14.sp))
+                    Text(stringResource(if (noStreams) R.string.err_title_no_streams else errTitle(cause, playback.replay != null)), color = ShashaColors.TextRail, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp))
+                    Text(stringResource(if (noStreams) R.string.err_body_no_streams else errBody(cause, playback.replay != null)), color = ShashaColors.TextOnVideo, style = body(9.5.sp).copy(lineHeight = 14.sp))
                 }
             }
             val switchAt = playback.switchAtMs
@@ -801,7 +834,9 @@ private fun AlternativeRow(
     }
 }
 
-private fun errTitle(cause: FailureCause?): Int = when (cause) {
+/** A replay whose recording is missing gets its own copy (the channel itself may be fine). */
+private fun errTitle(cause: FailureCause?, replay: Boolean): Int = when (cause) {
+    FailureCause.NOT_FOUND if replay -> R.string.err_title_replay_not_found
     FailureCause.TIMEOUT -> R.string.err_title_timeout
     FailureCause.NOT_ALLOWED -> R.string.err_title_not_allowed
     FailureCause.NOT_FOUND -> R.string.err_title_not_found
@@ -812,7 +847,8 @@ private fun errTitle(cause: FailureCause?): Int = when (cause) {
     FailureCause.UNKNOWN, null -> R.string.err_title_unknown
 }
 
-private fun errBody(cause: FailureCause?): Int = when (cause) {
+private fun errBody(cause: FailureCause?, replay: Boolean): Int = when (cause) {
+    FailureCause.NOT_FOUND if replay -> R.string.err_body_replay_not_found
     FailureCause.TIMEOUT -> R.string.err_body_timeout
     FailureCause.NOT_ALLOWED -> R.string.err_body_not_allowed
     FailureCause.NOT_FOUND -> R.string.err_body_not_found

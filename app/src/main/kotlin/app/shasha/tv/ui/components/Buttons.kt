@@ -89,7 +89,8 @@ fun ShashaButton(
             .semantics { if (!enabled) disabled() }
             .padding(padding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        // Centred when the button is wider than its label (full-width buttons in 04-02 / 04-03).
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         leading?.invoke(this, fg)
         Text(

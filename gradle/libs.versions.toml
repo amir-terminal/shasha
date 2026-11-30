@@ -1,6 +1,8 @@
 # Versions pinned at setup (2026-11-30). Latest stable at that time.
 [versions]
 agp = "9.5.3"
+# java.time on API 24-25 (minSdk 24): core library desugaring.
+desugar-jdk-libs = "2.1.5"
 compose-bom = "2026.11.01"
 tv-material = "1.1.0"
 tv-foundation = "1.0.0"
@@ -27,6 +29,7 @@ coil = "3.6.3"
 media3 = "1.11.1"
 
 [libraries]
+desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

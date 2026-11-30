@@ -11,8 +11,10 @@ import kotlinx.serialization.Serializable
 @Serializable data object StyleGuideRoute
 @Serializable data object LaunchRoute
 @Serializable data object TourRoute
-/** 05-01 full-screen player on a channel (merge key). */
-@Serializable data class PlayerRoute(val channelKey: String)
+/** 05-01 full-screen player on a channel (merge key); [replayStartMs] > 0 replays that programme from its archive. */
+@Serializable data class PlayerRoute(val channelKey: String, val replayStartMs: Long = 0L)
+/** 04-03 Catch-up, opened on a channel (merge key) or the last focused one. */
+@Serializable data class CatchupRoute(val channelKey: String? = null)
 
 /** First-run setup (section 1). One graph so all steps share one OnboardingViewModel. */
 @Serializable data object OnboardingGraph

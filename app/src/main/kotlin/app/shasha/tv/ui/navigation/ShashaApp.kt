@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +25,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -75,6 +78,8 @@ import app.shasha.tv.platform.LocaleController
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import app.shasha.tv.ui.screens.catchup.CatchupScreen
+import app.shasha.tv.ui.screens.guide.GuideScreen
 import app.shasha.tv.ui.screens.styleguide.StyleGuideScreen
 import app.shasha.tv.ui.screens.welcome.WelcomeScreen
 import app.shasha.tv.ui.theme.ShashaColors
@@ -101,6 +106,21 @@ fun ShashaApp(host: RemoteActionHost, onExit: () -> Unit) {
     host.onMenuOpening = { pageFocus.saveFocusedChild() }
     val restorePage = { if (!pageFocus.restoreFocusedChild()) pageFocus.requestFocus() }
 
+    val reminders: ReminderViewModel = hiltViewModel()
+    val reminder by reminders.current.collectAsStateWithLifecycle()
+    val appScope = rememberCoroutineScope()
+    // GUIDE key: the TV guide from any page once a profile is in use.
+    host.onUnhandled = { action ->
+        val d = nav.currentDestination
+        val inApp = d != null && reminders.hasProfile && !d.hasRoute<WelcomeRoute>() && !d.hasRoute<LaunchRoute>() &&
+            !d.hasRoute<TourRoute>() && !d.hasRoute<ProfilesRoute>() && !d.hasRoute<ProfileEditRoute>() &&
+            d.parent?.hasRoute<OnboardingGraph>() != true
+        if (action == app.shasha.tv.platform.RemoteAction.Guide && inApp) {
+            nav.navigate(GuideRoute) { popUpTo(HomeRoute) { saveState = true }; launchSingleTop = true; restoreState = true }
+            true
+        } else false
+    }
+
     val direction = if (forceRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides direction, LocalRemoteActions provides host) {
         ShashaTheme(reduceMotion = reduceMotion) {
@@ -118,6 +138,19 @@ fun ShashaApp(host: RemoteActionHost, onExit: () -> Unit) {
                     OptionsMenu(options, onDismiss = { host.closeMenu(); restorePage() })
                 }
                 if (confirmExit) ExitConfirm(onLeave = onExit, onStay = { confirmExit = false; restorePage() })
+                reminder?.takeIf { host.menu == null && !confirmExit }?.let { r ->
+                    ReminderCard(
+                        r,
+                        onOpening = { pageFocus.saveFocusedChild() },
+                        onWatch = {
+                            appScope.launch {
+                                val key = reminders.watch()
+                                if (key != null) nav.navigate(PlayerRoute(key)) { launchSingleTop = true } else restorePage()
+                            }
+                        },
+                        onDismiss = { reminders.dismiss(); restorePage() },
+                    )
+                }
             }
         }
     }
@@ -220,11 +253,21 @@ private fun AppNavHost(
                         hiltViewModel(), goTo, profiles,
                         onOpenPlayer = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
                         onSources = { goTo(RailDest.Sources) },
+                        onGuide = { goTo(RailDest.Guide) },
+                        onCatchup = { key -> nav.navigate(CatchupRoute(key)) { launchSingleTop = true } },
                         onNotReady = onNotReady,
                     )
                 }
                 RailDest.Sports -> composable<SportsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Guide -> composable<GuideRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Guide -> composable<GuideRoute> {
+                    GuideScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onOpenLive = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                        onOpenReplay = { key, start -> nav.navigate(PlayerRoute(key, start)) { launchSingleTop = true } },
+                        onOpenCatchup = { key -> nav.navigate(CatchupRoute(key)) { launchSingleTop = true } },
+                        onSources = { goTo(RailDest.Sources) },
+                    )
+                }
                 RailDest.Movies -> composable<MoviesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Series -> composable<SeriesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
                 RailDest.Discover -> composable<DiscoverRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
@@ -235,11 +278,20 @@ private fun AppNavHost(
             }
         }
         composable<PlayerRoute> {
+            // Back returns to the page that opened the player (Live TV, the guide, Catch-up), else Live TV.
             val leave: () -> Unit = {
-                if (nav.previousBackStackEntry?.destination?.hasRoute<LiveRoute>() == true) nav.popBackStack()
+                val previous = nav.previousBackStackEntry?.destination
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
-            PlayerScreen(hiltViewModel(), onBack = leave, onNotReady = onNotReady)
+            PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
+        }
+        composable<CatchupRoute> {
+            CatchupScreen(
+                hiltViewModel(), goTo, profiles,
+                onOpenLive = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                onOpenReplay = { key, start -> nav.navigate(PlayerRoute(key, start)) { launchSingleTop = true } },
+            )
         }
         composable<ProfilesRoute> {
             WhoScreen(
@@ -288,6 +340,39 @@ private fun NavGraphBuilder.onboardingGraph(nav: NavHostController, enterApp: ()
 private fun NavHostController.onboardingVm(entry: NavBackStackEntry): OnboardingViewModel {
     val parent = remember(entry) { getBackStackEntry<OnboardingGraph>() }
     return hiltViewModel(parent)
+}
+
+/** A reminder set in the TV guide, a minute before the start: Watch or Dismiss (Back). */
+@Composable
+private fun BoxScope.ReminderCard(r: app.shasha.tv.data.db.ReminderEntity, onOpening: () -> Unit, onWatch: () -> Unit, onDismiss: () -> Unit) {
+    val watch = remember { FocusRequester() }
+    var inCard by remember { mutableStateOf(false) }
+    GlassPanel(
+        Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 44.dp).width(240.dp),
+        tint = ShashaColors.GlassRailOpen, radius = Tokens.Radius.Dialog, padding = androidx.compose.foundation.layout.PaddingValues(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.tv.material3.Text(stringResource(R.string.reminder_title), color = ShashaColors.Accent, style = ShashaType.Meta)
+            androidx.tv.material3.Text(stringResource(R.string.reminder_body, r.title, r.channelName), color = ShashaColors.TextPrimary, style = ShashaType.ItemTitle, maxLines = 2)
+            Row(Modifier.onFocusChanged { inCard = it.hasFocus }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShashaButton(stringResource(R.string.reminder_watch), onWatch, Modifier.focusRequester(watch), kind = ButtonKind.Primary)
+                ShashaButton(stringResource(R.string.reminder_dismiss), onDismiss)
+            }
+        }
+    }
+    BackHandler(onBack = onDismiss)
+    LaunchedEffect(r) {
+        onOpening()
+        runCatching { watch.requestFocus() }
+        // A page that is still starting (e.g. after the activity is recreated) asks for its own first
+        // focus a little later; take it back so OK lands on the card, not on the page underneath.
+        repeat(10) {
+            kotlinx.coroutines.delay(100)
+            if (!inCard) runCatching { watch.requestFocus() }
+        }
+        kotlinx.coroutines.delay(29_000)
+        onDismiss()
+    }
 }
 
 @Composable

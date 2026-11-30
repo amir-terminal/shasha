@@ -21,13 +21,32 @@ data class LiveChannelRow(
     val tvgId: String?,
     val logo: String?,
     val displayNumber: Int,
+    /** Replay days of the merged channel (the `archiveDays` column). */
     val catchupDays: Int,
+    val epgId: String?,
 )
 
 /** One source's copy of a channel, in source order: its sealed streams feed the fallback. */
 data class ChannelMemberRow(val sourceId: String, val name: String, val streams: String)
 
-data class IndexRow(val rowId: Long, val mergeKey: String, val number: Int?, val name: String, val tvgId: String?, val groupName: String?)
+data class IndexRow(
+    val rowId: Long,
+    val sourceId: String,
+    val mergeKey: String,
+    val number: Int?,
+    val name: String,
+    val tvgId: String?,
+    val tvgName: String?,
+    val groupName: String?,
+    val catchupMode: String?,
+    val catchupDays: Int,
+    val hasCatchupSource: Boolean,
+)
+
+/** One source's catch-up settings for a channel, in source order. */
+data class ArchiveMemberRow(val sourceId: String, val streams: String, val catchupMode: String?, val catchupDays: Int, val catchupSource: String?)
+
+data class GuideChannelRow(val channelId: String, val names: String)
 
 data class NowRow(val channelId: String, val title: String, val startMs: Long, val stopMs: Long)
 
@@ -35,7 +54,7 @@ data class NowRow(val channelId: String, val title: String, val startMs: Long, v
  * Every list query hides what the cleanup choices hide (`HIDDEN`), the same rule as ChannelDao.countHidden.
  * Sort: 0 = number, 1 = name, 2 = source order.
  */
-private const val COLS = "rowId, sourceId, mergeKey, name, groupName, tvgId, logo, displayNumber, catchupDays"
+private const val COLS = "rowId, sourceId, mergeKey, name, groupName, tvgId, logo, displayNumber, archiveDays AS catchupDays, epgId"
 private const val HIDDEN = "((:adult AND adult) OR (:loops AND `loop`) OR (:other AND language IS NOT NULL AND language NOT IN (:keep)))"
 private const val ORDER = "ORDER BY CASE WHEN :sort = 1 THEN name END COLLATE NOCASE, CASE WHEN :sort = 2 THEN ordinal END, displayNumber"
 
@@ -76,16 +95,30 @@ interface LiveDao {
     )
     suspend fun members(key: String): List<ChannelMemberRow>
 
+    /** Channels that keep past shows (04-03), in list order. */
+    @Query("SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND archiveDays > 0 AND NOT $HIDDEN ORDER BY displayNumber")
+    suspend fun withArchive(adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
+
+    @Query(
+        """SELECT c.sourceId, c.streams, c.catchupMode, c.catchupDays, c.catchupSource FROM channels c JOIN sources s ON s.id = c.sourceId
+           WHERE c.staged = 0 AND c.mergeKey = :key AND s.enabled = 1 AND c.catchupDays > 0 ORDER BY s.position, s.addedAtMs, c.position""",
+    )
+    suspend fun archiveMembers(key: String): List<ArchiveMemberRow>
+
     // ---- Index (ChannelIndexer)
 
     @Query(
-        """SELECT c.rowId, c.mergeKey, c.number, c.name, c.tvgId, c.groupName FROM channels c JOIN sources s ON s.id = c.sourceId
+        """SELECT c.rowId, c.sourceId, c.mergeKey, c.number, c.name, c.tvgId, c.tvgName, c.groupName, c.catchupMode, c.catchupDays,
+           c.catchupSource IS NOT NULL AS hasCatchupSource FROM channels c JOIN sources s ON s.id = c.sourceId
            WHERE c.staged = 0 ORDER BY s.position, s.addedAtMs, c.position""",
     )
     fun indexRows(): List<IndexRow>
 
-    @Query("UPDATE channels SET mergeKey = :key, isPrimary = :primary, displayNumber = :number, ordinal = :ordinal WHERE rowId = :rowId")
-    fun setIndex(rowId: Long, key: String, primary: Boolean, number: Int, ordinal: Int)
+    @Query(
+        """UPDATE channels SET mergeKey = :key, isPrimary = :primary, displayNumber = :number, ordinal = :ordinal,
+           epgId = :epgId, archiveDays = :archiveDays WHERE rowId = :rowId""",
+    )
+    fun setIndex(rowId: Long, key: String, primary: Boolean, number: Int, ordinal: Int, epgId: String?, archiveDays: Int)
 
     /** Sources that bring live channels ("All sources · 3 playlists"). */
     @Query("SELECT COUNT(DISTINCT sourceId) FROM channels WHERE staged = 0")
@@ -94,13 +127,27 @@ interface LiveDao {
     @Query("SELECT EXISTS(SELECT 1 FROM channels WHERE staged = 0 AND displayNumber = 0)")
     suspend fun needsIndex(): Boolean
 
-    // ---- Guide (exact guide id match; matching by name arrives with the guide in milestone 6)
+    // ---- Guide (by the matched guide id, `epgId`)
 
     @Query("SELECT channelId, title, startMs, stopMs FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs <= :nowMs AND stopMs > :nowMs")
     suspend fun nowPlaying(ids: List<String>, nowMs: Long): List<NowRow>
 
     @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND stopMs > :nowMs ORDER BY startMs LIMIT :limit")
     suspend fun upcoming(id: String, nowMs: Long, limit: Int = 3): List<ProgrammeEntity>
+
+    /** The guide grid and Catch-up: programmes of these guide channels overlapping [fromMs] … [toMs]. */
+    @Query(
+        """SELECT * FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs < :toMs AND stopMs > :fromMs
+           ORDER BY channelId, startMs""",
+    )
+    suspend fun programmes(ids: List<String>, fromMs: Long, toMs: Long): List<ProgrammeEntity>
+
+    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND startMs = :startMs LIMIT 1")
+    suspend fun programmeAt(id: String, startMs: Long): ProgrammeEntity?
+
+    /** Guide channels for matching (ChannelIndexer). */
+    @Query("SELECT DISTINCT channelId, names FROM guide_channels WHERE staged = 0")
+    fun guideChannels(): List<GuideChannelRow>
 
     // ---- Favourites and history (per profile)
 

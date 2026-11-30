@@ -131,6 +131,21 @@ object ShashaColors {
     val PinKey = Color(0xFF1A222C)
     val PinKeyFocused = Color(0xFF1C2633)
     val PinIcon = Color(0xFF1F2A37)
+
+    // TV guide and Catch-up (04-02, 04-03; Guide.dc.html, CatchUp.dc.html)
+    val GuideScrimStart = Color(0xE605070A)
+    val GuideScrimEnd = Color(0xCC05070A)
+    val GuideBlock = Glass66
+    val GuideLiveBlock = Tokens.Colors.SurfaceLiveCell
+    val GuideFocusBlock = Tokens.Colors.SurfaceFocusCell
+    val GuideHeaderLine = Color(0xFF1F2934)
+    val GuideRowLine = Color(0xFF161D26)
+    val GuideChip = White13
+    val NowLine = Tokens.Colors.Live
+    val Replay = Tokens.Colors.Success
+    val CatchupPanel = Glass74
+    val CatchupRow = Color(0x0FFFFFFF)
+    val DayDisabled = Color(0x08FFFFFF)
 }
 
 object ShashaFocus {
