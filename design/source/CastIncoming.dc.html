@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Incoming cast</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#000;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="{{bg}}" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover">
+
+<sc-if value="{{asking}}" hint-placeholder-val="{{true}}">
+<section role="alertdialog" aria-label="Incoming cast" style="position:absolute;right:64px;top:56px;width:640px;border-radius:24px;background:rgba(10,14,20,.94);border:1px solid rgba(255,255,255,.1);padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:40px;height:40px;border-radius:20px;background:rgba(111,214,224,.18);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6FD6E0" stroke-width="2" aria-hidden="true"><path d="M4 18a2 2 0 0 1 2 2M4 14a6 6 0 0 1 6 6M4 10a10 10 0 0 1 10 10M8 4h12v14h-3"/></svg></span>
+<span style="flex:1;font-size:17px"><b>[Phone 1]</b> wants to play on this TV</span>
+<span style="font-size:14px;color:#AEB9C4">just now</span>
+</div>
+<div style="display:flex;gap:18px">
+<img src="/_blob/4630845393bedfff6b3608c1f675817a" alt="" style="width:110px;height:165px;border-radius:12px;object-fit:cover">
+<div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+<span style="font-family:'Space Grotesk';font-size:30px;font-weight:600">[Movie 3]</span>
+<span style="font-size:16px;color:#C9D2DB">Resume from 34:12 · same spot as on the phone</span>
+<span style="display:flex;gap:8px"><span style="font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.1)">1080p</span><span style="font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(195,168,255,.18);color:#C3A8FF">STREMIO · [ADDON A]</span></span>
+</div>
+</div>
+<div style="display:flex;gap:10px">
+<button onClick="{{accept}}" style="flex:1.3;text-align:center;padding:16px 0;border-radius:14px;background:#F2F5F8;color:#05070A;font-weight:700;font-size:18px;outline:4px solid #4CC2FF;outline-offset:4px">Play now</button>
+<button onClick="{{queue}}" style="flex:1;text-align:center;padding:16px 0;border-radius:14px;background:rgba(255,255,255,.12);font-weight:600;font-size:18px">Add to queue</button>
+<button onClick="{{decline}}" style="flex:.8;text-align:center;padding:16px 0;border-radius:14px;background:rgba(255,255,255,.12);font-weight:600;font-size:18px">Decline</button>
+</div>
+<button onClick="{{toggleTrust}}" aria-pressed="{{trustPressed}}" style="display:flex;align-items:center;gap:12px;font-size:15px;color:#C9D2DB"><span style="width:24px;height:24px;border-radius:6px;border:2px solid {{trustBd}};background:{{trustBg}};box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#05070A;font-size:14px;font-weight:700">{{trustMark}}</span>Always allow [Phone 1] — skip this question next time</button>
+<div style="height:4px;border-radius:2px;background:rgba(255,255,255,.12)"><div style="height:4px;width:70%;border-radius:2px;background:#6FD6E0"></div></div>
+<span style="font-size:13px;color:#93A1B0;margin-top:-10px">Declines on its own after 20 s · you keep watching News 24</span>
+</section>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position:absolute;right:64px;top:56px;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;background:rgba(10,14,20,.92);font-size:17px">
+<span style="width:10px;height:10px;border-radius:5px;background:{{toastC}}"></span>{{toastText}}
+<button onClick="{{reset}}" style="margin-left:10px;font-size:14px;font-weight:600;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.12)">Show again</button>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:64px;bottom:56px;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:rgba(10,14,20,.85)">
+<span style="font-size:14px;font-weight:700;letter-spacing:.1em;color:#AEB9C4">{{nowLabel}}</span>
+<span style="font-size:18px;font-weight:600">{{nowTitle}}</span>
+<span style="font-size:14px;color:#AEB9C4">· controlled from {{nowBy}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: 'ask', trust: false }; }
+  renderVals() {
+    const s = this.state.s, t = this.state.trust;
+    const msg = { play: ['Playing [Movie 3] from [Phone 1]', '#7FD49B'], queued: ['Added to the queue · plays after this programme', '#4CC2FF'], declined: ['Declined · [Phone 1] was told', '#AEB9C4'] };
+    return {
+      asking: s === 'ask', toast: s !== 'ask',
+      toastText: s !== 'ask' ? msg[s][0] : '', toastC: s !== 'ask' ? msg[s][1] : '#AEB9C4',
+      bg: s === 'play' ? '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc' : '/_blob/106b3a7a43f9be5538b5db8e80cff840',
+      nowLabel: s === 'play' ? 'CAST' : 'LIVE', nowTitle: s === 'play' ? '[Movie 3] · 34:12' : '101 · News 24 · Evening Bulletin', nowBy: s === 'play' ? '[Phone 1]' : 'this controller',
+      accept: () => this.setState({ s: 'play' }), queue: () => this.setState({ s: 'queued' }), decline: () => this.setState({ s: 'declined' }), reset: () => this.setState({ s: 'ask' }),
+      toggleTrust: () => this.setState({ trust: !t }), trustPressed: t ? 'true' : 'false', trustBg: t ? '#4CC2FF' : 'transparent', trustBd: t ? '#4CC2FF' : '#5A6573', trustMark: t ? '✓' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+input{font:inherit;color:#E8EDF2;background:rgba(8,11,16,.74);border:2px solid #26313D;border-radius:12px;padding:16px 18px;font-size:19px;box-sizing:border-box;width:100%}
+input:focus{outline:none;border-color:#4CC2FF}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<img src="/_blob/1b8097ff773bbf06137c450472351dcb" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.90) 0%, rgba(5,7,10,0.80) 100%)"></div>
+
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="sources" hint-size="96px,1080px"></dc-import></div>
+
+<section aria-label="Your sources" style="width:640px;flex:none;padding:54px 40px 90px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h1 style="margin:0;font-family:'Space Grotesk';font-size:40px;font-weight:600">Sources</h1><a href="SourceHealth.dc.html" style="font-size:16px;font-weight:600;padding:10px 16px;border-radius:10px;background:rgba(255,181,71,.16);color:#FFB547">Health · 87 dead</a></div>
+<div style="font-size:17px;color:#93A1B0;margin-bottom:10px">Everything the player pulls from. Refreshes on launch and every 12 hours.</div>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.07)">
+<span style="width:64px;flex:none;text-align:center;font-size:13px;font-weight:700;letter-spacing:.06em;padding:8px 0;border-radius:8px;background:{{s.kbg}};color:#0B0F14">{{s.kind}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:19px;font-weight:600">{{s.name}}</span><span style="font-size:15px;color:#93A1B0">{{s.info}}</span></span>
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;color:{{s.stc}}"><span style="width:10px;height:10px;border-radius:5px;background:{{s.stc}}"></span>{{s.status}}</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="Add a source" style="flex:1;min-width:0;padding:54px 96px 90px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;background:rgba(8,11,16,.74)">
+<h2 style="margin:0;font-size:30px;font-weight:600">Add a source</h2>
+<div role="tablist" style="display:flex;gap:10px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button role="tab" onClick="{{t.pick}}" style="padding:14px 26px;border-radius:28px;font-size:18px;font-weight:600;background:{{t.bg}};color:{{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display:flex;gap:40px">
+<form style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Name<input value="{{nameVal}}"></label>
+
+<sc-if value="{{isM3u}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Playlist URL (.m3u / .m3u8)<input placeholder="http://provider.example/playlist.m3u"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">EPG URL (optional — read from url-tvg if blank)<input placeholder="http://provider.example/epg.xml.gz"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">User-Agent (optional)<input placeholder="Default"></label>
+</div>
+</sc-if>
+<sc-if value="{{isXtream}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Server URL<input placeholder="http://server.example:8080"></label>
+<div style="display:flex;gap:20px">
+<label style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Username<input></label>
+<label style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Password<input type="password"></label>
+</div>
+<div style="font-size:16px;color:#93A1B0">Imports Live, Movies, Series and the server's EPG automatically. Live format: HLS (.m3u8), fallback MPEG-TS.</div>
+</div>
+</sc-if>
+<sc-if value="{{isEpg}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">XMLTV URL (.xml or .xml.gz)<input placeholder="http://guide.example/epg.xml.gz"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Time shift (hours)<input value="0"></label>
+<div style="font-size:16px;color:#93A1B0">Channels are matched by tvg-id, then by name. Unmatched channels can be mapped by hand.</div>
+</div>
+</sc-if>
+<sc-if value="{{isStremio}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:#B6C2CE">Addon manifest URL<input placeholder="https://addon.example/manifest.json"></label>
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:14px;background:rgba(255,255,255,.07);font-size:17px">
+<span style="font-weight:600">Manifest preview</span>
+<span style="color:#93A1B0">Name, version, types (movie · series · tv · channel), catalogs and resources (catalog · meta · stream · subtitles) show here before you install.</span>
+</div>
+</div>
+</sc-if>
+
+<div style="display:flex;gap:14px;margin-top:6px">
+<button type="button" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:19px;padding:16px 32px;border-radius:12px">{{cta}}</button>
+<button type="button" style="background:rgba(255,255,255,.13);font-weight:600;font-size:19px;padding:16px 28px;border-radius:12px">Test connection</button>
+</div>
+</form>
+
+<aside style="width:300px;flex:none;display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:18px;background:rgba(255,255,255,.07);align-self:flex-start">
+<span style="font-size:19px;font-weight:600">Type it on your phone</span>
+<div aria-label="QR code placeholder" role="img" style="width:252px;height:252px;border-radius:12px;background:#E8EDF2;color:#0B0F14;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600">QR CODE</div>
+<span style="font-size:16px;color:#B6C2CE">Scan, or open the local address shown here and enter code</span>
+<span style="font-family:'Space Grotesk';font-size:36px;font-weight:700;letter-spacing:.2em;color:#4CC2FF">[CODE]</span>
+</aside>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'm3u' }; }
+  renderVals() {
+    const t = this.state.tab;
+    const tabs = [['m3u', 'M3U playlist'], ['xtream', 'Xtream Codes'], ['epg', 'EPG (XMLTV)'], ['stremio', 'Stremio addon']];
+    const names = { m3u: 'My M3U playlist', xtream: 'My Xtream server', epg: 'Extra guide', stremio: 'New addon' };
+    const ctas = { m3u: 'Add playlist', xtream: 'Sign in & import', epg: 'Add guide', stremio: 'Install addon' };
+    return { hints: [{"k": "A", "t": "Edit field"}, {"k": "B", "t": "Back"}, {"k": "X", "t": "Refresh source"}, {"k": "Y", "t": "Remove source"}, {"k": "LB RB", "t": "Source type"}],
+      tabs: tabs.map(([id, label]) => ({ label, bg: id === t ? '#E8EDF2' : 'rgba(255,255,255,.13)', fg: id === t ? '#0B0F14' : '#E8EDF2', pick: () => this.setState({ tab: id }) })),
+      isM3u: t === 'm3u', isXtream: t === 'xtream', isEpg: t === 'epg', isStremio: t === 'stremio',
+      nameVal: names[t], cta: ctas[t],
+      sources: [
+        { kind: 'XTREAM', kbg: '#4CC2FF', name: 'My Xtream server', info: 'Live · Movies · Series · EPG · expires [date]', status: 'Synced', stc: '#7FD49B' },
+        { kind: 'M3U', kbg: '#FFB547', name: 'My M3U playlist', info: 'Live channels · refreshed today', status: 'Synced', stc: '#7FD49B' },
+        { kind: 'EPG', kbg: '#B6C2CE', name: 'Extra guide (XMLTV)', info: '7-day guide · matched to 2 sources', status: 'Updating', stc: '#FFB547' },
+        { kind: 'ADDON', kbg: '#C3A8FF', name: 'Cinemeta', info: 'Stremio · catalogs + metadata', status: 'Active', stc: '#7FD49B' },
+        { kind: 'ADDON', kbg: '#C3A8FF', name: '[Addon A]', info: 'Stremio · streams', status: 'Active', stc: '#7FD49B' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<img src="/_blob/c713d4a52bc119d74528b1a8d7a1cdcc" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.90) 0%, rgba(5,7,10,0.80) 100%)"></div>
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="search" hint-size="96px,1080px"></dc-import></div>
+
+<section aria-label="Keyboard" style="width:600px;flex:none;background:rgba(8,11,16,.74);padding:48px 36px 90px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:14px;padding:18px 22px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid #4CC2FF">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#93A1B0" stroke-width="2" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg>
+<span style="flex:1;font-size:26px;font-weight:600;min-height:32px">{{q}}<span style="display:inline-block;width:3px;height:28px;background:#4CC2FF;vertical-align:-4px;margin-left:2px"></span></span>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><span style="font-size:18px;color:#93A1B0">Channels, shows, movies…</span></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="36">
+<button onClick="{{k.press}}" style="height:58px;border-radius:10px;background:{{k.bg}};outline:{{k.ring}};outline-offset:2px;font-size:22px;font-weight:600">{{k.c}}</button>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+<button onClick="{{space}}" style="height:58px;border-radius:10px;background:rgba(255,255,255,.09);font-size:17px;font-weight:600">Space</button>
+<button onClick="{{del}}" style="height:58px;border-radius:10px;background:rgba(255,255,255,.09);font-size:17px;font-weight:600">Delete</button>
+<button onClick="{{clear}}" style="height:58px;border-radius:10px;background:rgba(255,255,255,.09);font-size:17px;font-weight:600">Clear</button>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.07);font-size:17px;color:#B6C2CE">
+<span style="width:40px;height:40px;border-radius:20px;background:#C99A1C;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1405" stroke-width="2.2" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+Press the mic button and speak, or type on your phone
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.1em;color:#93A1B0">RECENT</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="4"><button onClick="{{r.pick}}" style="padding:9px 16px;border-radius:20px;background:rgba(255,255,255,.09);font-size:16px">{{r.t}}</button></sc-for>
+</div>
+</div>
+</section>
+
+<main style="flex:1;min-width:0;padding:48px 96px 90px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;align-items:baseline;gap:16px">
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:36px;font-weight:600">{{heading}}</h1>
+<span style="font-size:16px;color:#93A1B0">Searching all sources and {{addonCount}} addons</span>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:600;color:#B6C2CE">Channels · {{chanN}}</h2>
+<div style="display:flex;gap:16px">
+<sc-for list="{{chans}}" as="c" hint-placeholder-count="4">
+<a href="Player.dc.html" style="width:230px;display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(255,255,255,.07);outline:{{c.ring}};outline-offset:3px">
+<span style="width:52px;height:52px;border-radius:12px;background:{{c.tone}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none">{{c.mono}}</span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:17px;font-weight:600">{{c.name}}</span><span style="font-size:14px;color:#93A1B0">{{c.num}} · Live</span></span>
+</a>
+</sc-for>
+<sc-if value="{{noChans}}" hint-placeholder-val="{{false}}"><span style="font-size:17px;color:#93A1B0;padding:14px 0">No channels match.</span></sc-if>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:600;color:#B6C2CE">On TV now &amp; later · {{progN}}</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{progs}}" as="p" hint-placeholder-count="3">
+<a href="Guide.dc.html" style="display:flex;align-items:center;gap:18px;padding:13px 18px;border-radius:12px;background:rgba(255,255,255,.07)">
+<span style="width:90px;font-size:15px;font-weight:700;color:{{p.c}}">{{p.when}}</span>
+<span style="flex:1;font-size:18px;font-weight:600">{{p.t}}</span>
+<span style="font-size:15px;color:#93A1B0">{{p.ch}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:600;color:#B6C2CE">Movies &amp; series</h2>
+<div style="display:flex;gap:16px">
+<sc-for list="{{vods}}" as="v" hint-placeholder-count="7">
+<a href="Details.dc.html" style="width:150px;height:225px;flex:none;border-radius:12px;background:{{v.tone}};padding:12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;position:relative;overflow:hidden">
+<img src="{{v.po}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(5,7,10,.9) 0%, rgba(5,7,10,0) 60%)"></span>
+<span style="position:relative;font-size:15px;font-weight:600">{{v.t}}</span><span style="position:relative;font-size:13px;color:#C9D2DB">{{v.src}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{addons}}" as="a" hint-placeholder-count="4">
+<span style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.07);font-size:15px"><span style="width:8px;height:8px;border-radius:4px;background:{{a.c}}"></span>{{a.t}}</span>
+</sc-for>
+</div>
+</main>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:2"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: 'news' }; }
+  renderVals() {
+    const q = this.state.q, lq = q.trim().toLowerCase();
+    const set = (v) => this.setState({ q: v });
+    const C = [['N24', 'News 24', '101', '#24476B'], ['WRD', 'World Report', '102', '#2A4D55'], ['BIZ', 'Business News', '103', '#4A4424'], ['INT', 'Intl News', '107', '#3B2E5A'], ['SP1', 'Sports One', '201', '#2F5A3A'], ['SP2', 'Sports Two', '202', '#3F4A2A'], ['CIN', 'Cinema HD', '301', '#5A2F3A'], ['KID', 'Kids Zone', '501', '#3B2E5A'], ['MUS', 'Music Live', '601', '#22504F'], ['DOC', 'Doc World', '401', '#4A4424']];
+    const P = [['NOW', 'Evening News Bulletin', '101 · News 24', '#FF8A3D'], ['02:30', 'Late News Edition', '101 · News 24', '#4CC2FF'], ['03:00', 'World News Tonight', '102 · World Report', '#4CC2FF'], ['NOW', 'Sports News Live', '201 · Sports One', '#FF8A3D'], ['04:00', 'Music Video Hits', '601 · Music Live', '#4CC2FF'], ['NOW', 'Cartoon Club', '501 · Kids Zone', '#FF8A3D'], ['05:00', 'Ocean Documentary', '401 · Doc World', '#4CC2FF']];
+    const tones = ['#2A3B55', '#4A2F45', '#2F4A3B', '#55402A', '#33335A', '#2A4D55', '#4D2A2A'];
+    const m = (s) => !lq || s.toLowerCase().includes(lq);
+    const chans = C.filter((c) => m(c[1]));
+    const progs = P.filter((p) => m(p[1]));
+    const keys = 'abcdefghijklmnopqrstuvwxyz1234567890'.split('');
+    const word = lq ? q.trim() : 'popular';
+    return {
+      q, empty: q.length === 0,
+      heading: lq ? 'Results for “' + q.trim() + '”' : 'Start typing to search',
+      addonCount: 4,
+      keys: keys.map((c, i) => ({ c, bg: i === 13 ? 'rgba(76,194,255,.18)' : 'rgba(255,255,255,.09)', ring: i === 13 ? '3px solid #4CC2FF' : 'none', press: () => set(q + c) })),
+      space: () => set(q + ' '), del: () => set(q.slice(0, -1)), clear: () => set(''),
+      recent: ['news', 'sports', 'kids', 'cinema'].map((t) => ({ t, pick: () => set(t) })),
+      chanN: chans.length, noChans: chans.length === 0,
+      chans: chans.slice(0, 4).map((c, i) => ({ mono: c[0], name: c[1], num: c[2], tone: c[3], ring: i === 0 ? '3px solid #4CC2FF' : 'none' })),
+      progN: progs.length,
+      progs: progs.slice(0, 3).map((p) => ({ when: p[0], t: p[1], ch: p[2], c: p[3] })),
+      vods: Array.from({ length: 6 }, (_, i) => ({ t: '[' + word + ' title ' + (i + 1) + ']', src: i % 2 ? 'Stremio · [Addon A]' : 'Xtream VOD', tone: tones[i], po: ['/_blob/4630845393bedfff6b3608c1f675817a', '/_blob/73326392ced7a76039d11a594a79a487', '/_blob/cb3010c0e65c02200128cca3dad94f13', '/_blob/bf7a125bd25c44cbe6618d5b2991703d', '/_blob/6ea4e39e42feae693877caa37083977c', '/_blob/56e9cd22ecd6e62c4a18f4a45f74135d'][i] })),
+      addons: [{ t: 'Cinemeta · 12 results', c: '#7FD49B' }, { t: '[Addon A] · 8 results', c: '#7FD49B' }, { t: '[Addon B] · searching…', c: '#FFB547' }, { t: '[Live TV addon] · 0 results', c: '#93A1B0' }],
+      hints: [{ k: 'A', t: 'Type / open' }, { k: 'B', t: 'Delete' }, { k: 'X', t: 'Space' }, { k: 'Y', t: 'Voice' }, { k: 'RT', t: 'Jump to results' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

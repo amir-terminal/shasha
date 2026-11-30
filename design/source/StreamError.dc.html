@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stream error and fallback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#070A0E;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:.35;filter:blur(6px)">
+<div aria-hidden="true" style="position:absolute;top:54px;left:96px;display:flex;align-items:center;gap:16px;opacity:.6">
+<span style="width:56px;height:56px;border-radius:12px;background:#2F5A3A;display:flex;align-items:center;justify-content:center;font-weight:700">SP1</span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;color:#93A1B0">201 · Sports One · My Xtream server</span><span style="font-size:26px;font-weight:600">Match replay</span></span>
+</div>
+
+<section role="alertdialog" aria-label="Stream problem" style="position:relative;width:980px;border-radius:28px;background:rgba(10,14,20,.92);border:1px solid rgba(255,255,255,.08);padding:44px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;gap:24px;align-items:flex-start">
+<span style="width:72px;height:72px;border-radius:36px;background:#3A2A14;flex:none;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:36px;font-weight:600">This channel isn't responding</h1>
+<span style="font-size:19px;color:#B6C2CE;line-height:1.5">The server took too long to send video. This is usually the provider, not your device.</span>
+</div>
+</div>
+
+<sc-if value="{{auto}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:20px 24px;border-radius:16px;background:#0F2230">
+<span style="display:flex;justify-content:space-between;font-size:18px"><span><b>Trying the same channel from another source</b></span><span style="color:#4CC2FF;font-weight:700">in 4 s</span></span>
+<span style="height:6px;border-radius:3px;background:#1F2A37;display:block"><span style="display:block;height:6px;width:60%;border-radius:3px;background:#4CC2FF"></span></span>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.1em;color:#93A1B0">SAME CHANNEL, OTHER SOURCES</span>
+<sc-for list="{{alts}}" as="a" hint-placeholder-count="3">
+<button onClick="{{a.pick}}" style="display:flex;align-items:center;gap:18px;padding:14px 20px;border-radius:14px;background:{{a.bg}};outline:{{a.ring}};outline-offset:2px">
+<span style="width:72px;text-align:center;font-size:14px;font-weight:700;padding:5px 0;border-radius:7px;background:#26313D">{{a.q}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:18px;font-weight:600">{{a.src}}</span><span style="font-size:14px;color:#93A1B0">{{a.info}}</span></span>
+<span style="font-size:14px;font-weight:600;color:{{a.sc}}">{{a.status}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display:flex;gap:12px">
+<a href="Player.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:18px;padding:15px 28px;border-radius:12px">Play selected source</a>
+<button onClick="{{stop}}" style="background:#1F2A37;font-weight:600;font-size:18px;padding:15px 24px;border-radius:12px">{{stopLabel}}</button>
+<a href="LiveTV.dc.html" style="background:#1F2A37;font-weight:600;font-size:18px;padding:15px 24px;border-radius:12px">Other channels</a>
+<span style="flex:1"></span>
+<button onClick="{{toggleTech}}" style="background:transparent;font-weight:600;font-size:17px;padding:15px 6px;color:#93A1B0">{{techLabel}}</button>
+</div>
+
+<sc-if value="{{tech}}" hint-placeholder-val="{{false}}">
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px 32px;padding:18px 22px;border-radius:14px;background:#0B0F14;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:#B6C2CE">
+<span>error: timeout after 15 s</span><span>host: server.example:8080</span>
+<span>format: HLS (.m3u8)</span><span>last HTTP status: none</span>
+<span>user-agent: app default</span><span>attempt: 2 of 3</span>
+</div>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0, tech: false, auto: true }; }
+  renderVals() {
+    const A = [
+      ['720p', 'My M3U playlist · Sports One', 'Checked just now · responds in 0.4 s', 'Working', '#7FD49B'],
+      ['1080p', 'My Xtream server · Sports One (backup)', 'Same provider, different stream', 'Untested', '#93A1B0'],
+      ['1080p', 'My Xtream server · MPEG-TS format', 'Some channels play better as .ts', 'Untested', '#93A1B0']
+    ];
+    return {
+      auto: this.state.auto, tech: this.state.tech,
+      alts: A.map((a, i) => ({ q: a[0], src: a[1], info: a[2], status: a[3], sc: a[4], bg: i === this.state.sel ? '#1C2633' : '#0F141B', ring: i === this.state.sel ? '3px solid #4CC2FF' : 'none', pick: () => this.setState({ sel: i }) })),
+      stop: () => this.setState({ auto: !this.state.auto }),
+      stopLabel: this.state.auto ? 'Stop auto-switch' : 'Retry this source',
+      toggleTech: () => this.setState({ tech: !this.state.tech }),
+      techLabel: this.state.tech ? 'Hide details' : 'Technical details'
+    };
+  }
+}
+</script>
+</body>
+</html>

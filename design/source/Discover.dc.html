@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Discover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#0B0F14;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="discover" hint-size="96px,1080px"></dc-import></div>
+
+<img src="{{hero.bd}}" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover">
+<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,7,10,.9) 0%, rgba(5,7,10,.6) 35%, rgba(5,7,10,0) 65%)"></div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:560px;background:linear-gradient(0deg, rgba(5,7,10,1) 0%, rgba(5,7,10,.85) 50%, rgba(5,7,10,0) 100%)"></div>
+
+<main style="flex:1;min-width:0;position:relative;z-index:1;padding:48px 96px 0 176px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{catalogs}}" as="c" hint-placeholder-count="5">
+<button onClick="{{c.pick}}" style="padding:11px 20px;border-radius:24px;font-size:16px;font-weight:600;background:{{c.bg}};color:{{c.fg}};border:1px solid rgba(255,255,255,.16)">{{c.label}}</button>
+</sc-for>
+</div>
+
+<section style="height:400px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;max-width:900px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.12em;color:#E8EDF2">{{hero.kicker}}</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:76px;font-weight:700;line-height:1">{{hero.t}}</h1>
+<span style="display:flex;gap:10px;font-size:16px"><span style="padding:5px 12px;border-radius:7px;background:#0B0F14">{{hero.year}}</span><span style="padding:5px 12px;border-radius:7px;background:#0B0F14">{{hero.genre}}</span><span style="padding:5px 12px;border-radius:7px;background:#0B0F14">{{hero.kind}}</span><span style="padding:5px 12px;border-radius:7px;background:#0B0F14">{{hero.streams}}</span></span>
+<p style="margin:0;font-size:20px;line-height:1.5;color:#E8EDF2;max-width:760px">Synopsis from the addon's meta. Streams are already checked across your addons, so Play starts the best one straight away.</p>
+<div style="display:flex;gap:14px;align-items:center">
+<a href="Player.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:19px;padding:15px 34px;border-radius:12px;outline:4px solid #4CC2FF;outline-offset:4px">Play</a>
+<a href="Details.dc.html" style="background:#0B0F14;font-weight:600;font-size:19px;padding:15px 28px;border-radius:12px">Details &amp; streams</a>
+<button style="background:#0B0F14;font-weight:600;font-size:19px;padding:15px 24px;border-radius:12px">+ My list</button>
+<span style="flex:1"></span>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><button onClick="{{d.pick}}" aria-label="Featured {{d.n}}" style="width:{{d.w}};height:10px;border-radius:5px;background:{{d.bg}};padding:0"></button></sc-for>
+</div>
+</section>
+
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<section style="display:flex;flex-direction:column;gap:14px;margin-top:6px">
+<div style="display:flex;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:24px;font-weight:600">{{r.title}}</h2><span style="font-size:15px;color:#93A1B0">{{r.src}}</span></div>
+<div style="display:flex;gap:20px">
+<sc-for list="{{r.items}}" as="p" hint-placeholder-count="7">
+<button onClick="{{p.pick}}" style="width:300px;height:169px;flex:none;border-radius:14px;background:{{p.tone}};outline:{{p.ring}};outline-offset:4px;position:relative;overflow:hidden;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end">
+<img src="{{p.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(5,7,10,.85) 0%, rgba(5,7,10,0) 65%)"></span>
+<span style="position:relative;font-size:18px;font-weight:600">{{p.t}}</span>
+<span style="position:relative;font-size:14px;color:#B6C2CE">{{p.meta}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</main>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 0, sel: 'f0' }; }
+  renderVals() {
+    const T = [['#1E3A5F', '#27507F'], ['#4A1F3A', '#64294E'], ['#1F4A3A', '#28634D'], ['#5A3A1A', '#7A5025'], ['#2E2A5F', '#3E387F'], ['#5F2A2A', '#7F3838'], ['#1F4550', '#2A5D6B']];
+    const G = ['Sci-fi', 'Drama', 'Adventure', 'Thriller', 'Mystery', 'Action', 'Comedy'];
+    const BD = ['/_blob/9d50b2a8eaaafe4c72359488864f36a9', '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', '/_blob/1b8097ff773bbf06137c450472351dcb', '/_blob/cae34f31b08d2d91a4112d7d625487b8', '/_blob/6079f45302e29d1af62806fae0886026', '/_blob/e12116ac11654619fe99bdff63b5533c', '/_blob/6e9efeab6b34181703f7c962146edf43', '/_blob/932f2d9a07a9b711cce05ca8bbaa3f5b', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', '/_blob/f43d2b156085ea6c41c7841a35689c55', '/_blob/106b3a7a43f9be5538b5db8e80cff840'];
+    let n = 0;
+    const mk = (pre, i, kind) => ({ bd: BD[(n++ * 5 + 2) % 11], id: pre + i, t: '[' + (kind === 'Series' ? 'Series' : 'Movie') + ' ' + (i + 1) + ']', tone: T[i % 7][0], glow: T[i % 7][1], year: String(2019 + (i % 6)), genre: G[i % 7], kind, streams: (2 + (i % 4)) + ' streams found', meta: G[i % 7] + ' · ' + (2019 + (i % 6)) });
+    const featured = [0, 1, 2, 3, 4].map((i) => mk('f', i + 2, i % 2 ? 'Series' : 'Movie'));
+    const row1 = [0, 1, 2, 3, 4, 5].map((i) => mk('a', i, 'Movie'));
+    const row2 = [0, 1, 2, 3, 4, 5].map((i) => mk('b', i + 3, 'Series'));
+    const all = [...featured, ...row1, ...row2];
+    const h = all.find((x) => x.id === this.state.sel) || featured[0];
+    const ring = (x) => ({ ...x, ring: x.id === this.state.sel ? '4px solid #4CC2FF' : 'none', pick: () => this.setState({ sel: x.id }) });
+    const cats = ['Cinemeta · Popular', 'Cinemeta · Top series', '[Addon B] · New releases', '[Live TV addon] · Channels', '+ Get more addons'];
+    return {
+      catalogs: cats.map((label, i) => ({ label, bg: i === this.state.cat ? '#F2F5F8' : 'rgba(5,7,10,.55)', fg: i === this.state.cat ? '#0B0F14' : '#E8EDF2', pick: () => this.setState({ cat: i }) })),
+      hero: { ...h, kicker: h.id[0] === 'f' ? 'FEATURED · ' + cats[this.state.cat].toUpperCase() : 'SELECTED' },
+      dots: featured.map((f, i) => ({ n: i + 1, w: f.id === this.state.sel ? '36px' : '10px', bg: f.id === this.state.sel ? '#E8EDF2' : '#5A6573', pick: () => this.setState({ sel: f.id }) })),
+      rows: [
+        { title: 'Popular movies', src: 'Cinemeta', items: row1.map(ring) },
+        { title: 'Trending series', src: 'Cinemeta · [Addon B]', items: row2.map(ring) }
+      ],
+      hints: [{ k: 'A', t: 'Play best stream' }, { k: 'B', t: 'Back' }, { k: 'X', t: 'Add to My list' }, { k: 'Y', t: 'Search addons' }, { k: 'LB RB', t: 'Switch catalog' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

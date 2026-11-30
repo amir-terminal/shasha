@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<img src="{{hero.bd}}" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover">
+<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,7,10,.92) 0%, rgba(5,7,10,.7) 32%, rgba(5,7,10,.1) 62%, rgba(5,7,10,0) 100%)"></div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:560px;background:linear-gradient(0deg, rgba(5,7,10,1) 0%, rgba(5,7,10,.88) 45%, rgba(5,7,10,0) 100%)"></div>
+
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="home" hint-size="96px,1080px"></dc-import></div>
+
+<header style="position:absolute;top:44px;right:96px;display:flex;align-items:center;gap:18px;z-index:2">
+<a href="Search.dc.html" style="display:flex;align-items:center;gap:12px;background:rgba(5,7,10,.55);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:12px 22px;font-size:17px;color:#D5DDE5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg>Search</a>
+<span style="font-size:24px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)">02:10</span>
+</header>
+
+<section style="position:absolute;left:176px;top:150px;width:880px;display:flex;flex-direction:column;gap:18px;z-index:1">
+<span style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;letter-spacing:.14em;color:{{hero.kc}}"><span style="width:8px;height:8px;border-radius:4px;background:{{hero.kc}}"></span>{{hero.kicker}}</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:92px;font-weight:700;line-height:.98;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.45)">{{hero.t}}</h1>
+<span style="display:flex;align-items:center;gap:14px;font-size:18px;color:#D5DDE5;flex-wrap:wrap">
+<span>{{hero.year}}</span><span style="opacity:.5">•</span><span>{{hero.genre}}</span><span style="opacity:.5">•</span><span>{{hero.len}}</span>
+<span style="font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;border:1.5px solid rgba(255,255,255,.6)">{{hero.q}}</span>
+<span style="font-size:15px;color:#B6C2CE">{{hero.src}}</span>
+</span>
+<p style="margin:0;font-size:21px;line-height:1.5;color:#D5DDE5;max-width:760px">{{hero.syn}}</p>
+<sc-if value="{{hero.prog}}" hint-placeholder-val="{{true}}">
+<span style="display:flex;align-items:center;gap:14px;font-size:16px;color:#D5DDE5"><span style="width:280px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);display:block"><span style="display:block;height:5px;border-radius:3px;width:{{hero.prog}};background:#4CC2FF"></span></span>{{hero.left}}</span>
+</sc-if>
+<div style="display:flex;gap:14px;margin-top:8px">
+<a href="Player.dc.html" style="display:flex;align-items:center;gap:12px;background:#F2F5F8;color:#05070A;font-weight:700;font-size:20px;padding:17px 34px;border-radius:14px;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>{{hero.cta}}</a>
+<a href="Details.dc.html" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-weight:600;font-size:20px;padding:17px 30px;border-radius:14px">Details</a>
+<button aria-label="Add to My list" style="width:62px;height:62px;border-radius:31px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+</section>
+
+<section aria-label="Continue watching" style="position:absolute;left:176px;right:0;top:612px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<h2 style="margin:0;font-size:24px;font-weight:600">Continue watching</h2>
+<div style="display:flex;gap:22px">
+<sc-for list="{{cont}}" as="c" hint-placeholder-count="5">
+<button onClick="{{c.pick}}" style="width:380px;height:214px;flex:none;border-radius:16px;position:relative;overflow:hidden;outline:{{c.ring}};outline-offset:5px;transform:{{c.scale}};transition:transform 120ms">
+<img src="{{c.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(5,7,10,.85) 0%, rgba(5,7,10,0) 60%)"></span>
+<span style="position:absolute;left:16px;top:14px;font-size:12px;font-weight:700;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:rgba(5,7,10,.7)">{{c.badge}}</span>
+<span style="position:absolute;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:19px;font-weight:700">{{c.t}}</span><span style="font-size:14px;color:#C9D2DB">{{c.left}}</span></span>
+<span style="position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.2)"><span style="display:block;height:5px;width:{{c.prog}};background:#4CC2FF"></span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Live now" style="position:absolute;left:176px;right:0;top:898px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<h2 style="margin:0;font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px">Live now · your teams first <span style="font-size:13px;font-weight:700;padding:3px 8px;border-radius:5px;background:#FF8A3D;color:#1A0E05">LIVE</span><span style="font-size:15px;font-weight:500;color:#AEB9C4">· starts in 15 min: Lakeside vs Old Town</span></h2>
+<div style="display:flex;gap:22px">
+<sc-for list="{{live}}" as="l" hint-placeholder-count="6">
+<a href="Player.dc.html" style="width:300px;height:169px;flex:none;border-radius:14px;position:relative;overflow:hidden">
+<img src="{{l.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85">
+<span style="position:absolute;left:14px;top:14px;width:44px;height:44px;border-radius:10px;background:rgba(5,7,10,.8);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{l.mono}}</span><sc-if value="{{l.score}}" hint-placeholder-val="{{false}}"><span style="position:absolute;right:12px;top:14px;font-size:13px;font-weight:700;padding:5px 9px;border-radius:7px;background:rgba(5,7,10,.85)">{{l.score}}</span></sc-if>
+</a>
+</sc-for>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const B = {
+      dunes: '/_blob/9d50b2a8eaaafe4c72359488864f36a9', city: '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', alps: '/_blob/1b8097ff773bbf06137c450472351dcb',
+      ocean: '/_blob/cae34f31b08d2d91a4112d7d625487b8', forest: '/_blob/6079f45302e29d1af62806fae0886026', neon: '/_blob/e12116ac11654619fe99bdff63b5533c',
+      space: '/_blob/6e9efeab6b34181703f7c962146edf43', stadium: '/_blob/4e977bb3ed93f922c7d41eb88354e6da', snow: '/_blob/932f2d9a07a9b711cce05ca8bbaa3f5b',
+      canyon: '/_blob/4dadbbe1c9a63923d8b922ac498491d8', aurora: '/_blob/f43d2b156085ea6c41c7841a35689c55', rain: '/_blob/106b3a7a43f9be5538b5db8e80cff840'
+    };
+    const C = [
+      { bd: B.dunes, t: '[Movie title]', badge: 'XTREAM · MOVIE', kicker: 'CONTINUE WATCHING', year: '2024', genre: 'Adventure', len: '2h 08m', q: '4K', src: 'My Xtream server', prog: '62%', left: '48 min left', cta: 'Resume', syn: 'Synopsis from the movie metadata. Two lines at most, so the buttons and the rows below always stay in view.' },
+      { bd: B.space, t: '[Series title]', badge: 'STREMIO · S2·E5', kicker: 'NEW EPISODE · CONTINUE', year: '2025', genre: 'Sci-fi', len: '3 seasons', q: 'HDR', src: '[Addon A] · 1080p', prog: '15%', left: 'S2·E5 · 41 min left', cta: 'Resume S2·E5', syn: 'Episode synopsis from the addon. When a new episode drops, it jumps to the front of this row.' },
+      { bd: B.city, t: '[Movie 3]', badge: 'M3U · MOVIE', kicker: 'CONTINUE WATCHING', year: '2023', genre: 'Thriller', len: '1h 52m', q: '1080p', src: 'My M3U playlist', prog: '30%', left: '1 h 18 min left', cta: 'Resume', syn: 'Synopsis from the playlist VOD entry when available, otherwise from the metadata addon.' },
+      { bd: B.aurora, t: '[Series 2]', badge: 'XTREAM · S1·E3', kicker: 'CONTINUE WATCHING', year: '2022', genre: 'Drama', len: '2 seasons', q: '1080p', src: 'My Xtream server', prog: '80%', left: 'S1·E3 · 9 min left', cta: 'Resume S1·E3', syn: 'Episode synopsis. Finishing this episode moves the next one into this slot automatically.' },
+      { bd: B.ocean, t: '[Movie 5]', badge: 'STREMIO · MOVIE', kicker: 'CONTINUE WATCHING', year: '2021', genre: 'Documentary', len: '1h 34m', q: '4K', src: 'Cinemeta · [Addon B]', prog: '45%', left: '52 min left', cta: 'Resume', syn: 'Synopsis from the addon meta. The best stream across your addons is ready when you press Resume.' }
+    ];
+    const s = this.state.sel, h = C[s];
+    return {
+      hero: { ...h, kc: s === 1 ? '#C3A8FF' : '#4CC2FF' },
+      cont: C.map((c, i) => ({ ...c, ring: i === s ? '4px solid #4CC2FF' : 'none', scale: i === s ? 'scale(1.04)' : 'none', pick: () => this.setState({ sel: i }) })),
+      live: [['SP1', B.stadium, 'RIV 2–1 NOR · 67′'], ['SP2', B.city, 'HAR 88–91 · Q4'], ['N24', B.rain], ['DOC', B.forest], ['MUS', B.neon], ['KID', B.canyon], ['WRD', B.snow]].map(([mono, bd, score]) => ({ mono, bd, score: score || '' })),
+      hints: [{ k: 'A', t: 'Resume' }, { k: 'B', t: 'Back' }, { k: 'X', t: 'Add to My list' }, { k: 'Y', t: 'Search' }, { k: '◀', t: 'Menu' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

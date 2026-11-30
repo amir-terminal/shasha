@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multiview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05080B;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" aria-label="Focus {{t.name}}" style="position:absolute;left:{{t.x}};top:{{t.y}};width:{{t.w}};height:{{t.h}};background:{{t.tone}};border-radius:10px;overflow:hidden;outline:{{t.ring}};outline-offset:-5px;display:flex;align-items:center;justify-content:center">
+<img src="{{t.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span style="position:absolute;left:18px;bottom:16px;display:flex;align-items:center;gap:12px;background:rgba(11,15,20,.82);padding:10px 14px;border-radius:10px">
+<span style="width:40px;height:40px;border-radius:9px;background:{{t.logo}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">{{t.mono}}</span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:600">{{t.num}} · {{t.name}}</span><span style="font-size:14px;color:#B6C2CE">{{t.now}}</span></span>
+</span>
+<span style="position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;background:{{t.abg}};color:{{t.afg}};font-size:14px;font-weight:700">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z{{t.wave}}"/></svg>{{t.alabel}}</span>
+<sc-if value="{{t.score}}" hint-placeholder-val="{{false}}">
+<span style="position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:9px;background:#0B0F14;font-size:16px;font-weight:700"><span>{{t.score}}</span><span style="color:#FF8A3D">{{t.clock}}</span></span>
+</sc-if>
+</button>
+</sc-for>
+
+<sc-if value="{{bar}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:rgba(11,15,20,.92)">
+<span style="font-size:15px;font-weight:700;letter-spacing:.1em;color:#93A1B0;padding:0 8px">MULTIVIEW</span>
+<sc-for list="{{layouts}}" as="l" hint-placeholder-count="3">
+<button onClick="{{l.pick}}" aria-label="{{l.label}}" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:{{l.bg}};color:{{l.fg}};font-size:16px;font-weight:600;white-space:nowrap">
+<svg width="30" height="20" viewBox="0 0 30 20" fill="currentColor" aria-hidden="true"><path d="{{l.icon}}"/></svg>{{l.label}}</button>
+</sc-for>
+<span style="width:1px;height:36px;background:#26313D"></span>
+<button style="padding:12px 18px;border-radius:12px;background:#1F2A37;font-size:16px;font-weight:600;white-space:nowrap">Change channel</button>
+<a href="Player.dc.html" style="padding:12px 18px;border-radius:12px;background:#E8EDF2;color:#0B0F14;font-size:16px;font-weight:700;white-space:nowrap">Full screen</a>
+<button onClick="{{hide}}" style="padding:12px 18px;border-radius:12px;background:#1F2A37;font-size:16px;font-weight:600">Hide</button>
+</div>
+</sc-if>
+<sc-if value="{{noBar}}" hint-placeholder-val="{{false}}">
+<button onClick="{{show}}" style="position:absolute;right:36px;bottom:36px;padding:12px 18px;border-radius:12px;background:rgba(11,15,20,.85);font-size:15px;font-weight:600">Show controls</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lay: 'grid', f: 0, bar: true }; }
+  renderVals() {
+    const { lay, f } = this.state;
+    const C = [
+      { mono: 'SP1', num: '201', name: 'Sports One', now: 'Riverside FC vs Northgate United', bd: '/_blob/4e977bb3ed93f922c7d41eb88354e6da', tone: '#15301F', logo: '#2F5A3A', score: 'RIV 2 – 1 NOR', clock: "67′" },
+      { mono: 'N24', num: '101', name: 'News 24', now: 'Evening Bulletin', bd: '/_blob/106b3a7a43f9be5538b5db8e80cff840', tone: '#13263A', logo: '#24476B' },
+      { mono: 'SP2', num: '202', name: 'Sports Two', now: 'Harbor City vs Mountain Hawks', bd: '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', tone: '#24291A', logo: '#3F4A2A', score: 'HAR 88 – 91 MOU', clock: 'Q4' },
+      { mono: 'ARN', num: '220', name: 'Arena HD', now: 'Tennis · Quarter-final', bd: '/_blob/4dadbbe1c9a63923d8b922ac498491d8', tone: '#30181E', logo: '#5A2F3A', score: 'P1 1 – 0 P2', clock: 'Set 2' }
+    ];
+    const g = 8;
+    const R = {
+      grid: [[0, 0, 956, 536], [964, 0, 956, 536], [0, 544, 956, 536], [964, 544, 956, 536]],
+      main: [[0, 0, 1400, 1080], [1408, 0, 512, 355], [1408, 363, 512, 354], [1408, 725, 512, 355]],
+      side: [[0, 270, 956, 538], [964, 270, 956, 538]]
+    }[lay];
+    const tiles = R.map((r, i) => {
+      const c = C[i], on = i === f;
+      return { ...c, x: r[0] + 'px', y: r[1] + 'px', w: r[2] + 'px', h: r[3] + 'px', fs: r[2] > 900 ? '150px' : '80px',
+        ring: on ? '5px solid #4CC2FF' : 'none', abg: on ? '#4CC2FF' : 'rgba(11,15,20,.82)', afg: on ? '#0B0F14' : '#93A1B0',
+        alabel: on ? 'Audio' : 'Muted', wave: on ? 'M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11' : 'M16 9l5 6M21 9l-5 6',
+        score: c.score || '', pick: () => this.setState({ f: i }) };
+    });
+    return {
+      tiles, bar: this.state.bar, noBar: !this.state.bar,
+      hide: () => this.setState({ bar: false }), show: () => this.setState({ bar: true }),
+      layouts: [
+        ['grid', '2 × 2', 'M0 0h14v9H0zM16 0h14v9H16zM0 11h14v9H0zM16 11h14v9H16z'],
+        ['main', '1 + 3', 'M0 0h21v20H0zM23 0h7v6h-7zM23 7h7v6h-7zM23 14h7v6h-7z'],
+        ['side', 'Side by side', 'M0 4h14v12H0zM16 4h14v12H16z']
+      ].map(([id, label, icon]) => ({ label, icon, bg: id === lay ? '#E8EDF2' : '#1F2A37', fg: id === lay ? '#0B0F14' : '#E8EDF2', pick: () => this.setState({ lay: id, f: Math.min(f, id === 'side' ? 1 : 3) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

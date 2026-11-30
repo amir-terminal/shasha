@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who is watching</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px">
+<img src="/_blob/cae34f31b08d2d91a4112d7d625487b8" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.80) 0%, rgba(5,7,10,0.70) 100%)"></div>
+
+<div style="position:absolute;top:54px;left:96px;right:96px;display:flex;align-items:center;gap:16px">
+<span style="width:48px;height:48px;border-radius:14px;background:#4CC2FF;display:flex;align-items:center;justify-content:center"><svg width="37" height="37" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="10" width="76" height="52" rx="14" fill="#05070A" fill-opacity=".3"/><rect x="22" y="24" width="80" height="56" rx="15" fill="#05070A" fill-opacity=".6"/><rect x="8" y="40" width="86" height="62" rx="17" fill="#05070A"/><path d="M42 56v30l26-15z" fill="#4CC2FF"/><circle cx="102" cy="18" r="9" fill="#FF8A3D" stroke="#05070A" stroke-width="5"/></svg></span>
+<span style="font-family:'Space Grotesk';font-size:26px;font-weight:700;letter-spacing:-.01em">shasha</span>
+<span style="flex:1"></span>
+<span style="font-size:24px;font-weight:600">02:10</span>
+</div>
+
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:64px;font-weight:600">Who's watching?</h1>
+
+<div style="display:flex;gap:56px;align-items:flex-start">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+<a href="{{p.href}}" onClick="{{p.pick}}" style="display:flex;flex-direction:column;align-items:center;gap:22px;width:220px">
+<span style="width:200px;height:200px;border-radius:100px;background:{{p.tone}};position:relative;display:flex;align-items:center;justify-content:center;outline:{{p.ring}};outline-offset:8px;overflow:hidden">
+<span aria-hidden="true" style="position:absolute;width:150px;height:150px;border-radius:75px;left:-40px;bottom:-50px;background:{{p.shade}}"></span>
+<span aria-hidden="true" style="position:absolute;width:70px;height:70px;border-radius:35px;right:24px;top:22px;background:{{p.shade}}"></span>
+<span style="position:relative;font-family:'Space Grotesk';font-size:72px;font-weight:700;color:{{p.ink}}">{{p.init}}</span>
+</span>
+<span style="font-size:26px;font-weight:{{p.w}};color:{{p.tc}}">{{p.name}}</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:16px;color:#93A1B0;min-height:22px">
+<sc-if value="{{p.locked}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></sc-if>{{p.sub}}</span>
+</a>
+</sc-for>
+</div>
+
+<div style="display:flex;align-items:center;gap:22px;padding:20px 28px;border-radius:18px;background:rgba(8,11,16,.66);min-width:760px">
+<img src="{{sel.bd}}" alt="" style="width:100px;height:56px;border-radius:10px;object-fit:cover;flex:none">
+<span style="flex:1;display:flex;flex-direction:column;gap:5px"><span style="font-size:15px;font-weight:700;letter-spacing:.1em;color:#4CC2FF">{{sel.name}} · PICK UP WHERE YOU LEFT OFF</span><span style="font-size:20px;font-weight:600">{{sel.cont}}</span></span>
+<span style="font-size:16px;color:#93A1B0">{{sel.meta}}</span>
+</div>
+
+<div style="position:absolute;bottom:54px;display:flex;gap:16px">
+<a href="ProfileEdit.dc.html" style="background:rgba(255,255,255,.13);font-weight:600;font-size:18px;padding:14px 28px;border-radius:12px">Manage profiles</a>
+<a href="Settings.dc.html" style="background:rgba(255,255,255,.13);font-weight:600;font-size:18px;padding:14px 28px;border-radius:12px">Settings</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 0 }; }
+  renderVals() {
+    const P = [
+      { name: '[Profile 1]', init: 'A', tone: '#2F6FD6', shade: '#3C7FE6', ink: '#FFFFFF', sub: 'Opens on Home', locked: true, href: 'PinLock.dc.html', cont: '[Movie title] · 62% watched', meta: 'My Xtream server' },
+      { name: '[Profile 2]', init: 'S', tone: '#C8423A', shade: '#D6564E', ink: '#FFFFFF', sub: 'Opens on Sports', locked: false, href: 'Main.dc.html', cont: 'Sports One · Match replay', meta: 'Live channel' },
+      { name: '[Profile 3]', init: 'M', tone: '#C99A1C', shade: '#D8AB33', ink: '#1A1405', sub: 'Opens on Discover', locked: false, href: 'Main.dc.html', cont: '[Series title] S2·E5', meta: 'Stremio · [Addon A]' },
+      { name: 'Kids', init: 'K', tone: '#3FA34D', shade: '#52B560', ink: '#FFFFFF', sub: 'Opens on Kids channels', locked: false, href: 'Main.dc.html', cont: 'Kids Zone · Cartoons', meta: 'Live channel' },
+      { name: 'Add profile', init: '+', tone: '#1A2230', shade: '#1F2835', ink: '#93A1B0', sub: 'Up to 8', locked: false, href: 'ProfileEdit.dc.html', cont: 'Create a profile with its own favourites and limits', meta: '' }
+    ];
+    const f = this.state.f;
+    return {
+      people: P.map((p, i) => ({ ...p, ring: i === f ? '5px solid #4CC2FF' : 'none', w: i === f ? 700 : 500, tc: i === f ? '#E8EDF2' : '#B6C2CE', pick: () => this.setState({ f: i }) })),
+      sel: { ...P[f], name: P[f].name.toUpperCase(), tone: P[f].tone, bd: ['/_blob/9d50b2a8eaaafe4c72359488864f36a9', '/_blob/4e977bb3ed93f922c7d41eb88354e6da', '/_blob/6e9efeab6b34181703f7c962146edf43', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', '/_blob/f43d2b156085ea6c41c7841a35689c55'][f] }
+    };
+  }
+}
+</script>
+</body>
+</html>

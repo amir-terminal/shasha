@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<img src="/_blob/f43d2b156085ea6c41c7841a35689c55" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.90) 0%, rgba(5,7,10,0.80) 100%)"></div>
+
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="settings" hint-size="96px,1080px"></dc-import></div>
+
+<section aria-label="Settings categories" style="width:400px;flex:none;background:rgba(8,11,16,.74);padding:54px 24px 90px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0 0 20px;font-family:'Space Grotesk';font-size:38px;font-weight:600">Settings</h1>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="14">
+<button onClick="{{c.pick}}" style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:12px;font-size:18px;font-weight:{{c.weight}};background:{{c.bg}};color:{{c.fg}}"><span style="width:8px;height:8px;border-radius:4px;background:{{c.dot}}"></span>{{c.label}}</button>
+</sc-for>
+</section>
+
+<section aria-label="{{cur.label}}" style="flex:1;min-width:0;padding:54px 96px 90px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;overflow-y:auto">
+<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">
+<h2 style="margin:0;font-family:'Space Grotesk';font-size:34px;font-weight:600">{{cur.label}}</h2>
+<span style="font-size:17px;color:#93A1B0">{{cur.sub}}</span>
+</div>
+
+<sc-if value="{{isAccount}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:28px;align-items:center;padding:26px 28px;border-radius:18px;background:rgba(30,25,60,.72)">
+<span style="width:72px;height:72px;border-radius:36px;background:#6E56CF;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:28px;font-weight:700;flex:none">S</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:700;letter-spacing:.1em;color:#C3A8FF">STREMIO ACCOUNT · CONNECTED</span><span style="font-size:22px;font-weight:600">[your@email]</span><span style="font-size:16px;color:#B6C2CE">Library, watch progress and addon collection synced · last sync [time]</span></span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<button style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:17px;padding:14px 22px;border-radius:12px;text-align:center;outline:4px solid #4CC2FF;outline-offset:4px">Install all account addons</button>
+<span style="display:flex;gap:10px"><button style="flex:1;background:#2A2F48;font-weight:600;font-size:16px;padding:12px 18px;border-radius:12px;text-align:center">Sync now</button><a href="StremioLogin.dc.html" style="flex:1;background:#2A2F48;font-weight:600;font-size:16px;padding:12px 18px;border-radius:12px;text-align:center">Sign out</a></span>
+</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isAddons}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px">
+<button style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:17px;padding:14px 24px;border-radius:12px;outline:4px solid #4CC2FF;outline-offset:4px">Install all from Stremio account</button>
+<a href="Sources.dc.html" style="background:rgba(255,255,255,.13);font-weight:600;font-size:17px;padding:14px 24px;border-radius:12px">Add addon by URL</a>
+<button style="background:rgba(255,255,255,.13);font-weight:600;font-size:17px;padding:14px 24px;border-radius:12px">Check for updates</button>
+</div>
+<sc-for list="{{addons}}" as="a" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:18px;padding:14px 20px;border-radius:14px;background:rgba(255,255,255,.07)">
+<span style="width:26px;font-size:15px;color:#93A1B0">{{a.n}}</span>
+<span style="width:48px;height:48px;border-radius:12px;background:{{a.tone}};flex:none"></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:19px;font-weight:600">{{a.name}} <span style="font-size:14px;color:#93A1B0;font-weight:500">v{{a.v}}</span></span><span style="display:flex;gap:6px"><sc-for list="{{a.roles}}" as="r" hint-placeholder-count="2"><span style="font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;background:#26313D;color:#B6C2CE">{{r}}</span></sc-for></span></span>
+<span style="font-size:14px;color:#93A1B0">Hold OK to reorder</span>
+<button onClick="{{a.toggle}}" aria-label="Enable {{a.name}}" aria-pressed="{{a.pressed}}" style="width:64px;height:36px;border-radius:18px;background:{{a.tbg}};position:relative;flex:none"><span style="position:absolute;top:4px;left:{{a.knob}};width:28px;height:28px;border-radius:14px;background:#FFFFFF"></span></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isCast}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:28px;align-items:center;padding:24px 28px;border-radius:18px;background:rgba(15,45,55,.72)">
+<div aria-label="QR code placeholder" role="img" style="width:128px;height:128px;border-radius:10px;background:#E8EDF2;color:#0B0F14;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none">QR</div>
+<span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:700;letter-spacing:.1em;color:#6FD6E0">THIS XBOX IS VISIBLE AS</span><span style="font-size:24px;font-weight:600">[Living room TV]</span><span style="font-size:16px;color:#B6C2CE">Scan to pair a phone as a remote and send links, playlists or addons straight to the TV.</span></span>
+<span style="font-family:'Space Grotesk';font-size:34px;font-weight:700;letter-spacing:.2em;color:#4CC2FF">[PIN]</span>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<div style="display:flex;align-items:center;gap:24px;padding:16px 22px;border-radius:14px;background:rgba(255,255,255,.07);outline:{{r.ring}};outline-offset:2px">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:19px;font-weight:600">{{r.label}}</span><span style="font-size:15px;color:#93A1B0">{{r.desc}}</span></span>
+<sc-if value="{{r.isToggle}}" hint-placeholder-val="{{true}}"><button onClick="{{r.toggle}}" aria-label="{{r.label}}" aria-pressed="{{r.pressed}}" style="width:64px;height:36px;border-radius:18px;background:{{r.tbg}};position:relative;flex:none"><span style="position:absolute;top:4px;left:{{r.knob}};width:28px;height:28px;border-radius:14px;background:#FFFFFF"></span></button></sc-if>
+<sc-if value="{{r.isValue}}" hint-placeholder-val="{{false}}"><button style="display:flex;align-items:center;gap:10px;font-size:17px;color:#E8EDF2;background:rgba(255,255,255,.13);padding:10px 16px;border-radius:10px">{{r.value}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></sc-if>
+<sc-if value="{{r.isButton}}" hint-placeholder-val="{{false}}"><button style="font-size:16px;font-weight:600;background:{{r.btnbg}};color:{{r.btnfg}};padding:10px 18px;border-radius:10px">{{r.value}}</button></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'account', off: {} }; }
+  renderVals() {
+    const T = (label, desc, on) => ({ k: 't', label, desc, on });
+    const V = (label, desc, value) => ({ k: 'v', label, desc, value });
+    const B = (label, desc, value, danger) => ({ k: 'b', label, desc, value, danger });
+    const C = [
+      ['general', 'General', 'Startup, refresh and everyday behaviour', [T('Show on the home screen', 'Continue watching and live picks in the Android TV / Google TV home', true), T('List channels in the Live Channels app', 'Your channels inside the system TV guide', false), T('Use Ambient as the screensaver', 'Artwork and a clock when the TV is idle', true), V('Start screen', 'What opens when you launch the app', 'Home'), T('Resume last channel on launch', 'Jump straight back into live TV', true), V('Refresh sources', 'Playlists, Xtream and EPG update in the background', 'Every 12 hours'), V('Clock format', 'Used in the guide and player', '24-hour'), V('Dim screen when idle', 'Only on menus, never during playback', '10 minutes'), T('Confirm before exit', 'Ask when pressing B on Home', true)]],
+      ['account', 'Accounts & Stremio', 'Sign in once and bring your library and addons to this TV', [T('Sync library', 'Movies and series you added in Stremio', true), T('Sync watch progress', 'Resume on any device where you left off', true), T('Keep addon order in sync', 'Same stream ranking as your other devices', true), B('Trakt', 'Scrobble what you watch and import watchlists', 'Connect'), B('Sign in another way', 'Show a code to enter on the Stremio website', 'Use code')]],
+      ['addons', 'Addons', 'Stremio addons for catalogs, metadata, streams and subtitles', [V('Sort streams by', 'How the Details screen ranks streams', 'Quality, then addon order'), T('Hide unsupported stream types', 'For example P2P streams this player cannot open', false), T('Auto-update addons', 'Reload manifests on launch', true)]],
+      ['playback', 'Playback', 'Video quality, buffering and next-episode behaviour', [V('Default quality', 'Highest the connection allows', 'Auto'), T('Hardware decoding', 'Smoother 4K, lower power', true), V('Buffer size', 'Bigger is steadier on weak Wi-Fi', 'Medium · 8 s'), T('Match frame rate', 'Switch the TV to 24/50/60 Hz per stream', true), T('HDR passthrough', 'When the stream and TV support it', true), T('Auto-play next episode', 'Countdown appears 20 s before the end', true), V('When resuming', 'Movies and episodes', 'Ask every time')]],
+      ['audio', 'Audio & subtitles', 'Preferred tracks are picked automatically when available', [V('Audio language', 'First choice', 'English'), V('Audio fallback', 'Second choice', 'Original'), V('Subtitle language', 'Shown when audio is not in your language', 'Arabic'), V('Subtitle size & style', 'Size, colour, outline, background', 'Medium · white · outline'), T('Fetch subtitles from addons', 'Uses installed subtitle addons', true), V('Audio output', 'Passthrough needs a compatible receiver', 'Auto · 5.1 passthrough'), T('Night mode', 'Quieter loud scenes, clearer dialogue', false)]],
+      ['language', 'Languages & region', 'App language, layout direction and formats', [V('App language', 'Restart not required', 'English'), V('Layout direction', 'Right-to-left follows the app language', 'Auto'), V('Region', 'Used for sports, catalogs and dates', 'Auto'), V('Date format', '', 'DD/MM/YYYY'), V('First day of the week', 'Used in the TV guide', 'Monday')]],
+      ['live', 'Live TV & EPG', 'Channel lists, guide data and catch-up', [B('Channel manager', 'Hide, rename, renumber, fix guide and logos', 'Open'), B('Source health', 'Dead channels and account status', 'Open'), T('Instant zapping', 'Pre-loads the channels above and below', true), V('Guide time shift', 'Fix a guide that is hours off', '0 h'), V('Guide days to keep', 'More days use more storage', '7 days'), T('Show channel numbers', '', true), T('Hide empty groups', '', true), V('Zap behaviour', 'What up/down does in the channel list', 'Live preview'), T('Merge duplicate channels', 'Same channel from several sources shows once', true), V('Preferred source for duplicates', '', 'Xtream server')]],
+      ['cast', 'Cast & devices', 'Send to this TV from your phone or computer', [B('Cast hub', 'Ways to cast, connected devices and queue', 'Open'), T('Google Cast', 'Appear in the Cast menu of phone apps', true), T('Allow casting on this network', 'DLNA / UPnP receiver', true), T('Phone remote', 'Control the app from a phone browser', true), T('Ask before accepting new devices', 'Enter the PIN shown here', true), B('[Phone]', 'Paired device', 'Remove'), B('[Laptop]', 'Paired device', 'Remove')]],
+      ['parental', 'Parental controls', 'PIN protection for groups, ratings and settings', [T('PIN lock', 'Required to unlock protected content', true), T('Lock adult groups', 'Detected by group name and addon flags', true), V('Max rating without PIN', '', '16+'), T('Hide locked content', 'Instead of showing a lock icon', false), T('Protect settings', 'Ask for PIN to open Settings', false), B('Change PIN', '', 'Change')]],
+      ['profiles', 'Profiles', 'Separate favourites, history and limits per person', [B('[Profile 1]', 'Owner · all content · opens on Home', 'Edit'), B('[Profile 2]', 'Opens on Sports · Arabic', 'Edit'), B('[Profile 3]', 'Opens on Discover', 'Edit'), B('Kids', 'Up to 12+ · opens on Kids channels', 'Edit'), B('Add profile', 'Each profile picks its own start screen', 'Add'), T('Ask who is watching on launch', '', true)]],
+      ['look', 'Appearance', 'Theme, accent and readability on the TV', [V('Theme', '', 'Dark'), V('Accent colour', '', 'Blue'), V('Poster size', '', 'Medium'), V('Text size', 'For viewing distance', 'Default'), T('Reduce motion', 'Less zooming and sliding', false), T('Show clock', 'Top right of menus', true)]],
+      ['network', 'Network & cache', 'Connection settings for providers and addons', [V('Default User-Agent', 'Some providers require a specific one', 'App default'), V('Connection timeout', '', '15 s'), V('Proxy', 'Optional HTTP proxy', 'Off'), B('Clear image cache', 'Logos and posters · [size]', 'Clear'), B('Clear guide cache', 'Re-downloads EPG data', 'Clear'), B('Connection test', 'Checks every source', 'Run test')]],
+      ['backup', 'Backup & reset', 'Move your setup to another console or start fresh', [B('Export settings & sources', 'To USB drive or phone', 'Export'), B('Import settings', 'From USB drive or phone', 'Import'), T('Back up to Stremio account', 'Library and addons only', true), B('Reset app', 'Removes all sources, profiles and settings', 'Reset', true)]],
+      ['access', 'Accessibility', 'Easier to see, hear and control', [T('Narrator support', 'Reads focused items aloud', true), V('Text size', '', 'Large'), T('High contrast', 'Solid panels instead of glass', false), T('Reduce motion', 'No zoom on focus, no crossfades', false), V('Focus ring', 'Thicker ring for distance viewing', '6 px'), T('Audio description first', 'When a stream offers it', false)]],
+      ['about', 'About', 'Version, licences and support', [V('Version', '', '[0.1.0]'), V('Open-source licences', '', 'View'), V('Content notice', 'This app plays only sources you add', 'Read'), T('Send crash reports', 'Anonymous diagnostics', false)]]
+    ];
+    const cur = C.find((c) => c[0] === this.state.cat);
+    const key = (l) => cur[0] + ':' + l;
+    const flip = (k) => this.setState({ off: { ...this.state.off, [k]: !this.state.off[k] } });
+    const sw = (on) => ({ tbg: on ? '#4CC2FF' : '#3A4654', knob: on ? '32px' : '4px', pressed: on ? 'true' : 'false' });
+    const focusFirstRow = cur[0] !== 'account' && cur[0] !== 'addons';
+    const rows = cur[3].map((r, i) => {
+      const k = key(r.label), on = this.state.off[k] ? !r.on : r.on;
+      return { ...r, ...sw(on), isToggle: r.k === 't', isValue: r.k === 'v', isButton: r.k === 'b',
+        btnbg: r.danger ? '#5A2328' : 'rgba(255,255,255,.13)', btnfg: r.danger ? '#FFB3B3' : '#E8EDF2',
+        ring: focusFirstRow && i === 0 ? '4px solid #4CC2FF' : 'none', toggle: () => flip(k) };
+    });
+    const A = [['Cinemeta', '3.0', ['Catalog', 'Meta'], '#6E56CF', true], ['[Addon A]', '1.4', ['Streams'], '#2F6FD6', true], ['[Addon B]', '2.1', ['Streams', 'Catalog'], '#3FA34D', true], ['[Subtitles addon]', '1.0', ['Subtitles'], '#C99A1C', true], ['[Addon C]', '0.9', ['Streams'], '#5A2F3A', false]];
+    return { hints: [{"k": "A", "t": "Change"}, {"k": "B", "t": "Back"}, {"k": "Y", "t": "Reset this section"}, {"k": "LB RB", "t": "Previous / next section"}],
+      cats: C.map((c) => ({ label: c[1], bg: c[0] === cur[0] ? 'rgba(76,194,255,.18)' : 'transparent', fg: c[0] === cur[0] ? '#4CC2FF' : '#E8EDF2', dot: c[0] === cur[0] ? '#4CC2FF' : '#26313D', weight: c[0] === cur[0] ? 600 : 500, pick: () => this.setState({ cat: c[0] }) })),
+      cur: { label: cur[1], sub: cur[2] },
+      isAccount: cur[0] === 'account', isAddons: cur[0] === 'addons', isCast: cur[0] === 'cast',
+      rows,
+      addons: A.map((a, i) => { const k = 'addon:' + a[0], on = this.state.off[k] ? !a[4] : a[4]; return { n: i + 1, name: a[0], v: a[1], roles: a[2], tone: a[3], ...sw(on), toggle: () => flip(k) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

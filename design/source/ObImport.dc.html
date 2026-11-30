@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup · building your TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+input{font:inherit;color:#F2F5F8;background:rgba(5,7,10,.6);border:2px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 18px;font-size:19px;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/f43d2b156085ea6c41c7841a35689c55" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,.95) 0%, rgba(5,7,10,.84) 45%, rgba(5,7,10,.66) 100%)"></div>
+<header style="position:absolute;left:160px;right:160px;top:44px;display:flex;align-items:center;gap:14px">
+<span style="width:40px;height:40px;border-radius:12px;background:#4CC2FF;display:flex;align-items:center;justify-content:center"><svg width="31" height="31" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="10" width="76" height="52" rx="14" fill="#05070A" fill-opacity=".3"/><rect x="22" y="24" width="80" height="56" rx="15" fill="#05070A" fill-opacity=".6"/><rect x="8" y="40" width="86" height="62" rx="17" fill="#05070A"/><path d="M42 56v30l26-15z" fill="#4CC2FF"/><circle cx="102" cy="18" r="9" fill="#FF8A3D" stroke="#05070A" stroke-width="5"/></svg></span>
+<span style="font-family:'Space Grotesk';font-size:20px;font-weight:700;letter-spacing:-.01em">shasha <span style="font-family:Inter;font-weight:500;color:#AEB9C4">· Setup</span></span>
+<span style="flex:1"></span>
+<span style="font-size:15px;color:#AEB9C4">Step 8 of 9 · about under a minute left</span>
+</header>
+<div style="position:absolute;left:160px;top:110px"><dc-import name="ObSteps" step="{{stepN}}" hint-size="1600px,56px"></dc-import></div>
+<section style="position:absolute;left:160px;top:230px;width:560px;display:flex;flex-direction:column;gap:16px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.14em;color:#4CC2FF">ALMOST THERE</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:52px;font-weight:600;line-height:1.08">Building your TV</h1>
+<p style="margin:0;font-size:20px;line-height:1.55;color:#C9D2DB">Importing channels, matching the guide and applying your choices. You can start watching now — the rest finishes in the background.</p>
+<div style="display:flex;align-items:center;gap:18px;margin-top:14px">
+<svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="{{pctLabel}} done"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="48" cy="48" r="40" fill="none" stroke="#4CC2FF" stroke-width="9" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 48 48)"/></svg>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'Space Grotesk';font-size:40px;font-weight:700">{{pctLabel}}</span><span style="font-size:15px;color:#AEB9C4">{{eta}}</span></span>
+</div>
+</section>
+<main style="position:absolute;left:800px;right:160px;top:230px;bottom:150px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="7">
+<div style="display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:16px;background:rgba(8,11,16,.72);border:1px solid rgba(255,255,255,.06)">
+<span style="width:34px;height:34px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:{{j.dbg}};color:#05070A">{{j.mark}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:18px"><span style="font-weight:600">{{j.t}}</span><span style="font-size:15px;color:{{j.c}};font-weight:600">{{j.s}}</span></span>
+<span style="height:5px;border-radius:3px;background:rgba(255,255,255,.12);display:block"><span style="display:block;height:5px;border-radius:3px;width:{{j.p}};background:{{j.c}}"></span></span></span>
+</div>
+</sc-for>
+</div>
+<button onClick="{{tick}}" style="align-self:flex-start;font-size:15px;color:#AEB9C4;padding:6px 0">Demo: advance progress ›</button>
+</main>
+<footer style="position:absolute;left:160px;right:160px;bottom:52px;display:flex;align-items:center;gap:14px">
+<a href="ObPrefs.dc.html" style="display:flex;align-items:center;gap:10px;padding:16px 26px;border-radius:14px;background:rgba(255,255,255,.1);font-size:19px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:10px;font-size:16px;color:#AEB9C4;margin-right:12px"><b style="width:30px;height:30px;border-radius:15px;background:#F2F5F8;color:#05070A;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">OK</b>choose <b style="width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;margin-left:10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></b>back</span>
+
+<a href="ObDone.dc.html" style="display:flex;align-items:center;gap:10px;padding:16px 36px;border-radius:14px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px">Continue<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 1 }; }
+  renderVals() {
+    const st = this.state;
+    const sw = (on) => ({ tbg: on ? '#4CC2FF' : '#3A4654', knob: on ? '32px' : '4px', pressed: on ? 'true' : 'false' });
+    const chip = (on) => ({ bg: on ? '#F2F5F8' : 'rgba(255,255,255,.1)', fg: on ? '#05070A' : '#F2F5F8', mark: on ? '✓' : '' });
+    const card = (on) => ({ bg: on ? 'rgba(76,194,255,.16)' : 'rgba(255,255,255,.07)', ring: on ? '4px solid #4CC2FF' : 'none' });
+    const J = [['Live channels', '2,418 found', 1], ['Movies & series', '3,120 titles', 1], ['TV guide', '7 days · 92% matched', 2], ['Stremio addons', '4 installed', 2], ['Your choices', '612 channels tidied away', 3], ['Sports', '2 teams · 3 games today', 3], ['Dead channel check', 'Runs tonight', 4]];
+    const t = st.t;
+    const jobs = J.map((j) => { const done = j[2] <= t, run = j[2] === t + 1; return { t: j[0], s: done ? j[1] : (run ? 'Working…' : 'Waiting'), p: done ? '100%' : (run ? '55%' : '0%'), c: done ? '#7FD49B' : (run ? '#4CC2FF' : '#8A96A3'), mark: done ? '✓' : '', dbg: done ? '#7FD49B' : (run ? '#4CC2FF' : 'rgba(255,255,255,.14)') }; });
+    const pct = Math.min(100, Math.round(jobs.filter((x) => x.mark).length / J.length * 100));
+    const c = 2 * Math.PI * 40;
+    return { stepN: 8, jobs, pctLabel: pct + '%', eta: pct >= 85 ? 'Ready to watch' : 'About 40 s left', dash: (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1), tick: () => this.setState({ t: t >= 4 ? 1 : t + 1 }) };
+  }
+}
+</script>
+</body>
+</html>

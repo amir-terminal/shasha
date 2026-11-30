@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone now playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0A0D12;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;isolation:isolate">
+<img src="/_blob/4630845393bedfff6b3608c1f675817a" alt="" style="position:absolute;left:0;top:0;width:390px;height:585px;object-fit:cover;z-index:-2;filter:blur(24px);opacity:.6">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(10,13,18,.3) 0%, rgba(10,13,18,1) 62%)"></div>
+<div style="padding:56px 24px 0;display:flex;flex-direction:column;gap:16px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#C9D2DB"><span>Playing on</span><span style="display:flex;align-items:center;gap:6px;font-weight:600;color:#F2F5F8"><span style="width:8px;height:8px;border-radius:4px;background:#7FD49B"></span>[Living room TV]</span></div>
+<img src="/_blob/4630845393bedfff6b3608c1f675817a" alt="" style="align-self:center;width:200px;height:300px;border-radius:16px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5)">
+<div style="display:flex;flex-direction:column;gap:4px;text-align:center"><span style="font-family:'Space Grotesk';font-size:24px;font-weight:600">[Movie 3]</span><span style="font-size:13px;color:#AEB9C4">Stremio · [Addon A] · 1080p</span></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="height:6px;border-radius:3px;background:rgba(255,255,255,.15);display:block;position:relative"><span style="display:block;height:6px;border-radius:3px;width:{{pos}};background:#F2F5F8"></span></span>
+<span style="display:flex;justify-content:space-between;font-size:12px;color:#AEB9C4"><span>{{time}}</span><span>1:52:00</span></span>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:30px">
+<button onClick="{{back}}" aria-label="Back 10 seconds" style="font-size:15px;font-weight:700;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.08)">−10</button>
+<button onClick="{{toggle}}" aria-label="Play or pause" style="width:76px;height:76px;border-radius:38px;background:#F2F5F8;color:#05070A;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{playing}}" hint-placeholder-val="{{true}}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{false}}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></sc-if>
+</button>
+<button onClick="{{fwd}}" aria-label="Forward 10 seconds" style="font-size:15px;font-weight:700;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.08)">+10</button>
+</div>
+<div style="display:flex;gap:8px;justify-content:center">
+<span style="font-size:12px;font-weight:600;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08)">Audio: English 5.1</span>
+<span style="font-size:12px;font-weight:600;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08)">Subtitles: العربية</span>
+</div>
+<div style="display:flex;gap:10px">
+<button style="flex:1;height:46px;border-radius:14px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600">Watch on this phone</button>
+<button style="flex:1;height:46px;border-radius:14px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600">Queue · 2</button>
+</div>
+</div>
+<nav aria-label="Companion" style="height:84px;flex:none;border-top:1px solid rgba(255,255,255,.08);display:flex;padding:8px 8px 22px;box-sizing:border-box">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><a href="{{t.href}}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{t.c}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="{{t.d}}"/></svg>{{t.label}}</a></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 2052, play: true }; }
+  renderVals() {
+    const t = this.state.t, total = 6720;
+    const fmt = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+    const T = [['Remote', 'PhoneRemote.dc.html', 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v4M10 9h4'], ['Send', 'PhoneSend.dc.html', 'M4 12 20 4l-6 16-3-7z'], ['Playing', 'PhoneNow.dc.html', 'M7 4.5v15l12-7.5z']];
+    return {
+      time: fmt(t), pos: (t / total * 100).toFixed(1) + '%',
+      playing: this.state.play, paused: !this.state.play, toggle: () => this.setState({ play: !this.state.play }),
+      back: () => this.setState({ t: Math.max(0, t - 10) }), fwd: () => this.setState({ t: Math.min(total, t + 10) }),
+      tabs: T.map((x, i) => ({ label: x[0], href: x[1], d: x[2], c: i === 2 ? '#4CC2FF' : '#AEB9C4' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

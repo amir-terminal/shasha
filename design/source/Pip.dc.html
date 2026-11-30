@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Picture in picture while browsing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/cae34f31b08d2d91a4112d7d625487b8" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,.9) 0%, rgba(5,7,10,.55) 50%, rgba(5,7,10,.75) 100%)"></div>
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="movies" hint-size="96px,1080px"></dc-import></div>
+
+<section style="position:absolute;left:176px;top:120px;width:820px;display:flex;flex-direction:column;gap:16px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.14em;color:#4CC2FF">BROWSING WHILE YOU WATCH</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:80px;font-weight:700;line-height:1">[Movie 5]</h1>
+<span style="font-size:19px;color:#D5DDE5">2021 · Documentary · 1h 34m</span>
+<p style="margin:0;font-size:20px;line-height:1.5;color:#D5DDE5">Press Back in the player and the video keeps going in a corner. Browse, read the guide, check scores, then press ⏯ to jump back full screen.</p>
+</section>
+
+<section style="position:absolute;left:176px;right:0;top:560px;display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:24px;font-weight:600">Because you're watching sport</h2>
+<div style="display:flex;gap:22px">
+<sc-for list="{{row}}" as="r" hint-placeholder-count="6">
+<a href="Details.dc.html" style="width:300px;height:169px;flex:none;border-radius:14px;position:relative;overflow:hidden;outline:{{r.ring}};outline-offset:5px"><img src="{{r.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></a>
+</sc-for>
+</div>
+</section>
+
+<div style="position:absolute;left:{{pip.x}};top:{{pip.y}};width:{{pip.w}};height:{{pip.h}};border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);outline:2px solid rgba(255,255,255,.25);z-index:4;transition:all 200ms ease">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span style="position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(5,7,10,.8);font-size:13px;font-weight:700"><span style="color:#FF8A3D">LIVE</span> RIV 2 – 1 NOR · 67′</span>
+<span style="position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(0deg, rgba(5,7,10,.9), rgba(5,7,10,0));display:flex;align-items:center;gap:10px;font-size:14px"><b>201 · Sports One</b><span style="flex:1"></span><span style="color:#C9D2DB">View · full screen</span></span>
+</div>
+
+<div style="position:absolute;right:64px;top:{{barY}};display:flex;gap:8px;z-index:5;padding:8px;border-radius:14px;background:rgba(8,11,16,.85)">
+<sc-for list="{{corners}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-label="Move to {{c.label}}" style="width:44px;height:30px;border-radius:7px;background:rgba(255,255,255,.1);position:relative"><span style="position:absolute;{{c.pos}};width:16px;height:10px;border-radius:3px;background:{{c.dot}}"></span></button></sc-for>
+<button onClick="{{resize}}" style="padding:0 14px;height:30px;border-radius:7px;background:rgba(255,255,255,.1);font-size:13px;font-weight:600">{{sizeLabel}}</button>
+<a href="Player.dc.html" style="padding:6px 14px;height:30px;box-sizing:border-box;border-radius:7px;background:#F2F5F8;color:#05070A;font-size:13px;font-weight:700">Full screen</a>
+</div>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { corner: 1, big: false }; }
+  renderVals() {
+    const st = this.state;
+    const w = st.big ? 768 : 512, h = st.big ? 432 : 288;
+    const pos = [[176, 120], [1920 - 64 - w, 120], [176, 1080 - 96 - h], [1920 - 64 - w, 1080 - 96 - h]][st.corner];
+    const BD = ['/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', '/_blob/6079f45302e29d1af62806fae0886026', '/_blob/932f2d9a07a9b711cce05ca8bbaa3f5b', '/_blob/e12116ac11654619fe99bdff63b5533c', '/_blob/9d50b2a8eaaafe4c72359488864f36a9', '/_blob/f43d2b156085ea6c41c7841a35689c55'];
+    const labels = ['top left', 'top right', 'bottom left', 'bottom right'];
+    const dots = ['left:3px;top:3px', 'right:3px;top:3px', 'left:3px;bottom:3px', 'right:3px;bottom:3px'];
+    return {
+      pip: { x: pos[0] + 'px', y: pos[1] + 'px', w: w + 'px', h: h + 'px' },
+      barY: st.corner < 2 ? (120 + h + 16) + 'px' : (1080 - 96 - h - 62) + 'px',
+      corners: labels.map((label, i) => ({ label, pos: dots[i], dot: i === st.corner ? '#4CC2FF' : 'rgba(255,255,255,.4)', pick: () => this.setState({ corner: i }) })),
+      resize: () => this.setState({ big: !st.big }), sizeLabel: st.big ? 'Smaller' : 'Bigger',
+      row: BD.map((bd, i) => ({ bd, ring: i === 0 ? '4px solid #4CC2FF' : 'none' })),
+      hints: [{ k: 'A', t: 'Open' }, { k: 'B', t: 'Back' }, { k: 'View', t: 'Full screen' }, { k: 'Hold View', t: 'Move picture' }, { k: 'X', t: 'Close picture' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

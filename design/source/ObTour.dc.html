@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick tour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><dc-import name="Main" hint-size="1920px,1080px"></dc-import></div>
+
+<div aria-hidden="true" style="position:absolute;left:{{spot.x}};top:{{spot.y}};width:{{spot.w}};height:{{spot.h}};border-radius:18px;box-shadow:0 0 0 4000px rgba(3,5,8,.74);outline:3px solid #4CC2FF;outline-offset:6px;z-index:20;transition:all 300ms ease"></div>
+
+<section role="dialog" aria-label="Tour" style="position:absolute;left:{{card.x}};top:{{card.y}};width:520px;border-radius:22px;background:#F2F5F8;color:#05070A;padding:26px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;z-index:21;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#2F6FD6">TIP {{n}} OF 4</span>
+<span style="font-family:'Space Grotesk';font-size:30px;font-weight:700;line-height:1.15">{{tip.t}}</span>
+<span style="font-size:18px;line-height:1.5;color:#2A3442">{{tip.s}}</span>
+<div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><span style="width:{{d.w}};height:8px;border-radius:4px;background:{{d.c}};display:block"></span></sc-for>
+<span style="flex:1"></span>
+<a href="Main.dc.html" style="padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600;color:#2A3442">Skip tour</a>
+<sc-if value="{{more}}" hint-placeholder-val="{{true}}"><button onClick="{{next}}" style="padding:12px 24px;border-radius:12px;background:#05070A;color:#F2F5F8;font-size:17px;font-weight:700">Next</button></sc-if>
+<sc-if value="{{last}}" hint-placeholder-val="{{false}}"><a href="Main.dc.html" style="padding:12px 24px;border-radius:12px;background:#05070A;color:#F2F5F8;font-size:17px;font-weight:700">Got it</a></sc-if>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const T = [
+      { t: 'The menu lives on the left', s: 'Press left from anywhere and it opens with labels. Your profile is at the top — select it to switch person.', spot: [4, 30, 88, 1020], card: [150, 120] },
+      { t: 'Pick up where you left off', s: 'OK resumes. The blue key adds to My list. The backdrop and details follow whatever you select below.', spot: [168, 456, 430, 84], card: [660, 380] },
+      { t: 'Your rows, your order', s: 'Continue watching comes first. Finish something and the next episode takes its place automatically.', spot: [168, 600, 1752, 286], card: [1220, 150] },
+      { t: 'Your teams, live', s: 'Games with the teams you follow show first, with the score. Press OK to watch on the best channel.', spot: [168, 892, 1752, 188], card: [1220, 330] }
+    ];
+    const i = this.state.i, x = T[i], px = (v) => v + 'px';
+    return {
+      n: i + 1, tip: x, more: i < 3, last: i === 3,
+      spot: { x: px(x.spot[0]), y: px(x.spot[1]), w: px(x.spot[2]), h: px(x.spot[3]) },
+      card: { x: px(x.card[0]), y: px(x.card[1]) },
+      next: () => this.setState({ i: Math.min(3, i + 1) }),
+      dots: T.map((_, j) => ({ w: j === i ? '28px' : '8px', c: j === i ? '#05070A' : '#AEB9C4' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

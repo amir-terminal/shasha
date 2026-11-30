@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player quick menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#000;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/c713d4a52bc119d74528b1a8d7a1cdcc" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover">
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:600px;background:linear-gradient(0deg, rgba(5,7,10,.95) 0%, rgba(5,7,10,.7) 60%, rgba(5,7,10,0) 100%)"></div>
+
+<sc-if value="{{stats}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;left:48px;top:40px;width:470px;padding:18px 20px;border-radius:14px;background:rgba(0,0,0,.78);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;color:#D5DDE5">
+<div style="display:flex;justify-content:space-between"><span>video</span><span>1920×1080 · 50 fps · H.264</span></div>
+<div style="display:flex;justify-content:space-between"><span>audio</span><span>AAC · stereo · 48 kHz</span></div>
+<div style="display:flex;justify-content:space-between"><span>bitrate</span><span>6.1 Mbps (max 8.0)</span></div>
+<div style="display:flex;justify-content:space-between"><span>buffer</span><span style="color:#7FD49B">7.8 s · healthy</span></div>
+<div style="display:flex;justify-content:space-between"><span>dropped frames</span><span>0 / 41,220</span></div>
+<div style="display:flex;justify-content:space-between"><span>source</span><span>Xtream · HLS</span></div>
+<div style="display:flex;justify-content:space-between"><span>next channel</span><span style="color:#4CC2FF">pre-loaded ✓</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{sleepOn}}" hint-placeholder-val="{{false}}">
+<span style="position:absolute;right:48px;top:40px;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.7);font-size:16px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C3A8FF" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Sleep · {{sleepLabel}}</span>
+</sc-if>
+
+<section style="position:absolute;left:96px;right:96px;bottom:64px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:18px">
+<span style="width:60px;height:60px;border-radius:12px;background:#4A4424;display:flex;align-items:center;justify-content:center;font-weight:700">TEC</span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;color:#C9D2DB">106 · Tech Today</span><span style="font-family:'Space Grotesk';font-size:30px;font-weight:600">Gadget Review</span></span>
+<span style="flex:1"></span>
+<a href="Player.dc.html" style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#C9D2DB">Last channel · yellow key</span><span style="font-size:17px;font-weight:700">101 · News 24</span></span></a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:16px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+<button onClick="{{t.pick}}" style="height:150px;border-radius:18px;background:{{t.bg}};outline:{{t.ring}};outline-offset:4px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{t.ic}}" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="{{t.d}}"/></svg>
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:19px;font-weight:700">{{t.label}}</span><span style="font-size:14px;color:#C9D2DB">{{t.value}}</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{showSleep}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="font-size:16px;color:#C9D2DB;margin-right:6px">Sleep timer</span>
+<sc-for list="{{sleeps}}" as="s" hint-placeholder-count="5"><button onClick="{{s.pick}}" style="padding:11px 20px;border-radius:22px;font-size:16px;font-weight:600;background:{{s.bg}};color:{{s.fg}}">{{s.label}}</button></sc-for>
+<span style="font-size:14px;color:#AEB9C4;margin-left:8px">Fades the sound for 30 s, then the app sleeps</span>
+</div>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { focus: 0, sleep: 2, stats: true, boost: false };}
+  renderVals() {
+    const st = this.state;
+    const SL = ['Off', 'End of programme', '30 min', '60 min', '90 min'];
+    const T = [
+      ['sleep', 'Sleep timer', SL[st.sleep], 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', '#C3A8FF'],
+      ['info', 'Stream info', st.stats ? 'Shown' : 'Hidden', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5h.01', '#4CC2FF'],
+      ['boost', 'Voice boost', st.boost ? 'On' : 'Off', 'M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7', '#7FD49B'],
+      ['pic', 'Picture', 'Fit · 16:9', 'M4 6h16v12H4zM8 10v4M16 10v4', '#FFB547'],
+      ['source', 'Switch source', '2 more for this channel', 'M4 7h12l-3-3M20 17H8l3 3', '#F2F5F8'],
+      ['cast', 'Send to phone', 'Keep watching there', 'M4 18a2 2 0 0 1 2 2M4 14a6 6 0 0 1 6 6M4 10a10 10 0 0 1 10 10M8 4h12v14h-3', '#F2F5F8']
+    ];
+    return {
+      stats: st.stats, sleepOn: st.sleep > 0, sleepLabel: SL[st.sleep], showSleep: T[st.focus][0] === 'sleep',
+      tiles: T.map((t, i) => ({ label: t[1], value: t[2], d: t[3], ic: t[4],
+        bg: i === st.focus ? 'rgba(76,194,255,.2)' : 'rgba(255,255,255,.08)', ring: i === st.focus ? '4px solid #4CC2FF' : 'none',
+        pick: () => { const u = { focus: i }; if (t[0] === 'info') u.stats = !st.stats; if (t[0] === 'boost') u.boost = !st.boost; this.setState(u); } })),
+      sleeps: SL.map((label, i) => ({ label, bg: i === st.sleep ? '#F2F5F8' : 'rgba(255,255,255,.12)', fg: i === st.sleep ? '#05070A' : '#F2F5F8', pick: () => this.setState({ sleep: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

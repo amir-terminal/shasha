@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Style guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;padding:64px 80px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:40px 56px;align-content:start">
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">COLOUR</span>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:12px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="height:56px;border-radius:12px;background:{{c.v}};border:1px solid rgba(255,255,255,.12);display:block"></span><span style="font-size:13px;font-weight:600">{{c.n}}</span><span style="font-size:12px;color:#AEB9C4">{{c.v}}</span></div>
+</sc-for>
+</div>
+<span style="font-size:15px;color:#C9D2DB;line-height:1.5">Blue means focus or selection, nothing else. Orange means live, nothing else. Everything else is artwork, black and glass.</span>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">TYPE</span>
+<span style="font-family:'Space Grotesk';font-size:72px;font-weight:700;line-height:1;letter-spacing:-.02em">Hero 92</span>
+<span style="font-family:'Space Grotesk';font-size:40px;font-weight:600">Screen title 40</span>
+<span style="font-size:24px;font-weight:600">Row title 24</span>
+<span style="font-size:19px;font-weight:600">Item title 19</span>
+<span style="font-size:18px;color:#C9D2DB">Body 18 — descriptions and synopses</span>
+<span style="font-size:15px;color:#AEB9C4">Meta 15 — times, sources, counts</span>
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#4CC2FF">KICKER 14 · CAPS</span>
+<span style="font-size:14px;color:#AEB9C4">Space Grotesk for titles and numbers · Inter for everything else · body text 14 px minimum · labels and badges 13 px</span>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">BUTTONS · REST / FOCUSED</span>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<span style="background:#F2F5F8;color:#05070A;font-weight:700;font-size:19px;padding:15px 30px;border-radius:14px">Primary</span>
+<span style="background:#F2F5F8;color:#05070A;font-weight:700;font-size:19px;padding:15px 30px;border-radius:14px;outline:4px solid #4CC2FF;outline-offset:5px;transform:scale(1.04)">Primary</span>
+</div>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-weight:600;font-size:19px;padding:15px 28px;border-radius:14px">Secondary</span>
+<span style="background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.3);font-weight:600;font-size:19px;padding:15px 28px;border-radius:14px;outline:4px solid #4CC2FF;outline-offset:5px">Secondary</span>
+<span style="background:rgba(200,66,58,.2);color:#FFB3B3;font-weight:600;font-size:17px;padding:14px 22px;border-radius:14px">Danger</span>
+</div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<span style="padding:10px 20px;border-radius:22px;font-size:16px;font-weight:600;background:#F2F5F8;color:#05070A">Tab on</span>
+<span style="padding:10px 20px;border-radius:22px;font-size:16px;font-weight:600;background:rgba(5,7,10,.55);border:1px solid rgba(255,255,255,.16)">Tab off</span>
+<span style="width:64px;height:36px;border-radius:18px;background:#4CC2FF;position:relative;display:inline-block"><span style="position:absolute;top:4px;left:32px;width:28px;height:28px;border-radius:14px;background:#fff"></span></span>
+<span style="width:64px;height:36px;border-radius:18px;background:#3A4654;position:relative;display:inline-block"><span style="position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:14px;background:#fff"></span></span>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">CARDS · REST / FOCUSED</span>
+<div style="display:flex;gap:28px;align-items:flex-start">
+<span style="width:220px;height:124px;border-radius:14px;position:relative;overflow:hidden;display:block"><img src="/_blob/cae34f31b08d2d91a4112d7d625487b8" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.2)"><span style="display:block;height:5px;width:40%;background:#4CC2FF"></span></span></span>
+<span style="width:220px;height:124px;border-radius:14px;position:relative;overflow:hidden;display:block;outline:4px solid #4CC2FF;outline-offset:5px;transform:scale(1.06)"><img src="/_blob/9d50b2a8eaaafe4c72359488864f36a9" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.2)"><span style="display:block;height:5px;width:62%;background:#4CC2FF"></span></span></span>
+</div>
+<div style="display:flex;gap:22px;align-items:flex-start">
+<span style="width:110px;height:165px;border-radius:12px;overflow:hidden;display:block"><img src="/_blob/34661f8943fffbdf12a265b9da1bf16f" alt="" style="width:100%;height:100%;object-fit:cover"></span>
+<span style="width:110px;height:165px;border-radius:12px;overflow:hidden;display:block;outline:4px solid #4CC2FF;outline-offset:5px"><img src="/_blob/6ea4e39e42feae693877caa37083977c" alt="" style="width:100%;height:100%;object-fit:cover"></span>
+<span style="font-size:14px;color:#AEB9C4;line-height:1.5;max-width:220px">Focus = 4 px blue ring, 5 px gap, 4–6% zoom (off with Reduce motion). Backdrop and hero follow focus after 300 ms.</span>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">GLASS OVER ARTWORK</span>
+<div style="height:260px;border-radius:18px;position:relative;overflow:hidden">
+<img src="/_blob/6e9efeab6b34181703f7c962146edf43" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;left:20px;top:20px;bottom:20px;width:220px;border-radius:14px;background:rgba(8,11,16,.8);border:1px solid rgba(255,255,255,.08);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:700;color:#AEB9C4">PANEL · 80%</span>
+<span style="font-size:17px;font-weight:600;padding:10px 12px;border-radius:10px;background:rgba(76,194,255,.18);color:#4CC2FF">Selected row</span>
+<span style="font-size:17px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07)">Row</span>
+<span style="font-size:17px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07)">Row</span>
+</div>
+<div style="position:absolute;right:20px;bottom:20px;width:230px;border-radius:14px;background:rgba(8,11,16,.55);border:1px solid rgba(255,255,255,.12);padding:14px 16px;font-size:15px;color:#E5EBF0">Light glass · 55% — chips, search pill, rail at rest</div>
+</div>
+<span style="font-size:15px;color:#C9D2DB;line-height:1.5">Text never sits on raw artwork: a left or bottom scrim, or a glass panel, always goes between them.</span>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">BADGES · REMOTE KEYS</span>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:#FF8A3D;color:#1A0E05">LIVE</span>
+<span style="font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;border:1.5px solid rgba(255,255,255,.6)">4K HDR</span>
+<span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:#C3A8FF;color:#05070A">NEW EP</span>
+<span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:#7FD49B;color:#05070A">REPLAY</span>
+<span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:rgba(5,7,10,.75)">XTREAM</span>
+<span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:rgba(5,7,10,.75);color:#C3A8FF">STREMIO</span>
+</div>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:16px;color:#C9D2DB">
+<span style="display:flex;align-items:center;gap:8px"><b style="width:32px;height:32px;border-radius:16px;background:#F2F5F8;color:#05070A;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">OK</b>Select</span>
+<span style="display:flex;align-items:center;gap:8px"><b style="width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></b>Back</span>
+<span style="display:flex;align-items:center;gap:8px"><b style="width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.2" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></b>Voice</span>
+<span style="display:flex;align-items:center;gap:6px"><b style="width:20px;height:20px;border-radius:5px;background:#C8423A;display:inline-block"></b><b style="width:20px;height:20px;border-radius:5px;background:#3FA34D;display:inline-block"></b><b style="width:20px;height:20px;border-radius:5px;background:#E0B11E;display:inline-block"></b><b style="width:20px;height:20px;border-radius:5px;background:#2F6FD6;display:inline-block"></b>&nbsp;Colour keys</span>
+<span style="display:flex;align-items:center;gap:8px"><b style="padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.14);color:#F2F5F8;font-size:14px">Hold OK</b>Options</span>
+<span style="display:flex;align-items:center;gap:8px"><b style="padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.14);color:#F2F5F8;font-size:14px">CH ±</b>Page</span>
+</div>
+<span style="font-size:14px;color:#AEB9C4;line-height:1.5">Colour-key actions are always also in the Hold OK menu — many remotes have no colour keys.</span>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:15px;color:#C9D2DB;line-height:1.5">
+<span><b style="color:#F2F5F8">Motion:</b> focus 120 ms · panels 200 ms · backdrop crossfade 400 ms · OSD hides after 5 s.</span>
+<span><b style="color:#F2F5F8">Safe area:</b> 96 px left/right, 54 px top/bottom at 1920×1080 · divide by 2 for dp.</span>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [
+        { n: 'Black', v: '#05070A' }, { n: 'Panel', v: '#0B0F14' }, { n: 'Text', v: '#F2F5F8' }, { n: 'Text 2', v: '#C9D2DB' },
+        { n: 'Muted', v: '#AEB9C4' }, { n: 'Focus', v: '#4CC2FF' }, { n: 'Live', v: '#FF8A3D' }, { n: 'Success', v: '#7FD49B' },
+        { n: 'Warning', v: '#FFB547' }, { n: 'Stremio', v: '#C3A8FF' }, { n: 'Danger', v: '#FFB3B3' }, { n: 'Off', v: '#3A4654' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

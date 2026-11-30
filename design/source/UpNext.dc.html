@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Up next</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#0B0F14;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<div style="position:absolute;left:96px;top:80px;width:1000px;height:562px;border-radius:18px;background:#1A2236;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="/_blob/f43d2b156085ea6c41c7841a35689c55" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35">
+<span aria-hidden="true" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:20px;color:#C9D2DB;text-align:center">
+<span style="font-size:15px;letter-spacing:.2em">DIRECTED BY</span><span style="font-size:26px;color:#93A1B0">[Name]</span>
+<span style="font-size:15px;letter-spacing:.2em;margin-top:18px">WRITTEN BY</span><span style="font-size:26px;color:#93A1B0">[Name] · [Name]</span>
+</span>
+<span style="position:absolute;left:0;right:0;bottom:0;height:6px;background:#26313D"><span style="display:block;height:6px;width:97%;background:#4CC2FF"></span></span>
+<span style="position:absolute;left:20px;top:18px;font-size:14px;font-weight:700;padding:5px 10px;border-radius:6px;background:#0B0F14">CREDITS · 1:24 left</span>
+</div>
+
+<div style="position:absolute;left:96px;top:680px;width:1000px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;color:#93A1B0">You just watched</span>
+<span style="font-family:'Space Grotesk';font-size:32px;font-weight:600">[Series title] · S2·E5 · [Episode name]</span>
+</div>
+
+<section style="position:absolute;right:96px;top:80px;width:620px;display:flex;flex-direction:column;gap:22px">
+<sc-if value="{{counting}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:20px;padding:30px;border-radius:22px;background:#141A22;outline:4px solid #4CC2FF;outline-offset:5px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.12em;color:#4CC2FF">UP NEXT</span>
+<div style="aspect-ratio:16/9;border-radius:14px;background:#33335A;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="/_blob/6e9efeab6b34181703f7c962146edf43" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<button onClick="{{tick}}" aria-label="Countdown" style="position:relative;background:none;padding:0;border-radius:70px"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Starts in {{count}} seconds"><circle cx="70" cy="70" r="60" fill="rgba(11,15,20,.8)" stroke="#26313D" stroke-width="8"/><circle cx="70" cy="70" r="60" fill="none" stroke="#4CC2FF" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 70 70)"/><text x="70" y="84" text-anchor="middle" font-family="Space Grotesk" font-size="44" font-weight="700" fill="#E8EDF2">{{count}}</text></svg></button>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:24px;font-weight:600">S2·E6 · [Episode name]</span><span style="font-size:16px;color:#93A1B0">47 min · same stream source · [Addon A] 1080p</span></div>
+<div style="display:flex;gap:12px">
+<a href="Player.dc.html" style="flex:1;text-align:center;background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:19px;padding:16px 0;border-radius:12px">Play now</a>
+<button onClick="{{cancel}}" style="flex:1;text-align:center;background:#1F2A37;font-weight:600;font-size:19px;padding:16px 0;border-radius:12px">Cancel</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{cancelled}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:16px;padding:30px;border-radius:22px;background:#141A22">
+<span style="font-size:24px;font-weight:600">Auto-play stopped</span>
+<span style="font-size:17px;color:#B6C2CE">The credits keep playing. Pick what's next whenever you're ready.</span>
+<div style="display:flex;gap:12px">
+<a href="Details.dc.html" style="flex:1;text-align:center;background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:18px;padding:15px 0;border-radius:12px;outline:4px solid #4CC2FF;outline-offset:4px">All episodes</a>
+<button onClick="{{restart}}" style="flex:1;text-align:center;background:#1F2A37;font-weight:600;font-size:18px;padding:15px 0;border-radius:12px">Next episode</button>
+</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:16px;font-weight:600;color:#B6C2CE">More like this · from your addons</span>
+<div style="display:flex;gap:14px">
+<sc-for list="{{more}}" as="m" hint-placeholder-count="3">
+<a href="Details.dc.html" style="flex:1;aspect-ratio:2/3;border-radius:12px;background:{{m.tone}};padding:12px;box-sizing:border-box;display:flex;align-items:flex-end;font-size:15px;font-weight:600;position:relative;overflow:hidden"><img src="{{m.po}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:relative">{{m.t}}</span></a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;bottom:60px;display:flex;gap:14px">
+<button style="background:#1F2A37;font-weight:600;font-size:18px;padding:14px 26px;border-radius:12px">Watch credits</button>
+<button style="background:#1F2A37;font-weight:600;font-size:18px;padding:14px 26px;border-radius:12px">Rate episode</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 8, off: false }; }
+  renderVals() {
+    const n = this.state.n, c = 2 * Math.PI * 60, done = c * (n / 10);
+    return {
+      counting: !this.state.off, cancelled: this.state.off, count: n,
+      dash: done.toFixed(1) + ' ' + c.toFixed(1),
+      tick: () => this.setState({ n: n > 1 ? n - 1 : 10 }),
+      cancel: () => this.setState({ off: true }),
+      restart: () => this.setState({ off: false, n: 10 }),
+      more: [{ t: '[Series 4]', tone: '#4A2F45', po: '/_blob/bf7a125bd25c44cbe6618d5b2991703d' }, { t: '[Series 7]', tone: '#2F4A3B', po: '/_blob/6ea4e39e42feae693877caa37083977c' }, { t: '[Movie 2]', tone: '#55402A', po: '/_blob/0ef053755085e8e72964735fb7ae760f' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
