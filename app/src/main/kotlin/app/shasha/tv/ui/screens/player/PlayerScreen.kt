@@ -611,7 +611,7 @@ private fun MiniList(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(c.number.toString(), color = ShashaColors.TextFaint, style = body(8.sp), modifier = Modifier.width(18.dp))
+                    Text(c.number.toString(), color = ShashaColors.TextFaint, maxLines = 1, softWrap = false, style = body(8.sp), modifier = Modifier.widthIn(min = 18.dp))
                     ChannelLogo(c, 24.dp, 5.dp, 7.sp)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(c.name, color = if (c.key == current) ShashaColors.Accent else ShashaColors.TextRail, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp))

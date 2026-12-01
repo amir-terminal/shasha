@@ -239,7 +239,17 @@ Claude Code updates this file after each milestone.
 **Stubbed / deferred**
 - My list screen (saved programmes) arrives in M8.
 - On this Android TV emulator image (API 36) the system takes the GUIDE key, so the app never sees it; the rail and Live TV buttons open the guide. VERIFY on real remotes.
-- VERIFY with a real Xtream server: the timeshift link format and the server time zone; `flussonic` links and real archive lengths.
+- VERIFY with a real Xtream server: the timeshift link format and the server time zone; `flussonic` links and real archive lengths. The owner's test server (2026-12-01) has no channel with `tv_archive`, so catch-up still needs a server that has an archive.
+
+**Checked with the owner's Xtream server (2026-12-01)**
+- Sign in and import: 16,554 live channels in their groups, server EPG in Live TV and the guide, server time zone read (`server_info.timezone`), live preview plays.
+- No URL, host, `player_api`, username or password in Shasha's log (another debug app on the emulator does log full Xtream URLs; not ours).
+- Fixed: 4- and 5-digit channel numbers were clipped in the guide and the player channel list and wrapped in Live TV; the number column now grows.
+
+**Open, seen with real data**
+- When a provider's guide has overlapping programmes, Live TV and the guide can pick different “on now” shows.
+- Live TV groups: long group names crowd their counts in Arabic, and the list scrolls under the hint bar.
+- Focusable items have no TalkBack labels yet (planned for M13).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

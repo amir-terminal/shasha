@@ -470,7 +470,7 @@ private fun GuideRow(
     Column {
         Row(Modifier.fillMaxWidth().height(ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.width(CHANNEL_COLUMN).padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(c.number.toString(), color = ShashaColors.TextFaint, maxLines = 1, style = body(8.sp), modifier = Modifier.width(18.dp))
+                Text(c.number.toString(), color = ShashaColors.TextFaint, maxLines = 1, softWrap = false, style = body(8.sp), modifier = Modifier.widthIn(min = 18.dp))
                 ChannelLogo(c, 24.dp, 5.dp, 7.sp)
                 Text(c.name, color = ShashaColors.TextRail, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 9.sp))
             }

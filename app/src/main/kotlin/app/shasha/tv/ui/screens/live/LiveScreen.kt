@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -385,7 +386,7 @@ private fun ChannelRow(c: LiveChannel, onNow: OnNow?, now: Long, favourite: Bool
         horizontalArrangement = Arrangement.spacedBy(9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(c.number.toString(), color = ShashaColors.TextOnVideo, style = body(8.5.sp), modifier = Modifier.width(20.dp))
+        Text(c.number.toString(), color = ShashaColors.TextOnVideo, maxLines = 1, softWrap = false, style = body(8.5.sp), modifier = Modifier.widthIn(min = 20.dp))
         ChannelLogo(c, 28.dp, 6.dp, 7.5.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(c.name, color = ShashaColors.TextRail, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp))
