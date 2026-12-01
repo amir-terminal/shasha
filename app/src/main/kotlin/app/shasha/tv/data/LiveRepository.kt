@@ -10,6 +10,7 @@ import app.shasha.core.security.SecretTemplate
 import app.shasha.core.service.CatchupRules
 import app.shasha.core.service.CatchupUrls
 import app.shasha.core.service.FallbackPlan
+import app.shasha.core.service.GuideGrid
 import app.shasha.core.service.KidsPolicy
 import app.shasha.core.service.LiveIndex
 import app.shasha.core.service.StreamHistory
@@ -166,16 +167,35 @@ class LiveRepository @Inject constructor(
         val byId = channels.mapNotNull { c -> c.epgId?.let { it to c.key } }.groupBy({ it.first }, { it.second })
         val out = HashMap<String, OnNow>()
         byId.keys.chunked(500).forEach { ids ->
-            db.live().nowPlaying(ids, nowMs).forEach { r: NowRow ->
-                byId[r.channelId]?.forEach { key -> out.putIfAbsent(key, OnNow(r.title, r.startMs, r.stopMs)) }
+            val next = db.live().nextStarts(ids, nowMs).associate { it.channelId to it.startMs }
+            val last = db.live().lastStarts(ids, nowMs).associate { it.channelId to it.startMs }
+            db.live().nowPlaying(ids, nowMs).groupBy { it.channelId }.forEach { (id, rows) ->
+                // Overlapping shows: the same pick as the guide grid (GuideGrid.schedule). The latest start
+                // and the next one stand in for the shows around now that aren't on now.
+                val spans = rows.map { Triple<Long, Long, NowRow?>(it.startMs, it.stopMs, it) } +
+                    listOfNotNull(
+                        last[id]?.let { Triple<Long, Long, NowRow?>(it, it + 1, null) },
+                        next[id]?.let { Triple<Long, Long, NowRow?>(it, it + GuideGrid.SLOT_MS, null) },
+                    )
+                val on = GuideGrid.onAt(spans, nowMs) ?: return@forEach
+                val r = on.item ?: return@forEach
+                byId[id]?.forEach { key -> out[key] = OnNow(r.title, on.startMs, on.stopMs) }
             }
         }
         return out
     }
 
-    /** Now, next and later for one channel. */
-    suspend fun upcoming(channel: LiveChannel, nowMs: Long): List<ProgrammeEntity> =
-        channel.epgId?.let { db.live().upcoming(it, nowMs, 3) }.orEmpty()
+    /** Now, next and later for one channel, with overlaps resolved as in the guide grid. */
+    suspend fun upcoming(channel: LiveChannel, nowMs: Long): List<ProgrammeEntity> {
+        val id = channel.epgId ?: return emptyList()
+        // From the latest start: a show that began before it is cut there, so it can't be on now.
+        val from = db.live().lastStarts(listOf(id), nowMs).firstOrNull()?.startMs
+        val list = if (from != null) db.live().startingFrom(id, from, UPCOMING_LOOKAHEAD) else db.live().upcoming(id, nowMs, UPCOMING_LOOKAHEAD)
+        return GuideGrid.schedule(list.map { Triple(it.startMs, it.stopMs, it) })
+            .filter { it.stopMs > nowMs }
+            .mapNotNull { b -> b.item?.let { if (it.stopMs == b.stopMs) it else it.copy(stopMs = b.stopMs) } }
+            .take(3)
+    }
 
     /** Channels that keep past shows (04-03), for the profile. */
     suspend fun withArchive(profile: ProfileEntity?): List<LiveChannel> {
@@ -289,6 +309,9 @@ class LiveRepository @Inject constructor(
     private fun LiveChannelRow.toChannel() = LiveChannel(mergeKey, displayNumber, name, groupName, logo, tvgId, sourceId, catchupDays, epgId)
 
     private companion object {
+        /** Rows read for now/next/later: enough to resolve a few overlaps. */
+        const val UPCOMING_LOOKAHEAD = 12
+
         fun hash(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
     }

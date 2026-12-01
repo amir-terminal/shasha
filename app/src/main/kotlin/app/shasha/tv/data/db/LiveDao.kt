@@ -50,6 +50,8 @@ data class GuideChannelRow(val channelId: String, val names: String)
 
 data class NowRow(val channelId: String, val title: String, val startMs: Long, val stopMs: Long)
 
+data class NextStart(val channelId: String, val startMs: Long)
+
 /*
  * Every list query hides what the cleanup choices hide (`HIDDEN`), the same rule as ChannelDao.countHidden.
  * Sort: 0 = number, 1 = name, 2 = source order.
@@ -129,20 +131,31 @@ interface LiveDao {
 
     // ---- Guide (by the matched guide id, `epgId`)
 
-    @Query("SELECT channelId, title, startMs, stopMs FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs <= :nowMs AND stopMs > :nowMs")
+    @Query("SELECT channelId, title, startMs, stopMs FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs <= :nowMs AND stopMs > :nowMs ORDER BY startMs, rowId")
     suspend fun nowPlaying(ids: List<String>, nowMs: Long): List<NowRow>
 
-    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND stopMs > :nowMs ORDER BY startMs LIMIT :limit")
+    /** The first start after [nowMs] per guide channel: it ends an overlapping show (GuideGrid.schedule). */
+    @Query("SELECT channelId, MIN(startMs) AS startMs FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs > :nowMs GROUP BY channelId")
+    suspend fun nextStarts(ids: List<String>, nowMs: Long): List<NextStart>
+
+    /** The latest start at or before [nowMs] per guide channel: it ends any show that began earlier. */
+    @Query("SELECT channelId, MAX(startMs) AS startMs FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs <= :nowMs GROUP BY channelId")
+    suspend fun lastStarts(ids: List<String>, nowMs: Long): List<NextStart>
+
+    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND startMs >= :fromMs ORDER BY startMs, rowId LIMIT :limit")
+    suspend fun startingFrom(id: String, fromMs: Long, limit: Int): List<ProgrammeEntity>
+
+    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND stopMs > :nowMs ORDER BY startMs, rowId LIMIT :limit")
     suspend fun upcoming(id: String, nowMs: Long, limit: Int = 3): List<ProgrammeEntity>
 
     /** The guide grid and Catch-up: programmes of these guide channels overlapping [fromMs] … [toMs]. */
     @Query(
         """SELECT * FROM programmes WHERE staged = 0 AND channelId IN (:ids) AND startMs < :toMs AND stopMs > :fromMs
-           ORDER BY channelId, startMs""",
+           ORDER BY channelId, startMs, rowId""",
     )
     suspend fun programmes(ids: List<String>, fromMs: Long, toMs: Long): List<ProgrammeEntity>
 
-    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND startMs = :startMs LIMIT 1")
+    @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND startMs = :startMs ORDER BY rowId LIMIT 1")
     suspend fun programmeAt(id: String, startMs: Long): ProgrammeEntity?
 
     /** Guide channels for matching (ChannelIndexer). */

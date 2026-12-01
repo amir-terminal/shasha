@@ -18,10 +18,35 @@ object GuideGrid {
     fun floorSlot(t: Long): Long = Math.floorDiv(t, SLOT_MS) * SLOT_MS
 
     /**
-     * The blocks of one row between [fromMs] and [toMs]. [spans] are (start, stop, item) sorted by start;
-     * overlaps are trimmed (the earlier programme ends where the next one starts), programmes without
-     * a real stop last until the next one, and gaps become `item = null` blocks cut at every
-     * [gapChunkMs] boundary (so a channel without a guide still moves an hour at a time).
+     * A channel's programmes as Shasha shows them everywhere (guide, Live TV, player), so all screens agree
+     * on what is on: sorted by start; an overlap ends the earlier programme where the next one starts; a
+     * programme without a real stop lasts until the next one (or one slot); of several with the same start
+     * the first is kept. [spans] are (start, stop, item).
+     */
+    fun <T> schedule(spans: List<Triple<Long, Long, T>>): List<Block<T>> {
+        val sorted = spans.sortedBy { it.first }
+        val out = ArrayList<Block<T>>(sorted.size)
+        var i = 0
+        while (i < sorted.size) {
+            val s = sorted[i]
+            var j = i + 1
+            while (j < sorted.size && sorted[j].first == s.first) j++
+            val nextStart = sorted.getOrNull(j)?.first
+            var stop = if (s.second > s.first) s.second else nextStart ?: (s.first + SLOT_MS)
+            if (nextStart != null && stop > nextStart) stop = nextStart
+            out += Block(s.first, stop, s.third)
+            i = j
+        }
+        return out
+    }
+
+    /** What is on at [t] by [schedule], or null. */
+    fun <T> onAt(spans: List<Triple<Long, Long, T>>, t: Long): Block<T>? = schedule(spans).firstOrNull { it.contains(t) }
+
+    /**
+     * The blocks of one row between [fromMs] and [toMs]: the [schedule] of [spans], with gaps as
+     * `item = null` blocks cut at every [gapChunkMs] boundary (so a channel without a guide still moves
+     * an hour at a time).
      */
     fun <T> row(spans: List<Triple<Long, Long, T>>, fromMs: Long, toMs: Long, gapChunkMs: Long = 2 * SLOT_MS): List<Block<T>> {
         val out = ArrayList<Block<T>>()
@@ -34,16 +59,12 @@ object GuideGrid {
             }
         }
         var cursor = fromMs
-        val sorted = spans.sortedBy { it.first }
-        for ((i, s) in sorted.withIndex()) {
-            val nextStart = sorted.getOrNull(i + 1)?.first
-            var stop = if (s.second > s.first) s.second else nextStart ?: (s.first + SLOT_MS)
-            if (nextStart != null && nextStart > s.first && stop > nextStart) stop = nextStart
-            val start = maxOf(s.first, cursor)
-            if (stop <= fromMs || start >= toMs || stop <= start) continue
+        for (b in schedule(spans)) {
+            val start = maxOf(b.startMs, cursor)
+            if (b.stopMs <= fromMs || start >= toMs || b.stopMs <= start) continue
             if (start > cursor) gap(cursor, start)
-            val end = minOf(stop, toMs)
-            out += Block(start, end, s.third)
+            val end = minOf(b.stopMs, toMs)
+            out += Block(start, end, b.item)
             cursor = end
             if (cursor >= toMs) break
         }

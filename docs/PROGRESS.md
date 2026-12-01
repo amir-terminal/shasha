@@ -245,9 +245,9 @@ Claude Code updates this file after each milestone.
 - Sign in and import: 16,554 live channels in their groups, server EPG in Live TV and the guide, server time zone read (`server_info.timezone`), live preview plays.
 - No URL, host, `player_api`, username or password in Shasha's log (another debug app on the emulator does log full Xtream URLs; not ours).
 - Fixed: 4- and 5-digit channel numbers were clipped in the guide and the player channel list and wrapped in Live TV; the number column now grows.
+- Fixed: with overlapping or doubled guide entries (common on this server), Live TV and the player picked a different “on now” show than the guide. One core rule (`GuideGrid.schedule`: an overlap ends the earlier show where the next one starts; same start keeps the first by row) now drives the guide grid, Live TV, the player and now/next/later. Checked against the server's QVC channels; unit-tested in core.
 
 **Open, seen with real data**
-- When a provider's guide has overlapping programmes, Live TV and the guide can pick different “on now” shows.
 - Live TV groups: long group names crowd their counts in Arabic, and the list scrolls under the hint bar.
 - Focusable items have no TalkBack labels yet (planned for M13).
 

@@ -87,6 +87,27 @@ class GuideGridTest {
     }
 
     @Test
+    fun `one schedule decides what is on, the same rule as the grid`() {
+        // A provider guide with overlaps (seen on a real Xtream server): a long show, then one starting inside it.
+        val spans = listOf(Triple(120 * m, 240 * m, "Volleyball"), Triple(180 * m, 240 * m, "Cricket"), Triple(240 * m, 300 * m, "Highlights"))
+        val s = GuideGrid.schedule(spans)
+        assertEquals(listOf("Volleyball", "Cricket", "Highlights"), s.map { it.item })
+        assertEquals(180 * m, s[0].stopMs) // the earlier show ends where the next one starts
+        assertEquals("Cricket", GuideGrid.onAt(spans, 215 * m)?.item)
+        assertEquals("Volleyball", GuideGrid.onAt(spans, 150 * m)?.item)
+        assertEquals(240 * m, GuideGrid.onAt(spans, 215 * m)?.stopMs)
+        assertNull(GuideGrid.onAt(spans, 400 * m))
+        // The grid shows the same show at that moment.
+        val row = GuideGrid.row(spans, 0, 300 * m)
+        assertEquals("Cricket", row[GuideGrid.at(row, 215 * m)].item)
+        // Same start: the first one is kept. A show with no stop runs to the next one.
+        assertEquals(listOf("A", "C"), GuideGrid.schedule(listOf(Triple(0L, 30 * m, "A"), Triple(0L, 60 * m, "B"), Triple(30 * m, 30 * m, "C"), Triple(90 * m, 120 * m, "D"))).take(2).map { it.item })
+        assertEquals(90 * m, GuideGrid.schedule(listOf(Triple(30 * m, 30 * m, "C"), Triple(90 * m, 120 * m, "D")))[0].stopMs)
+        // Order of the input doesn't matter.
+        assertEquals("Cricket", GuideGrid.onAt(spans.reversed(), 215 * m)?.item)
+    }
+
+    @Test
     fun `left and right move by programme and scroll the view`() {
         val row = GuideGrid.row(listOf(Triple(0L, 30 * m, "A"), Triple(30 * m, 150 * m, "B"), Triple(150 * m, 180 * m, "C")), 0, 600 * m)
         val visible = 150 * m
