@@ -367,7 +367,7 @@ private fun ExoPlayer.livePosition(replay: Boolean = false): LivePosition {
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun Video(controller: PlayerController, playback: PlaybackState) {
+internal fun Video(controller: PlayerController, playback: PlaybackState) {
     val player by controller.player.collectAsStateWithLifecycle()
     val p = player ?: return
     if (playback.status == PlayStatus.PLAYING || playback.status == PlayStatus.LOADING) {
@@ -400,7 +400,7 @@ private fun TopBar(c: LiveChannel, playback: PlaybackState, now: OnNow?, clock: 
 }
 
 @Composable
-private fun qualityChip(info: StreamInfo): String? {
+internal fun qualityChip(info: StreamInfo): String? {
     val parts = listOfNotNull(
         info.height?.let { "${it}p" },
         info.bitrate?.takeIf { it > 0 }?.let { stringResource(R.string.player_mbps, it / 1_000_000f) },
@@ -409,7 +409,7 @@ private fun qualityChip(info: StreamInfo): String? {
 }
 
 @Composable
-private fun audioChip(info: StreamInfo): String? {
+internal fun audioChip(info: StreamInfo): String? {
     val channels = when (val n = info.audioChannels) {
         null -> null
         1 -> stringResource(R.string.player_mono)
@@ -421,7 +421,7 @@ private fun audioChip(info: StreamInfo): String? {
 }
 
 @Composable
-private fun OsdChip(text: String) {
+internal fun OsdChip(text: String) {
     Text(text, color = ShashaColors.TextRail, style = body(8.sp), modifier = Modifier.background(ShashaColors.SurfaceControl, RoundedCornerShape(4.dp)).padding(horizontal = 7.dp, vertical = 4.dp))
 }
 
@@ -513,7 +513,7 @@ private fun minutesSeconds(ms: Long): String {
 }
 
 @Composable
-private fun SeekBar(available: Float, played: Float, modifier: Modifier) {
+internal fun SeekBar(available: Float, played: Float, modifier: Modifier) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.height(12.dp), contentAlignment = Alignment.CenterStart) {
         val shape = RoundedCornerShape(2.5.dp)
         Box(Modifier.fillMaxWidth().height(5.dp).background(ShashaColors.Track, shape))
@@ -524,7 +524,7 @@ private fun SeekBar(available: Float, played: Float, modifier: Modifier) {
 }
 
 @Composable
-private fun RoundButton(
+internal fun RoundButton(
     label: String,
     size: Dp,
     onClick: () -> Unit,
@@ -551,7 +551,7 @@ private fun RoundButton(
 }
 
 @Composable
-private fun PanelButton(text: String, onClick: () -> Unit) {
+internal fun PanelButton(text: String, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(
@@ -835,7 +835,7 @@ private fun AlternativeRow(
 }
 
 /** A replay whose recording is missing gets its own copy (the channel itself may be fine). */
-private fun errTitle(cause: FailureCause?, replay: Boolean): Int = when (cause) {
+internal fun errTitle(cause: FailureCause?, replay: Boolean): Int = when (cause) {
     FailureCause.NOT_FOUND if replay -> R.string.err_title_replay_not_found
     FailureCause.TIMEOUT -> R.string.err_title_timeout
     FailureCause.NOT_ALLOWED -> R.string.err_title_not_allowed
@@ -847,7 +847,7 @@ private fun errTitle(cause: FailureCause?, replay: Boolean): Int = when (cause) 
     FailureCause.UNKNOWN, null -> R.string.err_title_unknown
 }
 
-private fun errBody(cause: FailureCause?, replay: Boolean): Int = when (cause) {
+internal fun errBody(cause: FailureCause?, replay: Boolean): Int = when (cause) {
     FailureCause.NOT_FOUND if replay -> R.string.err_body_replay_not_found
     FailureCause.TIMEOUT -> R.string.err_body_timeout
     FailureCause.NOT_ALLOWED -> R.string.err_body_not_allowed
@@ -859,4 +859,4 @@ private fun errBody(cause: FailureCause?, replay: Boolean): Int = when (cause) {
     FailureCause.UNKNOWN, null -> R.string.err_body_unknown
 }
 
-private fun body(size: TextUnit) = TextStyle(fontFamily = BodyFamily, fontSize = size)
+internal fun body(size: TextUnit) = TextStyle(fontFamily = BodyFamily, fontSize = size)

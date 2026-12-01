@@ -1,5 +1,7 @@
 package app.shasha.core.client
 
+import app.shasha.core.service.TitleKeys
+
 import app.shasha.core.model.CatchupInfo
 import app.shasha.core.model.Channel
 import app.shasha.core.model.Programme
@@ -152,11 +154,13 @@ class XtreamClient(
         id = vod.streamId.toString(),
         type = VodType.MOVIE,
         title = vod.name,
+        year = TitleKeys.yearOf(vod.name),
         poster = vod.icon,
         rating = vod.rating,
         tmdbId = vod.tmdbId,
         group = vod.categoryId?.let { categoryNames[it] },
         streams = listOf(candidate(movieUrl(vod.streamId, vod.containerExtension), vod.name)),
+        addedAtMs = vod.addedSec?.takeIf { it > 0 }?.times(1000),
     )
 
     fun toVodItem(series: XtreamSeries, categoryNames: Map<String, String>): VodItem = VodItem(
@@ -165,6 +169,7 @@ class XtreamClient(
         id = series.seriesId.toString(),
         type = VodType.SERIES,
         title = series.name,
+        year = series.releaseDate?.take(4)?.toIntOrNull() ?: TitleKeys.yearOf(series.name),
         poster = series.cover,
         backdrop = series.backdrop,
         genres = series.genre?.split(',', '/')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList(),
@@ -172,6 +177,7 @@ class XtreamClient(
         rating = series.rating,
         tmdbId = series.tmdbId,
         group = series.categoryId?.let { categoryNames[it] },
+        addedAtMs = series.lastModifiedSec?.takeIf { it > 0 }?.times(1000),
     )
 
     fun episodeStream(episode: XtreamEpisode): StreamCandidate =

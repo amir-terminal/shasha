@@ -104,7 +104,7 @@ class SourcesViewModel @Inject constructor(
             val shown = describeTest(res, result)
             if (add && result is SourceTestResult.Ok) {
                 // Addons are named after their manifest unless the user typed a name.
-                val named = if (config is SourceConfig.StremioAddon && form.value.name.isBlank() && result.summary.addonName != null)
+                val named = if (config is SourceConfig.StremioAddon && form.value.name.trim().let { it.isEmpty() || it == defaultName(AddTab.STREMIO) } && result.summary.addonName != null)
                     SourceConfig.StremioAddon(config.id, result.summary.addonName!!, config.manifestUrl) else config
                 repo.save(named)
                 sync.start(only = named.id)

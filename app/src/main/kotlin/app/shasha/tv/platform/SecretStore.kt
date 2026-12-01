@@ -89,4 +89,6 @@ object SecretKeys {
     fun source(id: String) = "source:$id"
     fun pin(profileId: Long) = "pin:$profileId"
     const val STREMIO_AUTH = "stremio:authKey"
+    /** Shown on Settings › Accounts; kept with the key because it is personal data. */
+    const val STREMIO_EMAIL = "stremio:email"
 }

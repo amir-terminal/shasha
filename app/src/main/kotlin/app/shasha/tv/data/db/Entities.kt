@@ -91,7 +91,10 @@ data class ChannelEntity(
 
 @Entity(
     tableName = "vod",
-    indices = [Index("sourceId", "staged"), Index("type", "title"), Index("imdbId"), Index("groupName")],
+    indices = [
+        Index("sourceId", "staged"), Index("type", "title"), Index("imdbId"), Index("groupName"), Index("mergeKey"),
+        Index("staged", "isPrimary", "type", "addedAt"), Index("tmdbId"),
+    ],
 )
 data class VodEntity(
     @PrimaryKey(autoGenerate = true) val rowId: Long = 0,
@@ -114,6 +117,14 @@ data class VodEntity(
     val streams: String,
     val adult: Boolean,
     val language: String?,
+    /** When the provider added it (ms); null when unknown. */
+    val addedAt: Long? = null,
+    /** Best core Quality rank of its streams or title (4 = 4K). */
+    @ColumnInfo(defaultValue = "0") val quality: Int = 0,
+    /** core TitleKeys.mergeKey: rows with the same key are one title in the library. */
+    @ColumnInfo(defaultValue = "") val mergeKey: String = "",
+    /** The row that stands for its merge key in grids (one per type and key). */
+    @ColumnInfo(defaultValue = "1") val isPrimary: Boolean = true,
 )
 
 @Entity(tableName = "guide_channels", indices = [Index("guideId", "channelId"), Index("sourceId", "staged")])

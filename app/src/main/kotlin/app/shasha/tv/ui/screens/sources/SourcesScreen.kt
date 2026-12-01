@@ -82,7 +82,7 @@ import java.text.NumberFormat
  * (both also in Hold OK). Right: "Add a source" with four type tabs (◀ ▶ or L1/R1), the form and Test.
  */
 @Composable
-fun SourcesScreen(vm: SourcesViewModel, onNavigate: (RailDest) -> Unit, onProfiles: () -> Unit, onNotReady: () -> Unit) {
+fun SourcesScreen(vm: SourcesViewModel, onNavigate: (RailDest) -> Unit, onProfiles: () -> Unit, onNotReady: () -> Unit, onStremioAccount: () -> Unit = {}) {
     val sources by vm.sources.collectAsStateWithLifecycle()
     val running by vm.running.collectAsStateWithLifecycle()
     val form by vm.form.collectAsStateWithLifecycle()
@@ -165,7 +165,7 @@ fun SourcesScreen(vm: SourcesViewModel, onNavigate: (RailDest) -> Unit, onProfil
                     }
                 }
             }
-            AddPanel(vm, form, firstTab, Modifier.weight(1f).fillMaxHeight())
+            AddPanel(vm, form, firstTab, Modifier.weight(1f).fillMaxHeight(), onStremioAccount)
         }
     }
 
@@ -274,7 +274,7 @@ private fun infoLine(s: SourceEntity, kind: SourceKind?): String {
 }
 
 @Composable
-private fun AddPanel(vm: SourcesViewModel, form: AddForm, firstTab: FocusRequester, modifier: Modifier) {
+private fun AddPanel(vm: SourcesViewModel, form: AddForm, firstTab: FocusRequester, modifier: Modifier, onStremioAccount: () -> Unit) {
     val labelStyle = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp, color = ShashaColors.TextSecondary)
     Column(
         modifier.background(ShashaColors.Glass74).padding(start = 20.dp, end = 48.dp, top = 27.dp),
@@ -323,6 +323,8 @@ private fun AddPanel(vm: SourcesViewModel, form: AddForm, firstTab: FocusRequest
                             Text(stringResource(R.string.src_preview), color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp))
                             Text(stringResource(R.string.src_preview_d), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
                         }
+                        // 02-05: install every addon of a Stremio account instead of one by URL.
+                        ShashaButton(stringResource(R.string.stremio_connect_account), onStremioAccount, kind = ButtonKind.Secondary, fontSize = 8.5f, padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 6.dp), radius = 6.dp)
                     }
                 }
                 Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {

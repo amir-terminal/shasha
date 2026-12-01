@@ -1,5 +1,7 @@
 package app.shasha.core.client
 
+import app.shasha.core.service.Trailers
+
 import app.shasha.core.model.SourceKind
 import app.shasha.core.model.StreamCandidate
 import app.shasha.core.model.StreamKind
@@ -188,6 +190,9 @@ class StremioAddonClient(private val http: OkHttpClient) {
                 cast = o.strings("cast"),
                 director = o.strings("director"),
                 videos = videos.sortedWith(compareBy({ it.season ?: 0 }, { it.episode ?: 0 })),
+                trailer = o.arr("trailers")?.objects()?.firstNotNullOfOrNull { t -> t.str("source")?.takeIf { t.str("type") != "Clip" } }
+                    ?.let(Trailers::youTubeId)
+                    ?: o.arr("trailerStreams")?.objects()?.firstNotNullOfOrNull { it.str("ytId") }?.let(Trailers::youTubeId),
             )
         }
 

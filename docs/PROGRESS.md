@@ -10,7 +10,7 @@ Claude Code updates this file after each milestone.
 | 4 Profiles | done (2026-11-30) | Both flavors build, lint clean, 128 core + 16 app unit tests. Checked on the emulator in English and Arabic. See below. |
 | 5 Live TV & player | done (2026-11-30) | Both flavors build, lint clean, 134 core + 17 app unit tests. Checked on the emulator in English and Arabic with local test streams. See below. |
 | 6 Guide & catch-up | done (2026-11-30) | Both flavors build, lint clean, 142 core + 17 app unit tests. Checked on the emulator in English and Arabic with a local XMLTV guide and archive. See below. |
-| 7 VOD & Stremio | not started | |
+| 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in still need a manual pass (see below). |
 | 8 Search & My list | not started | |
 | 9 Sports | not started | |
 | 10 Power tools | not started | |
@@ -251,6 +251,46 @@ Claude Code updates this file after each milestone.
 - Live TV groups: long group names crowd their counts in Arabic, and the list scrolls under the hint bar.
 - Focusable items have no TalkBack labels yet (planned for M13).
 
+## Milestone 7 · VOD & Stremio
+
+**Done**
+- Room v5 (`MIGRATION_4_5`, schema `5.json`): VOD library index (movies and series from Xtream and M3U VOD groups, merged per title by IMDb / TMDB / name + year), Stremio catalog page cache, per-profile watch progress, My list, per-series track prefs. The index is written in transactions of 2,000 rows (a 86k-title library used to block Home).
+- `03-01` Home: hero follows the focused card (Resume / Play S·E, Details, +), progress line, Continue watching, then Recently added when nothing is in progress, then Live now (favourite channels, then recent ones; no scores). The page lifts 92 dp when Live now has focus.
+- `03-02` Discover: one chip per installed addon catalog + “Get more addons” (opens Stremio sign-in), cached first pages shown at once then refreshed, rows page as focus nears the end, hero with “N streams found” (movies only), Play best stream · Details & streams · + My list, L1/R1 or ◀▶ on the chips switch catalog.
+- `03-03` Movies & series: Movies / Series tabs, Source, Genre, Year, Quality and Sort chips (each opens a picker), preview strip, category list with counts, 7-column grid paged from Room (70 per page, ±3 pages kept), CH ± pages three rows, Blue My list, Yellow search, Hold OK filters. Kids profiles see only their allowed groups. First focus on the first poster, restored after Details.
+- `03-04` Details: backdrop (falls back to the poster when the server's backdrop link is dead), kicker with where the metadata came from, Play / Resume S·E, Trailer, +, season pills, episode cards with progress, Streams panel for the focused episode across all sources, best first; P2P (`infoHash`) listed as “Not supported”, external links as “Opens outside”. Blue marks watched.
+- VOD player: shared `PlayerController` with fallback to the next stream, seek bar, ±10 s, next episode, Audio & subtitles, Quality, Details / All episodes; ◀▶ seek while the controls are hidden (mirrored in Arabic). Progress saved on pause, on leaving and every 10 s; nothing is saved when no stream played. Resume across sources.
+- `05-03` Playback options: Audio, Subtitles (embedded + addon SRT/VTT drawn by the app, size, style, manual sync ±0.1 s, remembered per series / movie; “Search more subtitles…” asks every addon), Quality (remembered per source). No auto-sync (decided).
+- `06-02` Up next: shows in the last 30 s, or at 97 % for files of 20 min and more (whichever comes first), 10 s countdown, Play now / Cancel → “Auto-play stopped”, More like this, Watch credits. No Rate episode (decided).
+- Trailer: in-app YouTube IFrame embed in a WebView (as asked); refused embeds or a 20 s stall show “Can't play this trailer here”.
+- `02-05` Stremio sign-in: email + password (link-code card left out), addon checklist showing only each addon's host (links can carry personal config), “Install N addons”, Use a different account. Opened from the Discover chip, Sources › Stremio and a Settings › Accounts stub. Auth key in `SecretStore`.
+- Core: `XtreamJson` reads `duration` (“HH:MM:SS”) before `duration_secs`, which some panels fill with minutes (seen on the owner's server: a 3 h 31 event showed “3 min”). Unit-tested.
+
+**Checked on the emulator**
+- Arabic (RTL), owner's Xtream library (68,827 movies, 17,726 series): Home hero/rows/Live now focus, Movies grid (9,898 in “All movies”), filters and categories, focus restore, Details with two playlist entries merged into one title, VOD playback with embedded subtitles, Tracks panel, fallback through both streams when the server timed out, error card.
+- English (LTR), fixture addon on 127.0.0.1:18765: install from Sources › Stremio, Discover catalogs and hero, Details streams with P2P “Not supported”, best stream plays with addon subtitles drawn, resume point shown on Details, series auto-advanced to the next episode.
+- No URL or credentials in logcat.
+
+**Fixed during the check**
+- Live now row had no room to compose below the fold, so focus could not reach it.
+- Grid had no first focus; Details backdrop showed placeholder art when the server's link was dead.
+- A failed resume saved an unknown duration, turning “3 h 31 left” into “1 min left”.
+- The seek bar showed the previous title's position while the next one loaded.
+- English synopses in Arabic put their full stop at the start; titles and synopses now lay out in their own direction.
+- Tracks footer said “this series” on movies; Discover said “0 streams found” for series; addons added with the prefilled name kept “New addon” instead of the manifest name.
+
+**Not checked on a device (VERIFY)**
+- The emulator's D-pad input from adb started to drop keys partway through (the TV launcher ignored them too), so these still need a manual pass with a remote: the Up next card itself (countdown, Cancel, Watch credits), the Trailer screen, and the Stremio sign-in screen. Stremio account login also needs a real account (unofficial API).
+- Detail → player stream choice uses the same ranking on both screens; if live-history re-ranking changes between them, a different stream could start.
+
+**Deviations / decisions to confirm**
+- Home Live card shows the channel logo only (as drawn, no programme title).
+- Discover's hero kicker reads “Selected” for a row item (design shows “Featured” only for the featured set).
+- Stremio “also syncing” panel replaced by Already installed / Addon order (manual sync only, decided).
+- Embedded subtitle sync only moves later (Media3 can't show embedded cues early); addon subtitles move both ways.
+- Xtream titles known only by TMDB don't merge with Stremio titles known only by IMDb in the grid (Details still shows both streams when names and years match).
+- Details highlights the Movies or Series rail item, also when opened from Discover.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
@@ -259,6 +299,7 @@ Claude Code updates this file after each milestone.
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
+- M7: Up next in the last 30 s; trailer in an in-app YouTube embed; Home Live now without scores; Stremio first pages cached; manual addon sync; no Rate episode; Stremio sign-in from Discover, Sources and a Settings stub
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions

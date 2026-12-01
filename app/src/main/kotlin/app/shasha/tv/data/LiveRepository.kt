@@ -276,15 +276,20 @@ class LiveRepository @Inject constructor(
                 else s.copy(headers = s.headers + ("User-Agent" to agent))
             }
         }
-        val stats = db.live().stats(candidates.map { statKey(it) }).associateBy { it.key }
-        val history = object : StreamHistory {
-            override fun successScore(historyKey: String): Int = stats[hash(historyKey)]?.let { it.successes - it.failures } ?: 0
-            override fun averageStartupMs(historyKey: String): Long? =
-                stats[hash(historyKey)]?.takeIf { it.successes > 0 }?.let { it.startupMsTotal / it.successes }
-        }
+        val history = history(candidates)
         return FallbackPlan.attempts(StreamRanker(order, history).rank(candidates)).map { s ->
             val c = configs.getValue(s.sourceId)
             PlayAttempt(s, c.name, c.kind)
+        }
+    }
+
+    /** Past results of [candidates] for [StreamRanker] (movies and episodes use it too). */
+    suspend fun history(candidates: List<StreamCandidate>): StreamHistory {
+        val stats = db.live().stats(candidates.map { statKey(it) }).associateBy { it.key }
+        return object : StreamHistory {
+            override fun successScore(historyKey: String): Int = stats[hash(historyKey)]?.let { it.successes - it.failures } ?: 0
+            override fun averageStartupMs(historyKey: String): Long? =
+                stats[hash(historyKey)]?.takeIf { it.successes > 0 }?.let { it.startupMsTotal / it.successes }
         }
     }
 

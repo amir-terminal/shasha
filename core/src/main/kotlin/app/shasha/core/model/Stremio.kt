@@ -73,6 +73,8 @@ data class StremioMeta(
     val cast: List<String>,
     val director: List<String>,
     val videos: List<StremioVideo>,
+    /** YouTube id of the first trailer (`trailers[].source` or `trailerStreams[].ytId`). */
+    val trailer: String? = null,
 )
 
 data class StremioSubtitle(val id: String, val url: String, val lang: String)

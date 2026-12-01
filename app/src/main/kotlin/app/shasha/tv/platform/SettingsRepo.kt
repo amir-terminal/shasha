@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -49,6 +50,12 @@ data class AppSettings(
     /** Show Who's watching on every start (Settings › Profiles). Off = open [lastProfileId] directly. */
     val askWhoIsWatching: Boolean = true,
     val lastProfileId: Long? = null,
+    /** Subtitle look (05-03): 0 small, 1 medium, 2 large. */
+    val subtitleSize: Int = 1,
+    /** 0 outline, 1 box, 2 yellow. */
+    val subtitleStyle: Int = 0,
+    /** Turn subtitles on by themselves in the profile's language when the audio is another language. */
+    val subtitlesAuto: Boolean = true,
 ) {
     val cleanup: CleanupChoices
         get() = CleanupChoices(hideAdult, hideLoops, hideOtherLanguages, contentLanguages)
@@ -91,6 +98,9 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         lastSyncMs = p[K.lastSync],
         askWhoIsWatching = p[K.askWho] ?: true,
         lastProfileId = p[K.lastProfile],
+        subtitleSize = p[K.subSize] ?: 1,
+        subtitleStyle = p[K.subStyle] ?: 0,
+        subtitlesAuto = p[K.subAuto] ?: true,
     )
 
     private fun write(p: MutablePreferences, s: AppSettings) {
@@ -117,6 +127,9 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         if (s.lastSyncMs != null) p[K.lastSync] = s.lastSyncMs else p.remove(K.lastSync)
         p[K.askWho] = s.askWhoIsWatching
         if (s.lastProfileId != null) p[K.lastProfile] = s.lastProfileId else p.remove(K.lastProfile)
+        p[K.subSize] = s.subtitleSize
+        p[K.subStyle] = s.subtitleStyle
+        p[K.subAuto] = s.subtitlesAuto
     }
 
     private object K {
@@ -143,5 +156,8 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         val lastSync = longPreferencesKey("last_sync_ms")
         val askWho = booleanPreferencesKey("ask_who_is_watching")
         val lastProfile = longPreferencesKey("last_profile_id")
+        val subSize = intPreferencesKey("subtitle_size")
+        val subStyle = intPreferencesKey("subtitle_style")
+        val subAuto = booleanPreferencesKey("subtitles_auto")
     }
 }

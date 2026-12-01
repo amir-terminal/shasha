@@ -96,6 +96,8 @@ data class XtreamSeries(
     val rating: String?,
     val backdrop: String?,
     val tmdbId: String?,
+    /** `last_modified`, Unix seconds: when the series last got an episode. */
+    val lastModifiedSec: Long? = null,
 )
 
 data class XtreamVodInfo(
@@ -110,6 +112,8 @@ data class XtreamVodInfo(
     val rating: String?,
     val tmdbId: String?,
     val containerExtension: String,
+    /** YouTube video id from `youtube_trailer` (some panels store a full link; see [Trailers.youTubeId]). */
+    val trailer: String? = null,
 )
 
 data class XtreamEpisode(
@@ -134,4 +138,5 @@ data class XtreamSeriesInfo(
     val tmdbId: String?,
     /** Episodes by season number, seasons ascending, episodes ascending. */
     val episodes: Map<Int, List<XtreamEpisode>>,
+    val trailer: String? = null,
 )

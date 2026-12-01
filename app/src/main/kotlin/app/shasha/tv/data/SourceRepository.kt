@@ -56,8 +56,10 @@ class SourceRepository @Inject constructor(
             db.guide().deleteSourceChannels(id)
             db.guide().deleteSourceProgrammes(id)
             db.addons().delete(id)
+            db.catalogs().deleteSource(id)
             db.sources().delete(id)
         }
+        db.library().recomputePrimaryNow()
         secrets.remove(SecretKeys.source(id))
         indexer.rebuild()
     }

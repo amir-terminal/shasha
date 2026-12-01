@@ -9,6 +9,11 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.text.CueGroup
+import app.shasha.tv.data.Playable
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -58,10 +63,20 @@ data class StreamInfo(val height: Int?, val bitrate: Int?, val format: StreamFor
 /** A past programme played from the channel's archive (catch-up). */
 data class Replay(val startMs: Long, val stopMs: Long, val title: String)
 
+/** A movie or episode (milestone 7). */
+data class VodPlay(val item: Playable)
+
+/** An audio, subtitle or video track of the playing stream (05-03). */
+data class TrackChoice(val group: TrackGroup, val index: Int, val format: Format, val selected: Boolean) {
+    val language: String? get() = format.language?.takeIf { it != C.LANGUAGE_UNDETERMINED }
+}
+
 data class PlaybackState(
     val channel: LiveChannel? = null,
     /** Set while a past programme plays instead of the live channel. */
     val replay: Replay? = null,
+    /** Set while a movie or episode plays ([channel] is null then). */
+    val vod: VodPlay? = null,
     val mode: PlayMode = PlayMode.PREVIEW,
     val attempts: List<PlayAttempt> = emptyList(),
     val index: Int = 0,
@@ -112,7 +127,14 @@ class PlayerController @Inject constructor(
     private var probeJob: Job? = null
     private var startedAtMs = 0L
     private var forcedHls = false
-    private var replayPositionMs = 0L
+    private var resumePositionMs = 0L
+
+    private val _cues = MutableStateFlow<List<String>>(emptyList())
+    /** Lines of the selected embedded subtitle track; the screen draws them in the chosen style. */
+    val cues: StateFlow<List<String>> = _cues.asStateFlow()
+
+    private val _tracks = MutableStateFlow(Tracks.EMPTY)
+    val tracks: StateFlow<Tracks> = _tracks.asStateFlow()
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -122,7 +144,8 @@ class PlayerController @Inject constructor(
 
         override fun onPlayerError(error: PlaybackException) = onError(error)
 
-        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) = updateInfo()
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { _tracks.value = tracks; updateInfo() }
+        override fun onCues(cueGroup: CueGroup) { _cues.value = cueGroup.cues.mapNotNull { it.text?.toString()?.takeIf(String::isNotBlank) } }
         override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) = updateInfo()
     }
 
@@ -148,7 +171,7 @@ class PlayerController @Inject constructor(
             setMode(mode)
             return
         }
-        load(channel, null, mode) { live.attempts(channel.key) }
+        load(channel, null, null, mode) { live.attempts(channel.key) }
     }
 
     /**
@@ -159,25 +182,48 @@ class PlayerController @Inject constructor(
         val s = _state.value
         if (s.channel?.key == channel.key && s.replay == replay && s.status != PlayStatus.IDLE && _player.value != null) return
         preloader.clear()
-        replayPositionMs = positionMs
-        load(channel, replay, PlayMode.FULL) { live.replayAttempts(channel.key, replay.startMs, replay.stopMs) }
+        resumePositionMs = positionMs
+        load(channel, replay, null, PlayMode.FULL) { live.replayAttempts(channel.key, replay.startMs, replay.stopMs) }
     }
 
-    private fun load(channel: LiveChannel, replay: Replay?, mode: PlayMode, attemptsOf: suspend () -> List<PlayAttempt>) {
+    /**
+     * Plays a movie or episode full screen from [positionMs], trying [attempts] in order (best first); a
+     * stream that fails moves on to the next one and keeps the position. [startIndex] = a stream picked in
+     * the Streams panel.
+     */
+    fun playVod(item: Playable, attempts: List<PlayAttempt>, positionMs: Long, startIndex: Int = 0) {
+        val s = _state.value
+        if (s.vod?.item?.itemKey == item.itemKey && s.index == startIndex && s.status != PlayStatus.IDLE && _player.value != null) return
+        preloader.clear()
+        resumePositionMs = positionMs
+        _cues.value = emptyList()
+        load(null, null, VodPlay(item), PlayMode.FULL, startIndex) { attempts }
+    }
+
+    private fun same(s: PlaybackState, channel: LiveChannel?, replay: Replay?, vod: VodPlay?): Boolean =
+        s.channel?.key == channel?.key && s.replay == replay && s.vod?.item?.itemKey == vod?.item?.itemKey
+
+    private fun load(channel: LiveChannel?, replay: Replay?, vod: VodPlay?, mode: PlayMode, startIndex: Int = 0, attemptsOf: suspend () -> List<PlayAttempt>) {
         cancelJobs()
-        _state.value = PlaybackState(channel = channel, replay = replay, mode = mode, status = PlayStatus.LOADING)
+        _state.value = PlaybackState(channel = channel, replay = replay, vod = vod, mode = mode, status = PlayStatus.LOADING)
         applyVolume(mode)
+        // Track choices belong to one title: start each item from the defaults.
+        _player.value?.let { p ->
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE).build()
+        }
+        _cues.value = emptyList()
         startJob = scope.launch {
             val attempts = attemptsOf()
             val now = _state.value
-            if (now.channel?.key != channel.key || now.replay != replay) return@launch
+            if (!same(now, channel, replay, vod)) return@launch
             if (attempts.isEmpty()) {
                 _player.value?.stop()
                 _state.update { it.copy(status = PlayStatus.NO_STREAMS) }
                 return@launch
             }
             _state.update { it.copy(attempts = attempts) }
-            start(0)
+            start(startIndex.coerceIn(0, attempts.lastIndex))
         }
     }
 
@@ -226,6 +272,40 @@ class PlayerController @Inject constructor(
         _state.update { it.copy(status = PlayStatus.IDLE, info = null) }
     }
 
+    // ---- tracks (05-03)
+
+    fun audioTracks(): List<TrackChoice> = choices(C.TRACK_TYPE_AUDIO)
+    fun textTracks(): List<TrackChoice> = choices(C.TRACK_TYPE_TEXT)
+    fun videoTracks(): List<TrackChoice> = choices(C.TRACK_TYPE_VIDEO)
+
+    private fun choices(type: Int): List<TrackChoice> = _tracks.value.groups.filter { it.type == type }.flatMap { g ->
+        (0 until g.length).filter { g.isTrackSupported(it) }.map { i -> TrackChoice(g.mediaTrackGroup, i, g.getTrackFormat(i), g.isTrackSelected(i)) }
+    }
+
+    fun selectTrack(type: Int, track: TrackChoice) {
+        val p = _player.value ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(type, false)
+            .setOverrideForType(TrackSelectionOverride(track.group, track.index))
+            .build()
+    }
+
+    /** Subtitles from the stream off (an addon file may still be drawn by the screen). */
+    fun disableText() {
+        val p = _player.value ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+        _cues.value = emptyList()
+    }
+
+    /** Quality: null = Auto, else the highest picture height allowed. */
+    fun setMaxHeight(height: Int?) {
+        val p = _player.value ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+            .setMaxVideoSize(Int.MAX_VALUE, height ?: Int.MAX_VALUE)
+            .build()
+    }
+
     /** Instant zapping: what is around the playing channel in the list being zapped through. */
     fun preloadAround(neighbours: List<LiveChannel>) {
         scope.launch {
@@ -251,7 +331,7 @@ class PlayerController @Inject constructor(
         val preloaded = if (i == 0 && key != null && s.replay == null) preloader.take(key) else null
         when {
             preloaded != null -> player.setMediaSource(preloaded)
-            s.replay != null && replayPositionMs > 0 -> player.setMediaItem(mediaItemFor(attempt.candidate), replayPositionMs)
+            (s.replay != null || s.vod != null) && resumePositionMs > 0 -> player.setMediaItem(mediaItemFor(attempt.candidate), resumePositionMs)
             else -> player.setMediaItem(mediaItemFor(attempt.candidate))
         }
         _state.update { it.copy(preloaded = preloaded != null) }
@@ -313,6 +393,8 @@ class PlayerController @Inject constructor(
         val a = s.current ?: return
         Log.w(TAG, "Stream failed: ${cause.name} attempt ${s.index + 1}/${s.attempts.size}") // no link: it can hold a login
         if (s.replay == null) scope.launch { live.recordResult(a.candidate, false, null) }
+        // A movie that breaks halfway carries on from there on the next source.
+        if (s.vod != null) _player.value?.currentPosition?.takeIf { it > resumePositionMs }?.let { resumePositionMs = it }
         _player.value?.stop()
         val details = listOf(
             "attempt: ${s.index + 1} of ${s.attempts.size}",
@@ -350,7 +432,7 @@ class PlayerController @Inject constructor(
                 if (i == s.index || _state.value.probes[i] is ProbeState.Working) continue
                 _state.update { it.copy(probes = it.probes + (i to ProbeState.Checking)) }
                 val r = StreamProbe.check(http, a.candidate)
-                if (_state.value.channel?.key != s.channel?.key || _state.value.replay != s.replay) return@launch
+                if (!same(_state.value, s.channel, s.replay, s.vod)) return@launch
                 _state.update { it.copy(probes = it.probes + (i to (r?.let(ProbeState::Working) ?: ProbeState.Failed))) }
             }
         }

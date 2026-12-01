@@ -71,4 +71,6 @@ data class VodItem(
     val group: String? = null,
     /** Direct streams known up front (Xtream movies, M3U VOD). Series streams are per episode. */
     val streams: List<StreamCandidate> = emptyList(),
+    /** When the provider added it (Xtream `added`, series `last_modified`); drives "Recently added" and NEW. */
+    val addedAtMs: Long? = null,
 )

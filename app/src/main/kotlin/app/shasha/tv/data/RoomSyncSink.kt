@@ -1,5 +1,8 @@
 package app.shasha.tv.data
 
+import app.shasha.core.service.QualityParser
+import app.shasha.core.service.TitleKeys
+
 import app.shasha.core.model.Channel
 import app.shasha.core.model.EpgChannel
 import app.shasha.core.model.Programme
@@ -96,13 +99,14 @@ class RoomSyncSink(
         db.vod().insertAll(
             batch.map { v ->
                 val flags = ContentFilters.flags(v.group, v.title)
+                val year = v.year ?: TitleKeys.yearOf(v.title)
                 VodEntity(
                     sourceId = sourceId,
                     staged = true,
                     itemId = v.id,
                     type = v.type.name,
                     title = v.title,
-                    year = v.year,
+                    year = year,
                     poster = v.poster,
                     backdrop = v.backdrop,
                     genres = v.genres.joinToString("|"),
@@ -114,6 +118,9 @@ class RoomSyncSink(
                     streams = sealer.encode(v.streams),
                     adult = flags.adult,
                     language = flags.language,
+                    addedAt = v.addedAtMs,
+                    quality = maxOf(QualityParser.parse(v.title).rank, v.streams.maxOfOrNull { it.quality.rank } ?: 0),
+                    mergeKey = TitleKeys.mergeKey(v.type, v.imdbId, v.tmdbId, v.title, year),
                 )
             },
         )
@@ -170,6 +177,7 @@ class RoomSyncSink(
             SyncJob.LIVE -> { db.channels().swap(sourceId); row?.copy(liveCount = db.channels().count(sourceId)) }
             SyncJob.VOD -> {
                 db.vod().swap(sourceId)
+                db.library().recomputePrimary()
                 row?.copy(movieCount = db.vod().count(sourceId, VodType.MOVIE.name), seriesCount = db.vod().count(sourceId, VodType.SERIES.name))
             }
             SyncJob.GUIDE -> { db.guide().swap(sourceId); row?.copy(guideChannelCount = db.guide().channelCount(sourceId)) }

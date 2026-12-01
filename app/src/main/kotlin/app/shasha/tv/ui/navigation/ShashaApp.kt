@@ -67,6 +67,16 @@ import app.shasha.tv.ui.components.RailDest
 import app.shasha.tv.ui.components.RemoteActionHost
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.screens.placeholder.PlaceholderScreen
+import app.shasha.tv.ui.screens.vod.BrowseScreen
+import app.shasha.tv.ui.screens.vod.DetailsScreen
+import app.shasha.tv.ui.screens.vod.DiscoverScreen
+import app.shasha.tv.ui.screens.vod.HomeScreen
+import app.shasha.tv.ui.screens.vodplayer.TrailerScreen
+import app.shasha.tv.ui.screens.vodplayer.VodPlayerScreen
+import app.shasha.tv.ui.screens.stremio.StremioLoginScreen
+import app.shasha.tv.data.TitleRef
+import app.shasha.core.model.VodType
+import androidx.navigation.toRoute
 import app.shasha.tv.ui.screens.profiles.EditProfileScreen
 import app.shasha.tv.ui.screens.profiles.WhoScreen
 import app.shasha.tv.ui.components.LocalRailProfile
@@ -177,6 +187,8 @@ private fun AppNavHost(
     // Single top: a second request (start effect, Launch auto-continue, a key press) never stacks Who's watching twice.
     val profiles = { nav.navigate(ProfilesRoute) { launchSingleTop = true } }
     val styleGuide = { nav.navigate(StyleGuideRoute) }
+    val playVod: (TitleRef, Int, Int) -> Unit = { ref, season, episode -> nav.navigate(VodPlayerRoute(ref.encode(), season, episode)) }
+    val openDetails: (TitleRef) -> Unit = { ref -> nav.navigate(DetailsRoute(ref.encode())) }
     val startVm: StartViewModel = hiltViewModel()
     val start by startVm.start.collectAsStateWithLifecycle()
     val active by startVm.activeProfile.collectAsStateWithLifecycle()
@@ -237,12 +249,17 @@ private fun AppNavHost(
         }
         composable<TourRoute> {
             TourOverlay(
-                home = { PlaceholderScreen(RailDest.Home, goTo, profiles, styleGuide, onNotReady) },
+                home = { HomeScreen(hiltViewModel(), goTo, profiles, onPlay = { _, _, _ -> }, onDetails = {}, onChannel = {}, onSearch = {}) },
                 onFinish = { startVm.tourDone(); enterApp() },
             )
         }
         composable<HomeRoute> {
-            PlaceholderScreen(RailDest.Home, goTo, profiles, styleGuide, onNotReady)
+            HomeScreen(
+                hiltViewModel(), goTo, profiles,
+                onPlay = playVod, onDetails = openDetails,
+                onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                onSearch = onNotReady,
+            )
             BackHandler(onBack = onStartScreenBack)
         }
         RailDest.entries.filter { it != RailDest.Home }.forEach { dest ->
@@ -268,12 +285,23 @@ private fun AppNavHost(
                         onSources = { goTo(RailDest.Sources) },
                     )
                 }
-                RailDest.Movies -> composable<MoviesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Series -> composable<SeriesRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Discover -> composable<DiscoverRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Movies -> composable<MoviesRoute> {
+                    BrowseScreen(hiltViewModel(), VodType.MOVIE, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = onNotReady)
+                }
+                RailDest.Series -> composable<SeriesRoute> {
+                    BrowseScreen(hiltViewModel(), VodType.SERIES, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = onNotReady)
+                }
+                RailDest.Discover -> composable<DiscoverRoute> {
+                    DiscoverScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onPlay = { playVod(it, -1, -1) }, onDetails = openDetails,
+                        onGetAddons = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } },
+                        onSearch = onNotReady,
+                    )
+                }
                 RailDest.MyList -> composable<MyListRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
-                RailDest.Sources -> composable<SourcesRoute> { SourcesScreen(hiltViewModel(), goTo, profiles, onNotReady) }
-                RailDest.Settings -> composable<SettingsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Sources -> composable<SourcesRoute> { SourcesScreen(hiltViewModel(), goTo, profiles, onNotReady, onStremioAccount = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } }) }
+                RailDest.Settings -> composable<SettingsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady, onStremioAccount = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } }) }
                 RailDest.Home -> Unit
             }
         }
@@ -281,10 +309,35 @@ private fun AppNavHost(
             // Back returns to the page that opened the player (Live TV, the guide, Catch-up), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
+        }
+        composable<DetailsRoute> {
+            DetailsScreen(
+                hiltViewModel(), goTo, profiles,
+                onPlay = { ref, season, episode, stream -> nav.navigate(VodPlayerRoute(ref.encode(), season, episode, stream)) },
+                onTrailer = { id, title -> nav.navigate(TrailerRoute(id, title)) },
+            )
+        }
+        composable<VodPlayerRoute> {
+            VodPlayerScreen(
+                hiltViewModel(),
+                onBack = { nav.popBackStack() },
+                onDetails = { ref ->
+                    // Back to the Details page that opened the player, else open it in the player's place.
+                    if (nav.previousBackStackEntry?.destination?.hasRoute<DetailsRoute>() == true) nav.popBackStack()
+                    else nav.navigate(DetailsRoute(ref.encode())) { popUpTo<VodPlayerRoute> { inclusive = true } }
+                },
+            )
+        }
+        composable<TrailerRoute> {
+            val r = it.toRoute<TrailerRoute>()
+            TrailerScreen(r.youTubeId, r.title, onBack = { nav.popBackStack() })
+        }
+        composable<StremioLoginRoute> {
+            StremioLoginScreen(hiltViewModel(), goTo, profiles, onDone = { nav.popBackStack() })
         }
         composable<CatchupRoute> {
             CatchupScreen(

@@ -1,5 +1,7 @@
 package app.shasha.core.parser
 
+import app.shasha.core.service.Trailers
+
 import app.shasha.core.model.Programme
 import app.shasha.core.model.XtreamAccount
 import app.shasha.core.model.XtreamCategory
@@ -93,6 +95,7 @@ object XtreamJson {
             rating = o.str("rating"),
             backdrop = firstString(o["backdrop_path"]),
             tmdbId = o.str("tmdb") ?: o.str("tmdb_id"),
+            lastModifiedSec = o.long("last_modified"),
         )
     }
 
@@ -107,12 +110,13 @@ object XtreamJson {
             plot = info.str("plot") ?: info.str("description"),
             genre = info.str("genre"),
             releaseDate = info.str("releasedate") ?: info.str("release_date"),
-            durationSecs = info.int("duration_secs"),
+            durationSecs = duration(info),
             cover = info.str("movie_image") ?: info.str("cover_big"),
             backdrop = firstString(info["backdrop_path"]),
             rating = info.str("rating"),
             tmdbId = info.str("tmdb_id"),
             containerExtension = data.str("container_extension") ?: "mp4",
+            trailer = Trailers.youTubeId(info.str("youtube_trailer")),
         )
     }
 
@@ -146,6 +150,7 @@ object XtreamJson {
             rating = info.str("rating"),
             tmdbId = info.str("tmdb") ?: info.str("tmdb_id"),
             episodes = LinkedHashMap(bySeason),
+            trailer = Trailers.youTubeId(info.str("youtube_trailer")),
         )
     }
 
@@ -160,7 +165,7 @@ object XtreamJson {
             episode = num,
             title = o.str("title") ?: "S$season E$num",
             containerExtension = o.str("container_extension") ?: "mp4",
-            durationSecs = info.int("duration_secs"),
+            durationSecs = duration(info),
             plot = info.str("plot"),
             image = info.str("movie_image"),
         )
@@ -193,6 +198,18 @@ object XtreamJson {
         val bytes = value.decodeBase64() ?: return value
         val text = bytes.utf8()
         return if ('\uFFFD' in text || text.any { it < ' ' && it != '\n' && it != '\r' && it != '\t' }) value else text.trim()
+    }
+
+    /**
+     * Length in seconds. `duration` ("01:52:30") wins over `duration_secs`, which some panels fill with minutes.
+     */
+    private fun duration(info: JsonObject): Int? = hms(info.str("duration")) ?: info.int("duration_secs")?.takeIf { it > 0 }
+
+    internal fun hms(text: String?): Int? {
+        val parts = text?.trim()?.split(':')?.takeIf { it.size in 2..3 } ?: return null
+        val n = parts.map { it.toIntOrNull() ?: return null }
+        val secs = if (n.size == 3) n[0] * 3600 + n[1] * 60 + n[2] else n[0] * 60 + n[1]
+        return secs.takeIf { it > 0 }
     }
 
     private fun firstString(e: JsonElement?): String? = when (e) {

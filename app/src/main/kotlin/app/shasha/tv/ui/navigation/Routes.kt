@@ -15,6 +15,17 @@ import kotlinx.serialization.Serializable
 @Serializable data class PlayerRoute(val channelKey: String, val replayStartMs: Long = 0L)
 /** 04-03 Catch-up, opened on a channel (merge key) or the last focused one. */
 @Serializable data class CatchupRoute(val channelKey: String? = null)
+/** 03-04 Details of a movie or series ([ref] = encoded TitleRef). */
+@Serializable data class DetailsRoute(val ref: String)
+/**
+ * Movie or episode full screen. [season]/[episode] -1 = the one to resume (or the first);
+ * [streamIndex] -1 = best stream; [fromStart] ignores the saved position.
+ */
+@Serializable data class VodPlayerRoute(val ref: String, val season: Int = -1, val episode: Int = -1, val streamIndex: Int = -1, val fromStart: Boolean = false)
+/** A trailer in YouTube's embedded player. */
+@Serializable data class TrailerRoute(val youTubeId: String, val title: String)
+/** 02-05 Stremio sign-in and Install all. */
+@Serializable data object StremioLoginRoute
 
 /** First-run setup (section 1). One graph so all steps share one OnboardingViewModel. */
 @Serializable data object OnboardingGraph

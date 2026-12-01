@@ -35,6 +35,8 @@ fun PlaceholderScreen(
     onProfiles: () -> Unit,
     onStyleGuide: () -> Unit,
     onNotReady: () -> Unit,
+    /** Settings › Accounts › Stremio until the full Settings screen (milestone 13). */
+    onStremioAccount: (() -> Unit)? = null,
 ) {
     val first = remember { FocusRequester() }
     val utility = dest == RailDest.Sources || dest == RailDest.Settings
@@ -57,6 +59,10 @@ fun PlaceholderScreen(
                 ShashaButton(stringResource(R.string.nav_switch_profile), onProfiles, Modifier.focusRequester(first), kind = ButtonKind.Primary)
                 if (BuildConfig.DEBUG) ShashaButton(stringResource(R.string.nav_style_guide), onStyleGuide)
                 else ShashaButton(stringResource(R.string.hint_options), onNotReady)
+            }
+            if (onStremioAccount != null) {
+                Text(stringResource(R.string.stremio_settings_kicker), color = ShashaColors.TextMuted, style = ShashaType.Body, modifier = Modifier.padding(top = 10.dp))
+                ShashaButton(stringResource(R.string.stremio_settings_entry), onStremioAccount)
             }
         }
     }

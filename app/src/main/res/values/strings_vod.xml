@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Movies and episodes player (05-01 for VOD) -->
+    <string name="vod_movie">Movie</string>
+    <string name="vod_episode_code">S%1$d·E%2$d</string>
+    <string name="vod_next_episode">Next episode</string>
+    <string name="vod_all_episodes">All episodes</string>
+    <string name="vod_details">Details</string>
+    <string name="vod_restart">Start from the beginning</string>
+    <string name="vod_starting">Starting…</string>
+    <string name="vod_minutes">%d min</string>
+    <string name="vod_err_title">This stream won\'t play</string>
+    <string name="vod_err_load">Couldn\'t load this title</string>
+    <string name="vod_err_no_streams">No playable streams</string>
+    <string name="vod_err_no_streams_body">None of your sources or addons has a stream Shasha can play for this title. P2P streams are not supported.</string>
+    <string name="vod_err_next_in">Trying the next stream in %d s</string>
+    <string name="vod_err_try_next">Try next stream</string>
+    <string name="vod_subs_failed">Couldn\'t load these subtitles</string>
+
+    <!-- 05-03 Playback options -->
+    <string name="vod_options_title">Playback options</string>
+    <string name="vod_done">Done</string>
+    <string name="vod_tab_audio">Audio</string>
+    <string name="vod_tab_subs">Subtitles</string>
+    <string name="vod_tab_quality">Quality</string>
+    <string name="vod_audio_default">Default</string>
+    <string name="vod_audio_unknown">Unknown language</string>
+    <string name="vod_subs_off">Off</string>
+    <string name="vod_subs_embedded">In the stream</string>
+    <string name="vod_subs_addon">From your subtitle addons</string>
+    <string name="vod_subs_search">Search more subtitles…</string>
+    <string name="vod_subs_searching">Searching your addons…</string>
+    <string name="vod_subs_search_d">Asks your subtitle addons</string>
+    <string name="vod_subs_search_done">All your addons were asked</string>
+    <string name="vod_subs_size">Size</string>
+    <string name="vod_size_small">Small</string>
+    <string name="vod_size_medium">Medium</string>
+    <string name="vod_size_large">Large</string>
+    <string name="vod_subs_style">Style</string>
+    <string name="vod_style_outline">Outline</string>
+    <string name="vod_style_box">Box</string>
+    <string name="vod_style_yellow">Yellow</string>
+    <string name="vod_subs_sync">Sync</string>
+    <string name="vod_sync_earlier">Show subtitles earlier</string>
+    <string name="vod_sync_later">Show subtitles later</string>
+    <string name="vod_quality_auto">Auto</string>
+    <string name="vod_quality_auto_d">Adjusts to your connection</string>
+    <string name="vod_quality_4k_d">2160p · needs a fast connection</string>
+    <string name="vod_quality_1080_d">Full HD</string>
+    <string name="vod_quality_720_d">HD · uses less data</string>
+    <string name="vod_quality_480_d">SD · for slow connections</string>
+    <string name="vod_remember_series">Choices are remembered for this series.</string>
+    <string name="vod_remember_source">Choices are remembered for this source.</string>
+    <string name="vod_remember_movie">Choices are remembered for this movie.</string>
+
+    <!-- 06-02 Up next -->
+    <string name="vod_credits_left">CREDITS · %s left</string>
+    <string name="vod_just_watched">You just watched</string>
+    <string name="vod_up_next">UP NEXT</string>
+    <string name="vod_same_source">same stream source · %s</string>
+    <string name="vod_play_now">Play now</string>
+    <string name="vod_cancel">Cancel</string>
+    <string name="vod_autoplay_stopped">Auto-play stopped</string>
+    <string name="vod_autoplay_stopped_body">The credits keep playing. Pick what\'s next whenever you\'re ready.</string>
+    <string name="vod_more_like_this">More like this · from your addons</string>
+    <string name="vod_watch_credits">Watch credits</string>
+
+    <!-- Trailer -->
+    <string name="vod_trailer_loading">Loading trailer…</string>
+    <string name="vod_trailer_refused">This trailer can\'t play here</string>
+    <string name="vod_trailer_refused_body">Its owner doesn\'t allow it to play inside other apps, or YouTube can\'t be reached right now.</string>
+    <string name="vod_trailer_ended">Trailer finished</string>
+    <string name="vod_trailer_back">Back to details</string>
+
+    <!-- Shared -->
+    <string name="hint_open">Open</string>
+    <string name="hint_menu">Menu</string>
+    <string name="hint_search">Search</string>
+    <string name="vod_series">Series</string>
+    <string name="vod_play">Play</string>
+    <string name="vod_resume">Resume</string>
+    <string name="vod_play_episode">Play S%1$d·E%2$d</string>
+    <string name="vod_resume_episode">Resume S%1$d·E%2$d</string>
+    <string name="vod_add_to_list">Add to My list</string>
+    <string name="vod_remove_from_list">Remove from My list</string>
+    <string name="vod_runtime_hm">%1$dh %2$02dm</string>
+    <string name="vod_left_m">%d min left</string>
+    <string name="vod_left_hm">%1$d h %2$d min left</string>
+    <plurals name="vod_seasons">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
+
+    <!-- 03-01 Home -->
+    <string name="home_hint_resume">Resume</string>
+    <string name="home_continue">Continue watching</string>
+    <string name="home_recently_added">Recently added</string>
+    <string name="home_live_now">Live now</string>
+    <string name="home_live_badge">LIVE</string>
+    <string name="home_up_next">Up next</string>
+    <string name="home_kicker_continue">Continue watching</string>
+    <string name="home_kicker_next_episode">New episode · continue</string>
+    <string name="home_kicker_new">Recently added</string>
+    <string name="home_kicker_welcome">Welcome</string>
+    <string name="home_empty_title">Nothing to continue yet</string>
+    <string name="home_empty_body">Start a movie or a series and it waits for you here. Live TV is one press left on the menu.</string>
+    <string name="home_browse_movies">Browse movies</string>
+    <string name="home_no_sources">Add a source to start</string>
+    <string name="home_no_sources_body">Shasha plays only what you add: an M3U playlist, an Xtream server or Stremio addons.</string>
+    <string name="home_open_sources">Open Sources</string>
+
+    <!-- 03-02 Discover -->
+    <string name="discover_hint_play">Play best stream</string>
+    <string name="discover_hint_search">Search addons</string>
+    <string name="discover_hint_switch">Switch catalog</string>
+    <string name="discover_get_addons">+ Get more addons</string>
+    <string name="discover_next_catalog">Next catalog</string>
+    <string name="discover_featured">Featured · %s</string>
+    <string name="discover_featured_n">Featured %d</string>
+    <string name="discover_selected">Selected</string>
+    <string name="discover_details_streams">Details &amp; streams</string>
+    <string name="discover_add_list">+ My list</string>
+    <string name="discover_in_list">✓ My list</string>
+    <string name="discover_loading">Loading the catalog…</string>
+    <string name="discover_catalog_failed">This addon didn\'t answer. Try another catalog or come back later.</string>
+    <string name="discover_empty">No Stremio addons yet</string>
+    <string name="discover_empty_body">Discover shows the catalogs of your Stremio addons. Sign in to install your account\'s addons, or add one by URL in Sources.</string>
+    <string name="discover_connect">Connect Stremio</string>
+    <plurals name="discover_streams">
+        <item quantity="one">%d stream found</item>
+        <item quantity="other">%d streams found</item>
+    </plurals>
+
+    <!-- 03-03 Movies & series -->
+    <string name="browse_source">Source</string>
+    <string name="browse_genre">Genre</string>
+    <string name="browse_year">Year</string>
+    <string name="browse_quality">Quality</string>
+    <string name="browse_sort">Sort</string>
+    <string name="browse_all">All</string>
+    <string name="browse_any">Any</string>
+    <string name="browse_filter_by">%s…</string>
+    <string name="browse_year_older">Before 1990</string>
+    <string name="browse_quality_1080">1080p and up</string>
+    <string name="browse_quality_720">720p and up</string>
+    <string name="browse_sort_recent">Recently added</string>
+    <string name="browse_sort_title">Title</string>
+    <string name="browse_sort_year">Year</string>
+    <string name="browse_sort_rating">Rating</string>
+    <string name="browse_all_movies">All movies</string>
+    <string name="browse_all_series">All series</string>
+    <string name="browse_recently_added">Recently added</string>
+    <string name="browse_new_episodes">Recently added</string>
+    <string name="browse_4k_hdr">4K &amp; HDR</string>
+    <string name="browse_hint_filters">Filters</string>
+    <string name="browse_hint_page">Page</string>
+    <string name="browse_loading">Loading…</string>
+    <string name="browse_empty">Nothing here yet</string>
+    <string name="browse_empty_body">Add an Xtream server, an M3U playlist with VOD groups or a Stremio addon in Sources.</string>
+    <string name="browse_empty_filtered">No titles match</string>
+    <string name="browse_empty_filtered_body">Try another category or clear a filter.</string>
+    <plurals name="browse_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+
+    <!-- 03-04 Details -->
+    <string name="details_kicker">%1$s · metadata from %2$s</string>
+    <string name="details_loading">Loading details…</string>
+    <string name="details_trailer">Trailer</string>
+    <string name="details_mark_watched">Mark watched</string>
+    <string name="details_mark_unwatched">Mark unwatched</string>
+    <string name="details_next_season">Next season</string>
+    <string name="details_previous_season">Previous season</string>
+    <string name="details_hint_play">Play</string>
+    <string name="details_hint_season">Season</string>
+    <string name="details_hint_streams">Streams</string>
+    <string name="details_season_n">Season %d</string>
+    <string name="details_specials">Specials</string>
+    <string name="details_watched">WATCHED</string>
+    <string name="details_streams">Streams</string>
+    <string name="details_streams_for">Streams for %s</string>
+    <string name="details_streams_sub">From all your sources · best first</string>
+    <string name="details_streams_loading">Asking your sources and addons…</string>
+    <string name="details_streams_none">No streams found. Check that the addon or server for this title is still in Sources.</string>
+    <string name="details_streams_note">Progress follows the episode, not the stream: resume on any source. Ranking follows your addon order.</string>
+    <string name="details_streams_note_resume">Progress follows the episode, not the stream — resume at %s on any source. Ranking follows your addon order.</string>
+    <string name="details_ready">Ready</string>
+    <string name="details_not_supported">Not supported</string>
+    <string name="details_p2p">P2P stream type</string>
+    <string name="details_external">Opens outside the app</string>
+    <string name="details_custom_headers">custom headers</string>
+    <string name="details_p2p_toast">P2P and torrent streams are not supported.</string>
+    <string name="details_unsupported_toast">This stream can\'t play in Shasha.</string>
+
+    <!-- 02-05 Stremio account -->
+    <string name="stremio_kicker">SETTINGS · ACCOUNTS</string>
+    <string name="stremio_title">Connect your Stremio account</string>
+    <string name="stremio_title_connected">Your Stremio account is connected</string>
+    <string name="stremio_sign_in_kicker">SIGN IN WITH YOUR STREMIO ACCOUNT</string>
+    <string name="stremio_email">Email</string>
+    <string name="stremio_password">Password</string>
+    <string name="stremio_sign_in">Sign in</string>
+    <string name="stremio_signing_in">Signing in…</string>
+    <string name="stremio_privacy">Your password is sent only to Stremio. This app keeps a sign-in token, never the password.</string>
+    <string name="stremio_perk_addons">Every addon</string>
+    <string name="stremio_perk_addons_d">Install your whole addon collection in one press.</string>
+    <string name="stremio_perk_order">Same ranking</string>
+    <string name="stremio_perk_order_d">Addon order decides which stream plays first.</string>
+    <string name="stremio_perk_token">No password kept</string>
+    <string name="stremio_perk_token_d">Only an encrypted sign-in token stays on this TV.</string>
+    <string name="stremio_perk_later">Pick what to install</string>
+    <string name="stremio_perk_later_d">Choose addons now; add more by URL in Sources any time.</string>
+    <string name="stremio_help">Sign-in help</string>
+    <string name="stremio_help_body">Use the email and password of your Stremio account. Accounts made with Google or Facebook need a password set at stremio.com first.</string>
+    <string name="stremio_signed_in">Signed in</string>
+    <string name="stremio_signed_in_as">Signed in as %s</string>
+    <string name="stremio_found_body">We found these addons in your account. Pick which to install on this TV.</string>
+    <string name="stremio_addons_loading">Loading your addons…</string>
+    <string name="stremio_addons_none">No addons in this account.</string>
+    <string name="stremio_addons_failed">Couldn\'t load the account\'s addons. Check the connection and try again.</string>
+    <string name="stremio_note_ready">Ready</string>
+    <string name="stremio_note_installed">Installed</string>
+    <string name="stremio_on_this_tv">ON THIS TV</string>
+    <string name="stremio_already">Already installed</string>
+    <string name="stremio_order">Addon order</string>
+    <string name="stremio_order_kept">Kept</string>
+    <string name="stremio_installing">Installing…</string>
+    <string name="stremio_different_account">Use a different account</string>
+    <string name="stremio_connect_account">Connect Stremio account</string>
+    <string name="stremio_settings_kicker">Accounts</string>
+    <string name="stremio_settings_entry">Stremio account</string>
+    <plurals name="stremio_install_n">
+        <item quantity="one">Install %d addon</item>
+        <item quantity="other">Install %d addons</item>
+    </plurals>
+    <plurals name="stremio_installed">
+        <item quantity="one">%d addon installed</item>
+        <item quantity="other">%d addons installed</item>
+    </plurals>
+</resources>
