@@ -341,7 +341,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Pill buttons on Home (Play / More info / + ; Watch live / Match centre / All sports; Watch with sound with a speaker icon / Guide / All news). Details keeps its own buttons.
 - Game hero: ★ You follow, one "LIVE 67′" pill, sport · competition · venue, 42 sp names with the score right after the name, timeline with 0′ · HT · 90′, dots when several games can lead (they turn every 8 s like the carousel).
 - Title hero: two-part kicker, title up to 75 sp, carousel lines that fill over the slide's 8 s with "2 / 3", "Next up in the carousel" card on the right.
-- News hero: 52 sp bulletin title, progress line with Next at its end, CH ± moves to the next news channel (the board says Left / Right — open question).
+- News hero: 52 sp bulletin title, progress line with Next at its end, CH ± moves to the next news channel (decided: CH ±, not Left / Right as on the board).
 - Rows: header with a reason and "View all ›", rows 32 dp apart; chapter openers (dot, spaced label, rule, one sentence) except for the first chapter, which follows the hero. A "View all" tile ends each row that leads somewhere, so the link is reachable with a remote.
 - Cards: Continue watching with time left, play button, title, episode and source on the picture; live channel cards 170×100 with pulsing dot and orange progress; posters without captions 98×147; Top 10 at board size.
 - Not drawn yet from Home-Full: day chips (On tonight), mood tiles, spotlight banner, round channel logos, Keep exploring — they need rows that don't exist yet (For you, On tonight).
@@ -358,11 +358,11 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
 - M7: Up next in the last 30 s; trailer in an in-app YouTube embed; Home Live now without scores; Stremio first pages cached; manual addon sync; no Rate episode; Stremio sign-in from Discover, Sources and a Settings stub
+- Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions
-- Home news hero: the board says Left / Right moves to the next news channel, but Left / Right already move between the hero's buttons (and Left opens the menu). Built with CH ± for now.
 - Final `applicationId` (suggested `app.shasha.tv`)
 - Sports data provider for `ISportsFeed`
 - Options menu (Hold OK) has no design — current version described under Milestone 2
