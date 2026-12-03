@@ -336,8 +336,8 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Fixed: a reload could pull focus back to the hero from a row; focus on the hero's button scrolled the page 80 dp and cut off the greeting; a game card with no channel did nothing on OK (now opens Sports); Skip on the interests step kept the picks made before skipping; pressing Save twice on a new profile could add it twice.
 - Smoother: the background fades between the hero scene and the card colour; search and clock fade out; the news video fades in; the carousel pauses while the hero is off screen; the muted preview stops 1.5 s after the hero scrolls away and restarts when it returns (saves the decoder on small boxes); live dots and the sport scene's beams animate in the draw phase only (no recomposition per frame), with the still parts of the scene drawn once.
 
-**Found, not changed**
-- When a profile opens on Last channel, the rail's Home item didn't open Home from the player; Back from Live TV does. Existing navigation code, look at it in M8.
+**Fixed after the review**
+- The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

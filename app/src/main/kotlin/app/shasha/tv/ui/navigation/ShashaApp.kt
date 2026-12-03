@@ -177,7 +177,11 @@ private fun AppNavHost(
     onReduceMotion: (Boolean) -> Unit,
 ) {
     val goTo: (RailDest) -> Unit = { dest ->
-        nav.navigate(dest.route()) {
+        // Home is the bottom of the stack: just go back down to it. Navigating to it with saveState/restoreState
+        // restored the screen we had just left (profiles that start on Sports, Last channel… never reached Home).
+        if (dest == RailDest.Home) {
+            if (!nav.popBackStack(HomeRoute, inclusive = false)) nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+        } else nav.navigate(dest.route()) {
             // Rail destinations sit one level above Home, so Back from any of them returns to Home.
             popUpTo(HomeRoute) { saveState = true }
             launchSingleTop = true
