@@ -11,7 +11,7 @@ import androidx.room.RoomDatabase
         ReminderEntity::class, ReplayProgressEntity::class, SavedProgrammeEntity::class,
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -105,5 +105,13 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_watchlist_profileId_addedAtMs` ON `watchlist` (`profileId`, `addedAtMs`)")
         db.execSQL("CREATE TABLE IF NOT EXISTS `stremio_catalog` (`sourceId` TEXT NOT NULL, `type` TEXT NOT NULL, `catalogId` TEXT NOT NULL, `metaId` TEXT NOT NULL, `position` INTEGER NOT NULL, `name` TEXT NOT NULL, `poster` TEXT, `background` TEXT, `description` TEXT, `releaseInfo` TEXT, `imdbRating` TEXT, `genres` TEXT NOT NULL, `fetchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`sourceId`, `type`, `catalogId`, `metaId`))")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_stremio_catalog_sourceId_type_catalogId_position` ON `stremio_catalog` (`sourceId`, `type`, `catalogId`, `position`)")
+    }
+}
+
+/** 5 → 6: what each profile watches most (orders Home's chapters) and whether Home may suggest changes. */
+val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE profiles ADD COLUMN interests TEXT")
+        db.execSQL("ALTER TABLE profiles ADD COLUMN homeSuggest INTEGER NOT NULL DEFAULT 1")
     }
 }

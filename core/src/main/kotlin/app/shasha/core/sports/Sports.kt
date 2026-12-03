@@ -1,0 +1,124 @@
+package app.shasha.core.sports
+
+import app.shasha.core.service.NameNormalizer
+
+/** Sports with their own drawn scene behind the hero. */
+enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING }
+
+enum class GameStatus { SCHEDULED, LIVE, FINISHED }
+
+/** [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. */
+data class Team(val id: String, val name: String, val short: String, val color: Long)
+
+data class GameEvent(val minute: Int, val teamId: String, val player: String)
+
+data class Game(
+    val id: String,
+    val sport: SportKind,
+    val competition: String,
+    val home: Team,
+    val away: Team,
+    val status: GameStatus,
+    val kickoffMs: Long,
+    /** Minute played (football) for the timeline, null when not live. */
+    val minute: Int? = null,
+    /** What the card shows as the clock: "67′", "Q4 3:12". */
+    val clock: String? = null,
+    val homeScore: Int? = null,
+    val awayScore: Int? = null,
+    val events: List<GameEvent> = emptyList(),
+    val venue: String? = null,
+    /** Channel-name fragments of the competition's usual broadcasters, for "Likely". */
+    val broadcasterHints: List<String> = emptyList(),
+    /** Full length in minutes, for the timeline (90 for football). */
+    val lengthMin: Int = 90,
+) {
+    fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
+}
+
+/** Scores and fixtures. No provider is chosen yet; [FakeSportsFeed] stands in (debug builds only). */
+interface SportsFeed {
+    suspend fun games(fromMs: Long, toMs: Long): List<Game>
+}
+
+/** Sample games around "now": two live, one tonight, one finished. Team ids match the onboarding teams. */
+class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : SportsFeed {
+    override suspend fun games(fromMs: Long, toMs: Long): List<Game> {
+        val t = now()
+        val min = 60_000L
+        val riverside = Team("riverside", "Riverside FC", "RFC", 0xFF2F6FD6)
+        val northgate = Team("northgate", "Northgate United", "NGU", 0xFFC8423A)
+        val all = listOf(
+            Game(
+                "g1", SportKind.FOOTBALL, "Premier Division", riverside, northgate, GameStatus.LIVE, t - 77 * min,
+                minute = 67, clock = "67′", homeScore = 2, awayScore = 1,
+                events = listOf(GameEvent(23, "riverside", "Okafor"), GameEvent(51, "riverside", "Lind"), GameEvent(64, "northgate", "Reyes")),
+                venue = "Riverside Park", broadcasterHints = listOf("sports one"),
+            ),
+            Game(
+                "g2", SportKind.BASKETBALL, "City League", Team("capital", "Capital Kings", "CK", 0xFFD6A419), Team("harbor", "Harbor City", "HC", 0xFF2E9E5B),
+                GameStatus.LIVE, t - 110 * min, clock = "Q4 3:12", homeScore = 88, awayScore = 91, venue = "Harbor Arena", broadcasterHints = listOf("sports two"), lengthMin = 48,
+            ),
+            Game(
+                "g3", SportKind.FOOTBALL, "Euro Cup · QF", Team("lakeside", "Lakeside", "LAK", 0xFF6E56CF), Team("oldtown", "Old Town", "OT", 0xFFE0E4EA),
+                GameStatus.SCHEDULED, t + 140 * min, venue = "Lakeside Stadium", broadcasterHints = listOf("sports extra"),
+            ),
+            Game(
+                "g4", SportKind.FOOTBALL, "Premier Division", Team("westfield", "Westfield", "WES", 0xFF2F6FD6), Team("southbank", "Southbank", "SOU", 0xFFE07B39),
+                GameStatus.FINISHED, t - 230 * min, clock = "FT", homeScore = 1, awayScore = 1, broadcasterHints = listOf("sports one"),
+            ),
+        )
+        return all.filter { it.kickoffMs + it.lengthMin * 2 * min >= fromMs && it.kickoffMs <= toMs }
+    }
+}
+
+/** How sure we are that a channel shows a game. */
+enum class ChannelConfidence { IN_GUIDE, LIKELY, MIGHT }
+
+/** A guide entry on a channel. */
+data class GuideSlot(val title: String, val startMs: Long, val stopMs: Long)
+
+/** A channel to rank for a game: its name, group and guide entries around kick-off. */
+data class ChannelForGame(val key: String, val name: String, val group: String?, val slots: List<GuideSlot>)
+
+data class RankedChannel(val key: String, val confidence: ChannelConfidence)
+
+/**
+ * Ranks the user's channels for a game, most confident first:
+ * - IN_GUIDE: a guide entry within ±30 min of kick-off names both teams.
+ * - LIKELY: the channel's name or group matches one of the competition's usual broadcasters.
+ * - MIGHT: a guide entry around kick-off names one of the teams.
+ * Channels with none of these are left out. Ties keep the input order (channel number).
+ */
+object GameChannelRanker {
+    private const val WINDOW_MS = 30 * 60_000L
+
+    fun rank(game: Game, channels: List<ChannelForGame>): List<RankedChannel> {
+        val home = names(game.home)
+        val away = names(game.away)
+        val hints = game.broadcasterHints.map(NameNormalizer::fold)
+        return channels.mapNotNull { c ->
+            val near = c.slots.filter { it.stopMs >= game.kickoffMs - WINDOW_MS && it.startMs <= game.kickoffMs + WINDOW_MS }
+                .map { NameNormalizer.searchKey(it.title) }
+            val conf = when {
+                near.any { t -> home.any { it in t } && away.any { it in t } } -> ChannelConfidence.IN_GUIDE
+                hints.isNotEmpty() && hints.any { h -> h in NameNormalizer.fold(c.name) || h in NameNormalizer.fold(c.group.orEmpty()) } -> ChannelConfidence.LIKELY
+                near.any { t -> (home + away).any { it in t } } -> ChannelConfidence.MIGHT
+                else -> null
+            }
+            conf?.let { RankedChannel(c.key, it) }
+        }.sortedBy { it.confidence.ordinal }
+    }
+
+    /** "Northgate United" → ["northgate united", "northgate"]: the full name and its first word. */
+    private fun names(t: Team): List<String> {
+        val full = NameNormalizer.searchKey(t.name)
+        val first = full.substringBefore(' ')
+        return listOf(full, first).filter { it.length >= 3 }.distinct()
+    }
+}
+
+/** Release builds until a provider is chosen: no games, so Sports rows and the game hero stay hidden. */
+object NoSportsFeed : SportsFeed {
+    override suspend fun games(fromMs: Long, toMs: Long): List<Game> = emptyList()
+}

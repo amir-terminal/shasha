@@ -198,6 +198,10 @@ data class ProfileEntity(
     /** [app.shasha.core.service.AgeLimit] name; only used by kids profiles. */
     @ColumnInfo(defaultValue = "AGE_12") val ageLimit: String = "AGE_12",
     val lastUsedMs: Long? = null,
+    /** What this profile watches most, in order: [app.shasha.core.service.Interest] names, comma-separated. */
+    val interests: String? = null,
+    /** Home may suggest moving a chapter up when viewing disagrees with [interests]; it never reorders on its own. */
+    @ColumnInfo(defaultValue = "1") val homeSuggest: Boolean = true,
 ) {
     val start: StartScreen get() = runCatching { StartScreen.valueOf(startScreen) }.getOrDefault(StartScreen.HOME)
 }

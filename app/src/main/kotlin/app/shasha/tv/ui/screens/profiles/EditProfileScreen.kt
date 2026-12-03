@@ -110,12 +110,15 @@ fun EditProfileScreen(
     val groups by vm.groups.collectAsStateWithLifecycle()
     val isOwner by vm.isOwner.collectAsStateWithLifecycle()
     val canDelete by vm.canDelete.collectAsStateWithLifecycle()
+    val followsTeams by vm.followsTeams.collectAsStateWithLifecycle()
     val confirmDelete by vm.confirmDelete.collectAsStateWithLifecycle()
     val pin by vm.pin.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val res = LocalResources.current
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
     var leaving by rememberSaveable { mutableStateOf(false) }
+    var askingInterests by rememberSaveable { mutableStateOf(false) }
+    val interestsRow = remember { FocusRequester() }
     val startFocus = remember { FocusRequester() }
     val pinRow = remember { FocusRequester() }
     val kidsRow = remember { FocusRequester() }
@@ -127,6 +130,7 @@ fun EditProfileScreen(
                 EditEvent.Saved -> { Toast.makeText(context, R.string.pe_saved, Toast.LENGTH_SHORT).show(); onDone() }
                 is EditEvent.Deleted -> { Toast.makeText(context, res.getString(R.string.who_deleted, e.name), Toast.LENGTH_SHORT).show(); onDone() }
                 is EditEvent.Message -> Toast.makeText(context, e.text, Toast.LENGTH_SHORT).show()
+                EditEvent.AskInterests -> picking = "interests-new"
             }
         }
     }
@@ -179,6 +183,13 @@ fun EditProfileScreen(
                         stringResource(R.string.pe_pin), d.pinEnabled, { vm.togglePin() }, Modifier.focusRequester(pinRow),
                         subtitle = stringResource(R.string.pe_pin_sub), background = ShashaColors.White6,
                     )
+                    if (!d.kids) {
+                        ValueRow(
+                            stringResource(R.string.pe_interests), stringResource(R.string.pe_interests_sub),
+                            d.interests.map { stringResource(interestName(it)) }.joinToString(", ").ifEmpty { stringResource(R.string.pe_interests_none) },
+                            { picking = "interests" }, Modifier.focusRequester(interestsRow),
+                        )
+                    }
                     ValueRow(
                         stringResource(R.string.pe_language), stringResource(R.string.pe_language_sub),
                         d.language?.let(::nativeName) ?: stringResource(R.string.pe_language_app),
@@ -238,6 +249,17 @@ fun EditProfileScreen(
     LaunchedEffect(Unit) { runCatching { startFocus.requestFocus() } }
 
     when (picking) {
+        "interests", "interests-new" -> {
+            val isNewStep = picking == "interests-new"
+            val close = { picking = null; runCatching { interestsRow.requestFocus() }; Unit }
+            InterestsScreen(
+                profileName = d.name, picks = d.interests, suggest = d.homeSuggest, step = null, followsTeams = followsTeams,
+                onToggle = vm::toggleInterest, onMove = vm::moveInterest, onToggleSuggest = vm::toggleSuggest,
+                onContinue = { picking = null; if (isNewStep) vm.interestsDone(save = true) else close() },
+                onSkip = if (isNewStep) ({ picking = null; vm.interestsDone(save = true) }) else null,
+                onBack = close,
+            )
+        }
         "language" -> {
             val tags = listOf<String?>(null) + LocaleController.offered
             val labels = tags.map { it?.let(::nativeName) ?: stringResource(R.string.pe_language_app) }

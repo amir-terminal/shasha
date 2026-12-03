@@ -201,4 +201,10 @@ interface TeamDao {
 
     @Query("SELECT COUNT(*) FROM followed_teams")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT * FROM followed_teams WHERE profileId = :profileId")
+    fun observe(profileId: Long): Flow<List<FollowedTeamEntity>>
+
+    @Query("SELECT * FROM followed_teams WHERE profileId = :profileId")
+    suspend fun of(profileId: Long): List<FollowedTeamEntity>
 }

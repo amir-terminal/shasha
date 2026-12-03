@@ -1,0 +1,43 @@
+package app.shasha.core.sports
+
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class SportsTest {
+    private val now = 1_800_000_000_000L
+    private val min = 60_000L
+    private val home = Team("riverside", "Riverside FC", "RFC", 0xFF2F6FD6)
+    private val away = Team("northgate", "Northgate United", "NGU", 0xFFC8423A)
+    private val game = Game("g", SportKind.FOOTBALL, "Premier Division", home, away, GameStatus.LIVE, now, broadcasterHints = listOf("sports one"))
+
+    private fun ch(key: String, name: String, group: String?, vararg titles: Pair<String, Long>) =
+        ChannelForGame(key, name, group, titles.map { (t, start) -> GuideSlot(t, start, start + 120 * min) })
+
+    @Test
+    fun `most confident channels first, then likely, then might`() {
+        val ranked = GameChannelRanker.rank(game, listOf(
+            ch("a", "Local 7", null, "Evening news" to now),
+            ch("b", "Sports Extra", "Sports", "Live: Northgate preview" to now - 10 * min),
+            ch("c", "Sports One", "Sports", "Football" to now),
+            ch("d", "Sports Two", "Sports", "LIVE Riverside FC v Northgate United" to now - 15 * min),
+            ch("e", "Movie Max", null, "Riverside v Northgate" to now + 3 * 60 * min),
+        ))
+        assertEquals(listOf("d" to ChannelConfidence.IN_GUIDE, "c" to ChannelConfidence.LIKELY, "b" to ChannelConfidence.MIGHT), ranked.map { it.key to it.confidence })
+    }
+
+    @Test
+    fun `short team names in the guide count`() {
+        val r = GameChannelRanker.rank(game.copy(broadcasterHints = emptyList()), listOf(ch("x", "SP", null, "Riverside vs Northgate" to now)))
+        assertEquals(ChannelConfidence.IN_GUIDE, r.single().confidence)
+    }
+
+    @Test
+    fun `fake feed has live, upcoming and finished games around now`() = runBlocking {
+        val games = FakeSportsFeed { now }.games(now - 12 * 60 * min, now + 12 * 60 * min)
+        assertTrue(games.any { it.status == GameStatus.LIVE && it.involves(setOf("riverside")) })
+        assertTrue(games.any { it.status == GameStatus.SCHEDULED })
+        assertTrue(games.any { it.status == GameStatus.FINISHED })
+    }
+}

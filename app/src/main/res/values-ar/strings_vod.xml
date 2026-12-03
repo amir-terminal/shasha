@@ -248,4 +248,73 @@
         <item quantity="many">ثُبّتت %d إضافة</item>
         <item quantity="other">ثُبّتت %d إضافة</item>
     </plurals>
+    <!-- الصفحة الرئيسية حسب الملف -->
+    <string name="home_ch_sports">رياضة</string>
+    <string name="home_ch_news">أخبار</string>
+    <string name="home_ch_live">بث مباشر</string>
+    <string name="home_ch_movies">أفلام</string>
+    <string name="home_ch_series">مسلسلات</string>
+    <string name="home_ch_docs">وثائقيات</string>
+    <string name="home_ch_popular">الأكثر تقييمًا في مصادرك</string>
+    <string name="home_ch_kids">للأطفال</string>
+    <plurals name="home_games_live">
+        <item quantity="zero">لا توجد مباريات مباشرة لفرقك</item>
+        <item quantity="one">مباراة واحدة من مبارياتك مباشرة</item>
+        <item quantity="two">مباراتان من مبارياتك مباشرتان</item>
+        <item quantity="few">%1$d من مبارياتك مباشرة</item>
+        <item quantity="many">%1$d من مبارياتك مباشرة</item>
+        <item quantity="other">%1$d من مبارياتك مباشرة</item>
+    </plurals>
+    <plurals name="home_news_live">
+        <item quantity="zero">لا توجد قنوات أخبار مباشرة</item>
+        <item quantity="one">قناة أخبار واحدة مباشرة</item>
+        <item quantity="two">قناتا أخبار مباشرتان</item>
+        <item quantity="few">%1$d قنوات أخبار مباشرة</item>
+        <item quantity="many">%1$d قناة أخبار مباشرة</item>
+        <item quantity="other">%1$d قناة أخبار مباشرة</item>
+    </plurals>
+    <plurals name="home_more_channels">
+        <item quantity="zero">لا قنوات أخرى</item>
+        <item quantity="one">قناة أخرى</item>
+        <item quantity="two">قناتان أخريان</item>
+        <item quantity="few">%1$d قنوات أخرى</item>
+        <item quantity="many">%1$d قناة أخرى</item>
+        <item quantity="other">%1$d قناة أخرى</item>
+    </plurals>
+    <string name="home_line_sports">فرقك أولًا، ثم مباريات اليوم على قنواتك</string>
+    <string name="home_line_live">ما يُعرض الآن على قنواتك المفضّلة</string>
+    <string name="home_line_movies">أفلام من مصادرك وإضافاتك</string>
+    <string name="home_line_series">مسلسلات جديدة وعائدة</string>
+    <string name="home_line_docs">طبيعة وتاريخ وعلوم</string>
+    <string name="home_line_popular">أعلى العناوين تقييمًا مما يمكنك تشغيله</string>
+    <string name="home_line_kids">مختارة حسب الحدّ العمري لهذا الملف</string>
+    <string name="home_row_your_games">مبارياتك</string>
+    <string name="home_row_games_today">مباريات اليوم</string>
+    <string name="home_row_sports_channels">قنوات رياضية مباشرة</string>
+    <string name="home_row_news">مباشر على قنوات الأخبار</string>
+    <string name="home_row_new_movies">أفلام جديدة</string>
+    <string name="home_row_top10">أفضل 10 أفلام</string>
+    <string name="home_row_new_series">مسلسلات جديدة</string>
+    <string name="home_row_docs">وثائقيات</string>
+    <string name="home_game_live">مباشر</string>
+    <string name="home_game_today">اليوم</string>
+    <string name="home_game_ft">انتهت</string>
+    <string name="home_conf_guide">✓ في الدليل</string>
+    <string name="home_conf_likely">مرجّح</string>
+    <string name="home_conf_might">ربما</string>
+    <string name="home_game_no_channel">لم نجد قناة بعد</string>
+    <string name="home_you_follow">★ تتابعه</string>
+    <string name="home_watch_live">شاهد مباشرة</string>
+    <string name="home_match_centre">مركز المباراة</string>
+    <string name="home_all_sports">كل الرياضة</string>
+    <string name="home_watch_sound">شاهد بالصوت</string>
+    <string name="home_guide">الدليل</string>
+    <string name="home_all_news">كل الأخبار</string>
+    <string name="home_muted">معاينة بلا صوت · OK للصوت</string>
+    <string name="home_next">التالي · %1$s</string>
+    <string name="home_half_time">الشوط</string>
+    <string name="home_greet_morning">صباح الخير</string>
+    <string name="home_greet_afternoon">مساء الخير</string>
+    <string name="home_greet_evening">مساء الخير</string>
+    <string name="home_score_desc">%1$s %2$s، %3$s %4$s</string>
 </resources>

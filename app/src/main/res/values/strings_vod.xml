@@ -238,4 +238,61 @@
         <item quantity="one">%d addon installed</item>
         <item quantity="other">%d addons installed</item>
     </plurals>
+    <!-- Home by profile: chapters, sports and news -->
+    <string name="home_ch_sports">SPORTS</string>
+    <string name="home_ch_news">NEWS</string>
+    <string name="home_ch_live">LIVE TV</string>
+    <string name="home_ch_movies">MOVIES</string>
+    <string name="home_ch_series">SERIES</string>
+    <string name="home_ch_docs">DOCUMENTARIES</string>
+    <string name="home_ch_popular">POPULAR ON YOUR SOURCES</string>
+    <string name="home_ch_kids">FOR KIDS</string>
+    <plurals name="home_games_live">
+        <item quantity="one">%1$d of your games is live</item>
+        <item quantity="other">%1$d of your games are live</item>
+    </plurals>
+    <plurals name="home_news_live">
+        <item quantity="one">%1$d news channel is live</item>
+        <item quantity="other">%1$d news channels are live</item>
+    </plurals>
+    <plurals name="home_more_channels">
+        <item quantity="one">%1$d more channel</item>
+        <item quantity="other">%1$d more channels</item>
+    </plurals>
+    <string name="home_line_sports">Your teams first, then today on your channels</string>
+    <string name="home_line_live">What\'s on your favourite channels now</string>
+    <string name="home_line_movies">Films from your sources and addons</string>
+    <string name="home_line_series">New and returning series</string>
+    <string name="home_line_docs">Nature, history and science</string>
+    <string name="home_line_popular">The highest-rated titles you can play</string>
+    <string name="home_line_kids">Picked for this profile\'s age limit</string>
+    <string name="home_row_your_games">Your games</string>
+    <string name="home_row_games_today">Games today</string>
+    <string name="home_row_sports_channels">Live sports channels</string>
+    <string name="home_row_news">Live on your news channels</string>
+    <string name="home_row_new_movies">New movies</string>
+    <string name="home_row_top10">Top 10 movies</string>
+    <string name="home_row_new_series">New series</string>
+    <string name="home_row_docs">Documentaries</string>
+    <string name="home_game_live">LIVE</string>
+    <string name="home_game_today">TODAY</string>
+    <string name="home_game_ft">FT</string>
+    <string name="home_conf_guide">✓ In the guide</string>
+    <string name="home_conf_likely">Likely</string>
+    <string name="home_conf_might">Might be on</string>
+    <string name="home_game_no_channel">No channel found yet</string>
+    <string name="home_you_follow">★ YOU FOLLOW</string>
+    <string name="home_watch_live">Watch live</string>
+    <string name="home_match_centre">Match centre</string>
+    <string name="home_all_sports">All sports</string>
+    <string name="home_watch_sound">Watch with sound</string>
+    <string name="home_guide">Guide</string>
+    <string name="home_all_news">All news</string>
+    <string name="home_muted">Muted preview · OK for sound</string>
+    <string name="home_next">Next · %1$s</string>
+    <string name="home_half_time">HT</string>
+    <string name="home_greet_morning">Good morning</string>
+    <string name="home_greet_afternoon">Good afternoon</string>
+    <string name="home_greet_evening">Good evening</string>
+    <string name="home_score_desc">%1$s %2$s, %3$s %4$s</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import app.shasha.core.service.AgeLimit
+import app.shasha.core.service.Interest
 import app.shasha.tv.R
 import app.shasha.tv.data.KIDS_GROUP
 import app.shasha.tv.data.PinRepository
@@ -38,12 +39,17 @@ data class ProfileDraft(
     val ageLimit: AgeLimit,
     val start: StartScreen,
     val group: String?,
+    /** What this profile watches most, in order (up to 3). */
+    val interests: List<Interest> = emptyList(),
+    val homeSuggest: Boolean = true,
 )
 
 sealed interface EditEvent {
     data object Saved : EditEvent
     data class Deleted(val name: String) : EditEvent
     data class Message(val text: String) : EditEvent
+    /** A new profile is saved with no interests yet: show "What do you watch most?" first. */
+    data object AskInterests : EditEvent
 }
 
 /** 02-03 Edit profile, and Add profile when the route's id is 0. */
@@ -83,6 +89,10 @@ class EditProfileViewModel @Inject constructor(
 
     val pin = PinFlow(viewModelScope, pins, session)
 
+    private val _followsTeams = MutableStateFlow(false)
+    /** The profile already follows a team (Sports picked → no "choose your teams" line). */
+    val followsTeams: StateFlow<Boolean> = _followsTeams.asStateFlow()
+
     private val _events = Channel<EditEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -95,7 +105,7 @@ class EditProfileViewModel @Inject constructor(
             _owner.value = p?.owner == true
             _canDelete.value = p != null && repo.canDelete(p)
             val d = p?.let {
-                ProfileDraft(it.name, it.colorIndex, it.pinEnabled, it.language, it.kids, it.age(), if (it.start == StartScreen.KIDS_CHANNELS) StartScreen.CHANNEL_GROUP else it.start, it.channelGroup)
+                ProfileDraft(it.name, it.colorIndex, it.pinEnabled, it.language, it.kids, it.age(), if (it.start == StartScreen.KIDS_CHANNELS) StartScreen.CHANNEL_GROUP else it.start, it.channelGroup, Interest.decode(it.interests), it.homeSuggest)
             } ?: ProfileDraft(
                 name = res.getString(R.string.pe_name_new, all.size + 1),
                 colorIndex = all.size % ProfileColors.size,
@@ -105,6 +115,7 @@ class EditProfileViewModel @Inject constructor(
             initialDraft = d
             _draft.value = d
             _groups.value = runCatching { db.channels().groups() }.getOrDefault(emptyList())
+            _followsTeams.value = p != null && db.teams().of(p.id).isNotEmpty()
         }
     }
 
@@ -117,6 +128,13 @@ class EditProfileViewModel @Inject constructor(
     fun setLanguage(tag: String?) = edit { it.copy(language = tag) }
     fun setAge(limit: AgeLimit) = edit { it.copy(ageLimit = limit) }
     fun setGroup(group: String) = edit { it.copy(group = group) }
+    fun toggleInterest(i: Interest) = edit { it.copy(interests = Interest.toggle(it.interests, i)) }
+    fun moveInterest(i: Interest, by: Int) = edit { it.copy(interests = Interest.move(it.interests, i, by)) }
+    fun toggleSuggest() = edit { it.copy(homeSuggest = !it.homeSuggest) }
+
+    /** A new profile is asked once; Skip or Continue both end the step. */
+    private var interestsAsked = false
+    fun interestsDone(save: Boolean) { interestsAsked = true; if (save) save() }
 
     fun setStart(start: StartScreen) = edit {
         it.copy(start = start, group = if (start == StartScreen.CHANNEL_GROUP) it.group ?: _groups.value.firstOrNull() ?: KIDS_GROUP else it.group)
@@ -152,6 +170,7 @@ class EditProfileViewModel @Inject constructor(
         val d = _draft.value ?: return
         val name = d.name.trim()
         if (name.isEmpty()) { _events.trySend(EditEvent.Message(res.getString(R.string.pe_name_needed))); return }
+        if (isNew && !interestsAsked && d.interests.isEmpty() && !d.kids) { _events.trySend(EditEvent.AskInterests); return }
         viewModelScope.launch {
             val base = original ?: ProfileEntity(name = name, colorIndex = 0, kids = false, startScreen = StartScreen.HOME.name, pinEnabled = false, position = 0, createdAtMs = 0)
             val id = repo.save(
@@ -159,6 +178,7 @@ class EditProfileViewModel @Inject constructor(
                     name = name, colorIndex = d.colorIndex, kids = d.kids && !base.owner, pinEnabled = d.pinEnabled,
                     language = d.language, ageLimit = d.ageLimit.name, startScreen = d.start.name,
                     channelGroup = if (d.start == StartScreen.CHANNEL_GROUP) d.group else null,
+                    interests = Interest.encode(d.interests).ifEmpty { null }, homeSuggest = d.homeSuggest,
                 ),
             )
             when {

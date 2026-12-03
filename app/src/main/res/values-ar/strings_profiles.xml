@@ -100,4 +100,36 @@
     <string name="pin_confirm_sub">للتأكد من صحته.</string>
     <string name="pin_mismatch">الرمزان غير متطابقين. اختر رمزًا مجددًا.</string>
     <string name="pin_digits">تم إدخال %1$d من 4 أرقام</string>
+    <!-- ماذا تشاهد أكثر؟ -->
+    <string name="interests_title">ماذا تشاهد أكثر؟</string>
+    <string name="interests_body">اختر حتى 3، بالترتيب. تبدأ صفحتك الرئيسية باختيارك الأول. اضغط OK مرة أخرى للإزالة.</string>
+    <string name="interest_sports">رياضة</string>
+    <string name="interest_sports_line">مباريات مباشرة ونتائج وفرقك</string>
+    <string name="interest_movies">أفلام</string>
+    <string name="interest_movies_line">أفلام من مصادرك وإضافاتك</string>
+    <string name="interest_series">مسلسلات</string>
+    <string name="interest_series_line">الحلقات التالية والمواسم الجديدة</string>
+    <string name="interest_news">أخبار</string>
+    <string name="interest_news_line">قنوات الأخبار والنشرات المباشرة</string>
+    <string name="interest_live">بث مباشر</string>
+    <string name="interest_live_line">تصفّح القنوات وما يُعرض الآن</string>
+    <string name="interest_docs">وثائقيات</string>
+    <string name="interest_docs_line">طبيعة وتاريخ وعلوم</string>
+    <string name="interests_picked">الاختيار %1$d</string>
+    <string name="interests_move_earlier">نقل للأمام</string>
+    <string name="interests_move_later">نقل للخلف</string>
+    <string name="interests_remove">إزالة</string>
+    <string name="interests_home_starts">ستبدأ صفحتك الرئيسية بـ</string>
+    <string name="interests_home_general">قليل من كل شيء</string>
+    <string name="interests_then_rest">ثم كل الباقي</string>
+    <string name="interests_learn">التعلّم مما أشاهده</string>
+    <string name="interests_learn_sub">تسألك شاشة قبل أن تغيّر صفحتك الرئيسية</string>
+    <string name="interests_sports_next">اخترت الرياضة: اختر فرقك من قسم الرياضة</string>
+    <string name="interests_skip">تخطٍّ</string>
+    <string name="interests_continue">متابعة</string>
+    <string name="interests_hint_pick">اختيار / إزالة</string>
+    <string name="interests_hint_move">نقل للأمام / للخلف</string>
+    <string name="pe_interests">ما تشاهده أكثر</string>
+    <string name="pe_interests_sub">يرتّب صفحتك الرئيسية</string>
+    <string name="pe_interests_none">لم يُحدَّد</string>
 </resources>

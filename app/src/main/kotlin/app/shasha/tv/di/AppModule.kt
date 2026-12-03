@@ -7,6 +7,7 @@ import app.shasha.tv.data.db.MIGRATION_1_2
 import app.shasha.tv.data.db.MIGRATION_2_3
 import app.shasha.tv.data.db.MIGRATION_3_4
 import app.shasha.tv.data.db.MIGRATION_4_5
+import app.shasha.tv.data.db.MIGRATION_5_6
 import app.shasha.tv.data.db.ShashaDatabase
 import dagger.Module
 import dagger.Provides
@@ -22,7 +23,7 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): ShashaDatabase =
-        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
 
     /** Shared client. No logging interceptor: request URLs can contain credentials. */
     @Provides @Singleton
@@ -40,6 +41,11 @@ object AppModule {
 @InstallIn(SingletonComponent::class)
 object ClientModule {
     /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */
+    /** Scores and fixtures: sample games in debug builds until a provider is chosen (VERIFY). */
+    @Provides @Singleton
+    fun sportsFeed(): app.shasha.core.sports.SportsFeed =
+        if (app.shasha.tv.BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
+
     @Provides @Singleton
     fun stremioAccount(http: OkHttpClient): app.shasha.core.client.IStremioAccountClient =
         app.shasha.core.client.StremioAccountClient(http)

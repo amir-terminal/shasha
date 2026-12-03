@@ -303,6 +303,35 @@ Claude Code updates this file after each milestone.
 - Stremio sign-in feature cards: “No password kept” and “Pick what to install” replace the design's “Your library” and “Watch progress” (library and progress sync aren't built); the cards have no icons yet.
 - Back from Details to Discover or Home focuses the hero's first button, not the button that opened Details.
 
+## Home redesign · profile-driven Home (between M7 and M8)
+
+Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-Interests, Home-Sports, Home-Film, Home-News, note “nh”). This replaces the `03-01` Home layout above.
+
+**Done**
+- Room v6 (`MIGRATION_5_6`, schema `6.json`): `profiles.interests` (up to 3, in order) and `profiles.homeSuggest`.
+- Interests step “What do you watch most?”: 6 tiles (Sports, Movies, Series, News, Live TV, Documentaries), numbered in the order picked, Hold OK to move earlier / later / remove, a line showing the Home order it gives, “Learn from what I watch” toggle, a hint to choose teams when Sports is picked. Asked once when a new non-kids profile is saved (Skip or Continue), and from Edit profile › What you watch most.
+- Core `HomeOrderer` (unit-tested): picks in order; morning puts News first, late evening moves News back; a followed live game moves Sports to the front; a time-sensitive first chapter (Sports, News, Live) comes before Continue watching, otherwise Continue watching is first; then the other picks, Sports if the profile follows teams, Live, Movies, Series, Popular; Kids profiles get Continue + Kids only. `ChannelGenres` finds news / sports / documentary channels from group and channel names (keywords in English, Arabic, French, Spanish, German, Italian, Turkish and Dutch) — no outside data.
+- Hero follows the first chapter: a game (scores, timeline with scorers, best channel with how sure we are, Watch live / Match centre / All sports, drawn sport scene behind), a news channel (muted live preview, programme with progress and Next, Watch with sound / Guide / All news), or titles (carousel every 8 s, off with reduce motion).
+- Chapters: Sports (games today, live first then today then full time, with the channel each game is likely on; live sports channels with what's on), News (live on your news channels with now / next), Live TV, Movies (new, top rated), Series, Documentaries, Popular. A greeting line with the number of live games or news channels.
+- Core sports models and `GameChannelRanker` (In the guide / Likely / Might be on); `FakeSportsFeed` in debug builds only, `NoSportsFeed` in release.
+- `SportScene`: pitch, court, rink, field and track drawings for the 10 sports, team-coloured lights, beams that sway (still with reduce motion).
+- The background blurs the focused row's art below the hero; search and clock only show while the hero does.
+
+**Checked on the emulator (English, 2026-12-03)**
+- Migration kept every profile. No interests → title hero, carousel, Continue watching, Movies, Series, Live TV.
+- Interests step: picks, order line, focus kept inside the step, saved.
+- Sports + News at 21:57: the live basketball game leads over the court scene; game cards with “Sports One · Likely” only for the games whose hint matches; live sports channels; then News with 12 channels.
+- News only: News 24 muted preview behind the hero, programme 9:00–10:30 with Next; Watch with sound opens the player; the preview stops after leaving Home.
+
+**Stubbed / not built**
+- Add-ons chapter has no rows yet; “Learn from what I watch” is only stored (no suggestions are made); onboarding doesn't ask the first profile for interests.
+- Match centre and All sports open the Sports screen (M9).
+- Release builds have no sports data until a provider is chosen (VERIFY).
+- Not checked: Arabic (RTL) on the new Home, the Movies-first order on a device.
+
+**Found, not changed**
+- When a profile opens on Last channel, the rail's Home item didn't open Home from the player; Back from Live TV does. Existing navigation code, look at it in M8.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
@@ -312,6 +341,7 @@ Claude Code updates this file after each milestone.
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
 - M7: Up next in the last 30 s; trailer in an in-app YouTube embed; Home Live now without scores; Stremio first pages cached; manual addon sync; no Rate episode; Stremio sign-in from Discover, Sources and a Settings stub
+- Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions
