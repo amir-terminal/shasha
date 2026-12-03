@@ -25,7 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -94,6 +97,9 @@ fun DetailsScreen(
     val d = state.details
     val series = vm.series
     val playButton = remember { FocusRequester() }
+    val trailerButton = remember { FocusRequester() }
+    // What opened the screen on top (Trailer or an episode), so Back lands focus there again.
+    var returnFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val episodeFocus = remember { mutableMapOf<String, FocusRequester>() }
     val start = if (series && d != null) remember(d, progress) { vm.startEpisode(d) } else null
     val seasons = d?.seasons.orEmpty()
@@ -168,7 +174,7 @@ fun DetailsScreen(
                             else -> stringResource(R.string.vod_play)
                         }
                         HeroPlay(cta, { play(start) }, Modifier.focusRequester(playButton))
-                        HeroSecondary(trailerLabel, { vm.trailerId?.let { onTrailer(it, d.title) } }, enabled = vm.trailerId != null)
+                        HeroSecondary(trailerLabel, { vm.trailerId?.let { returnFocus = FOCUS_TRAILER; onTrailer(it, d.title) } }, Modifier.focusRequester(trailerButton), enabled = vm.trailerId != null)
                         ListButton(inList, vm::toggleList)
                     }
                 }
@@ -195,7 +201,7 @@ fun DetailsScreen(
                                         listOf(RemoteOption(if (vm.isWatched(e)) unwatchedLabel else watchedLabel, colorKey = ColorKey.Blue) { vm.toggleWatched(e) }),
                                     ),
                                     onFocused = { vm.focusEpisode(e) },
-                                    onClick = { play(e) },
+                                    onClick = { returnFocus = FOCUS_EPISODE + e.itemSuffix; play(e) },
                                 )
                             }
                         }
@@ -219,7 +225,17 @@ fun DetailsScreen(
             }
         }
     }
-    LaunchedEffect(d != null) { if (d != null) { delay(48); runCatching { playButton.requestFocus() } } }
+    LaunchedEffect(d != null) {
+        if (d == null) return@LaunchedEffect
+        delay(48)
+        val back = returnFocus
+        val target = when {
+            back == FOCUS_TRAILER && vm.trailerId != null -> trailerButton
+            back != null && back.startsWith(FOCUS_EPISODE) -> episodeFocus[back.removePrefix(FOCUS_EPISODE)]
+            else -> null
+        }
+        if (target == null || runCatching { target.requestFocus() }.isFailure) runCatching { playButton.requestFocus() }
+    }
 }
 
 @Composable
@@ -370,3 +386,6 @@ private fun formatLabel(f: StreamFormat): String? = when (f) {
     StreamFormat.PROGRESSIVE -> null
     StreamFormat.UNKNOWN -> null
 }
+
+private const val FOCUS_TRAILER = "trailer"
+private const val FOCUS_EPISODE = "ep:"

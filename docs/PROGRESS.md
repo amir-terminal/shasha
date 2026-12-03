@@ -10,7 +10,7 @@ Claude Code updates this file after each milestone.
 | 4 Profiles | done (2026-11-30) | Both flavors build, lint clean, 128 core + 16 app unit tests. Checked on the emulator in English and Arabic. See below. |
 | 5 Live TV & player | done (2026-11-30) | Both flavors build, lint clean, 134 core + 17 app unit tests. Checked on the emulator in English and Arabic with local test streams. See below. |
 | 6 Guide & catch-up | done (2026-11-30) | Both flavors build, lint clean, 142 core + 17 app unit tests. Checked on the emulator in English and Arabic with a local XMLTV guide and archive. See below. |
-| 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in still need a manual pass (see below). |
+| 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in checked in a second pass (2026-12-03). |
 | 8 Search & My list | not started | |
 | 9 Sports | not started | |
 | 10 Power tools | not started | |
@@ -270,6 +270,7 @@ Claude Code updates this file after each milestone.
 - Arabic (RTL), owner's Xtream library (68,827 movies, 17,726 series): Home hero/rows/Live now focus, Movies grid (9,898 in “All movies”), filters and categories, focus restore, Details with two playlist entries merged into one title, VOD playback with embedded subtitles, Tracks panel, fallback through both streams when the server timed out, error card.
 - English (LTR), fixture addon on 127.0.0.1:18765: install from Sources › Stremio, Discover catalogs and hero, Details streams with P2P “Not supported”, best stream plays with addon subtitles drawn, resume point shown on Details, series auto-advanced to the next episode.
 - No URL or credentials in logcat.
+- Second pass (2026-12-03, English, fixture series and movies): Up next card at 2:00 of a 2:30 episode with credits label, progress line, countdown ring, next episode code and “same stream source · <addon> 1080p”; the countdown starts the next episode; Cancel → “Auto-play stopped” (All episodes · Next episode); Watch credits dismisses the card and the credits play full screen; episodes moved on from show Watched on Details. Trailer plays full screen in the YouTube embed; OK pauses/plays, ▶ seeks +10 s; the “can't play here” card (forced from the page) has Back to details focused; Back returns focus to Trailer. Stremio sign-in opens from Discover's “+ Get more addons” with Email focused; empty fields show “Fill in the fields first”.
 
 **Fixed during the check**
 - Live now row had no room to compose below the fold, so focus could not reach it.
@@ -278,9 +279,17 @@ Claude Code updates this file after each milestone.
 - The seek bar showed the previous title's position while the next one loaded.
 - English synopses in Arabic put their full stop at the start; titles and synopses now lay out in their own direction.
 - Tracks footer said “this series” on movies; Discover said “0 streams found” for series; addons added with the prefilled name kept “New addon” instead of the manifest name.
+- Second pass: the Up next countdown reached 0 and did nothing (the next episode only started when the file ended); it now starts the next episode.
+- Moving on from Up next (countdown, Play now, Next episode) left the episode at ~86 %, below the 90 % watched mark, so it never showed Watched; it now saves as finished. Skipping from the player menu mid-episode still keeps the real position.
+- The trailer played with sound but no picture: AndroidView gives WebView WRAP_CONTENT, which sizes the page to its content, so the full-height player was 0 px tall. WebView is now MATCH_PARENT and the page uses 100vh.
+- Back from the trailer (or from an episode) focused Play instead of the button you came from.
+- Up next's source line showed an Arabic addon name and “1080p” in mixed-up order; the name is now isolated. The card also gained the design's progress line under the small video and the stream quality.
+- Discover's first and last catalog chips had their focus ring clipped by the row.
 
 **Not checked on a device (VERIFY)**
-- The emulator's D-pad input from adb started to drop keys partway through (the TV launcher ignored them too), so these still need a manual pass with a remote: the Up next card itself (countdown, Cancel, Watch credits), the Trailer screen, and the Stremio sign-in screen. Stremio account login also needs a real account (unofficial API).
+- Stremio account login needs a real account (unofficial API); only the screen, focus and empty-field error were checked, nothing was sent to Stremio.
+- Hold OK (Sign-in help, and options menus generally): `adb input --longpress` arrives as a short press on this emulator, so it was not checked by hand; `KeyRouterTest` covers the long-press path. Check with a real remote.
+- The trailer's “can't play here” card was forced from the page; a real embed-blocked video (YouTube errors 101/150/153) was not tried.
 - Detail → player stream choice uses the same ranking on both screens; if live-history re-ranking changes between them, a different stream could start.
 
 **Deviations / decisions to confirm**
@@ -290,6 +299,9 @@ Claude Code updates this file after each milestone.
 - Embedded subtitle sync only moves later (Media3 can't show embedded cues early); addon subtitles move both ways.
 - Xtream titles known only by TMDB don't merge with Stremio titles known only by IMDb in the grid (Details still shows both streams when names and years match).
 - Details highlights the Movies or Series rail item, also when opened from Discover.
+- Up next: the design draws the focus ring around the whole card; here it is on Play now (the card has two buttons). “More like this” only shows when the library has similar titles (none for the fixtures).
+- Stremio sign-in feature cards: “No password kept” and “Pick what to install” replace the design's “Your library” and “Watch progress” (library and progress sync aren't built); the cards have no icons yet.
+- Back from Details to Discover or Home focuses the hero's first button, not the button that opened Details.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import app.shasha.core.model.Quality
 import app.shasha.core.service.WatchRules
 import app.shasha.tv.R
 import app.shasha.tv.data.LibraryItem
@@ -53,6 +54,7 @@ import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.components.VodArt
 import app.shasha.tv.ui.components.focusRing
+import app.shasha.tv.ui.screens.vod.ProgressLine
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
 import app.shasha.tv.ui.theme.ShashaColors
@@ -85,6 +87,11 @@ internal fun BoxScope.UpNextOverlay(
         color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp),
         modifier = Modifier.padding(start = 58.dp, top = 49.dp).background(ShashaColors.UpNextBg, RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 2.5.dp),
     )
+    // Progress along the bottom edge of the small video.
+    ProgressLine(
+        WatchRules.share(position.positionMs, position.durationMs),
+        Modifier.padding(start = 50.dp, top = 318.dp).width(496.dp), rounded = true,
+    )
     Column(Modifier.padding(start = 48.dp, top = 340.dp).width(500.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.vod_just_watched), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
         val e = state.episode
@@ -113,7 +120,10 @@ internal fun BoxScope.UpNextOverlay(
                         style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                     )
                     val playback by vm.playback.collectAsStateWithLifecycle()
-                    val source = playback.current?.sourceName
+                    val source = playback.current?.let { a ->
+                        // Isolated so an Arabic addon name can't reorder the quality next to it.
+                        listOfNotNull("\u2068${a.sourceName}\u2069", a.candidate.quality.takeIf { it != Quality.UNKNOWN }?.label).joinToString(" ")
+                    }
                     val meta = listOfNotNull(
                         next.durationSec?.takeIf { it > 0 }?.let { stringResource(R.string.vod_minutes, (it + 59) / 60) },
                         source?.let { stringResource(R.string.vod_same_source, it) },

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -149,7 +150,12 @@ fun DiscoverScreen(
             )
             else -> Column(Modifier.fillMaxSize().padding(top = 24.dp).padding(end = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Catalog chips (LB/RB switch).
-                LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                // Padded by the focus ring's reach (and shifted back) so the first and last chips' rings aren't clipped.
+                LazyRow(
+                    Modifier.offset(x = (-6).dp).focusRestorer(),
+                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
                     itemsIndexed(state.catalogs, key = { _, c -> c.id }) { i, c ->
                         CatalogChip("${c.addon.name} · ${c.catalog.name}", i == state.selected) { vm.select(i); focusedId = null }
                     }

@@ -1,6 +1,7 @@
 package app.shasha.tv.ui.screens.vodplayer
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -100,6 +101,9 @@ fun TrailerScreen(youTubeId: String, title: String, onBack: () -> Unit) {
         AndroidView(
             factory = { ctx ->
                 WebView(ctx).apply {
+                    // WRAP_CONTENT (AndroidView's default) makes WebView size the page to its content, so the
+                    // full-height player collapsed to 0 px and the trailer played with no picture.
+                    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     isFocusable = false
                     isFocusableInTouchMode = false
                     setBackgroundColor(android.graphics.Color.BLACK)
@@ -159,7 +163,7 @@ private fun trailerPage(id: String): String {
     val safe = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(20)
     return """
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:absolute;inset:0;width:100%;height:100%}</style></head>
+<style>html,body{margin:0;height:100%;min-height:100vh;background:#000;overflow:hidden}#p{position:fixed;inset:0;width:100vw;height:100vh}</style></head>
 <body><div id="p"></div>
 <script>
 var p;

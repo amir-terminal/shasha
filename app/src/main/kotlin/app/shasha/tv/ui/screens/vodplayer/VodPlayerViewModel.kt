@@ -136,6 +136,8 @@ class VodPlayerViewModel @Inject constructor(
     private var addonSubs: List<AddonSubtitle> = emptyList()
     private var lastPositionMs = 0L
     private var loadJob: Job? = null
+    /** Up next: starts the next episode when the countdown runs out. */
+    private var countdownJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -207,8 +209,8 @@ class VodPlayerViewModel @Inject constructor(
 
     // ---- progress
 
-    /** Saves where the item got to (also when leaving the player). */
-    fun saveProgress() {
+    /** Saves where the item got to (also when leaving the player). [finished]: moved on via Up next, counts as watched. */
+    fun saveProgress(finished: Boolean = false) {
         val exo = player.player.value ?: return
         val s = player.state.value
         val v = s.vod ?: return
@@ -216,8 +218,8 @@ class VodPlayerViewModel @Inject constructor(
         // Nothing played (still loading, or every stream failed): keep what was saved before.
         if (s.status == PlayStatus.FAILED || s.status == PlayStatus.NO_STREAMS) return
         val duration = exo.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: return
-        val position = if (s.ended) duration else exo.currentPosition.coerceAtLeast(0)
-        if (position <= 0 && !s.ended) return
+        val position = if (s.ended || finished) duration else exo.currentPosition.coerceAtLeast(0)
+        if (position <= 0) return
         lastPositionMs = position
         val kind = s.current?.sourceKind
         val next = if (WatchRules.isWatched(position, duration)) nextEpisode() else null
@@ -256,23 +258,39 @@ class VodPlayerViewModel @Inject constructor(
         val next = nextEpisode() ?: return
         val auto = settingsRepo.current().autoPlayNext
         saveProgress()
-        _state.update { it.copy(upNext = UpNextState(next, counting = auto)) }
+        val card = UpNextState(next, counting = auto)
+        _state.update { it.copy(upNext = card) }
+        if (auto) {
+            countdownJob?.cancel()
+            countdownJob = viewModelScope.launch {
+                delay(WatchRules.UP_NEXT_COUNTDOWN_MS)
+                // Still the same card and nobody pressed Cancel or Watch credits.
+                if (_state.value.upNext?.let { it.counting && it.startedAtMs == card.startedAtMs } == true) { countdownJob = null; playNext() }
+            }
+        }
         val more = runCatching { vod.similar(ref) }.getOrDefault(emptyList())
         _state.update { st -> st.copy(upNext = st.upNext?.copy(more = more)) }
     }
 
-    /** Countdown done or Play now. */
+    /** Countdown done, Play now, or Next episode from the menu (only the first two count the episode as watched). */
     fun playNext() {
+        countdownJob?.cancel()
         val next = _state.value.upNext?.next ?: nextEpisode() ?: return
-        saveProgress()
+        saveProgress(finished = _state.value.upNext != null)
         start(next.season, next.episode, -1, true)
     }
 
     /** Cancel: the credits keep playing, auto-play stops. */
-    fun cancelUpNext() = _state.update { it.copy(upNext = it.upNext?.copy(counting = false)) }
+    fun cancelUpNext() {
+        countdownJob?.cancel()
+        _state.update { it.copy(upNext = it.upNext?.copy(counting = false)) }
+    }
 
     /** Watch credits: the card goes away for this episode. */
-    fun watchCredits() = _state.update { it.copy(upNext = null, upNextDone = true) }
+    fun watchCredits() {
+        countdownJob?.cancel()
+        _state.update { it.copy(upNext = null, upNextDone = true) }
+    }
 
     private fun onEnded() {
         saveProgress()
