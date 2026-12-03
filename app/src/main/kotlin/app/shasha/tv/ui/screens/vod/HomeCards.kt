@@ -175,6 +175,8 @@ fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: ()
                 Text(best.channel.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 7.5.sp), modifier = Modifier.weight(1f, fill = false))
                 val (label, tone) = confidenceLabel(best.confidence)
                 Text(label, color = tone, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
+                Spacer(Modifier.weight(1f))
+                Canvas(Modifier.size(8.dp)) { drawPath(Path().apply { moveTo(size.width * 0.18f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * 0.18f, size.height); close() }, ShashaColors.TextPrimary) }
             }
         }
     }
@@ -258,22 +260,23 @@ fun TopTenCard(rank: Int, item: LibraryItem, onClick: () -> Unit, onFocused: () 
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused) { if (focused) onFocused() }
-    Box(Modifier.width(132.dp).height(117.dp)) {
+    // Home-Full: 300×310 px slot, 300 px outlined number behind a 196×294 px poster.
+    Box(Modifier.width(150.dp).height(155.dp)) {
         Text(
-            "$rank", modifier = Modifier.align(Alignment.BottomStart).offset(y = 14.dp),
+            "$rank", modifier = Modifier.align(Alignment.BottomStart).offset(y = 26.dp),
             style = TextStyle(
-                fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 96.sp, letterSpacing = (-0.06).em,
+                fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 150.sp, lineHeight = 150.sp, letterSpacing = (-0.06).em,
                 color = if (focused) ShashaColors.TextPrimary else Color.Transparent,
-                drawStyle = if (focused) null else Stroke(2.5f),
+                drawStyle = if (focused) null else Stroke(3f),
             ),
             color = if (focused) ShashaColors.TextPrimary else ShashaColors.TextMuted,
         )
         Box(
-            Modifier.align(Alignment.TopEnd).size(78.dp, 117.dp).focusRing(interaction, 7.dp, scale = 1.04f).clip(RoundedCornerShape(7.dp))
+            Modifier.align(Alignment.TopEnd).padding(top = 4.dp).size(98.dp, 147.dp).focusRing(interaction, 7.dp, scale = 1.05f).clip(RoundedCornerShape(7.dp))
                 .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = "$rank, ${item.title}" },
         ) {
-            VodArt(item.poster, item.ref.key, poster = true, 78.dp, 117.dp, Modifier.fillMaxSize(), fallback = item.backdrop)
+            VodArt(item.poster, item.ref.key, poster = true, 98.dp, 147.dp, Modifier.fillMaxSize(), fallback = item.backdrop)
         }
     }
 }

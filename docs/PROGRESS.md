@@ -336,6 +336,16 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Fixed: a reload could pull focus back to the hero from a row; focus on the hero's button scrolled the page 80 dp and cut off the greeting; a game card with no channel did nothing on OK (now opens Sports); Skip on the interests step kept the picks made before skipping; pressing Save twice on a new profile could add it twice.
 - Smoother: the background fades between the hero scene and the card colour; search and clock fade out; the news video fades in; the carousel pauses while the hero is off screen; the muted preview stops 1.5 s after the hero scrolls away and restarts when it returns (saves the decoder on small boxes); live dots and the sport scene's beams animate in the draw phase only (no recomposition per frame), with the still parts of the scene drawn once.
 
+**Matched to the boards (Home-Full, Home-Sports, Home-Film, Home-News)**
+- Top right: clock and profile avatar (the search pill is gone; Search stays on the rail and the mic).
+- Pill buttons on Home (Play / More info / + ; Watch live / Match centre / All sports; Watch with sound with a speaker icon / Guide / All news). Details keeps its own buttons.
+- Game hero: ★ You follow, one "LIVE 67′" pill, sport · competition · venue, 42 sp names with the score right after the name, timeline with 0′ · HT · 90′, dots when several games can lead (they turn every 8 s like the carousel).
+- Title hero: two-part kicker, title up to 75 sp, carousel lines that fill over the slide's 8 s with "2 / 3", "Next up in the carousel" card on the right.
+- News hero: 52 sp bulletin title, progress line with Next at its end, CH ± moves to the next news channel (the board says Left / Right — open question).
+- Rows: header with a reason and "View all ›", rows 32 dp apart; chapter openers (dot, spaced label, rule, one sentence) except for the first chapter, which follows the hero. A "View all" tile ends each row that leads somewhere, so the link is reachable with a remote.
+- Cards: Continue watching with time left, play button, title, episode and source on the picture; live channel cards 170×100 with pulsing dot and orange progress; posters without captions 98×147; Top 10 at board size.
+- Not drawn yet from Home-Full: day chips (On tonight), mood tiles, spotlight banner, round channel logos, Keep exploring — they need rows that don't exist yet (For you, On tonight).
+
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 
@@ -352,6 +362,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
 
 ## Open questions
+- Home news hero: the board says Left / Right moves to the next news channel, but Left / Right already move between the hero's buttons (and Left opens the menu). Built with CH ± for now.
 - Final `applicationId` (suggested `app.shasha.tv`)
 - Sports data provider for `ISportsFeed`
 - Options menu (Hold OK) has no design — current version described under Milestone 2

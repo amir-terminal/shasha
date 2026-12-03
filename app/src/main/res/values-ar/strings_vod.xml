@@ -317,4 +317,35 @@
     <string name="home_greet_afternoon">مساء الخير</string>
     <string name="home_greet_evening">مساء الخير</string>
     <string name="home_score_desc">%1$s %2$s، %3$s %4$s</string>
+    <string name="home_why_games">· فرقك أولاً، ثم بقية مباريات اليوم على قنواتك</string>
+    <string name="home_why_sports_ch">· ما يُعرض الآن</string>
+    <string name="home_why_news">· ما يُعرض الآن، من دليل البرامج</string>
+    <string name="home_why_live">· قنواتك المفضلة، ثم آخر ما شاهدته</string>
+    <string name="home_why_movies">· جديد مصادرك</string>
+    <string name="home_why_series">· جديدة وعائدة</string>
+    <string name="home_why_docs">· طبيعة وتاريخ وعلوم</string>
+    <string name="home_why_top10">· الأعلى تقييماً في مصادرك</string>
+    <plurals name="home_in_progress">
+        <item quantity="zero">· لا شيء قيد المشاهدة</item>
+        <item quantity="one">· عنوان واحد قيد المشاهدة</item>
+        <item quantity="two">· عنوانان قيد المشاهدة</item>
+        <item quantity="few">· %1$d عناوين قيد المشاهدة</item>
+        <item quantity="many">· %1$d عنواناً قيد المشاهدة</item>
+        <item quantity="other">· %1$d عنوان قيد المشاهدة</item>
+    </plurals>
+    <string name="home_view_all">عرض الكل ‹</string>
+    <string name="home_view_all_tile">عرض الكل</string>
+    <string name="home_all_sports_link">كل الرياضة ‹</string>
+    <string name="home_all_news_link">كل الأخبار ‹</string>
+    <string name="home_next_channel">CH ± · قناة الأخبار التالية</string>
+    <string name="home_next_up">التالي في العرض</string>
+    <string name="home_carousel_count">%1$d / %2$d</string>
+    <string name="home_more_info">المزيد</string>
+    <string name="home_left">متبقٍ %1$s</string>
+    <string name="home_kicker_new_week">جديد في مصادرك</string>
+    <string name="sport_ice_hockey">هوكي الجليد</string>
+    <string name="sport_cricket">الكريكيت</string>
+    <string name="sport_boxing">الملاكمة</string>
+    <string name="sport_athletics">ألعاب القوى</string>
+    <string name="sport_horse_racing">سباق الخيل</string>
 </resources>

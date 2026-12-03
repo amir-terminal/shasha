@@ -295,4 +295,31 @@
     <string name="home_greet_afternoon">Good afternoon</string>
     <string name="home_greet_evening">Good evening</string>
     <string name="home_score_desc">%1$s %2$s, %3$s %4$s</string>
+    <string name="home_why_games">· your teams first, then the rest of today on your channels</string>
+    <string name="home_why_sports_ch">· what\'s on now</string>
+    <string name="home_why_news">· what\'s on right now, from the guide</string>
+    <string name="home_why_live">· your favourite channels, then the ones you watched last</string>
+    <string name="home_why_movies">· new on your sources</string>
+    <string name="home_why_series">· new and returning</string>
+    <string name="home_why_docs">· nature, history and science</string>
+    <string name="home_why_top10">· rated highest on your sources</string>
+    <plurals name="home_in_progress">
+        <item quantity="one">· %1$d in progress</item>
+        <item quantity="other">· %1$d in progress</item>
+    </plurals>
+    <string name="home_view_all">View all ›</string>
+    <string name="home_view_all_tile">View all</string>
+    <string name="home_all_sports_link">All sports ›</string>
+    <string name="home_all_news_link">All news ›</string>
+    <string name="home_next_channel">CH ± · next news channel</string>
+    <string name="home_next_up">NEXT UP IN THE CAROUSEL</string>
+    <string name="home_carousel_count">%1$d / %2$d</string>
+    <string name="home_more_info">More info</string>
+    <string name="home_left">%1$s left</string>
+    <string name="home_kicker_new_week">NEW ON YOUR SOURCES</string>
+    <string name="sport_ice_hockey">Ice hockey</string>
+    <string name="sport_cricket">Cricket</string>
+    <string name="sport_boxing">Boxing</string>
+    <string name="sport_athletics">Athletics</string>
+    <string name="sport_horse_racing">Horse racing</string>
 </resources>

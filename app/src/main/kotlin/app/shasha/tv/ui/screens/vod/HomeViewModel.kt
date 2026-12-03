@@ -86,6 +86,8 @@ data class HomeUiState(
     val docs: List<LibraryItem> = emptyList(),
     val games: List<GameItem> = emptyList(),
     val heroGame: GameItem? = null,
+    /** Games the hero turns through (followed and live or soon first, then live ones when Sports leads). */
+    val heroGames: List<GameItem> = emptyList(),
     val sportsChannels: List<ChannelNow> = emptyList(),
     val news: List<ChannelNow> = emptyList(),
     val live: List<ChannelNow> = emptyList(),
@@ -174,8 +176,9 @@ class HomeViewModel @Inject constructor(
             HomeOrderer.chapters(ctx)
         } else _state.value.chapters
         val sportsFirst = chapters.firstOrNull() == HomeChapter.SPORTS
-        val heroGame = games.firstOrNull { it.followed && soon(it.game, now) }
-            ?: games.firstOrNull { sportsFirst && it.game.status == GameStatus.LIVE }
+        val heroGames = (games.filter { it.followed && soon(it.game, now) } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
+            .distinctBy { it.game.id }.take(4)
+        val heroGame = heroGames.firstOrNull()
         val news = async { if (HomeChapter.NEWS in chapters) withNow(genres[ChannelGenre.NEWS].orEmpty().take(12), now, next = true) else emptyList() }
         val sportsCh = async { if (HomeChapter.SPORTS in chapters) withNow(genres[ChannelGenre.SPORTS].orEmpty().take(12), now) else emptyList() }
         val newsList = news.await()
@@ -185,6 +188,7 @@ class HomeViewModel @Inject constructor(
             it.copy(
                 loading = false, hasSources = hasSources, chapters = chapters, heroKind = heroKind,
                 games = games, heroGame = if (full) heroGame else games.firstOrNull { g -> g.game.id == it.heroGame?.game?.id } ?: it.heroGame, // same game, new score
+                heroGames = if (full || heroKind != HeroKind.GAME) heroGames else heroGames.ifEmpty { it.heroGames },
                 news = newsList, live = liveRow.await(), sportsChannels = sportsCh.await(), nowMs = now,
             )
         }

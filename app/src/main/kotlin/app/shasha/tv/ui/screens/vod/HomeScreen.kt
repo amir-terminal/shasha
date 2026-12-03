@@ -66,6 +66,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,6 +98,8 @@ import app.shasha.tv.ui.components.RemoteActions
 import app.shasha.tv.ui.components.RemoteOption
 import app.shasha.tv.ui.components.SportScene
 import app.shasha.tv.ui.components.VodArt
+import app.shasha.tv.ui.components.profileColors
+import app.shasha.tv.ui.components.profileInitial
 import app.shasha.tv.ui.components.focusRing
 import app.shasha.tv.ui.components.remoteOptions
 import app.shasha.tv.ui.screens.live.ChannelLogo
@@ -151,6 +156,7 @@ fun HomeScreen(
     val listKeys by vm.listKeys.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val playback by vm.player.state.collectAsStateWithLifecycle()
+    val profile by vm.profile.collectAsStateWithLifecycle()
     val time = rememberTimeFormat(settings?.clock ?: ClockFormat.AUTO)
     val reduceMotion = LocalReduceMotion.current
 
@@ -160,14 +166,24 @@ fun HomeScreen(
     val hero = heroes.getOrNull(heroIndex % heroes.size.coerceAtLeast(1))
     LaunchedEffect(hero?.ref?.key) { hero?.let { vm.focus(it.ref) } }
     var keyTick by remember { mutableIntStateOf(0) }
-    val newsHero = state.news.firstOrNull()
+    // News hero: CH ± moves to the next news channel (the preview follows).
+    var newsIndex by rememberSaveable { mutableIntStateOf(0) }
+    val newsHero = state.news.getOrNull(newsIndex % state.news.size.coerceAtLeast(1))
     val heroKind = state.heroKind
+    // Game hero: turns through the games that may lead, like the title carousel.
+    var gameIndex by rememberSaveable { mutableIntStateOf(0) }
+    val heroGames = state.heroGames.ifEmpty { listOfNotNull(state.heroGame) }
+    val shownGame = heroGames.getOrNull(gameIndex % heroGames.size.coerceAtLeast(1))
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 120 } }
     // The carousel only turns while the hero is on screen and nothing is being pressed.
-    LaunchedEffect(heroes.size, keyTick, reduceMotion, atTop, heroKind) {
-        if (heroes.size < 2 || reduceMotion || !atTop || heroKind != HeroKind.TITLE) return@LaunchedEffect
-        while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
+    LaunchedEffect(heroes.size, heroGames.size, keyTick, reduceMotion, atTop, heroKind) {
+        if (reduceMotion || !atTop) return@LaunchedEffect
+        when (heroKind) {
+            HeroKind.TITLE -> if (heroes.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
+            HeroKind.GAME -> if (heroGames.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); gameIndex = (gameIndex + 1) % heroGames.size }
+            HeroKind.NEWS_CHANNEL -> Unit
+        }
     }
     var heroFocused by remember { mutableStateOf(false) }
     var pageFocused by remember { mutableStateOf(false) }
@@ -208,7 +224,16 @@ fun HomeScreen(
             hero?.takeIf { heroKind == HeroKind.TITLE }?.let { h -> RemoteOption(if (h.ref.key in listKeys) removeLabel else addLabel, colorKey = ColorKey.Blue) { vm.toggleList(h.ref, h.poster) } },
             RemoteOption(searchLabel, colorKey = ColorKey.Yellow, onSelect = onSearch),
         ),
-        onAction = { a -> keyTick++; if (a == RemoteAction.Search) { onSearch(); true } else false },
+        onAction = { a ->
+            keyTick++
+            when {
+                a == RemoteAction.Search -> { onSearch(); true }
+                a is RemoteAction.Channel && heroKind == HeroKind.NEWS_CHANNEL && atTop && state.news.size > 1 -> {
+                    newsIndex = (newsIndex + a.delta).mod(state.news.size); true
+                }
+                else -> false
+            }
+        },
     )
 
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -226,11 +251,13 @@ fun HomeScreen(
         onProfiles = onProfiles,
         background = {
             Box(Modifier.fillMaxSize().background(ShashaColors.Bg))
-            val game = state.heroGame
             Crossfade(atTop, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-layer") { top ->
                 Box(Modifier.fillMaxSize()) {
                     when {
-                        top && heroKind == HeroKind.GAME && game != null -> SportScene(game.game.sport, game.game.home.tone(), game.game.away.tone(), Modifier.fillMaxSize())
+                        top && heroKind == HeroKind.GAME && shownGame != null -> Crossfade(shownGame.game.id, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "scene") { id ->
+                            val g = heroGames.firstOrNull { it.game.id == id } ?: shownGame
+                            SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
+                        }
                         top && heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsBackground(vm, playback, newsHero)
                         top -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
                             val h = heroes.firstOrNull { it.ref.key == key }
@@ -259,38 +286,49 @@ fun HomeScreen(
                     LazyColumn(
                         state = listState, modifier = Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus },
                         contentPadding = PaddingValues(bottom = 120.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         item(key = "hero") {
-                            // Back on the hero: show all of it again.
-                            Box(Modifier.fillMaxWidth().height(296.dp).onFocusChanged {
+                            // Heights put the first row header where each board has it (318 / 326 / 356 dp).
+                            val heroHeight = when {
+                                heroKind == HeroKind.GAME && shownGame != null -> 300.dp
+                                heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> 308.dp
+                                else -> 338.dp
+                            }
+                            Box(Modifier.fillMaxWidth().height(heroHeight).onFocusChanged {
                                 val was = heroFocused
                                 heroFocused = it.hasFocus
                                 // Coming back up from a row: show all of the hero again (not on moves between its buttons).
                                 if (it.hasFocus && !was && (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0)) scope.launch { listState.animateScrollToItem(0) }
                             }) {
-                                Greeting(state, Modifier.padding(top = 24.dp))
-                                val game = state.heroGame
+                                Greeting(state, Modifier.padding(top = 29.dp))
                                 when {
-                                    heroKind == HeroKind.GAME && game != null -> GameHero(game, time(game.game.kickoffMs), heroButton,
-                                        onWatch = { game.best?.let { onChannel(it.channel.key) } ?: onNavigate(RailDest.Sports) },
+                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
+                                        onWatch = { shownGame.best?.let { onChannel(it.channel.key) } ?: onNavigate(RailDest.Sports) },
                                         onCentre = { onNavigate(RailDest.Sports) }, onAll = { onNavigate(RailDest.Sports) })
-                                    heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsHero(newsHero, state.nowMs, time, heroButton,
+                                    heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsHero(newsHero, state.nowMs, time, heroButton, state.news.size > 1,
                                         onSound = { onChannel(newsHero.channel.key) }, onGuide = { onNavigate(RailDest.Guide) }, onAll = { onNavigate(RailDest.Live) })
                                     hero == null && state.newestLoading -> Text(
                                         stringResource(R.string.browse_loading), color = ShashaColors.TextMuted,
                                         style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp), modifier = Modifier.padding(top = 75.dp),
                                     )
                                     hero == null -> EmptyHero { onNavigate(RailDest.Movies) }
-                                    else -> Column {
-                                        Hero(hero, details[hero.ref.key], hero.ref.key in listKeys, heroButton, ::play, onDetails) { vm.toggleList(hero.ref, hero.poster) }
-                                        if (heroes.size > 1) CarouselLines(heroes.size, heroIndex % heroes.size, Modifier.padding(top = 12.dp))
+                                    else -> {
+                                        Column {
+                                            Hero(hero, details[hero.ref.key], hero.ref.key in listKeys, heroButton, ::play, onDetails) { vm.toggleList(hero.ref, hero.poster) }
+                                            if (heroes.size > 1) CarouselStrip(heroes.size, heroIndex % heroes.size, CAROUSEL_MS, running = atTop && !reduceMotion, Modifier.padding(top = 18.dp))
+                                        }
+                                        if (heroes.size > 1) {
+                                            val next = heroes[(heroIndex + 1) % heroes.size]
+                                            NextUpCard(next.title, next.cont?.let { continueSub(it) } ?: stringResource(R.string.home_kicker_new), next.backdrop ?: details[next.ref.key]?.backdrop, next.ref.key,
+                                                Modifier.align(Alignment.TopEnd).padding(top = 250.dp, end = 48.dp))
+                                        }
                                     }
                                 }
                             }
                         }
+                        val strip = Strip()
                         state.chapters.forEach { ch ->
-                            chapter(ch, state, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onSports = { onNavigate(RailDest.Sports) },
+                            chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions)
                         }
                     }
@@ -300,11 +338,11 @@ fun HomeScreen(
         // Search and clock belong to the hero; rows scrolled up under them would collide.
         androidx.compose.animation.AnimatedVisibility(atTop, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
             Row(
-                Modifier.padding(top = 22.dp, end = 48.dp),
-                horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
+                Modifier.padding(top = 25.dp, end = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                SearchPill(onSearch)
                 ClockText(settings?.clock ?: ClockFormat.AUTO)
+                profile?.let { p -> val (tone, ink) = profileColors(p.colorIndex); ProfileDot(profileInitial(p.name), tone, ink) }
             }
         }
     }
@@ -339,35 +377,29 @@ private fun Greeting(state: HomeUiState, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun CarouselLines(count: Int, index: Int, modifier: Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(count) { i ->
-            Box(Modifier.width(if (i == index) 48.dp else 18.dp).height(2.5.dp).background(if (i == index) ShashaColors.TextPrimary else ShashaColors.White20, RoundedCornerShape(2.dp)))
-        }
-    }
-}
 
-/** Hero for a followed live game: crests, big score, timeline with scorers, best channel and its confidence. */
+/** Hero for a game (Home-Sports): ★ You follow + LIVE minute, crests, names with the score beside them, the match timeline, best channel. */
 @Composable
-private fun GameHero(item: GameItem, kickoff: String, mainButton: FocusRequester, onWatch: () -> Unit, onCentre: () -> Unit, onAll: () -> Unit) {
+private fun GameHero(item: GameItem, kickoff: String, mainButton: FocusRequester, count: Int, index: Int, onWatch: () -> Unit, onCentre: () -> Unit, onAll: () -> Unit) {
     val g = item.game
-    Column(Modifier.padding(top = 58.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.padding(top = 66.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (item.followed) Text(stringResource(R.string.home_you_follow), color = ShashaColors.Warning,
-                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp),
+                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp, letterSpacing = 0.08.em),
                 modifier = Modifier.background(ShashaColors.WarningSoft, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.5.dp))
-            GamePill(g, kickoff)
-            Text(gameClock(g, kickoff), color = ShashaColors.Live, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 9.sp))
-            Text(g.competition + (g.venue?.let { " · $it" } ?: ""), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
+            HeroStatusPill(g, kickoff)
+            Text(listOfNotNull(stringResource(sportName(g.sport)), g.competition, g.venue).joinToString(" · "), color = ShashaColors.TextSecondary, maxLines = 1,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
         }
-        ScoreLine(g.home, g.homeScore, lead = true)
-        ScoreLine(g.away, g.awayScore, lead = false)
-        if (g.minute != null) Timeline(g, Modifier.width(410.dp).padding(top = 2.dp))
+        Column(Modifier.padding(top = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ScoreLine(g.home, g.homeScore, lead = (g.homeScore ?: 0) >= (g.awayScore ?: 0))
+            ScoreLine(g.away, g.awayScore, lead = (g.awayScore ?: 0) > (g.homeScore ?: 0))
+        }
+        if (g.minute != null && g.status == GameStatus.LIVE) Timeline(g, Modifier.padding(top = 12.dp).width(410.dp))
         val best = item.best
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (best != null) {
-                ChannelLogo(best.channel, 14.dp, 3.dp, 5.sp)
+                ChannelLogo(best.channel, 18.dp, 3.dp, 5.sp)
                 Text((if (best.channel.number > 0) "${best.channel.number} · " else "") + best.channel.name, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp))
                 val (label, tone) = confidenceLabel(best.confidence)
                 Text(label, color = tone, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp))
@@ -377,74 +409,118 @@ private fun GameHero(item: GameItem, kickoff: String, mainButton: FocusRequester
                 Text(stringResource(R.string.home_game_no_channel), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
             }
         }
-        Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            HeroPlay(stringResource(R.string.home_watch_live), onWatch, Modifier.focusRequester(mainButton))
-            HeroSecondary(stringResource(R.string.home_match_centre), onCentre)
-            HeroSecondary(stringResource(R.string.home_all_sports), onAll)
+        Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            HomePlay(stringResource(R.string.home_watch_live), onWatch, Modifier.focusRequester(mainButton))
+            HomeSecondary(stringResource(R.string.home_match_centre), onCentre)
+            HomeSecondary(stringResource(R.string.home_all_sports), onAll)
+            if (count > 1) HeroDots(count, index, Modifier.padding(start = 8.dp))
         }
     }
 }
 
+/** "● LIVE 67′" in one pill (TODAY 22:00 / FT for the others). */
 @Composable
-private fun ScoreLine(team: app.shasha.core.sports.Team, score: Int?, lead: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-        Crest(team, 30.dp)
-        Text(team.name, color = if (lead) ShashaColors.TextPrimary else ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 40.sp), modifier = Modifier.width(380.dp, ))
-        Text(score?.toString() ?: "", color = if (lead) ShashaColors.Live else ShashaColors.TextSecondary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 44.sp))
+private fun HeroStatusPill(g: Game, kickoff: String) {
+    val (label, bg, fg) = when (g.status) {
+        GameStatus.LIVE -> Triple(stringResource(R.string.home_game_live), ShashaColors.Live, ShashaColors.OnLive)
+        GameStatus.SCHEDULED -> Triple(stringResource(R.string.home_game_today), ShashaColors.CategoryOn, ShashaColors.Accent)
+        GameStatus.FINISHED -> Triple(stringResource(R.string.home_game_ft), ShashaColors.White14, ShashaColors.TextSecondary)
+    }
+    val clock = if (g.status == GameStatus.FINISHED) "" else gameClock(g, kickoff)
+    Row(
+        Modifier.background(bg, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (g.status == GameStatus.LIVE) PulseDot(4.dp, ShashaColors.OnLive)
+        Text(listOf(label, clock).filter { it.isNotEmpty() }.joinToString(" "), color = fg, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp))
     }
 }
 
-/** 0′ → full time: fills in live orange, half-time tick, scorers above (home) or below (away). */
+private fun sportName(kind: app.shasha.core.sports.SportKind): Int = when (kind) {
+    app.shasha.core.sports.SportKind.FOOTBALL -> R.string.sport_football
+    app.shasha.core.sports.SportKind.BASKETBALL -> R.string.sport_basketball
+    app.shasha.core.sports.SportKind.MOTORSPORT -> R.string.sport_motorsport
+    app.shasha.core.sports.SportKind.TENNIS -> R.string.sport_tennis
+    app.shasha.core.sports.SportKind.FIGHT -> R.string.sport_combat
+    app.shasha.core.sports.SportKind.HORSE_RACING -> R.string.sport_horse_racing
+    app.shasha.core.sports.SportKind.ATHLETICS -> R.string.sport_athletics
+    app.shasha.core.sports.SportKind.ICE_HOCKEY -> R.string.sport_ice_hockey
+    app.shasha.core.sports.SportKind.CRICKET -> R.string.sport_cricket
+    app.shasha.core.sports.SportKind.BOXING -> R.string.sport_boxing
+}
+
+/** Crest 64×72 px, name 84 px, score 96 px right after the name (not in a column). */
+@Composable
+private fun ScoreLine(team: app.shasha.core.sports.Team, score: Int?, lead: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+        Crest(team, 32.dp)
+        Text(team.name, color = if (lead) ShashaColors.TextPrimary else ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 42.sp, lineHeight = 44.sp, letterSpacing = (-0.03).em),
+            modifier = Modifier.widthIn(max = 520.dp))
+        if (score != null) Text(score.toString(), color = if (lead) ShashaColors.Live else ShashaColors.TextSecondary,
+            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 48.sp, letterSpacing = (-0.03).em),
+            modifier = Modifier.padding(start = 5.dp))
+    }
+}
+
+/** 0′ → full time (820 px): fills in live orange, HT tick, scorers above (home) or below (away), 0′ · HT · 90′ under the bar. */
 @Composable
 private fun Timeline(g: Game, modifier: Modifier) {
     val len = g.lengthMin.toFloat()
     val share = ((g.minute ?: 0) / len).coerceIn(0f, 1f)
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.height(34.dp)) {
+    val label = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.height(32.dp)) {
         val w = maxWidth
         Box(Modifier.padding(top = 13.dp).fillMaxWidth().height(3.dp).background(ShashaColors.White20, RoundedCornerShape(2.dp)))
         Box(Modifier.padding(top = 13.dp).width(w * share).height(3.dp).background(Brush.horizontalGradient(listOf(ShashaColors.Live.copy(alpha = .5f), ShashaColors.Live)), RoundedCornerShape(2.dp)))
-        Box(Modifier.padding(start = w / 2, top = 10.dp).width(1.dp).height(9.dp).background(ShashaColors.White20))
+        Box(Modifier.padding(start = w / 2, top = 10.dp).width(1.dp).height(9.dp).background(ShashaColors.TextFaint))
+        Text("0′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(top = 21.dp))
+        Text(stringResource(R.string.home_half_time), color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(start = w / 2 - 5.dp, top = 21.dp))
+        Text("${g.lengthMin}′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.align(Alignment.TopEnd).padding(top = 21.dp))
         g.events.forEach { e ->
             val x = w * (e.minute / len).coerceIn(0f, 1f)
             val home = e.teamId == g.home.id
             val tone = if (home) g.home.tone() else g.away.tone()
             Box(Modifier.padding(start = x - 2.5.dp, top = 12.dp).size(5.dp).background(tone, RoundedCornerShape(50)).border(1.dp, ShashaColors.TextPrimary, RoundedCornerShape(50)))
-            Text("${e.minute}′ ${e.player}", color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp),
+            Text("${e.minute}′ ${e.player}", color = if (home) ShashaColors.TextPrimary else ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp),
                 modifier = Modifier.padding(start = (x - 20.dp).coerceAtLeast(0.dp), top = if (home) 0.dp else 21.dp))
         }
         Box(Modifier.padding(start = (w * share - 4.dp).coerceAtLeast(0.dp), top = 10.5.dp)) { PulseDot(8.dp) }
     }
 }
 
-/** Hero for a news watcher: the first news channel, its bulletin from the guide, playing muted behind. */
+/** Hero for a news watcher (Home-News): the channel playing muted behind, its bulletin from the guide, CH ± for the next channel. */
 @Composable
-private fun NewsHero(item: ChannelNow, nowMs: Long, time: (Long) -> String, mainButton: FocusRequester, onSound: () -> Unit, onGuide: () -> Unit, onAll: () -> Unit) {
+private fun NewsHero(item: ChannelNow, nowMs: Long, time: (Long) -> String, mainButton: FocusRequester, canSwitch: Boolean, onSound: () -> Unit, onGuide: () -> Unit, onAll: () -> Unit) {
     val c = item.channel
-    Column(Modifier.padding(top = 58.dp).width(470.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = 70.dp).width(520.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            ChannelLogo(c, 22.dp, 5.dp, 7.sp)
+            ChannelLogo(c, 22.dp, 5.dp, 8.5.sp, Modifier.width(32.dp))
             Text((if (c.number > 0) "${c.number} · " else "") + c.name, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp))
-            Row(Modifier.background(ShashaColors.Live, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.background(ShashaColors.Live, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 PulseDot(4.dp, ShashaColors.OnLive)
                 Text(stringResource(R.string.home_game_live), color = ShashaColors.OnLive, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp))
             }
         }
         Text(item.now?.title ?: c.name, color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 46.sp, lineHeight = 46.sp))
+            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 52.sp, lineHeight = 50.sp, letterSpacing = (-0.035).em).merge(byContent()),
+            modifier = Modifier.padding(top = 8.dp))
         item.now?.let { n ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(Modifier.padding(top = 10.dp).width(500.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(time(n.startMs), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
-                ProgressLine(n.progress(nowMs), Modifier.width(220.dp), height = 3.dp, rounded = true)
+                Box(Modifier.width(220.dp).height(3.dp).background(ShashaColors.White20, RoundedCornerShape(1.5.dp))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(n.progress(nowMs)).background(Brush.horizontalGradient(listOf(ShashaColors.Live.copy(alpha = .5f), ShashaColors.Live)), RoundedCornerShape(1.5.dp)))
+                }
                 Text(time(n.stopMs), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
-                item.next?.let { Text(stringResource(R.string.home_next, it), color = ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp)) }
+                item.next?.let { Text(stringResource(R.string.home_next, it), color = ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp), modifier = Modifier.padding(start = 3.dp)) }
             }
         }
-        Synopsis(item.description, maxLines = 2)
-        Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            HeroPlay(stringResource(R.string.home_watch_sound), onSound, Modifier.focusRequester(mainButton))
-            HeroSecondary(stringResource(R.string.home_guide), onGuide)
-            HeroSecondary(stringResource(R.string.home_all_news), onAll)
+        Box(Modifier.padding(top = 6.dp)) { Synopsis(item.description, maxLines = 2, fontSize = 10.sp) }
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            HomePlay(stringResource(R.string.home_watch_sound), onSound, Modifier.focusRequester(mainButton), icon = PillIcon.Sound)
+            HomeSecondary(stringResource(R.string.home_guide), onGuide)
+            HomeSecondary(stringResource(R.string.home_all_news), onAll)
+            if (canSwitch) Text(stringResource(R.string.home_next_channel), color = ShashaColors.TextFaint, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp), modifier = Modifier.padding(start = 7.dp))
         }
     }
 }
@@ -459,168 +535,158 @@ private fun BoxScope.NewsBackground(vm: HomeViewModel, playback: app.shasha.tv.p
     androidx.compose.animation.AnimatedVisibility(playing, Modifier.fillMaxSize(), enter = fadeIn(tween(Tokens.Motion.BackdropFadeMs)), exit = fadeOut()) {
         p?.let { ContentFrame(it, Modifier.fillMaxSize().background(ShashaColors.VideoBg), contentScale = ContentScale.Crop) }
     }
-    Text(
-        stringResource(R.string.home_muted), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp),
-        modifier = Modifier.align(Alignment.TopEnd).padding(top = 60.dp, end = 48.dp).background(ShashaColors.VideoChip, RoundedCornerShape(5.dp)).padding(horizontal = 7.dp, vertical = 4.dp),
-    )
 }
 
-/** One chapter: its header, then its rows; rows with nothing to show are left out, and so is an empty chapter. */
+/** Running layout state while the strip is built: whether a row is the first after the hero or after an opener. */
+private class Strip(var rows: Int = 0, var afterOpener: Boolean = false)
+
+/**
+ * One chapter (Home-Full): an opener (not for the first chapter, which follows the hero, nor for Continue
+ * watching), then its rows. Rows are 32 dp apart, openers get 28 dp more air; empty rows and chapters hide.
+ */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 private fun LazyListScope.chapter(
     ch: HomeChapter,
     s: HomeUiState,
+    strip: Strip,
     rowSpec: BringIntoViewSpec,
     time: (Long) -> String,
     onFocus: (Ambient) -> Unit,
     keyTick: () -> Unit,
-    onSports: () -> Unit,
+    onNav: (RailDest) -> Unit,
     onPlay: (ContinueItem) -> Unit,
     onDetails: (TitleRef) -> Unit,
     onChannel: (String) -> Unit,
     options: (TitleRef, String?) -> List<RemoteOption>,
 ) {
-    @Composable fun ChapterRow(content: LazyListScope.() -> Unit) {
-        CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
-            LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp), content = content)
+    // The first chapter that shows anything follows the hero directly, without an opener.
+    val first = strip.rows == 0
+    fun opener(label: Int, line: @Composable () -> String?, color: Color, live: Boolean) {
+        if (first || ch == HomeChapter.CONTINUE) return
+        strip.afterOpener = true
+        item(key = "h-$ch") { ChapterOpener(stringResource(label), line(), color, live) }
+    }
+    /** A row: header, then a lazy row of cards; spacing from the board. */
+    fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
+        val top = when {
+            strip.rows == 0 -> 0.dp
+            strip.afterOpener -> 16.dp
+            else -> 32.dp
         }
-    }
-    fun header(label: Int, line: @Composable () -> String?, color: Color, live: Boolean) = item(key = "h-$ch") {
-        ChapterHeader(stringResource(label), line(), color, live)
-    }
-    fun posters(key: String, title: Int, list: List<LibraryItem>) {
-        if (list.isEmpty()) return
+        strip.rows++
+        strip.afterOpener = false
         item(key = key) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                HomeRowTitle(stringResource(title))
-                ChapterRow {
-                    items(list, key = { it.ref.key }) { m ->
-                        PosterCard(m.title, m.poster ?: m.backdrop, m.ref.key, { onDetails(m.ref) },
-                            Modifier.width(78.dp).remoteOptions(options(m.ref, m.poster)), width = 78.dp,
-                            onFocused = { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) })
-                    }
+            Column(Modifier.padding(top = top), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                header()
+                CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
+                    LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
                 }
             }
         }
     }
-    fun landscape(key: String, title: Int, list: List<LibraryItem>) {
+    val viewAll = @Composable { stringResource(R.string.home_view_all) }
+    fun posters(key: String, title: Int, reason: Int, list: List<LibraryItem>, dest: RailDest) {
         if (list.isEmpty()) return
-        item(key = key) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                HomeRowTitle(stringResource(title))
-                ChapterRow {
-                    items(list, key = { it.ref.key }) { m ->
-                        LandscapeCard(m.title, listOfNotNull(m.genres.firstOrNull(), m.year?.toString()).joinToString(" · ").ifEmpty { null }, m.backdrop ?: m.poster, m.ref.key,
-                            150.dp, 84.5.dp, { onDetails(m.ref) }, Modifier.remoteOptions(options(m.ref, m.poster)),
-                            onFocused = { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) })
-                    }
-                }
+        row(key, { RowHeader(stringResource(title), stringResource(reason), viewAll()) }) {
+            items(list, key = { it.ref.key }) { m ->
+                HomePoster(m, { onDetails(m.ref) }, { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }, Modifier.remoteOptions(options(m.ref, m.poster)))
             }
+            item(key = "all") { ViewAllTile(98.dp, 147.dp) { onNav(dest) } }
+        }
+    }
+    fun landscape(key: String, title: Int, reason: Int, list: List<LibraryItem>, dest: RailDest) {
+        if (list.isEmpty()) return
+        row(key, { RowHeader(stringResource(title), stringResource(reason), viewAll()) }) {
+            items(list, key = { it.ref.key }) { m ->
+                LandscapeCard(m.title, listOfNotNull(m.genres.firstOrNull(), m.year?.toString()).joinToString(" · ").ifEmpty { null }, m.backdrop ?: m.poster, m.ref.key,
+                    190.dp, 107.dp, { onDetails(m.ref) }, Modifier.remoteOptions(options(m.ref, m.poster)), radius = 8.dp, titleSize = 10.sp,
+                    onFocused = { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) })
+            }
+            item(key = "all") { ViewAllTile(120.dp, 107.dp) { onNav(dest) } }
         }
     }
     when (ch) {
-        HomeChapter.CONTINUE -> if (s.cont.isNotEmpty()) item(key = "continue") {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                HomeRowTitle(stringResource(R.string.home_continue))
-                ChapterRow {
-                    items(s.cont, key = { it.progress.itemKey }) { c ->
-                        LandscapeCard(
-                            title = c.progress.title, meta = continueMeta(c), image = c.progress.backdrop, key = c.ref.key,
-                            width = 190.dp, height = 107.dp, radius = 8.dp, titleSize = 9.5.sp, badge = continueBadge(c), progress = c.share,
-                            onClick = { onPlay(c) }, onFocused = { keyTick(); onFocus(Ambient(c.ref.key, c.progress.backdrop ?: c.progress.poster)) },
-                            modifier = Modifier.remoteOptions(options(c.ref, c.progress.poster)),
-                        )
-                    }
-                }
+        HomeChapter.CONTINUE -> if (s.cont.isNotEmpty()) row("continue", {
+            RowHeader(stringResource(R.string.home_continue), pluralStringResource(R.plurals.home_in_progress, s.cont.size, s.cont.size))
+        }) {
+            items(s.cont, key = { it.progress.itemKey }) { c ->
+                ContinueCard(c, continueSub(c), sourceKindLabel(c.sourceKind), { onPlay(c) }, { keyTick(); onFocus(Ambient(c.ref.key, c.progress.backdrop ?: c.progress.poster)) },
+                    Modifier.remoteOptions(options(c.ref, c.progress.poster)))
             }
         }
         HomeChapter.SPORTS -> {
-            val rest = s.games.filter { it != s.heroGame }
-            if (rest.isEmpty() && s.sportsChannels.isEmpty() && s.heroGame == null) return
-            header(R.string.home_ch_sports, {
+            if (s.games.isEmpty() && s.sportsChannels.isEmpty()) return
+            opener(R.string.home_ch_sports, {
                 val n = s.games.count { it.followed && it.game.status == GameStatus.LIVE }
                 if (n > 0) pluralStringResource(R.plurals.home_games_live, n, n) else stringResource(R.string.home_line_sports)
             }, ShashaColors.Live, live = s.games.any { it.game.status == GameStatus.LIVE })
-            if (s.games.isNotEmpty()) item(key = "games") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HomeRowTitle(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today))
-                    ChapterRow {
-                        items(s.games, key = { it.game.id }) { g ->
-                            GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onSports() }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null)) })
-                        }
-                    }
+            if (s.games.isNotEmpty()) row("games", {
+                RowHeader(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today), stringResource(R.string.home_why_games), stringResource(R.string.home_all_sports_link))
+            }) {
+                items(s.games, key = { it.game.id }) { g ->
+                    GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onNav(RailDest.Sports) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null)) })
                 }
+                item(key = "all") { ViewAllTile(120.dp, 103.dp) { onNav(RailDest.Sports) } }
             }
-            if (s.sportsChannels.isNotEmpty()) item(key = "sports-ch") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HomeRowTitle(stringResource(R.string.home_row_sports_channels))
-                    ChapterRow {
-                        items(s.sportsChannels, key = { it.channel.key }) { c -> ChannelNowCard(c, s.nowMs, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
-                    }
-                }
+            if (s.sportsChannels.isNotEmpty()) row("sports-ch", { RowHeader(stringResource(R.string.home_row_sports_channels), stringResource(R.string.home_why_sports_ch)) }) {
+                items(s.sportsChannels, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
             }
         }
         HomeChapter.NEWS -> {
             if (s.news.isEmpty()) return
-            header(R.string.home_ch_news, { pluralStringResource(R.plurals.home_news_live, s.news.size, s.news.size) }, ShashaColors.Live, live = true)
-            item(key = "news") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HomeRowTitle(stringResource(R.string.home_row_news))
-                    ChapterRow {
-                        items(s.news, key = { it.channel.key }) { c -> NewsCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
-                    }
-                }
+            opener(R.string.home_ch_news, { pluralStringResource(R.plurals.home_news_live, s.news.size, s.news.size) }, ShashaColors.Live, live = true)
+            row("news", { RowHeader(stringResource(R.string.home_row_news), stringResource(R.string.home_why_news), stringResource(R.string.home_all_news_link)) }) {
+                items(s.news, key = { it.channel.key }) { c -> NewsCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
+                item(key = "all") { ViewAllTile(120.dp, 98.dp) { onNav(RailDest.Live) } }
             }
         }
         HomeChapter.LIVE -> {
             if (s.live.isEmpty()) return
-            header(R.string.home_ch_live, { stringResource(R.string.home_line_live) }, ShashaColors.Live, live = true)
-            item(key = "live") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HomeRowTitle(stringResource(R.string.home_live_now))
-                    ChapterRow {
-                        items(s.live, key = { it.channel.key }) { c -> ChannelNowCard(c, s.nowMs, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
-                    }
-                }
+            opener(R.string.home_ch_live, { stringResource(R.string.home_line_live) }, ShashaColors.Live, live = true)
+            row("live", { RowHeader(stringResource(R.string.home_live_now), stringResource(R.string.home_why_live), viewAll()) }) {
+                items(s.live, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
+                item(key = "all") { ViewAllTile(120.dp, 100.dp) { onNav(RailDest.Live) } }
             }
         }
         HomeChapter.MOVIES -> {
             if (s.newest.isEmpty()) return
-            header(R.string.home_ch_movies, { stringResource(R.string.home_line_movies) }, ShashaColors.Stremio, live = false)
-            posters("movies", R.string.home_row_new_movies, s.newest)
+            opener(R.string.home_ch_movies, { stringResource(R.string.home_line_movies) }, ShashaColors.Stremio, live = false)
+            posters("movies", R.string.home_row_new_movies, R.string.home_why_movies, s.newest, RailDest.Movies)
         }
         HomeChapter.SERIES -> {
             if (s.series.isEmpty()) return
-            header(R.string.home_ch_series, { stringResource(R.string.home_line_series) }, ShashaColors.Accent, live = false)
-            landscape("series", R.string.home_row_new_series, s.series)
+            opener(R.string.home_ch_series, { stringResource(R.string.home_line_series) }, ShashaColors.Accent, live = false)
+            landscape("series", R.string.home_row_new_series, R.string.home_why_series, s.series, RailDest.Series)
         }
         HomeChapter.DOCUMENTARIES -> {
             if (s.docs.isEmpty()) return
-            header(R.string.home_ch_docs, { stringResource(R.string.home_line_docs) }, ShashaColors.Success, live = false)
-            landscape("docs", R.string.home_row_docs, s.docs)
+            opener(R.string.home_ch_docs, { stringResource(R.string.home_line_docs) }, ShashaColors.Success, live = false)
+            landscape("docs", R.string.home_row_docs, R.string.home_why_docs, s.docs, RailDest.Movies)
         }
         HomeChapter.POPULAR -> {
             if (s.topRated.size < 3) return
-            header(R.string.home_ch_popular, { stringResource(R.string.home_line_popular) }, ShashaColors.Warning, live = false)
-            item(key = "top10") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HomeRowTitle(stringResource(R.string.home_row_top10))
-                    ChapterRow {
-                        itemsIndexed(s.topRated, key = { _, m -> m.ref.key }) { i, m ->
-                            TopTenCard(i + 1, m, { onDetails(m.ref) }) { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }
-                        }
-                    }
+            opener(R.string.home_ch_popular, { stringResource(R.string.home_line_popular) }, ShashaColors.Accent, live = false)
+            row("top10", { RowHeader(stringResource(R.string.home_row_top10), stringResource(R.string.home_why_top10)) }) {
+                itemsIndexed(s.topRated, key = { _, m -> m.ref.key }) { i, m ->
+                    TopTenCard(i + 1, m, { onDetails(m.ref) }) { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }
                 }
             }
         }
         HomeChapter.KIDS -> {
             if (s.newest.isEmpty() && s.series.isEmpty()) return
-            header(R.string.home_ch_kids, { stringResource(R.string.home_line_kids) }, ShashaColors.Warning, live = false)
-            posters("kids-movies", R.string.home_row_new_movies, s.newest)
-            landscape("kids-series", R.string.home_row_new_series, s.series)
+            opener(R.string.home_ch_kids, { stringResource(R.string.home_line_kids) }, ShashaColors.Warning, live = false)
+            posters("kids-movies", R.string.home_row_new_movies, R.string.home_why_movies, s.newest, RailDest.Movies)
+            landscape("kids-series", R.string.home_row_new_series, R.string.home_why_series, s.series, RailDest.Series)
         }
         HomeChapter.ADDONS -> Unit // Stremio catalog rows: next step (Discover already shows them).
     }
+}
+
+/** "S2 · E4" or "Movie · 2024" under a Continue watching title. */
+@Composable
+private fun continueSub(c: ContinueItem): String {
+    val p = c.progress
+    return if (p.season != null) stringResource(R.string.vod_episode_code, p.season, p.episode ?: 0) else stringResource(R.string.vod_movie)
 }
 
 @Composable
@@ -638,6 +704,7 @@ private fun continueMeta(c: ContinueItem): String {
     return if (p.season != null) stringResource(R.string.vod_episode_code, p.season, p.episode ?: 0) + " · " + left else left
 }
 
+/** Title hero (Home-Film): two-part kicker, lettered title up to 150 px, meta, plot, Play / More info / + pills. */
 @Composable
 private fun Hero(
     h: HeroItem,
@@ -650,41 +717,47 @@ private fun Hero(
 ) {
     val p = h.cont?.progress
     val series = h.ref.vodType == VodType.SERIES
-    Column(Modifier.padding(top = 75.dp).width(440.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(Modifier.padding(top = 75.dp).width(470.dp)) {
         val kicker = when {
-            p == null -> stringResource(R.string.home_kicker_new)
+            p == null -> stringResource(R.string.home_kicker_new_week)
             p.positionMs <= 0 -> stringResource(R.string.home_kicker_next_episode)
             else -> stringResource(R.string.home_kicker_continue)
         }
-        Kicker(kicker, if (series) ShashaColors.KickerSeries else ShashaColors.Accent)
-        HeroTitle(h.title)
-        val length = if (series) d?.seasons?.size?.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) } else runtimeLabel(d?.runtimeMin)
-        DotMeta(
-            listOfNotNull(d?.yearLabel ?: d?.year?.toString(), d?.genres?.take(2)?.joinToString(" · ")?.ifEmpty { null }, length),
-            tags = listOfNotNull(d?.quality?.let(::qualityLabel)),
-            trailing = d?.metaFrom,
-        )
-        Synopsis(p?.let { d?.episodes?.firstOrNull { e -> e.season == it.season && e.episode == it.episode }?.overview } ?: d?.plot, maxLines = 2)
-        if (p != null && p.positionMs > 0) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                ProgressLine(h.cont.share, Modifier.width(140.dp), rounded = true)
-                val left = leftLabel(h.cont.remainingMs)
-                Text(
-                    if (p.season != null) stringResource(R.string.vod_episode_code, p.season, p.episode ?: 0) + " · " + left else left,
-                    color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp),
-                )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Kicker(kicker, if (series) ShashaColors.KickerSeries else ShashaColors.Stremio, dot = false)
+            d?.metaFrom?.let {
+                Box(Modifier.size(3.dp).background(ShashaColors.TextMuted, androidx.compose.foundation.shape.CircleShape))
+                Kicker(it, ShashaColors.TextSecondary, dot = false)
             }
         }
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        // 150 px for a short title, smaller as it grows, two lines at most.
+        val size = when { h.title.length <= 10 -> 75.sp; h.title.length <= 18 -> 58.sp; else -> 44.sp }
+        Box(Modifier.padding(top = 6.dp)) { HeroTitle(h.title, size = size, maxLines = if (size < 50.sp) 2 else 1) }
+        val length = if (series) d?.seasons?.size?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_seasons, it, it) } else runtimeLabel(d?.runtimeMin)
+        Box(Modifier.padding(top = 10.dp)) {
+            DotMeta(listOfNotNull(d?.yearLabel ?: d?.year?.toString(), length, d?.genres?.take(2)?.joinToString(", ")?.ifEmpty { null }), tags = listOfNotNull(d?.quality?.let(::qualityLabel)))
+        }
+        Box(Modifier.padding(top = 8.dp)) {
+            Synopsis(p?.let { d?.episodes?.firstOrNull { e -> e.season == it.season && e.episode == it.episode }?.overview } ?: d?.plot, maxLines = 2, fontSize = 10.sp, width = 360.dp)
+        }
+        if (p != null && p.positionMs > 0) {
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                ProgressLine(h.cont.share, Modifier.width(140.dp), rounded = true)
+                val left = leftLabel(h.cont.remainingMs)
+                Text(if (p.season != null) stringResource(R.string.vod_episode_code, p.season, p.episode ?: 0) + " · " + left else left,
+                    color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
+            }
+        }
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
             val cta = when {
                 p == null -> stringResource(R.string.vod_play)
                 p.season != null && p.positionMs <= 0 -> stringResource(R.string.vod_play_episode, p.season, p.episode ?: 0)
                 p.season != null -> stringResource(R.string.vod_resume_episode, p.season, p.episode ?: 0)
                 else -> stringResource(R.string.vod_resume)
             }
-            HeroPlay(cta, { onPlay(h) }, Modifier.focusRequester(mainButton))
-            HeroSecondary(stringResource(R.string.vod_details), { onDetails(h.ref) })
-            ListButton(inList, onToggleList)
+            HomePlay(cta, { onPlay(h) }, Modifier.focusRequester(mainButton), big = true)
+            HomeSecondary(stringResource(R.string.home_more_info), { onDetails(h.ref) }, big = true)
+            ListButton(inList, onToggleList, Modifier.size(32.dp))
         }
     }
 }
@@ -701,21 +774,4 @@ private fun EmptyHero(onBrowse: () -> Unit) {
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(48); runCatching { fr.requestFocus() } }
 }
 
-@Composable
-private fun SearchPill(onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val label = stringResource(R.string.hint_search)
-    Row(
-        Modifier.focusRing(interaction, 14.dp)
-            .background(ShashaColors.SearchPill, RoundedCornerShape(14.dp))
-            .border(0.5.dp, ShashaColors.SearchPillBorder, RoundedCornerShape(14.dp))
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text("⌕", color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 10.sp))
-        Text(label, color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
-    }
-}
 
