@@ -1,6 +1,8 @@
 package app.shasha.tv.ui.screens.vod
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,7 +66,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
@@ -117,12 +121,14 @@ private data class Ambient(val key: String, val image: String?)
 private val PivotSpec = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val pivot = containerSize * 0.3f
-        // Already in the upper part and fully visible: stay put (no jump on first focus).
-        return if (offset >= 0f && offset <= pivot && offset + size <= containerSize) 0f else offset - pivot
+        // Fully visible and starting in the upper half (the hero's buttons, the first row): stay put, so the
+        // page never jumps on first focus. Anything lower, or cut off, moves up to the pivot.
+        return if (offset >= 0f && offset <= containerSize * 0.5f && offset + size <= containerSize) 0f else offset - pivot
     }
 }
 
 private const val CAROUSEL_MS = 8_000L
+private const val PREVIEW_GRACE_MS = 1_500L
 
 /**
  * 03-01 Home, ordered for the profile: the hero leads with what this profile cares about (a followed live
@@ -149,28 +155,38 @@ fun HomeScreen(
     val reduceMotion = LocalReduceMotion.current
 
     // Title hero: Continue watching first, then recently added; a slow carousel while nothing is pressed.
-    val heroes = (state.cont.take(4).map { it.hero() } + state.newest.take(3).map { it.hero() }).distinctBy { it.ref.key }
+    val heroes = remember(state.cont, state.newest) { (state.cont.take(4).map { it.hero() } + state.newest.take(3).map { it.hero() }).distinctBy { it.ref.key } }
     var heroIndex by rememberSaveable { mutableIntStateOf(0) }
     val hero = heroes.getOrNull(heroIndex % heroes.size.coerceAtLeast(1))
     LaunchedEffect(hero?.ref?.key) { hero?.let { vm.focus(it.ref) } }
     var keyTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(heroes.size, keyTick, reduceMotion) {
-        if (heroes.size < 2 || reduceMotion) return@LaunchedEffect
-        while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
-    }
-
     val newsHero = state.news.firstOrNull()
     val heroKind = state.heroKind
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 120 } }
+    // The carousel only turns while the hero is on screen and nothing is being pressed.
+    LaunchedEffect(heroes.size, keyTick, reduceMotion, atTop, heroKind) {
+        if (heroes.size < 2 || reduceMotion || !atTop || heroKind != HeroKind.TITLE) return@LaunchedEffect
+        while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
+    }
+    var heroFocused by remember { mutableStateOf(false) }
+    var pageFocused by remember { mutableStateOf(false) }
     var ambient by remember { mutableStateOf<Ambient?>(null) }
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
     // The news hero plays its channel muted while Home is in front.
-    LifecycleResumeEffect(heroKind, newsHero?.channel?.key) {
-        if (heroKind == HeroKind.NEWS_CHANNEL && newsHero != null) vm.preview(newsHero.channel)
-        onPauseOrDispose { vm.stopPreview() }
+    // It stops a moment after the hero scrolls away (saves the decoder on small boxes) and at once when Home goes.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resumed by lifecycle.currentStateFlow.collectAsState()
+    val previewChannel = newsHero?.channel?.takeIf { heroKind == HeroKind.NEWS_CHANNEL }
+    val wantPreview = previewChannel != null && atTop && resumed.isAtLeast(Lifecycle.State.RESUMED)
+    LaunchedEffect(wantPreview, previewChannel?.key) {
+        if (wantPreview) previewChannel?.let(vm::preview)
+        else {
+            if (resumed.isAtLeast(Lifecycle.State.RESUMED)) kotlinx.coroutines.delay(PREVIEW_GRACE_MS)
+            vm.stopPreview()
+        }
     }
     DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
 
@@ -211,19 +227,23 @@ fun HomeScreen(
         background = {
             Box(Modifier.fillMaxSize().background(ShashaColors.Bg))
             val game = state.heroGame
-            when {
-                atTop && heroKind == HeroKind.GAME && game != null -> SportScene(game.game.sport, game.game.home.tone(), game.game.away.tone(), Modifier.fillMaxSize())
-                atTop && heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsBackground(vm, playback, newsHero)
-                atTop -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
-                    val h = heroes.firstOrNull { it.ref.key == key }
-                    VodArt(h?.backdrop ?: h?.let { details[it.ref.key]?.backdrop }, key ?: "home", poster = false, 960.dp, 540.dp, Modifier.fillMaxSize(), fallback = h?.poster)
-                }
-                // Below the hero the page takes the colour of the focused card: a tiny copy stretched up is a cheap blur on every API level.
-                else -> Crossfade(ambient, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-ambient") { a ->
-                    VodArt(a?.image, a?.key ?: "home", poster = false, 32.dp, 18.dp, Modifier.fillMaxSize().blur(48.dp))
+            Crossfade(atTop, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-layer") { top ->
+                Box(Modifier.fillMaxSize()) {
+                    when {
+                        top && heroKind == HeroKind.GAME && game != null -> SportScene(game.game.sport, game.game.home.tone(), game.game.away.tone(), Modifier.fillMaxSize())
+                        top && heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsBackground(vm, playback, newsHero)
+                        top -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
+                            val h = heroes.firstOrNull { it.ref.key == key }
+                            VodArt(h?.backdrop ?: h?.let { details[it.ref.key]?.backdrop }, key ?: "home", poster = false, 960.dp, 540.dp, Modifier.fillMaxSize(), fallback = h?.poster)
+                        }
+                        // Below the hero the page takes the colour of the focused card: a tiny copy stretched up is a cheap blur on every API level.
+                        else -> Crossfade(ambient, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-ambient") { a ->
+                            VodArt(a?.image, a?.key ?: "home", poster = false, 32.dp, 18.dp, Modifier.fillMaxSize().blur(48.dp))
+                        }
+                    }
+                    if (top) HeroScrims() else Box(Modifier.fillMaxSize().background(ShashaColors.Bg.copy(alpha = .62f)))
                 }
             }
-            if (atTop) HeroScrims() else Box(Modifier.fillMaxSize().background(ShashaColors.Bg.copy(alpha = .62f)))
         },
         solidHints = false,
     ) {
@@ -237,13 +257,18 @@ fun HomeScreen(
                 val outerSpec = LocalBringIntoViewSpec.current
                 CompositionLocalProvider(LocalBringIntoViewSpec provides PivotSpec) {
                     LazyColumn(
-                        state = listState, modifier = Modifier.fillMaxSize(),
+                        state = listState, modifier = Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus },
                         contentPadding = PaddingValues(bottom = 120.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         item(key = "hero") {
                             // Back on the hero: show all of it again.
-                            Box(Modifier.fillMaxWidth().height(296.dp).onFocusChanged { if (it.hasFocus) scope.launch { listState.animateScrollToItem(0) } }) {
+                            Box(Modifier.fillMaxWidth().height(296.dp).onFocusChanged {
+                                val was = heroFocused
+                                heroFocused = it.hasFocus
+                                // Coming back up from a row: show all of the hero again (not on moves between its buttons).
+                                if (it.hasFocus && !was && (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0)) scope.launch { listState.animateScrollToItem(0) }
+                            }) {
                                 Greeting(state, Modifier.padding(top = 24.dp))
                                 val game = state.heroGame
                                 when {
@@ -265,7 +290,7 @@ fun HomeScreen(
                             }
                         }
                         state.chapters.forEach { ch ->
-                            chapter(ch, state, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ },
+                            chapter(ch, state, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onSports = { onNavigate(RailDest.Sports) },
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions)
                         }
                     }
@@ -273,9 +298,9 @@ fun HomeScreen(
             }
         }
         // Search and clock belong to the hero; rows scrolled up under them would collide.
-        if (atTop) {
+        androidx.compose.animation.AnimatedVisibility(atTop, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
             Row(
-                Modifier.align(Alignment.TopEnd).padding(top = 22.dp, end = 48.dp),
+                Modifier.padding(top = 22.dp, end = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 SearchPill(onSearch)
@@ -285,7 +310,9 @@ fun HomeScreen(
     }
     // First focus: the hero's main button.
     LaunchedEffect(state.loading, heroKind, hero != null) {
-        if (!state.loading) { kotlinx.coroutines.delay(48); runCatching { heroButton.requestFocus() } }
+        if (state.loading || (pageFocused && !heroFocused)) return@LaunchedEffect
+        kotlinx.coroutines.delay(48)
+        runCatching { heroButton.requestFocus() }
     }
 }
 
@@ -428,8 +455,9 @@ private fun BoxScope.NewsBackground(vm: HomeViewModel, playback: app.shasha.tv.p
     val player by vm.player.player.collectAsStateWithLifecycle()
     VodArt(null, item.channel.key, poster = false, 960.dp, 540.dp, Modifier.fillMaxSize())
     val p = player
-    if (p != null && playback.channel?.key == item.channel.key && playback.status == PlayStatus.PLAYING) {
-        ContentFrame(p, Modifier.fillMaxSize().background(ShashaColors.VideoBg), contentScale = ContentScale.Crop)
+    val playing = p != null && playback.channel?.key == item.channel.key && playback.status == PlayStatus.PLAYING
+    androidx.compose.animation.AnimatedVisibility(playing, Modifier.fillMaxSize(), enter = fadeIn(tween(Tokens.Motion.BackdropFadeMs)), exit = fadeOut()) {
+        p?.let { ContentFrame(it, Modifier.fillMaxSize().background(ShashaColors.VideoBg), contentScale = ContentScale.Crop) }
     }
     Text(
         stringResource(R.string.home_muted), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp),
@@ -446,6 +474,7 @@ private fun LazyListScope.chapter(
     time: (Long) -> String,
     onFocus: (Ambient) -> Unit,
     keyTick: () -> Unit,
+    onSports: () -> Unit,
     onPlay: (ContinueItem) -> Unit,
     onDetails: (TitleRef) -> Unit,
     onChannel: (String) -> Unit,
@@ -517,7 +546,7 @@ private fun LazyListScope.chapter(
                     HomeRowTitle(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today))
                     ChapterRow {
                         items(s.games, key = { it.game.id }) { g ->
-                            GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null)) })
+                            GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onSports() }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null)) })
                         }
                     }
                 }

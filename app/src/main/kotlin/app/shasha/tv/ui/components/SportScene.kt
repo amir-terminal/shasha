@@ -8,7 +8,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -34,41 +36,49 @@ import kotlin.random.Random
 @Composable
 fun SportScene(sport: SportKind, home: Color, away: Color, modifier: Modifier = Modifier) {
     val still = LocalReduceMotion.current
-    val sway = if (still) 0f else {
-        val t = rememberInfiniteTransition(label = "scene")
-        val v by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(4500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")
-        v
-    }
+    val sway = if (still) null else rememberInfiniteTransition(label = "scene")
+        .animateFloat(-1f, 1f, infiniteRepeatable(tween(4500, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sway")
     val crowd = remember { Random(7).let { r -> List(260) { Offset(r.nextFloat(), r.nextFloat()) to r.nextFloat() } } }
     val look = remember(sport) { lookOf(sport) }
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(0f to look.sky, 0.42f to look.skyLow, 1f to look.floorNear))
-        // Crowd / grandstand lights above the floor.
-        crowd.forEach { (p, a) ->
-            drawCircle(look.crowdDot.copy(alpha = 0.08f + a * 0.22f), radius = h * 0.0016f + a * h * 0.0012f, center = Offset(p.x * w, h * (0.22f + p.y * 0.17f)))
+    // Three layers: the still floor and crowd and the still lights are each kept in their own layer and drawn
+    // once; only the beams between them redraw each frame, and none of it recomposes.
+    Box(modifier) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val w = size.width
+            val h = size.height
+            drawRect(Brush.verticalGradient(0f to look.sky, 0.42f to look.skyLow, 1f to look.floorNear))
+            // Crowd / grandstand lights above the floor.
+            crowd.forEach { (p, a) ->
+                drawCircle(look.crowdDot.copy(alpha = 0.08f + a * 0.22f), radius = h * 0.0016f + a * h * 0.0012f, center = Offset(p.x * w, h * (0.22f + p.y * 0.17f)))
+            }
+            val floor = Floor(w, h)
+            drawPath(floor.quad(0f, 0f, 1f, 1f), Brush.verticalGradient(0f to look.floorFar, 1f to look.floorNear, startY = floor.top, endY = h))
+            look.bands?.let { band ->
+                for (i in 0 until 12 step 2) drawPath(floor.quad(0f, i / 12f, 1f, (i + 1) / 12f), band)
+            }
+            look.markings(this, floor)
         }
-        val floor = Floor(w, h)
-        // Floor surface.
-        drawPath(floor.quad(0f, 0f, 1f, 1f), Brush.verticalGradient(0f to look.floorFar, 1f to look.floorNear, startY = floor.top, endY = h))
-        look.bands?.let { band ->
-            for (i in 0 until 12 step 2) drawPath(floor.quad(0f, i / 12f, 1f, (i + 1) / 12f), band)
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val w = size.width
+            val h = size.height
+            // Floodlight beams.
+            val dx = (sway?.value ?: 0f) * w * 0.012f
+            drawPath(Path().apply { moveTo(w * 0.02f + dx, 0f); lineTo(w * 0.12f + dx, 0f); lineTo(w * 0.52f, h); lineTo(w * 0.2f, h); close() },
+                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.17f), 1f to Color.Transparent))
+            drawPath(Path().apply { moveTo(w * 0.98f - dx, 0f); lineTo(w * 0.88f - dx, 0f); lineTo(w * 0.48f, h); lineTo(w * 0.8f, h); close() },
+                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.17f), 1f to Color.Transparent))
         }
-        look.markings(this, floor)
-        // Floodlight beams.
-        val dx = sway * w * 0.012f
-        drawPath(Path().apply { moveTo(w * 0.02f + dx, 0f); lineTo(w * 0.12f + dx, 0f); lineTo(w * 0.52f, h); lineTo(w * 0.2f, h); close() },
-            Brush.verticalGradient(0f to Color.White.copy(alpha = 0.17f), 1f to Color.Transparent))
-        drawPath(Path().apply { moveTo(w * 0.98f - dx, 0f); lineTo(w * 0.88f - dx, 0f); lineTo(w * 0.48f, h); lineTo(w * 0.8f, h); close() },
-            Brush.verticalGradient(0f to Color.White.copy(alpha = 0.17f), 1f to Color.Transparent))
-        drawCircle(Color.White.copy(alpha = 0.12f), radius = h * 0.08f, center = Offset(w * 0.93f, h * 0.04f))
-        drawCircle(Color.White.copy(alpha = 0.85f), radius = h * 0.022f, center = Offset(w * 0.93f, h * 0.04f))
-        // Team lights: home from the left, away from the right.
-        drawRect(Brush.radialGradient(listOf(home.copy(alpha = 0.55f), Color.Transparent), center = Offset(w * 0.12f, 0f), radius = w * 0.8f))
-        drawRect(Brush.radialGradient(listOf(away.copy(alpha = 0.5f), Color.Transparent), center = Offset(w * 0.88f, 0f), radius = w * 0.8f))
-        drawRect(Brush.radialGradient(listOf(Color(0x29DDEFFF), Color.Transparent), center = Offset(w * 0.5f, h * 0.42f), radius = w * 0.5f))
-        drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0xBF000000), center = Offset(w / 2, h / 2), radius = w * 0.75f))
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(Color.White.copy(alpha = 0.12f), radius = h * 0.08f, center = Offset(w * 0.93f, h * 0.04f))
+            drawCircle(Color.White.copy(alpha = 0.85f), radius = h * 0.022f, center = Offset(w * 0.93f, h * 0.04f))
+            // Team lights: home from the left, away from the right.
+            drawRect(Brush.radialGradient(listOf(home.copy(alpha = 0.55f), Color.Transparent), center = Offset(w * 0.12f, 0f), radius = w * 0.8f))
+            drawRect(Brush.radialGradient(listOf(away.copy(alpha = 0.5f), Color.Transparent), center = Offset(w * 0.88f, 0f), radius = w * 0.8f))
+            drawRect(Brush.radialGradient(listOf(Color(0x29DDEFFF), Color.Transparent), center = Offset(w * 0.5f, h * 0.42f), radius = w * 0.5f))
+            drawRect(Brush.radialGradient(0.55f to Color.Transparent, 1f to Color(0xBF000000), center = Offset(w / 2, h / 2), radius = w * 0.75f))
+        }
     }
 }
 

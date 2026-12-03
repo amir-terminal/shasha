@@ -329,6 +329,13 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Release builds have no sports data until a provider is chosen (VERIFY).
 - Not checked: Arabic (RTL) on the new Home, the Movies-first order on a device.
 
+**Review pass (2026-12-03)**
+- Home no longer rebuilds everything when watch progress is saved (every 10 s during playback): Continue watching updates on its own; the rest reloads only when the profile, favourites, followed teams or the channel list (after a sync) change. The genre list is rebuilt after a sync instead of being kept for the whole session.
+- Every minute, while Home is shown, scores, what's on and the next programme are refreshed; the chapter order and hero kind stay as they are, so nothing moves under the focus.
+- News, sports and game channels are looked up once per load (they were looked up twice at the same time on first load); next-programme lookups run side by side.
+- Fixed: a reload could pull focus back to the hero from a row; focus on the hero's button scrolled the page 80 dp and cut off the greeting; a game card with no channel did nothing on OK (now opens Sports); Skip on the interests step kept the picks made before skipping; pressing Save twice on a new profile could add it twice.
+- Smoother: the background fades between the hero scene and the card colour; search and clock fade out; the news video fades in; the carousel pauses while the hero is off screen; the muted preview stops 1.5 s after the hero scrolls away and restarts when it returns (saves the decoder on small boxes); live dots and the sport scene's beams animate in the draw phase only (no recomposition per frame), with the still parts of the scene drawn once.
+
 **Found, not changed**
 - When a profile opens on Last channel, the rail's Home item didn't open Home from the player; Back from Live TV does. Existing navigation code, look at it in M8.
 

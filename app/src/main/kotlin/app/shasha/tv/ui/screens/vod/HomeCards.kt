@@ -69,12 +69,10 @@ fun Team.tone(): Color = Color(color.toInt())
 @Composable
 fun PulseDot(size: Dp = 5.dp, color: Color = ShashaColors.Live) {
     val still = LocalReduceMotion.current
-    val ring = if (still) 0f else {
-        val t = rememberInfiniteTransition(label = "pulse")
-        val v by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "ring")
-        v
-    }
+    // Read in the draw phase only: the ring redraws each frame without recomposing the card around it.
+    val ring = if (still) null else rememberInfiniteTransition(label = "pulse").animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "ring")
     Box(Modifier.size(size).drawBehind {
+        val ring = ring?.value ?: 0f
         if (ring > 0f) drawCircle(color.copy(alpha = 0.7f * (1f - ring)), radius = this.size.minDimension / 2 * (1f + ring * 1.6f))
         drawCircle(color)
     })

@@ -256,7 +256,7 @@ fun EditProfileScreen(
                 profileName = d.name, picks = d.interests, suggest = d.homeSuggest, step = null, followsTeams = followsTeams,
                 onToggle = vm::toggleInterest, onMove = vm::moveInterest, onToggleSuggest = vm::toggleSuggest,
                 onContinue = { picking = null; if (isNewStep) vm.interestsDone(save = true) else close() },
-                onSkip = if (isNewStep) ({ picking = null; vm.interestsDone(save = true) }) else null,
+                onSkip = if (isNewStep) ({ picking = null; vm.interestsDone(save = true, skip = true) }) else null,
                 onBack = close,
             )
         }

@@ -134,7 +134,14 @@ class EditProfileViewModel @Inject constructor(
 
     /** A new profile is asked once; Skip or Continue both end the step. */
     private var interestsAsked = false
-    fun interestsDone(save: Boolean) { interestsAsked = true; if (save) save() }
+    /** [skip]: the step was skipped, so picks made in it are dropped. */
+    fun interestsDone(save: Boolean, skip: Boolean = false) {
+        interestsAsked = true
+        if (skip) edit { it.copy(interests = emptyList()) }
+        if (save) save()
+    }
+
+    private var saving = false
 
     fun setStart(start: StartScreen) = edit {
         it.copy(start = start, group = if (start == StartScreen.CHANNEL_GROUP) it.group ?: _groups.value.firstOrNull() ?: KIDS_GROUP else it.group)
@@ -171,6 +178,8 @@ class EditProfileViewModel @Inject constructor(
         val name = d.name.trim()
         if (name.isEmpty()) { _events.trySend(EditEvent.Message(res.getString(R.string.pe_name_needed))); return }
         if (isNew && !interestsAsked && d.interests.isEmpty() && !d.kids) { _events.trySend(EditEvent.AskInterests); return }
+        if (saving) return // a second OK while saving would add the profile twice
+        saving = true
         viewModelScope.launch {
             val base = original ?: ProfileEntity(name = name, colorIndex = 0, kids = false, startScreen = StartScreen.HOME.name, pinEnabled = false, position = 0, createdAtMs = 0)
             val id = repo.save(
@@ -186,6 +195,7 @@ class EditProfileViewModel @Inject constructor(
                 !d.pinEnabled && hadPin -> pins.clear(id)
             }
             pendingPin = null
+            if (!isNew) saving = false // a new profile stays locked: the screen closes on Saved
             _events.send(EditEvent.Saved)
         }
     }
