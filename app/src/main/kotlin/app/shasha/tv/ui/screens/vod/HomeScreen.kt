@@ -188,6 +188,7 @@ fun HomeScreen(
     var heroFocused by remember { mutableStateOf(false) }
     var pageFocused by remember { mutableStateOf(false) }
     var ambient by remember { mutableStateOf<Ambient?>(null) }
+    var tonightDay by rememberSaveable { mutableStateOf(TonightDay.ALL) }
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
@@ -327,9 +328,13 @@ fun HomeScreen(
                             }
                         }
                         val strip = Strip()
+                        val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList) { onPlay(it, -1, -1) }
                         state.chapters.forEach { ch ->
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
-                                onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions)
+                                onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras)
+                        }
+                        if (strip.rows > 0) item(key = "end") {
+                            KeepExploring(onNavigate) { scope.launch { listState.animateScrollToItem(0); runCatching { heroButton.requestFocus() } } }
                         }
                     }
                 }
@@ -540,6 +545,15 @@ private fun BoxScope.NewsBackground(vm: HomeViewModel, playback: app.shasha.tv.p
 /** Running layout state while the strip is built: whether a row is the first after the hero or after an opener. */
 private class Strip(var rows: Int = 0, var afterOpener: Boolean = false)
 
+/** What the newer rows need from the screen: the day chip, My list, play and back to top. */
+private class HomeExtras(
+    val day: TonightDay,
+    val setDay: (TonightDay) -> Unit,
+    val listKeys: Set<String>,
+    val toggleList: (TitleRef, String?) -> Unit,
+    val playTitle: (TitleRef) -> Unit,
+)
+
 /**
  * One chapter (Home-Full): an opener (not for the first chapter, which follows the hero, nor for Continue
  * watching), then its rows. Rows are 32 dp apart, openers get 28 dp more air; empty rows and chapters hide.
@@ -558,6 +572,7 @@ private fun LazyListScope.chapter(
     onDetails: (TitleRef) -> Unit,
     onChannel: (String) -> Unit,
     options: (TitleRef, String?) -> List<RemoteOption>,
+    x: HomeExtras,
 ) {
     // The first chapter that shows anything follows the hero directly, without an opener.
     val first = strip.rows == 0
@@ -584,12 +599,33 @@ private fun LazyListScope.chapter(
             }
         }
     }
+    /** A row without a card strip (Spotlight): same spacing as [row]. */
+    fun block(key: String, content: @Composable () -> Unit) {
+        val top = when {
+            strip.rows == 0 -> 0.dp
+            strip.afterOpener -> 16.dp
+            else -> 32.dp
+        }
+        strip.rows++
+        strip.afterOpener = false
+        item(key = key) { Box(Modifier.padding(top = top)) { content() } }
+    }
     val viewAll = @Composable { stringResource(R.string.home_view_all) }
-    fun posters(key: String, title: Int, reason: Int, list: List<LibraryItem>, dest: RailDest) {
+    fun spotlight() {
+        val sp = s.spotlight ?: return
+        block("spotlight") {
+            val m = sp.item
+            val meta = listOfNotNull(m.year?.toString(), m.genres.firstOrNull(), runtimeLabel(sp.runtimeMin), m.scoreLabel()?.let { "★ $it" }).joinToString(" · ")
+            SpotlightBanner(sp, meta, m.ref.key in x.listKeys, { x.playTitle(m.ref) }, { x.toggleList(m.ref, m.poster) }, { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) })
+        }
+    }
+    fun posters(key: String, title: Int, reason: Int, list: List<LibraryItem>, dest: RailDest, titleText: (@Composable () -> String)? = null, badge: (@Composable (LibraryItem) -> Triple<String, Color, Color>?)? = null) {
         if (list.isEmpty()) return
-        row(key, { RowHeader(stringResource(title), stringResource(reason), viewAll()) }) {
+        row(key, { RowHeader(titleText?.invoke() ?: stringResource(title), stringResource(reason), viewAll()) }) {
             items(list, key = { it.ref.key }) { m ->
-                HomePoster(m, { onDetails(m.ref) }, { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }, Modifier.remoteOptions(options(m.ref, m.poster)))
+                val b = badge?.invoke(m)
+                HomePoster(m, { onDetails(m.ref) }, { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }, Modifier.remoteOptions(options(m.ref, m.poster)),
+                    badge = b?.first, badgeBg = b?.second ?: ShashaColors.Glass88, badgeFg = b?.third ?: ShashaColors.TextPrimary)
             }
             item(key = "all") { ViewAllTile(98.dp, 147.dp) { onNav(dest) } }
         }
@@ -641,17 +677,48 @@ private fun LazyListScope.chapter(
             }
         }
         HomeChapter.LIVE -> {
-            if (s.live.isEmpty()) return
+            if (s.live.isEmpty() && s.tonight.isEmpty() && s.spotlight == null) return
             opener(R.string.home_ch_live, { stringResource(R.string.home_line_live) }, ShashaColors.Live, live = true)
-            row("live", { RowHeader(stringResource(R.string.home_live_now), stringResource(R.string.home_why_live), viewAll()) }) {
+            if (s.live.isNotEmpty()) row("live", { RowHeader(stringResource(R.string.home_live_now), stringResource(R.string.home_why_live), viewAll()) }) {
                 items(s.live, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
                 item(key = "all") { ViewAllTile(120.dp, 100.dp) { onNav(RailDest.Live) } }
             }
+            if (s.tonight.isNotEmpty()) {
+                val shown = s.tonight.forDay(x.day, s.nowMs, s.midnightMs)
+                row("tonight", {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        RowHeader(stringResource(R.string.home_row_on_tonight), stringResource(R.string.home_why_tonight), stringResource(R.string.home_all_guide_link))
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            TonightDay.entries.forEach { d -> HomeChip(stringResource(d.label), d == x.day, { x.setDay(d) }, live = d == TonightDay.NOW) }
+                        }
+                    }
+                }) {
+                    if (shown.isEmpty()) item(key = "none") {
+                        Box(Modifier.size(300.dp, 28.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(stringResource(R.string.home_tonight_empty), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
+                        }
+                    }
+                    items(shown, key = { it.channel.key + "@" + it.startMs }) { g ->
+                        GuideCard(g, s.nowMs, s.midnightMs, time, { if (g.onAt(s.nowMs)) onChannel(g.channel.key) else onNav(RailDest.Guide) }) { keyTick(); onFocus(Ambient(g.channel.key + g.startMs, g.image)) }
+                    }
+                    if (shown.isNotEmpty()) item(key = "all") { ViewAllTile(120.dp, 107.dp) { onNav(RailDest.Guide) } }
+                }
+            }
+            if (s.live.size >= 3) row("jump", { RowHeader(stringResource(R.string.home_row_jump), stringResource(R.string.home_why_jump)) }) {
+                items(s.live, key = { "j-" + it.channel.key }) { c -> JumpTile(c.channel, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
+            }
+            spotlight()
         }
         HomeChapter.MOVIES -> {
-            if (s.newest.isEmpty()) return
+            val spot = HomeChapter.LIVE !in s.chapters && s.spotlight != null
+            if (s.newest.isEmpty() && s.because.isEmpty() && s.rated.isEmpty() && !spot) return
             opener(R.string.home_ch_movies, { stringResource(R.string.home_line_movies) }, ShashaColors.Stremio, live = false)
-            posters("movies", R.string.home_row_new_movies, R.string.home_why_movies, s.newest, RailDest.Movies)
+            if (spot) spotlight()
+            s.becauseOf?.let { name -> posters("because", 0, R.string.home_why_because, s.because, RailDest.Movies, titleText = { stringResource(R.string.home_row_because, name) }) }
+            posters("movies", R.string.home_row_new_sources, R.string.home_why_new_sources, s.newest, RailDest.Movies,
+                badge = { Triple(stringResource(R.string.home_badge_new), ShashaColors.Accent, ShashaColors.Bg) })
+            posters("rated", R.string.home_row_rated, R.string.home_why_rated, s.rated, RailDest.Movies,
+                badge = { m -> m.scoreLabel()?.let { Triple("★ $it", ShashaColors.Glass88, ShashaColors.Warning) } })
         }
         HomeChapter.SERIES -> {
             if (s.series.isEmpty()) return
@@ -664,11 +731,17 @@ private fun LazyListScope.chapter(
             landscape("docs", R.string.home_row_docs, R.string.home_why_docs, s.docs, RailDest.Movies)
         }
         HomeChapter.POPULAR -> {
-            if (s.topRated.size < 3) return
+            if (s.topRated.size < 3 && s.watchAgain.isEmpty()) return
             opener(R.string.home_ch_popular, { stringResource(R.string.home_line_popular) }, ShashaColors.Accent, live = false)
-            row("top10", { RowHeader(stringResource(R.string.home_row_top10), stringResource(R.string.home_why_top10)) }) {
+            if (s.topRated.size >= 3) row("top10", { RowHeader(stringResource(R.string.home_row_top10), stringResource(R.string.home_why_top10)) }) {
                 itemsIndexed(s.topRated, key = { _, m -> m.ref.key }) { i, m ->
                     TopTenCard(i + 1, m, { onDetails(m.ref) }) { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }
+                }
+            }
+            if (s.watchAgain.isNotEmpty()) row("again", { RowHeader(stringResource(R.string.home_row_watch_again), stringResource(R.string.home_why_watch_again)) }) {
+                items(s.watchAgain, key = { "w-" + it.ref.key }) { w ->
+                    WatchAgainCard(w, stringResource(if (w.series) R.string.vod_series else R.string.vod_movie), sourceKindLabel(w.sourceKind), { onDetails(w.ref) },
+                        { keyTick(); onFocus(Ambient(w.ref.key, w.image)) }, Modifier.remoteOptions(options(w.ref, w.image)))
                 }
             }
         }

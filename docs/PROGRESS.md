@@ -344,7 +344,16 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - News hero: 52 sp bulletin title, progress line with Next at its end, CH ± moves to the next news channel (decided: CH ±, not Left / Right as on the board).
 - Rows: header with a reason and "View all ›", rows 32 dp apart; chapter openers (dot, spaced label, rule, one sentence) except for the first chapter, which follows the hero. A "View all" tile ends each row that leads somewhere, so the link is reachable with a remote.
 - Cards: Continue watching with time left, play button, title, episode and source on the picture; live channel cards 170×100 with pulsing dot and orange progress; posters without captions 98×147; Top 10 at board size.
-- Not drawn yet from Home-Full: day chips (On tonight), mood tiles, spotlight banner, round channel logos, Keep exploring — they need rows that don't exist yet (For you, On tonight).
+- The rest of the Home-Full strip (2026-12-04), see below.
+
+**The full strip (Home-Full), 2026-12-04**
+- Live chapter: Live now, then **On tonight** from the guide (favourite, recent, news and sports channels; day chips All / Now / Tonight / Tomorrow; LIVE or start-time badge; OK on a live entry tunes in, on a later one opens the Guide), **Jump to a channel** (round logos of the channels the profile uses most), then the **Spotlight** banner (best-rated unseen title: kicker, title, year · genre · length · ★, synopsis, Play / Add to My list, its poster tilted on the right; a tinted panel when the source has no backdrop).
+- Movies chapter (For you): **Because you finished X** (same group as the last finished movie, unseen only, shown from 3 titles), **New on your sources** with a NEW badge, **Rated 8+ you haven't seen** with ★ badges. Ratings out of 100 from some providers are read as out of 10.
+- Popular chapter: Top 10, then **Watch again** (titles the profile finished, ✓ Watched badge).
+- End of Home: **Keep exploring** with Discover / Movies / Series / TV guide / Back to top (returns to the hero's main button).
+- Chapter rules fade out to the right as on the board.
+- Checked on emulator-5554 (English): every row reachable with Down, chips and Back to top work, both flavors build, core tests and lint pass.
+- Not built from the board, and why: **Your moods** (needs a mood model over genres and history — to agree first), **Short on time** (the library has no runtime until Details are opened), the switchable underlined words (Favourites ▾, All channels ▾, movies ▾ in Top 10) and named days (Sat 5…), **More from your addons** rows (Stremio catalogs live in Discover; Home doesn't load them yet), the second poster of the Spotlight double bill.
 
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.

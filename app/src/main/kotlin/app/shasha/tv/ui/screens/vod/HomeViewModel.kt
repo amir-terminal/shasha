@@ -54,11 +54,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** A channel that may show a game, most confident first. */
@@ -71,6 +73,23 @@ data class GameItem(val game: Game, val channels: List<GameChannel>, val followe
 
 /** A live channel with what's on now and what's next (news cards, live sports channels, favourites). */
 data class ChannelNow(val channel: LiveChannel, val now: OnNow?, val next: String? = null, val description: String? = null)
+
+/** The rating on a 10-point scale: some providers rate out of 100 ("63.3"). */
+fun LibraryItem.score10(): Double? = rating?.toDoubleOrNull()?.takeIf { it > 0 }?.let { if (it > 10) it / 10 else it }
+
+/** "8.4" for a badge. */
+fun LibraryItem.scoreLabel(): String? = score10()?.let { String.format(java.util.Locale.ROOT, "%.1f", it) }
+
+/** A guide entry for On tonight: what, on which channel, when. */
+data class GuideItem(val channel: LiveChannel, val title: String, val startMs: Long, val stopMs: Long, val image: String?) {
+    fun onAt(t: Long) = startMs <= t && t < stopMs
+}
+
+/** A title the profile finished (Watch again). */
+data class WatchedItem(val ref: TitleRef, val title: String, val image: String?, val series: Boolean, val sourceKind: app.shasha.core.model.SourceKind?)
+
+/** The Spotlight banner: a title worth a whole slot, with its synopsis. */
+data class Spotlight(val item: LibraryItem, val plot: String?, val runtimeMin: Int?)
 
 /** What Home shows (03-01), in chapters ordered for the profile by [HomeOrderer]. */
 data class HomeUiState(
@@ -91,6 +110,17 @@ data class HomeUiState(
     val sportsChannels: List<ChannelNow> = emptyList(),
     val news: List<ChannelNow> = emptyList(),
     val live: List<ChannelNow> = emptyList(),
+    /** On tonight: favourite, recent, news and sports channels from now to the end of tomorrow. */
+    val tonight: List<GuideItem> = emptyList(),
+    /** Midnight tonight (ms), so the day chips agree with the guide's day. */
+    val midnightMs: Long = 0,
+    val watchAgain: List<WatchedItem> = emptyList(),
+    /** "Because you finished X": X and titles from the same group, none seen yet. */
+    val becauseOf: String? = null,
+    val because: List<LibraryItem> = emptyList(),
+    /** Rated 8+ and not watched by this profile. */
+    val rated: List<LibraryItem> = emptyList(),
+    val spotlight: Spotlight? = null,
     val newestLoading: Boolean = false,
     val nowMs: Long = System.currentTimeMillis(),
 )
@@ -181,6 +211,7 @@ class HomeViewModel @Inject constructor(
         val heroGame = heroGames.firstOrNull()
         val news = async { if (HomeChapter.NEWS in chapters) withNow(genres[ChannelGenre.NEWS].orEmpty().take(12), now, next = true) else emptyList() }
         val sportsCh = async { if (HomeChapter.SPORTS in chapters) withNow(genres[ChannelGenre.SPORTS].orEmpty().take(12), now) else emptyList() }
+        val tonight = async { runCatching { tonight(liveRow(p, favs) + genres[ChannelGenre.NEWS].orEmpty().take(10) + genres[ChannelGenre.SPORTS].orEmpty().take(10), now) }.getOrDefault(emptyList()) }
         val newsList = news.await()
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null, hasNews = newsList.isNotEmpty()) else _state.value.heroKind
@@ -190,6 +221,7 @@ class HomeViewModel @Inject constructor(
                 games = games, heroGame = if (full) heroGame else games.firstOrNull { g -> g.game.id == it.heroGame?.game?.id } ?: it.heroGame, // same game, new score
                 heroGames = if (full || heroKind != HeroKind.GAME) heroGames else heroGames.ifEmpty { it.heroGames },
                 news = newsList, live = liveRow.await(), sportsChannels = sportsCh.await(), nowMs = now,
+                tonight = tonight.await(), midnightMs = midnight(now),
             )
         }
         if (!full) return@coroutineScope
@@ -197,14 +229,31 @@ class HomeViewModel @Inject constructor(
         if (_state.value.newest.isEmpty()) _state.update { it.copy(newestLoading = true) }
         val movies = async { runCatching { vod.newest(VodType.MOVIE, p, 16) }.getOrDefault(emptyList()) }
         val series = async { if (HomeChapter.SERIES in chapters || HomeChapter.KIDS in chapters) runCatching { vod.newest(VodType.SERIES, p, 16) }.getOrDefault(emptyList()) else emptyList() }
-        val top = async {
-            if (HomeChapter.POPULAR in chapters) runCatching { vod.page(vod.limited(LibraryFilter(VodType.MOVIE, sort = LibrarySort.RATING), p), 0, 10) }.getOrDefault(emptyList()) else emptyList()
-        }
+        // Best rated first: Top 10, Rated 8+ and the Spotlight all come from this one page.
+        val byRating = async { runCatching { vod.page(vod.limited(LibraryFilter(VodType.MOVIE, sort = LibrarySort.RATING), p), 0, 60) }.getOrDefault(emptyList()) }
+        val history = async { p?.let { runCatching { db.watch().observeRecent(it.id, 300).first() }.getOrNull() }.orEmpty() }
         val docs = async {
             if (HomeChapter.DOCUMENTARIES in chapters) runCatching { vod.page(vod.limited(LibraryFilter(VodType.MOVIE, genre = DOC_GENRE), p), 0, 16) }.getOrDefault(emptyList()) else emptyList()
         }
         _state.update { it.copy(newest = movies.await(), newestLoading = false) }
-        _state.update { it.copy(series = series.await(), topRated = top.await(), docs = docs.await()) }
+        val rows = history.await()
+        val seen = rows.mapTo(HashSet()) { it.titleKey }
+        val finished = rows.filter { it.durationMs > 0 && it.positionMs >= it.durationMs * 9 / 10 }.distinctBy { it.titleKey }
+        val watchAgain = finished.mapNotNull { r -> TitleRef.decode(r.ref)?.let { WatchedItem(it, r.title, r.backdrop ?: r.poster, WatchRepository.isSeries(r), r.sourceKind?.let { k -> runCatching { app.shasha.core.model.SourceKind.valueOf(k) }.getOrNull() }) } }.take(12)
+        val lastMovie = watchAgain.firstOrNull { !it.series }
+        val because = lastMovie?.let { w -> runCatching { vod.similar(w.ref, 20) }.getOrDefault(emptyList()).filter { it.ref.key !in seen }.take(12) }.orEmpty()
+        val top = byRating.await()
+        val rated = top.filter { (it.score10() ?: 0.0) >= 8.0 && it.ref.key !in seen }.take(16)
+        val candidates = (rated + movies.await()).filter { it.ref.key !in seen }
+        val pick = candidates.firstOrNull { it.backdrop != null } ?: candidates.firstOrNull { it.poster != null }
+        val spotlight = pick?.let { m -> runCatching { vod.details(m.ref) }.getOrNull().let { d -> Spotlight(m, d?.plot, d?.runtimeMin) } }
+        _state.update {
+            it.copy(
+                series = series.await(), topRated = if (HomeChapter.POPULAR in chapters) top.take(10) else emptyList(), docs = docs.await(),
+                watchAgain = watchAgain, becauseOf = lastMovie?.title?.takeIf { because.size >= 3 }, because = if (because.size >= 3) because else emptyList(),
+                rated = rated, spotlight = spotlight,
+            )
+        }
     }
 
     /** Live now or kicking off within 30 minutes. */
@@ -261,6 +310,20 @@ class HomeViewModel @Inject constructor(
                 ChannelNow(c, on[c.key], up.firstOrNull { it.startMs > now }?.title, cur?.description)
             }
         }.awaitAll()
+    }
+
+    /** Midnight at the end of today, local time. */
+    private fun midnight(now: Long): Long = java.time.Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().plusDays(1)
+        .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    /** On tonight: what's on now and later today and tomorrow, at most four entries a channel, soonest first. */
+    private suspend fun tonight(channels: List<LiveChannel>, now: Long): List<GuideItem> {
+        val withGuide = channels.distinctBy { it.key }.filter { it.epgId != null }.take(30)
+        if (withGuide.isEmpty()) return emptyList()
+        val guide = live.programmes(withGuide.mapNotNull { it.epgId }, now, midnight(now) + 24 * HOUR)
+        return withGuide.flatMap { c ->
+            guide[c.epgId].orEmpty().filter { it.stopMs > now }.sortedBy { it.startMs }.take(4).map { GuideItem(c, it.title, it.startMs, it.stopMs, it.icon) }
+        }.sortedBy { it.startMs }.take(80)
     }
 
     /** Live now: the profile's favourite channels, then the ones it watched last. */

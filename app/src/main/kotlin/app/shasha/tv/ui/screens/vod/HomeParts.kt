@@ -128,7 +128,7 @@ fun ChapterOpener(label: String, line: String?, color: Color, live: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             if (live) PulseDot(6.dp, color) else Box(Modifier.size(6.dp).background(color, CircleShape))
             Text(label, color = color, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.sp, letterSpacing = 0.16.em))
-            Box(Modifier.weight(1f).height(1.dp).background(color.copy(alpha = 0.35f)))
+            Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(0f to color.copy(alpha = 0.5f), 0.7f to Color.Transparent)))
         }
         line?.let { Text(it, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp)) }
     }
@@ -203,7 +203,7 @@ fun LiveChannelCard(item: ChannelNow, nowMs: Long, time: (Long) -> String, onCli
 
 /** Poster without a caption (98×147): the art is the title; TalkBack reads it. */
 @Composable
-fun HomePoster(item: LibraryItem, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
+fun HomePoster(item: LibraryItem, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier, badge: String? = null, badgeBg: Color = ShashaColors.Glass88, badgeFg: Color = ShashaColors.TextPrimary) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused) { if (focused) onFocused() }
@@ -213,6 +213,8 @@ fun HomePoster(item: LibraryItem, onClick: () -> Unit, onFocused: () -> Unit, mo
             .semantics { contentDescription = listOfNotNull(item.title, item.year?.toString()).joinToString(", ") },
     ) {
         VodArt(item.poster, item.ref.key, poster = true, 98.dp, 147.dp, Modifier.fillMaxSize(), fallback = item.backdrop)
+        badge?.let { Text(it, color = badgeFg, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp),
+            modifier = Modifier.padding(start = 6.dp, top = 6.dp).background(badgeBg, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp)) }
     }
 }
 
