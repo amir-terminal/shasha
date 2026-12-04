@@ -97,9 +97,12 @@ fun ProgressLine(progress: Float, height: Dp, modifier: Modifier = Modifier, tra
     }
 }
 
-/** Formats times of day following the clock setting and the app language. */
+/**
+ * Formats times of day following the clock setting and the app language. [withPeriod] adds AM/PM on a 12-hour
+ * clock, for times that are not obviously this evening ("Back at 12:00 AM").
+ */
 @Composable
-fun rememberTimeFormat(clock: ClockFormat): (Long) -> String {
+fun rememberTimeFormat(clock: ClockFormat, withPeriod: Boolean = false): (Long) -> String {
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
     val h24 = when (clock) {
@@ -107,8 +110,8 @@ fun rememberTimeFormat(clock: ClockFormat): (Long) -> String {
         ClockFormat.H12 -> false
         ClockFormat.AUTO -> android.text.format.DateFormat.is24HourFormat(context)
     }
-    return remember(h24, locale) {
-        val f = SimpleDateFormat(if (h24) "HH:mm" else "h:mm", locale)
+    return remember(h24, locale, withPeriod) {
+        val f = SimpleDateFormat(if (h24) "HH:mm" else if (withPeriod) "h:mm a" else "h:mm", locale)
         val lambda: (Long) -> String = { ms -> f.format(Date(ms)) }
         lambda
     }

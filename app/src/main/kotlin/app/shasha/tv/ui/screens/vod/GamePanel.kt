@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,7 +68,7 @@ import app.shasha.tv.ui.theme.ShashaColors
  * plays it; the player keeps the score on screen. Back closes the panel and focus returns to the card.
  */
 @Composable
-fun BoxScope.GamePanel(item: GameItem, kickoff: String, onWatch: (GameChannel) -> Unit, onAllSports: () -> Unit, onClose: () -> Unit) {
+fun BoxScope.GamePanel(item: GameItem, kickoff: String, paused: String?, onWatch: (GameChannel) -> Unit, onAllSports: () -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val g = item.game
     val first = remember { FocusRequester() }
@@ -83,6 +84,7 @@ fun BoxScope.GamePanel(item: GameItem, kickoff: String, onWatch: (GameChannel) -
         Text(listOfNotNull(g.competition, g.venue).joinToString(" · "), color = ShashaColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis,
             style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
         Scoreline(g, kickoff)
+        if (paused != null && g.status != GameStatus.FINISHED) ScoresPaused(stringResource(R.string.game_scores_paused, paused), Modifier.fillMaxWidth())
         WatchOn(item, first, onWatch, onAllSports)
         if (g.events.isNotEmpty()) Section(stringResource(R.string.game_key_events)) {
             g.events.sortedBy { it.minute }.forEach { e ->
@@ -100,6 +102,25 @@ fun BoxScope.GamePanel(item: GameItem, kickoff: String, onWatch: (GameChannel) -
         if (g.lineups.isNotEmpty()) Section(stringResource(R.string.game_lineups), focusable = true) {
             Lineups(g)
         }
+    }
+}
+
+/**
+ * Said wherever a frozen score could pass for a live one: the sports provider's requests for the day are used
+ * up, so scores, minutes and events stay as they were until 00:00 UTC, which [text] gives in local time.
+ */
+@Composable
+fun ScoresPaused(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.background(ShashaColors.WarningSoft, RoundedCornerShape(5.dp)).padding(horizontal = 7.dp, vertical = 4.dp)
+            .semantics { contentDescription = text },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        // Pause mark: two bars.
+        Row(horizontalArrangement = Arrangement.spacedBy(1.5.dp)) {
+            repeat(2) { Box(Modifier.size(1.5.dp, 6.dp).background(ShashaColors.Warning, RoundedCornerShape(0.75.dp))) }
+        }
+        Text(text, color = ShashaColors.Warning, style = body(7.5.sp, FontWeight.SemiBold))
     }
 }
 

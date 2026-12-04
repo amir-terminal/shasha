@@ -23,7 +23,8 @@ import java.time.ZoneId
  * - one game with events and stats (`id=`): kept [Ttl.detailMs] while live, for good once finished;
  * - [RequestBudget] keeps a reserve so a watched game keeps its score; intervals double when it runs low.
  * Credentials travel in headers, never in the URL, and are scrubbed from every error message.
- * Team crests from the provider are not used (copyrighted): the app draws its own.
+ * Team crests come from the provider (owner's decision); the app draws a shield until they load.
+ * When the day's requests run out, [resumeAtMs] says when scores update again (00:00 UTC).
  */
 class ApiFootballFeed(
     private val http: OkHttpClient,
@@ -50,6 +51,15 @@ class ApiFootballFeed(
     @Volatile private var day: Timed<Pair<LocalDate, List<Game>>>? = null
     @Volatile private var live: Timed<List<Game>>? = null
     private val details = java.util.concurrent.ConcurrentHashMap<String, Timed<Game>>()
+
+    /** Set when the last answer was old or refused because the day's requests ran out; cleared by a fresh answer. */
+    @Volatile private var pausedAtMs: Long? = null
+
+    override val resumeAtMs: Long?
+        get() = pausedAtMs?.let { at -> Instant.ofEpochMilli(at).atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }
+            ?.takeIf { it > now() }
+
+    private fun pause() { pausedAtMs = now() }
 
     override suspend fun games(fromMs: Long, toMs: Long): List<Game> {
         val t = now()
@@ -95,17 +105,24 @@ class ApiFootballFeed(
     }
 
     private suspend fun fetch(path: String, kind: RequestBudget.Kind): List<Fixture>? {
-        if (base.isBlank() || !budget.take(kind)) return null
+        if (base.isBlank()) return null
+        if (!budget.take(kind)) { pause(); return null }
         return try {
             http.getAndRead("$base/$path", headers = headers, secrets = headers.values.filter { it.isNotBlank() }) { res ->
                 res.header("x-ratelimit-requests-remaining")?.toIntOrNull()?.let(budget::sync)
                 val body = json.decodeFromString(Envelope.serializer(), res.body.string())
                 if (body.hasErrors()) {
-                    if (body.errors.toString().contains("request", ignoreCase = true)) budget.exhaust()
+                    if (body.errors.toString().contains("request", ignoreCase = true)) { budget.exhaust(); pause() }
                     null
-                } else body.response
+                } else {
+                    // The proxy serves its last answer, marked, once the provider can't be asked today.
+                    if (res.header(STALE_HEADER) == "1") pause() else pausedAtMs = null
+                    body.response
+                }
             }
         } catch (e: SourceException) {
+            // 503 from the proxy: nothing saved and the provider's day is used up (or no key).
+            if (e is SourceException.Http && e.code == 503) pause()
             null
         }
     }
@@ -125,6 +142,7 @@ class ApiFootballFeed(
         const val KEY_HEADER = "x-apisports-key"
         const val ID_PREFIX = "af:"
         const val APP_HEADER = "x-shasha-app"
+        const val STALE_HEADER = "x-shasha-stale"
 
         /** Straight to the provider with a key (tests, development). A blank key asks nothing. */
         fun direct(http: OkHttpClient, key: String, budget: RequestBudget, zone: () -> ZoneId = ZoneId::systemDefault, now: () -> Long = System::currentTimeMillis, base: String = BASE) =

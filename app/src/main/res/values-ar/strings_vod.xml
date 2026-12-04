@@ -352,6 +352,8 @@
     <string name="game_lineups">التشكيلات</string>
     <string name="game_subs">البدلاء</string>
     <string name="game_coach">المدرب: %1$s</string>
+    <string name="game_scores_paused">النتائج متوقفة: انتهت التحديثات المجانية لهذا اليوم. تعود الساعة %1$s.</string>
+    <string name="game_scores_paused_short">النتائج متوقفة حتى %1$s</string>
     <string name="game_watch_on">شاهد على</string>
     <string name="game_vs">ضد</string>
     <string name="game_starts">تبدأ %1$s</string>

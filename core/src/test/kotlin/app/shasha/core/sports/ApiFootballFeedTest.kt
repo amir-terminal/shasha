@@ -184,4 +184,35 @@ class ApiFootballFeedTest {
         assertEquals(first + 1, h.requested.size)
         assertTrue(h.requestHeaders.all { it.isEmpty() || ApiFootballFeed.APP_HEADER !in it })
     }
+
+    @Test
+    fun `an old answer from the proxy pauses scores until 00 00 UTC, a fresh one resumes them`() = runBlocking {
+        val h = http()
+        h.responseHeaders = { mapOf(ApiFootballFeed.STALE_HEADER to "1") }
+        val f = ApiFootballFeed.viaProxy(h.client, "https://proxy.test", "", RequestBudget(MemoryBudgetStore(), limit = 2000, now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        assertNull(f.resumeAtMs)
+        f.games(now - day, now + day)
+        assertEquals(1_796_428_800_000L, f.resumeAtMs) // 2026-12-05 00:00 UTC
+        h.responseHeaders = { emptyMap() }
+        now += 3 * min
+        f.games(now - day, now + day)
+        assertNull(f.resumeAtMs)
+    }
+
+    @Test
+    fun `the proxy refusing for the day pauses scores`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.raw("", """{"errors":{"proxy":"daily limit reached"},"response":[]}""", code = 503)))
+        val f = ApiFootballFeed.viaProxy(h.client, "https://proxy.test", "", RequestBudget(MemoryBudgetStore(), limit = 2000, now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        f.game("af:1001")
+        assertTrue(f.resumeAtMs != null)
+    }
+
+    @Test
+    fun `the provider's limit pauses scores, and the pause ends with the UTC day`() = runBlocking {
+        val f = feed(FakeHttp(listOf(FakeHttp.route("", "sports/af_limit.json"))))
+        f.games(now - day, now + day)
+        assertTrue(f.resumeAtMs != null)
+        now += day
+        assertNull(f.resumeAtMs)
+    }
 }

@@ -69,6 +69,9 @@ data class Game(
 interface SportsFeed {
     suspend fun games(fromMs: Long, toMs: Long): List<Game>
 
+    /** While scores are frozen (the provider's requests for the day are used up): when they update again. */
+    val resumeAtMs: Long? get() = null
+
     /** One game with its events and stats (the list may leave them out). Null when unknown or out of requests. */
     suspend fun game(id: String): Game? {
         val now = System.currentTimeMillis()

@@ -186,6 +186,9 @@ fun HomeScreen(
     var returnTo by rememberSaveable { mutableStateOf<String?>(null) }
     val gameReturn = remember { FocusRequester() }
     val gameDetail by vm.gameDetail.collectAsStateWithLifecycle()
+    val pausedUntil by vm.scoresPausedUntil.collectAsStateWithLifecycle()
+    val clockTime = rememberTimeFormat(settings?.clock ?: ClockFormat.AUTO, withPeriod = true)
+    val paused = pausedUntil?.let { clockTime(it) }
     LaunchedEffect(panelGameId) { panelGameId?.let(vm::loadGame) }
     // The panel shows the card's game with the events and stats the detail request brought.
     val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: heroGames.firstOrNull { it.game.id == id } }
@@ -291,7 +294,7 @@ fun HomeScreen(
                             }) {
                                 Greeting(state, Modifier.padding(top = 29.dp))
                                 when {
-                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
+                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), paused, heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
                                         onWatch = { shownGame.best?.let { watchGame(shownGame, it) } ?: openGame(shownGame, HERO_RETURN) },
                                         onCentre = { openGame(shownGame, HERO_RETURN) }, onAll = { onNavigate(RailDest.Sports) })
                                     hero == null && state.newestLoading -> Text(
@@ -338,7 +341,7 @@ fun HomeScreen(
             }
         }
         panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
+            GamePanel(g, time(g.game.kickoffMs), paused, onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
                 onClose = {
                     panelGameId = null
                     scope.launch {
@@ -383,7 +386,7 @@ private fun Greeting(state: HomeUiState, modifier: Modifier) {
 
 /** Hero for a game (Home-Sports): ★ You follow + LIVE minute, crests, names with the score beside them, the match timeline, best channel. */
 @Composable
-private fun GameHero(item: GameItem, kickoff: String, mainButton: FocusRequester, count: Int, index: Int, onWatch: () -> Unit, onCentre: () -> Unit, onAll: () -> Unit) {
+private fun GameHero(item: GameItem, kickoff: String, paused: String?, mainButton: FocusRequester, count: Int, index: Int, onWatch: () -> Unit, onCentre: () -> Unit, onAll: () -> Unit) {
     val g = item.game
     Column(Modifier.padding(top = 66.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -411,6 +414,8 @@ private fun GameHero(item: GameItem, kickoff: String, mainButton: FocusRequester
             } else {
                 Text(stringResource(R.string.home_game_no_channel), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
             }
+            // On the channel line, so the hero keeps its height: a frozen score must not pass for a live one.
+            if (paused != null && g.status != GameStatus.FINISHED) ScoresPaused(stringResource(R.string.game_scores_paused_short, paused), Modifier.padding(start = 6.dp))
         }
         Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             HomePlay(stringResource(R.string.home_watch_live), onWatch, Modifier.focusRequester(mainButton))

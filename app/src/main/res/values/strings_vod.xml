@@ -330,6 +330,8 @@
     <string name="game_lineups">Line-ups</string>
     <string name="game_subs">Substitutes</string>
     <string name="game_coach">Coach: %1$s</string>
+    <string name="game_scores_paused">Scores paused: today’s free updates are used up. Back at %1$s.</string>
+    <string name="game_scores_paused_short">Scores paused until %1$s</string>
     <string name="game_watch_on">Watch on</string>
     <string name="game_vs">vs</string>
     <string name="game_starts">Starts %1$s</string>

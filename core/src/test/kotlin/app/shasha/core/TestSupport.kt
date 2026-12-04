@@ -19,7 +19,11 @@ object Fixtures {
  * Offline HTTP for client tests: an interceptor answers each request from [routes]
  * (first predicate that matches the full URL wins) and records every requested URL.
  */
-class FakeHttp(private val routes: List<Pair<(String) -> Boolean, Pair<Int, String>>>) {
+class FakeHttp(
+    private val routes: List<Pair<(String) -> Boolean, Pair<Int, String>>>,
+    /** Response headers for a URL (none by default). */
+    var responseHeaders: (String) -> Map<String, String> = { emptyMap() },
+) {
     val requested: MutableList<String> = mutableListOf()
     val requestHeaders: MutableList<Map<String, String>> = mutableListOf()
 
@@ -34,6 +38,7 @@ class FakeHttp(private val routes: List<Pair<(String) -> Boolean, Pair<Int, Stri
             .protocol(Protocol.HTTP_1_1)
             .code(code)
             .message("fixture")
+            .also { b -> responseHeaders(url).forEach { (k, v) -> b.header(k, v) } }
             .body(body.toResponseBody("application/json".toMediaType()))
             .build()
     }).build()
