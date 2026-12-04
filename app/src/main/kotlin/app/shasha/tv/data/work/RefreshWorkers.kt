@@ -35,6 +35,16 @@ class GuideRefreshWorker @AssistedInject constructor(
     override suspend fun doWork(): Result { sync.start(setOf(SyncJob.GUIDE)).join(); return Result.success() }
 }
 
+/** Community channel logos (weekly, or when the channel list changes). */
+@HiltWorker
+class CommunityLogoWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val logos: app.shasha.tv.data.ChannelLogos,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = if (logos.refresh()) Result.success() else Result.retry()
+}
+
 object RefreshScheduler {
     private const val SOURCES = "refresh-sources"
     private const val GUIDE = "refresh-guide"

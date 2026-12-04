@@ -355,6 +355,20 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Checked on emulator-5554 (English): every row reachable with Down, chips and Back to top work, both flavors build, core tests and lint pass.
 - Not built from the board, and why: **Your moods** (needs a mood model over genres and history — to agree first), **Short on time** (the library has no runtime until Details are opened), the switchable underlined words (Favourites ▾, All channels ▾, movies ▾ in Top 10) and named days (Sat 5…), **More from your addons** rows (Stremio catalogs live in Discover; Home doesn't load them yet), the second poster of the Spotlight double bill.
 
+**Channels, names and logos (2026-12-04)**
+- **Clean names** (core `DisplayNames`, tested on 16,500 real provider names): region prefixes ("UK:", "4K-AR:", "IN-PREM:", "AR KH:"), superscript tags (ᴴᴰ ᴿᴬᵂ ⁴ᴷ ʰᵉᵛᶜ), banners ("#### … ####"), emoji inside words ("Sp⚽rts") and event lines ("NEXT | … | FR: MAX PPV 6") are pulled out; shouting names read "Sky Sports News", acronyms stay ("MBC", "DAZN"). Region and quality are kept beside the name for later chips. Movie and series titles lose prefixes and tags everywhere (library, Details, Continue watching).
+- **Copies merged on Home**: "Sky Sports News ᴴᴰ / ᴿᴬᵂ / FHD" show once; the copy the profile uses (favourite or most watched) wins.
+- **Your channels** replaces "Live now" and "Jump to a channel"; **Your news channels** replaces "Live on your news channels": round logo tiles, clean name, what's on when the guide knows, one press tunes in. Ranked favourites first, then most watched — channel history now counts plays (Room 6 → 7, `channel_history.plays`).
+- **Community logos** (owner-approved exception, channel logos only): the iptv-org database's channel and logo lists are streamed (8 MB + 6 MB, never held whole), matched to the user's channels by clean name and the provider's region prefix (several countries and no region → no logo rather than a wrong one), and only the matches are kept (raw name → URL, ~330 KB in app storage). Bitmaps only (no SVG: would need a new dependency), at least 160 px wide, https only. Runs on Wi-Fi/Ethernet when there is no index, it is a week old, or the channel count moved by more than 10 %. On the test sources: 4,152 of 16,181 channels.
+- **Logos are never enlarged** past their own size; a logo under ~45 % of its slot shows the letter tile instead.
+- News hero: the programme title leads; without a guide the clean channel name stands in at 40 sp instead of 52.
+- Cards without guide data say "No guide info" once instead of repeating the channel name; game cards no longer print "No channel found yet" on every card.
+- Rated 8+ and Top 10 skip ratings of exactly 10.0 or 0 (panel placeholders); ratings out of 100 are read as out of 10.
+- On tonight's All chip shows today and tomorrow, so the row isn't empty when today's guide is.
+- The Blue (My list) hint shows only on titles, not on channels, games or a game / news hero.
+- Rows other than the focused one dim to 70 % (hero focus: none dimmed).
+- Not done: copies are merged on Home only (Live TV and the Guide still list each copy; a quality choice in the player is to do); region / quality chips are not drawn yet; Arabic (RTL) not checked on the new rows.
+
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 

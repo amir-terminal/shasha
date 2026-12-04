@@ -156,7 +156,7 @@ fun ContinueCard(c: ContinueItem, sub: String, source: String, onClick: () -> Un
         }
         Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(p.title, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp).merge(byContent()))
+                Text(remember(p.title) { app.shasha.core.service.DisplayNames.title(p.title) }, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp).merge(byContent()))
                 Text(sub, color = ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
             }
             if (source.isNotEmpty()) Text(source, color = ShashaColors.TextMuted, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
@@ -188,7 +188,9 @@ fun LiveChannelCard(item: ChannelNow, nowMs: Long, time: (Long) -> String, onCli
         }
         Box(Modifier.align(Alignment.TopEnd).padding(top = 11.dp, end = 8.dp)) { PulseDot(5.dp) }
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(item.now?.title ?: c.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 9.5.sp).merge(byContent()))
+            // No guide: say so once instead of repeating the channel name as a programme title.
+            if (item.now != null) Text(item.now.title, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 9.5.sp).merge(byContent()))
+            else Text(stringResource(R.string.home_no_guide), color = ShashaColors.TextMuted, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
             item.now?.let { n ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(time(n.startMs) + " – " + time(n.stopMs), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))

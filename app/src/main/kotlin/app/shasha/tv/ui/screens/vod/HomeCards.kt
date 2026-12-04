@@ -169,7 +169,7 @@ fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: ()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             val best = item.best
             if (best == null) {
-                Text(stringResource(R.string.home_game_no_channel), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
+                Spacer(Modifier.height(13.dp)) // no channel yet: OK opens Sports; the line stays empty instead of repeating a notice on every card
             } else {
                 ChannelLogo(best.channel, 13.dp, 2.5.dp, 4.5.sp)
                 Text(best.channel.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 7.5.sp), modifier = Modifier.weight(1f, fill = false))

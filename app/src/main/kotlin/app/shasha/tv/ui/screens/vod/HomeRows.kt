@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import app.shasha.tv.R
-import app.shasha.tv.data.LiveChannel
 import app.shasha.tv.ui.components.RailDest
 import app.shasha.tv.ui.components.VodArt
 import app.shasha.tv.ui.components.focusRing
@@ -62,7 +61,7 @@ fun List<GuideItem>.forDay(day: TonightDay, nowMs: Long, midnightMs: Long): List
     TonightDay.NOW -> filter { it.onAt(nowMs) }
     TonightDay.TONIGHT -> filter { it.startMs > nowMs && it.startMs < midnightMs }
     TonightDay.TOMORROW -> filter { it.startMs >= midnightMs }
-    TonightDay.ALL -> filter { it.startMs < midnightMs }
+    TonightDay.ALL -> this
 }.take(20)
 
 /** A pill chip (On tonight's days, Keep exploring): white when selected, glass otherwise; the focus ring shows where you are. */
@@ -115,20 +114,28 @@ fun GuideCard(item: GuideItem, nowMs: Long, midnightMs: Long, time: (Long) -> St
     }
 }
 
-/** Jump to a channel: a round logo (58 dp) with the name under it; one press tunes in. */
+/**
+ * Your channels (Home-Full's round logos): the logo on a round plate (68 dp), the clean name, and what's on
+ * when the guide knows; one press tunes in.
+ */
 @Composable
-fun JumpTile(channel: LiveChannel, onClick: () -> Unit, onFocused: () -> Unit) {
+fun ChannelTile(item: ChannelNow, onClick: () -> Unit, onFocused: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused) { if (focused) onFocused() }
-    Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    val channel = item.channel
+    Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Box(
-            Modifier.size(58.dp).focusRing(interaction, 29.dp, scale = 1.08f).clip(CircleShape).border(0.5.dp, ShashaColors.White14, CircleShape)
+            Modifier.size(68.dp).focusRing(interaction, 34.dp, scale = 1.08f).clip(CircleShape).border(0.5.dp, ShashaColors.White14, CircleShape)
                 .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = channel.name },
-        ) { ChannelLogo(channel, 58.dp, 29.dp, 15.sp) }
+                .semantics { contentDescription = listOfNotNull(channel.name, item.now?.title).joinToString(", ") },
+        ) { ChannelLogo(channel, 68.dp, 34.dp, 16.sp, inset = 13.dp) }
         Text(channel.name, color = if (focused) ShashaColors.TextPrimary else ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
+            style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.sp).merge(byContent()), modifier = Modifier.padding(top = 3.dp))
+        item.now?.let { n ->
+            Text(n.title, color = ShashaColors.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp).merge(byContent()))
+        }
     }
 }
 

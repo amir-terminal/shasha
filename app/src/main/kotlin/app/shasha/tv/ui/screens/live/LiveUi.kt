@@ -59,28 +59,30 @@ fun channelMono(name: String): String {
 fun logoTone(key: String): Color = ShashaColors.LogoTones[Math.floorMod(key.hashCode(), ShashaColors.LogoTones.size)]
 
 /**
- * The channel's logo from its playlist (user content), sized to the slot; a letter tile while it loads,
- * when there is none, or when it fails (decided for M5).
+ * The channel's logo (a matched community logo, else the playlist's), sized to the slot; a letter tile while
+ * it loads, when there is none, when it fails, or when it is too small to look sharp. Logos are never
+ * enlarged past their own size (soft, blown-up logos made the app look cheap).
  */
 @Composable
-fun ChannelLogo(channel: LiveChannel, size: Dp, radius: Dp, fontSize: TextUnit, modifier: Modifier = Modifier) {
+fun ChannelLogo(channel: LiveChannel, size: Dp, radius: Dp, fontSize: TextUnit, modifier: Modifier = Modifier, inset: Dp = size / 10) {
     var failed by remember(channel.logo) { mutableStateOf(false) }
     val shape = RoundedCornerShape(radius)
     Box(modifier.size(size).clip(shape).background(logoTone(channel.key), shape), contentAlignment = Alignment.Center) {
         val url = channel.logo?.takeIf { it.startsWith("http") && !failed }
         var loaded by remember(url) { mutableStateOf(false) }
         if (!loaded) {
-            Text(channelMono(channel.name), color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = fontSize))
+            Text(remember(channel.name) { channelMono(app.shasha.core.service.DisplayNames.channel(channel.name).text) }, color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = fontSize))
         }
         if (url != null) {
             val px = with(LocalDensity.current) { size.roundToPx() }
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current).data(url).size(px, px).build(),
+                model = ImageRequest.Builder(LocalContext.current).data(url).size(px, px).precision(coil3.size.Precision.INEXACT).build(),
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
-                onSuccess = { loaded = true },
+                contentScale = ContentScale.Inside,
+                // A logo much smaller than its slot would sit as a speck: the letter tile reads better.
+                onSuccess = { st -> if (maxOf(st.result.image.width, st.result.image.height) < px * 0.45f) failed = true else loaded = true },
                 onError = { failed = true },
-                modifier = Modifier.fillMaxWidth().fillMaxHeight().background(if (loaded) ShashaColors.SurfaceControl else Color.Transparent).padding(size / 10),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight().background(if (loaded) ShashaColors.SurfaceControl else Color.Transparent).padding(inset),
             )
         }
     }

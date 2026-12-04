@@ -359,8 +359,6 @@
     <string name="home_row_on_tonight">يُعرض الليلة</string>
     <string name="home_why_tonight">· من دليل البرامج</string>
     <string name="home_tonight_empty">لا شيء في الدليل لهذا اليوم بعد.</string>
-    <string name="home_row_jump">انتقل إلى قناة</string>
-    <string name="home_why_jump">· القنوات التي تشاهدها أكثر — ضغطة واحدة للتشغيل</string>
     <string name="home_spotlight_kicker">تحت الضوء · الأعلى تقييمًا في مصادرك</string>
     <string name="home_row_because">لأنك أنهيت %1$s</string>
     <string name="home_why_because">· المزيد من الرف نفسه</string>
@@ -378,4 +376,10 @@
     <string name="home_go_guide">دليل البرامج</string>
     <string name="home_back_to_top">العودة للأعلى ↑</string>
     <string name="home_all_guide_link">دليل البرامج ›</string>
+    <string name="home_row_your_channels">قنواتك</string>
+    <string name="home_why_your_channels">· المفضلة أولًا، ثم الأكثر مشاهدة — ضغطة واحدة للتشغيل</string>
+    <string name="home_all_channels_link">كل القنوات ›</string>
+    <string name="home_row_your_news">قنواتك الإخبارية</string>
+    <string name="home_why_your_news">· التي تتابعها أولًا — ضغطة واحدة للتشغيل</string>
+    <string name="home_no_guide">لا معلومات في الدليل</string>
 </resources>

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import app.shasha.core.model.VodType
 import app.shasha.core.service.ChannelGenre
 import app.shasha.core.service.ChannelGenres
+import app.shasha.core.service.DisplayNames
+import app.shasha.core.service.NameNormalizer
 import app.shasha.core.service.HeroKind
 import app.shasha.core.service.HomeChapter
 import app.shasha.core.service.HomeContext
@@ -77,6 +79,9 @@ data class ChannelNow(val channel: LiveChannel, val now: OnNow?, val next: Strin
 /** The rating on a 10-point scale: some providers rate out of 100 ("63.3"). */
 fun LibraryItem.score10(): Double? = rating?.toDoubleOrNull()?.takeIf { it > 0 }?.let { if (it > 10) it / 10 else it }
 
+/** A perfect 10 (or a 0) with nothing to back it is a panel's placeholder, not a rating: left out of rankings. */
+fun LibraryItem.trusted(): Boolean = score10().let { it != null && it > 0.0 && it < 10.0 }
+
 /** "8.4" for a badge. */
 fun LibraryItem.scoreLabel(): String? = score10()?.let { String.format(java.util.Locale.ROOT, "%.1f", it) }
 
@@ -108,7 +113,9 @@ data class HomeUiState(
     /** Games the hero turns through (followed and live or soon first, then live ones when Sports leads). */
     val heroGames: List<GameItem> = emptyList(),
     val sportsChannels: List<ChannelNow> = emptyList(),
+    /** Your news channels: favourite and most watched news channels first, then the rest; one per channel. */
     val news: List<ChannelNow> = emptyList(),
+    /** Your channels: favourites, then the most watched; one per channel (HD / 4K / RAW copies merged). */
     val live: List<ChannelNow> = emptyList(),
     /** On tonight: favourite, recent, news and sports channels from now to the end of tomorrow. */
     val tonight: List<GuideItem> = emptyList(),
@@ -196,7 +203,8 @@ class HomeViewModel @Inject constructor(
         val now = System.currentTimeMillis()
         val genres = runCatching { channelsByGenre(p, i.version) }.getOrDefault(emptyMap())
         val gamesJob = async { runCatching { games(p, teamIds, genres, now) }.getOrDefault(emptyList()) }
-        val liveRow = async { runCatching { withNow(liveRow(p, favs), now) }.getOrDefault(emptyList()) }
+        val mine = runCatching { liveRow(p, favs) }.getOrDefault(emptyList())
+        val liveRow = async { runCatching { withNow(mine, now) }.getOrDefault(emptyList()) }
         val hasSources = if (full) live.sourceCount() > 0 else _state.value.hasSources
 
         val games = gamesJob.await()
@@ -209,9 +217,15 @@ class HomeViewModel @Inject constructor(
         val heroGames = (games.filter { it.followed && soon(it.game, now) } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
             .distinctBy { it.game.id }.take(4)
         val heroGame = heroGames.firstOrNull()
-        val news = async { if (HomeChapter.NEWS in chapters) withNow(genres[ChannelGenre.NEWS].orEmpty().take(12), now, next = true) else emptyList() }
-        val sportsCh = async { if (HomeChapter.SPORTS in chapters) withNow(genres[ChannelGenre.SPORTS].orEmpty().take(12), now) else emptyList() }
-        val tonight = async { runCatching { tonight(liveRow(p, favs) + genres[ChannelGenre.NEWS].orEmpty().take(10) + genres[ChannelGenre.SPORTS].orEmpty().take(10), now) }.getOrDefault(emptyList()) }
+        val news = async {
+            if (HomeChapter.NEWS !in chapters) return@async emptyList()
+            // Your news channels first (favourite or watched and in a news group), then the other news channels.
+            val newsAll = genres[ChannelGenre.NEWS].orEmpty()
+            val newsKeys = newsAll.mapTo(HashSet()) { it.key }
+            withNow(merged(mine.filter { it.key in newsKeys } + newsAll).take(12), now, next = true)
+        }
+        val sportsCh = async { if (HomeChapter.SPORTS in chapters) withNow(merged(genres[ChannelGenre.SPORTS].orEmpty()).take(12), now) else emptyList() }
+        val tonight = async { runCatching { tonight(mine + genres[ChannelGenre.NEWS].orEmpty().take(10) + genres[ChannelGenre.SPORTS].orEmpty().take(10), now) }.getOrDefault(emptyList()) }
         val newsList = news.await()
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null, hasNews = newsList.isNotEmpty()) else _state.value.heroKind
@@ -243,13 +257,13 @@ class HomeViewModel @Inject constructor(
         val lastMovie = watchAgain.firstOrNull { !it.series }
         val because = lastMovie?.let { w -> runCatching { vod.similar(w.ref, 20) }.getOrDefault(emptyList()).filter { it.ref.key !in seen }.take(12) }.orEmpty()
         val top = byRating.await()
-        val rated = top.filter { (it.score10() ?: 0.0) >= 8.0 && it.ref.key !in seen }.take(16)
+        val rated = top.filter { (it.score10() ?: 0.0) >= 8.0 && it.trusted() && it.ref.key !in seen }.take(16)
         val candidates = (rated + movies.await()).filter { it.ref.key !in seen }
         val pick = candidates.firstOrNull { it.backdrop != null } ?: candidates.firstOrNull { it.poster != null }
         val spotlight = pick?.let { m -> runCatching { vod.details(m.ref) }.getOrNull().let { d -> Spotlight(m, d?.plot, d?.runtimeMin) } }
         _state.update {
             it.copy(
-                series = series.await(), topRated = if (HomeChapter.POPULAR in chapters) top.take(10) else emptyList(), docs = docs.await(),
+                series = series.await(), topRated = if (HomeChapter.POPULAR in chapters) top.filter { it.trusted() }.take(10) else emptyList(), docs = docs.await(),
                 watchAgain = watchAgain, becauseOf = lastMovie?.title?.takeIf { because.size >= 3 }, because = if (because.size >= 3) because else emptyList(),
                 rated = rated, spotlight = spotlight,
             )
@@ -271,7 +285,7 @@ class HomeViewModel @Inject constructor(
         val candidates = sports.map { c ->
             ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs) })
         }
-        val byKey = sports.associateBy { it.key }
+        val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> c.copy(name = DisplayNames.channel(c.name).text) }
         return games.map { g ->
             GameItem(g, GameChannelRanker.rank(g, candidates).mapNotNull { r -> byKey[r.key]?.let { GameChannel(it, r.confidence) } }, g.involves(teamIds), setOf(g.home.id, g.away.id).intersect(teamIds))
         }.sortedWith(
@@ -318,7 +332,7 @@ class HomeViewModel @Inject constructor(
 
     /** On tonight: what's on now and later today and tomorrow, at most four entries a channel, soonest first. */
     private suspend fun tonight(channels: List<LiveChannel>, now: Long): List<GuideItem> {
-        val withGuide = channels.distinctBy { it.key }.filter { it.epgId != null }.take(30)
+        val withGuide = merged(channels.filter { it.epgId != null }).take(30)
         if (withGuide.isEmpty()) return emptyList()
         val guide = live.programmes(withGuide.mapNotNull { it.epgId }, now, midnight(now) + 24 * HOUR)
         return withGuide.flatMap { c ->
@@ -326,12 +340,26 @@ class HomeViewModel @Inject constructor(
         }.sortedBy { it.startMs }.take(80)
     }
 
-    /** Live now: the profile's favourite channels, then the ones it watched last. */
+    /** Your channels: favourites (most watched first), then the most watched; copies of one channel merged. */
     private suspend fun liveRow(p: ProfileEntity?, favs: List<String>): List<LiveChannel> {
         val pid = p?.id ?: return emptyList()
-        val fav = favs.take(10).mapNotNull { live.channel(it) }
-        val recent = live.recent(pid, 10)
-        return (fav + recent).distinctBy { it.key }.take(10)
+        val watched = live.mostWatched(pid, 24)
+        val rank = watched.withIndex().associate { it.value.key to it.index }
+        val fav = favs.take(24).mapNotNull { live.channel(it) }.sortedBy { rank[it.key] ?: Int.MAX_VALUE }
+        return merged(fav + watched).take(12)
+    }
+
+    /**
+     * One entry per channel: providers list "Sky Sports News ᴴᴰ", "… ᴿᴬᵂ", "UK: … FHD" as separate channels.
+     * The first copy wins (the list is already in the order the profile cares about), and its name is the
+     * cleaned display name.
+     */
+    private fun merged(channels: List<LiveChannel>): List<LiveChannel> {
+        val seen = HashSet<String>()
+        return channels.mapNotNull { c ->
+            val clean = DisplayNames.channel(c.name).text
+            if (seen.add(NameNormalizer.channelKey(clean))) c.copy(name = clean) else null
+        }
     }
 
     /** The news hero plays its channel muted, as Live TV's preview does. */

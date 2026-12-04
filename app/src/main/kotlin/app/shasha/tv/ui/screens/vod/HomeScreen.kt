@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.vod
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.MutableState
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -115,11 +117,12 @@ import java.time.LocalTime
 /** What the title hero shows: a title in progress, or a recently added one when nothing is. */
 private data class HeroItem(val ref: TitleRef, val title: String, val backdrop: String?, val poster: String?, val cont: ContinueItem?)
 
-private fun ContinueItem.hero() = HeroItem(ref, progress.title, progress.backdrop, progress.poster, this)
+private fun ContinueItem.hero() = HeroItem(ref, app.shasha.core.service.DisplayNames.title(progress.title), progress.backdrop, progress.poster, this)
 private fun LibraryItem.hero() = HeroItem(ref, title, backdrop, poster, null)
 
 /** What the page takes its colour from once focus leaves the hero: the focused card's art. */
-private data class Ambient(val key: String, val image: String?)
+/** What has focus: its key and art, and whether it is a title (My list applies) or a channel or game. */
+private data class Ambient(val key: String, val image: String?, val title: Boolean = true)
 
 /** Focused rows sit about a third of the way down, so the row title and the next row's top stay in view. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -189,6 +192,7 @@ fun HomeScreen(
     var pageFocused by remember { mutableStateOf(false) }
     var ambient by remember { mutableStateOf<Ambient?>(null) }
     var tonightDay by rememberSaveable { mutableStateOf(TonightDay.ALL) }
+    val focusedRow = remember { mutableStateOf<String?>(null) }
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
@@ -244,7 +248,10 @@ fun HomeScreen(
         hints = listOf(
             Hint(HintKey.Ok, stringResource(if (hero?.cont != null && heroKind == HeroKind.TITLE) R.string.home_hint_resume else R.string.hint_open)),
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
-            Hint(HintKey.Colour(ColorKey.Blue), addLabel),
+        ) + listOfNotNull(
+            // My list only applies to titles: no Blue hint on channels, games or a game / news hero.
+            Hint(HintKey.Colour(ColorKey.Blue), addLabel).takeIf { if (heroFocused || !pageFocused) heroKind == HeroKind.TITLE else ambient?.title != false },
+        ) + listOf(
             Hint(HintKey.Mic, searchLabel),
             Hint(HintKey.Pill(if (ltr) "◀" else "▶"), stringResource(R.string.hint_menu)),
         ),
@@ -298,6 +305,7 @@ fun HomeScreen(
                             Box(Modifier.fillMaxWidth().height(heroHeight).onFocusChanged {
                                 val was = heroFocused
                                 heroFocused = it.hasFocus
+                                if (it.hasFocus) focusedRow.value = null
                                 // Coming back up from a row: show all of the hero again (not on moves between its buttons).
                                 if (it.hasFocus && !was && (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0)) scope.launch { listState.animateScrollToItem(0) }
                             }) {
@@ -328,7 +336,7 @@ fun HomeScreen(
                             }
                         }
                         val strip = Strip()
-                        val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList) { onPlay(it, -1, -1) }
+                        val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList, { onPlay(it, -1, -1) }, focusedRow)
                         state.chapters.forEach { ch ->
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras)
@@ -507,8 +515,10 @@ private fun NewsHero(item: ChannelNow, nowMs: Long, time: (Long) -> String, main
                 Text(stringResource(R.string.home_game_live), color = ShashaColors.OnLive, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp))
             }
         }
-        Text(item.now?.title ?: c.name, color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 52.sp, lineHeight = 50.sp, letterSpacing = (-0.035).em).merge(byContent()),
+        // The programme leads; without a guide the channel's clean name stands in, at a calmer size.
+        val onAir = item.now?.title
+        Text(onAir ?: c.name, color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (onAir != null) 52.sp else 40.sp, lineHeight = if (onAir != null) 50.sp else 40.sp, letterSpacing = (-0.035).em).merge(byContent()),
             modifier = Modifier.padding(top = 8.dp))
         item.now?.let { n ->
             Row(Modifier.padding(top = 10.dp).width(500.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -552,7 +562,17 @@ private class HomeExtras(
     val listKeys: Set<String>,
     val toggleList: (TitleRef, String?) -> Unit,
     val playTitle: (TitleRef) -> Unit,
+    /** The row that holds focus; the others dim a little so the eye lands on it. Null while the hero has focus. */
+    val focusedRow: MutableState<String?>,
 )
+
+/** Rows other than the focused one sit back a little (1 → 0.7). */
+@Composable
+private fun Modifier.rowFocus(key: String, x: HomeExtras): Modifier {
+    val target = if (x.focusedRow.value.let { it == null || it == key }) 1f else 0.7f
+    val alpha by androidx.compose.animation.core.animateFloatAsState(target, tween(Tokens.Motion.BackdropFadeMs / 2), label = "row-dim")
+    return onFocusChanged { if (it.hasFocus) x.focusedRow.value = key }.graphicsLayer { this.alpha = alpha }
+}
 
 /**
  * One chapter (Home-Full): an opener (not for the first chapter, which follows the hero, nor for Continue
@@ -591,7 +611,7 @@ private fun LazyListScope.chapter(
         strip.rows++
         strip.afterOpener = false
         item(key = key) {
-            Column(Modifier.padding(top = top), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.padding(top = top).rowFocus(key, x), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 header()
                 CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
                     LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
@@ -608,7 +628,7 @@ private fun LazyListScope.chapter(
         }
         strip.rows++
         strip.afterOpener = false
-        item(key = key) { Box(Modifier.padding(top = top)) { content() } }
+        item(key = key) { Box(Modifier.padding(top = top).rowFocus(key, x)) { content() } }
     }
     val viewAll = @Composable { stringResource(R.string.home_view_all) }
     fun spotlight() {
@@ -660,28 +680,29 @@ private fun LazyListScope.chapter(
                 RowHeader(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today), stringResource(R.string.home_why_games), stringResource(R.string.home_all_sports_link))
             }) {
                 items(s.games, key = { it.game.id }) { g ->
-                    GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onNav(RailDest.Sports) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null)) })
+                    GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onNav(RailDest.Sports) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) })
                 }
                 item(key = "all") { ViewAllTile(120.dp, 103.dp) { onNav(RailDest.Sports) } }
             }
             if (s.sportsChannels.isNotEmpty()) row("sports-ch", { RowHeader(stringResource(R.string.home_row_sports_channels), stringResource(R.string.home_why_sports_ch)) }) {
-                items(s.sportsChannels, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
+                items(s.sportsChannels, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
             }
         }
         HomeChapter.NEWS -> {
             if (s.news.isEmpty()) return
             opener(R.string.home_ch_news, { pluralStringResource(R.plurals.home_news_live, s.news.size, s.news.size) }, ShashaColors.Live, live = true)
-            row("news", { RowHeader(stringResource(R.string.home_row_news), stringResource(R.string.home_why_news), stringResource(R.string.home_all_news_link)) }) {
-                items(s.news, key = { it.channel.key }) { c -> NewsCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
-                item(key = "all") { ViewAllTile(120.dp, 98.dp) { onNav(RailDest.Live) } }
+            row("news", { RowHeader(stringResource(R.string.home_row_your_news), stringResource(R.string.home_why_your_news), stringResource(R.string.home_all_news_link)) }) {
+                items(s.news, key = { it.channel.key }) { c -> ChannelTile(c, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
+                item(key = "all") { ViewAllTile(62.dp, 58.dp) { onNav(RailDest.Live) } }
             }
         }
         HomeChapter.LIVE -> {
             if (s.live.isEmpty() && s.tonight.isEmpty() && s.spotlight == null) return
             opener(R.string.home_ch_live, { stringResource(R.string.home_line_live) }, ShashaColors.Live, live = true)
-            if (s.live.isNotEmpty()) row("live", { RowHeader(stringResource(R.string.home_live_now), stringResource(R.string.home_why_live), viewAll()) }) {
-                items(s.live, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
-                item(key = "all") { ViewAllTile(120.dp, 100.dp) { onNav(RailDest.Live) } }
+            // Your channels: favourites, then what the profile watches most; one press tunes in.
+            if (s.live.isNotEmpty()) row("live", { RowHeader(stringResource(R.string.home_row_your_channels), stringResource(R.string.home_why_your_channels), stringResource(R.string.home_all_channels_link)) }) {
+                items(s.live, key = { it.channel.key }) { c -> ChannelTile(c, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
+                item(key = "all") { ViewAllTile(62.dp, 58.dp) { onNav(RailDest.Live) } }
             }
             if (s.tonight.isNotEmpty()) {
                 val shown = s.tonight.forDay(x.day, s.nowMs, s.midnightMs)
@@ -699,13 +720,10 @@ private fun LazyListScope.chapter(
                         }
                     }
                     items(shown, key = { it.channel.key + "@" + it.startMs }) { g ->
-                        GuideCard(g, s.nowMs, s.midnightMs, time, { if (g.onAt(s.nowMs)) onChannel(g.channel.key) else onNav(RailDest.Guide) }) { keyTick(); onFocus(Ambient(g.channel.key + g.startMs, g.image)) }
+                        GuideCard(g, s.nowMs, s.midnightMs, time, { if (g.onAt(s.nowMs)) onChannel(g.channel.key) else onNav(RailDest.Guide) }) { keyTick(); onFocus(Ambient(g.channel.key + g.startMs, g.image, title = false)) }
                     }
                     if (shown.isNotEmpty()) item(key = "all") { ViewAllTile(120.dp, 107.dp) { onNav(RailDest.Guide) } }
                 }
-            }
-            if (s.live.size >= 3) row("jump", { RowHeader(stringResource(R.string.home_row_jump), stringResource(R.string.home_why_jump)) }) {
-                items(s.live, key = { "j-" + it.channel.key }) { c -> JumpTile(c.channel, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null)) } }
             }
             spotlight()
         }

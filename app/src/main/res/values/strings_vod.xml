@@ -333,8 +333,6 @@
     <string name="home_row_on_tonight">On tonight</string>
     <string name="home_why_tonight">· from your TV guide</string>
     <string name="home_tonight_empty">Nothing in the guide for this day yet.</string>
-    <string name="home_row_jump">Jump to a channel</string>
-    <string name="home_why_jump">· the ones you watch most — one press to tune in</string>
     <string name="home_spotlight_kicker">SPOTLIGHT · TOP RATED ON YOUR SOURCES</string>
     <string name="home_row_because">Because you finished %1$s</string>
     <string name="home_why_because">· more from the same shelf</string>
@@ -352,4 +350,10 @@
     <string name="home_go_guide">TV guide</string>
     <string name="home_back_to_top">Back to top ↑</string>
     <string name="home_all_guide_link">TV guide ›</string>
+    <string name="home_row_your_channels">Your channels</string>
+    <string name="home_why_your_channels">· favourites first, then what you watch most — one press to tune in</string>
+    <string name="home_all_channels_link">All channels ›</string>
+    <string name="home_row_your_news">Your news channels</string>
+    <string name="home_why_your_news">· the ones you follow first — one press to tune in</string>
+    <string name="home_no_guide">No guide info</string>
 </resources>

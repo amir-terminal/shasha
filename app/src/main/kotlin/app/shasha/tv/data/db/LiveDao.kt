@@ -80,6 +80,13 @@ interface LiveDao {
     )
     suspend fun favourites(profileId: Long, sort: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
 
+    /** Every channel name, for the community logo index. */
+    @Query("SELECT DISTINCT name FROM channels WHERE staged = 0")
+    suspend fun allNames(): List<String>
+
+    @Query("SELECT COUNT(DISTINCT name) FROM channels WHERE staged = 0")
+    suspend fun nameCount(): Int
+
     @Query("SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND mergeKey = :key LIMIT 1")
     suspend fun byKey(key: String): LiveChannelRow?
 
@@ -175,6 +182,19 @@ interface LiveDao {
 
     @Upsert
     suspend fun watched(row: ChannelHistoryEntity)
+
+    @Query("UPDATE channel_history SET watchedAtMs = :atMs, plays = plays + 1 WHERE profileId = :profileId AND channelKey = :key")
+    suspend fun bumpWatched(profileId: Long, key: String, atMs: Long): Int
+
+    /** Counts a tune-in: one more play and the newest time (no UPSERT syntax: minSdk 24's SQLite predates it). */
+    @Transaction
+    suspend fun tuned(profileId: Long, key: String, atMs: Long) {
+        if (bumpWatched(profileId, key, atMs) == 0) watched(ChannelHistoryEntity(profileId, key, atMs, 1))
+    }
+
+    /** Most watched first, recency breaking ties. */
+    @Query("SELECT channelKey FROM channel_history WHERE profileId = :profileId ORDER BY plays DESC, watchedAtMs DESC LIMIT :limit")
+    suspend fun mostWatched(profileId: Long, limit: Int): List<String>
 
     @Query("SELECT channelKey FROM channel_history WHERE profileId = :profileId ORDER BY watchedAtMs DESC LIMIT :limit")
     suspend fun recent(profileId: Long, limit: Int): List<String>

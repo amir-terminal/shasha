@@ -15,7 +15,6 @@ import app.shasha.core.service.KidsPolicy
 import app.shasha.core.service.LiveIndex
 import app.shasha.core.service.StreamHistory
 import app.shasha.core.service.StreamRanker
-import app.shasha.tv.data.db.ChannelHistoryEntity
 import app.shasha.tv.data.db.FavouriteEntity
 import app.shasha.tv.data.db.LiveChannelRow
 import app.shasha.tv.data.db.NowRow
@@ -43,14 +42,14 @@ import javax.inject.Singleton
  * after the 2 → 3 migration.
  */
 @Singleton
-class ChannelIndexer @Inject constructor(private val db: ShashaDatabase) {
+class ChannelIndexer @Inject constructor(private val db: ShashaDatabase, private val logos: ChannelLogos) {
     private val lock = Mutex()
     private val _version = MutableStateFlow(0)
     /** Bumped after every rebuild so open lists reload. */
     val version: StateFlow<Int> = _version.asStateFlow()
 
     suspend fun ensure() {
-        if (db.live().needsIndex()) rebuild()
+        if (db.live().needsIndex()) rebuild() else logos.refreshIfStale()
     }
 
     suspend fun rebuild() = lock.withLock {
@@ -69,6 +68,7 @@ class ChannelIndexer @Inject constructor(private val db: ShashaDatabase) {
             }
         }
         _version.value++
+        logos.refreshIfStale()
     }
 }
 
@@ -116,6 +116,7 @@ class LiveRepository @Inject constructor(
     private val settings: SettingsRepo,
     private val sources: SourceRepository,
     val indexer: ChannelIndexer,
+    private val logos: ChannelLogos,
 ) {
     private data class Filters(val adult: Boolean, val loops: Boolean, val other: Boolean, val keep: List<String>)
 
@@ -252,7 +253,11 @@ class LiveRepository @Inject constructor(
     suspend fun setFavourite(profileId: Long, key: String, on: Boolean) =
         if (on) db.live().addFavourite(FavouriteEntity(profileId, key, System.currentTimeMillis())) else db.live().removeFavourite(profileId, key)
 
-    suspend fun watched(profileId: Long, key: String) = db.live().watched(ChannelHistoryEntity(profileId, key, System.currentTimeMillis()))
+    suspend fun watched(profileId: Long, key: String) = db.live().tuned(profileId, key, System.currentTimeMillis())
+
+    /** The profile's most watched channels. */
+    suspend fun mostWatched(profileId: Long, limit: Int): List<LiveChannel> =
+        db.live().mostWatched(profileId, limit + 5).mapNotNull { channel(it) }.take(limit)
 
     /** The last channels the profile watched, newest first, that still exist. */
     suspend fun recent(profileId: Long, limit: Int = 2): List<LiveChannel> =
@@ -311,7 +316,8 @@ class LiveRepository @Inject constructor(
 
     private fun statKey(c: StreamCandidate) = hash(c.historyKey)
 
-    private fun LiveChannelRow.toChannel() = LiveChannel(mergeKey, displayNumber, name, groupName, logo, tvgId, sourceId, catchupDays, epgId)
+    /** A sharper community logo (when one matched) wins over the playlist's. */
+    private fun LiveChannelRow.toChannel() = LiveChannel(mergeKey, displayNumber, name, groupName, logos.forName(name) ?: logo, tvgId, sourceId, catchupDays, epgId)
 
     private companion object {
         /** Rows read for now/next/later: enough to resolve a few overlaps. */

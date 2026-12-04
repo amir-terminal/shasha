@@ -84,7 +84,7 @@ data class LibraryItem(
 )
 
 fun VodEntity.toItem() = LibraryItem(
-    TitleRef.of(this), title, poster, backdrop, year, genres.split('|').filter { it.isNotEmpty() }, rating, quality, addedAt, sourceId, groupName,
+    TitleRef.of(this), app.shasha.core.service.DisplayNames.title(title), poster, backdrop, year, genres.split('|').filter { it.isNotEmpty() }, rating, quality, addedAt, sourceId, groupName,
 )
 
 /** One episode, merged across sources by season and number. */
@@ -285,7 +285,7 @@ class VodRepository @Inject constructor(
         val sourceName = row?.let { r -> db.sources().get(r.sourceId)?.name }
         TitleDetails(
             ref = ref,
-            title = p?.name ?: row?.title ?: ref.title,
+            title = app.shasha.core.service.DisplayNames.title(p?.name ?: row?.title ?: ref.title),
             year = year,
             yearLabel = p?.releaseInfo ?: year?.toString(),
             genres = p?.genres?.takeIf { it.isNotEmpty() }

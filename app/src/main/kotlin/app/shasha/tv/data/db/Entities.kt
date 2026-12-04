@@ -234,6 +234,8 @@ data class ChannelHistoryEntity(
     val profileId: Long,
     val channelKey: String,
     val watchedAtMs: Long,
+    /** How many times it was tuned to (Home's "Your channels" ranks by it). */
+    @ColumnInfo(defaultValue = "1") val plays: Int = 1,
 )
 
 /**
