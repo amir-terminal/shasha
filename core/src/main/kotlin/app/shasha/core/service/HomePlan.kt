@@ -30,11 +30,26 @@ enum class Interest {
     }
 }
 
-/** A Home chapter: a self-contained block of rows. */
-enum class HomeChapter { CONTINUE, SPORTS, NEWS, LIVE, MOVIES, SERIES, DOCUMENTARIES, POPULAR, ADDONS, KIDS }
+/** A Home chapter: a group of rows. Home shows them as one strip, without headings between them. */
+enum class HomeChapter { CONTINUE, SPORTS, LIVE, MOVIES, SERIES, POPULAR, ADDONS, KIDS }
 
 /** What the hero shows. */
-enum class HeroKind { GAME, NEWS_CHANNEL, TITLE }
+enum class HeroKind { GAME, TITLE }
+
+/**
+ * The two kinds of Home a profile can have. Its first interest decides: Sport leads with tonight's game,
+ * anything else with films and series. The other half is never hidden, only lower down.
+ */
+enum class HomeLead {
+    MOVIES, SPORTS;
+
+    /** The interest stored for this lead (profiles keep a list of interests; only the first matters now). */
+    val interest: Interest get() = if (this == SPORTS) Interest.SPORTS else Interest.MOVIES
+
+    companion object {
+        fun of(interests: List<Interest>): HomeLead = if (interests.firstOrNull() == Interest.SPORTS) SPORTS else MOVIES
+    }
+}
 
 data class HomeContext(
     val interests: List<Interest>,
@@ -43,73 +58,30 @@ data class HomeContext(
     val followsTeams: Boolean = false,
     /** A followed team is playing now (or kicks off within 30 minutes). */
     val followedLive: Boolean = false,
-    /** Local hour, 0–23. */
-    val hour: Int = 20,
-    /** Light time-of-day nudge; only applies when more than one interest is picked. */
-    val timeOfDay: Boolean = true,
 )
 
 /**
- * Orders Home's chapters for a profile. The order is stable for a profile (people find rows by how many
- * presses down they are); only live events and a light time-of-day nudge move things:
+ * Orders Home's chapters for a profile. The order is stable (people find rows by how many presses down
+ * they are); only a followed live game moves things:
  * - Kids profiles: Continue watching, then the Kids chapter only.
- * - Continue watching is always 1st or 2nd.
- * - A time-sensitive first pick (Sports, News, Live TV) goes above Continue watching; Movies, Series and
- *   Documentaries go below it.
- * - A followed live game puts Sports first, for profiles that follow a team.
- * - Sports appears for profiles that picked it or follow a team; News and Documentaries only when picked.
+ * - Movies: Continue watching, films, series, most watched channels, then games.
+ * - Sport: games, Continue watching, most watched channels, then films and series.
+ * - A followed team playing now puts games first on a Movies Home too.
  */
 object HomeOrderer {
-    private val timeSensitive = setOf(HomeChapter.SPORTS, HomeChapter.NEWS, HomeChapter.LIVE)
-
-    /** Picked interests, or a general default when none were picked. */
-    fun picks(c: HomeContext): List<Interest> {
-        val base = c.interests.ifEmpty { listOf(Interest.MOVIES, Interest.SERIES, Interest.LIVE_TV) }
-        if (!c.timeOfDay || base.size < 2 || Interest.NEWS !in base) return base
-        val morning = c.hour in 5..10
-        val night = c.hour >= 21 || c.hour <= 2
-        return when {
-            morning -> listOf(Interest.NEWS) + (base - Interest.NEWS)
-            night && base.first() == Interest.NEWS -> (base - Interest.NEWS) + Interest.NEWS
-            else -> base
-        }
-    }
-
     fun chapters(c: HomeContext): List<HomeChapter> {
         if (c.kids) return listOf(HomeChapter.CONTINUE, HomeChapter.KIDS)
-        val picked = picks(c).map(::chapterOf).toMutableList()
-        if (c.followsTeams && c.followedLive) { picked.remove(HomeChapter.SPORTS); picked.add(0, HomeChapter.SPORTS) }
-        val out = mutableListOf<HomeChapter>()
-        val first = picked.first()
-        if (first in timeSensitive) out += first
-        out += HomeChapter.CONTINUE
-        out += picked
-        if (c.followsTeams) out += HomeChapter.SPORTS
-        out += listOf(HomeChapter.LIVE, HomeChapter.MOVIES, HomeChapter.SERIES, HomeChapter.POPULAR, HomeChapter.ADDONS)
-        return out.distinct()
+        val out = when (HomeLead.of(c.interests)) {
+            HomeLead.SPORTS -> listOf(HomeChapter.SPORTS, HomeChapter.CONTINUE, HomeChapter.LIVE, HomeChapter.MOVIES, HomeChapter.SERIES)
+            HomeLead.MOVIES -> listOf(HomeChapter.CONTINUE, HomeChapter.MOVIES, HomeChapter.SERIES, HomeChapter.LIVE, HomeChapter.SPORTS)
+        }.toMutableList()
+        if (c.followsTeams && c.followedLive) { out.remove(HomeChapter.SPORTS); out.add(0, HomeChapter.SPORTS) }
+        return out + listOf(HomeChapter.POPULAR, HomeChapter.ADDONS)
     }
 
-    /** The hero follows the first chapter that has something to lead with. */
-    fun hero(chapters: List<HomeChapter>, hasGame: Boolean, hasNews: Boolean): HeroKind {
-        for (ch in chapters) {
-            when (ch) {
-                HomeChapter.SPORTS -> if (hasGame) return HeroKind.GAME
-                HomeChapter.NEWS -> if (hasNews) return HeroKind.NEWS_CHANNEL
-                HomeChapter.CONTINUE, HomeChapter.LIVE -> Unit
-                else -> return HeroKind.TITLE
-            }
-        }
-        return HeroKind.TITLE
-    }
-
-    fun chapterOf(i: Interest): HomeChapter = when (i) {
-        Interest.SPORTS -> HomeChapter.SPORTS
-        Interest.MOVIES -> HomeChapter.MOVIES
-        Interest.SERIES -> HomeChapter.SERIES
-        Interest.NEWS -> HomeChapter.NEWS
-        Interest.LIVE_TV -> HomeChapter.LIVE
-        Interest.DOCUMENTARIES -> HomeChapter.DOCUMENTARIES
-    }
+    /** A game leads only when games come first and there is one to show; otherwise a title. */
+    fun hero(chapters: List<HomeChapter>, hasGame: Boolean): HeroKind =
+        if (chapters.firstOrNull() == HomeChapter.SPORTS && hasGame) HeroKind.GAME else HeroKind.TITLE
 }
 
 /** What a live channel mostly shows, guessed from its group and name. */

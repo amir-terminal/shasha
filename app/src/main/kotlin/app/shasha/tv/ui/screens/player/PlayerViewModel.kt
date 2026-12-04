@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -130,6 +131,22 @@ class PlayerViewModel @Inject constructor(
                 live.watched(p.id, key)
                 refreshGuide()
                 preload()
+            }
+        }
+        // Most watched channels count real watching only: a minute is credited after each full minute of
+        // play, and the day counts once the channel has played for two minutes in one go (zapping never does).
+        viewModelScope.launch {
+            player.state.map { s -> s.channel?.key?.takeIf { s.replay == null } }.distinctUntilChanged().collectLatest { key ->
+                if (key == null) return@collectLatest
+                var session = 0L
+                while (true) {
+                    delay(CREDIT_EVERY_MS)
+                    val s = player.state.value
+                    if (s.channel?.key != key || s.status != app.shasha.tv.playback.PlayStatus.PLAYING) continue
+                    session += CREDIT_EVERY_MS
+                    val p = profile.value ?: continue
+                    runCatching { live.keptWatching(p.id, key, CREDIT_EVERY_MS, countDay = session >= app.shasha.core.service.ChannelHabits.COUNT_AFTER_MS) }
+                }
             }
         }
         viewModelScope.launch {
@@ -282,5 +299,6 @@ class PlayerViewModel @Inject constructor(
         const val STRIP_HIDE_MS = 5_000L
         const val WINDOW = 8
         const val PROGRESS_EVERY_MS = 15_000L
+        const val CREDIT_EVERY_MS = 60_000L
     }
 }

@@ -192,9 +192,24 @@ interface LiveDao {
         if (bumpWatched(profileId, key, atMs) == 0) watched(ChannelHistoryEntity(profileId, key, atMs, 1))
     }
 
-    /** Most watched first, recency breaking ties. */
-    @Query("SELECT channelKey FROM channel_history WHERE profileId = :profileId ORDER BY plays DESC, watchedAtMs DESC LIMIT :limit")
-    suspend fun mostWatched(profileId: Long, limit: Int): List<String>
+    @Query("SELECT * FROM channel_history WHERE profileId = :profileId AND channelKey = :key")
+    suspend fun history(profileId: Long, key: String): ChannelHistoryEntity?
+
+    @Query("UPDATE channel_history SET watchedMs = :watchedMs, lastDay = :lastDay, dayBits = :dayBits WHERE profileId = :profileId AND channelKey = :key")
+    suspend fun setHabit(profileId: Long, key: String, watchedMs: Long, lastDay: Long, dayBits: Long)
+
+    /** Adds [ms] of real watching; [countDay] once the channel has played long enough today to count as a visit. */
+    @Transaction
+    suspend fun credit(profileId: Long, key: String, ms: Long, day: Long, countDay: Boolean) {
+        val row = history(profileId, key) ?: return
+        val h = app.shasha.core.service.ChannelHabit(row.lastDay, row.dayBits, row.watchedMs + ms)
+        val next = if (countDay) app.shasha.core.service.ChannelHabits.mark(h, day) else h
+        setHabit(profileId, key, next.watchedMs, next.lastDay, next.dayBits)
+    }
+
+    /** Channels with at least one counted day: the candidates for Most watched channels. */
+    @Query("SELECT * FROM channel_history WHERE profileId = :profileId AND dayBits != 0")
+    suspend fun habits(profileId: Long): List<ChannelHistoryEntity>
 
     @Query("SELECT channelKey FROM channel_history WHERE profileId = :profileId ORDER BY watchedAtMs DESC LIMIT :limit")
     suspend fun recent(profileId: Long, limit: Int): List<String>

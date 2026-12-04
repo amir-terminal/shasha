@@ -121,19 +121,6 @@ fun RowHeader(title: String, reason: String? = null, link: String? = null) {
     }
 }
 
-/** Chapter opener (Home-Full): dot + spaced caps label + a rule in the chapter colour, then one plain sentence. */
-@Composable
-fun ChapterOpener(label: String, line: String?, color: Color, live: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(top = 28.dp, end = 48.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            if (live) PulseDot(6.dp, color) else Box(Modifier.size(6.dp).background(color, CircleShape))
-            Text(label, color = color, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.sp, letterSpacing = 0.16.em))
-            Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(0f to color.copy(alpha = 0.5f), 0.7f to Color.Transparent)))
-        }
-        line?.let { Text(it, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp)) }
-    }
-}
-
 /** Continue watching (190×107): time left top-left, play top-right, title and episode bottom-left, source bottom-right, progress. */
 @Composable
 fun ContinueCard(c: ContinueItem, sub: String, source: String, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {

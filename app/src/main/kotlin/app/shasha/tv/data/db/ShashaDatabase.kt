@@ -11,7 +11,7 @@ import androidx.room.RoomDatabase
         ReminderEntity::class, ReplayProgressEntity::class, SavedProgrammeEntity::class,
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -109,6 +109,15 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
 }
 
 /** 6 → 7: how often each channel is watched, for Home's "Your channels". */
+/** 7 → 8: real watching time and the days a channel was watched (Most watched channels). */
+val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE channel_history ADD COLUMN watchedMs INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE channel_history ADD COLUMN lastDay INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE channel_history ADD COLUMN dayBits INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE channel_history ADD COLUMN plays INTEGER NOT NULL DEFAULT 1")

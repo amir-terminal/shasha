@@ -369,6 +369,17 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Rows other than the focused one dim to 70 % (hero focus: none dimmed).
 - Not done: copies are merged on Home only (Live TV and the Guide still list each copy; a quality choice in the player is to do); region / quality chips are not drawn yet; Arabic (RTL) not checked on the new rows.
 
+**Two kinds of Home, one strip (2026-12-04, owner's decision)**
+- **Only two profile types**: *Films & series* or *Sport* (`HomeLead`, from the profile's first interest; older profiles whose first interest was News, Series, Live TV or Documentaries read as Films & series). "What do you watch most?" in Edit profile now shows those two tiles and picking one replaces the other; Hold OK move/remove is gone.
+- **Order**: Films & series → Continue watching, films (Spotlight, Because you finished, New, Rated 8+), series, Most watched channels, games, Popular. Sport → games (hero is the game), Continue watching, Most watched channels, films, series, Popular. A followed team playing now still puts games first on a Films Home.
+- **One strip**: no chapter headings between groups (`ChapterOpener` removed), every row 32 dp apart.
+- **News profile dropped**: no news hero, no muted preview on Home, no "Your news channels"; News and Documentaries chapters are gone.
+- **"Your channels" dropped; "Most watched channels" instead**, only once the profile keeps coming back: a day counts after 2 minutes of full-screen play in one go (zapping never counts), a channel needs 2 days within 30, leaves after 21 days without a visit, and the row stays hidden until 3 channels qualify (core `ChannelHabits`, tested). Watch time and days are stored per channel (Room 7 → 8: `channel_history.watchedMs`, `lastDay`, `dayBits`); a minute is credited after each full minute in the player. On tonight now follows these channels only.
+- **Live sports channels row dropped**: game cards already open the channel that shows the game.
+- Live game hero: 44 dp taller when the timeline shows, so its buttons no longer sit under the first row.
+- Setup prototype updated to match (one choice "Films & series / The game", the other half further down, Most watched shown as a placeholder row).
+- Checked on emulator-5554 (English): Sport profile (game hero, Games today, Continue watching, Spotlight) and a kids profile; migration 7 → 8 ran on existing data; both flavors build, core tests and lint pass. Not checked: the Most watched row with real habits (needs two days of watching), the new Interests screen on screen, Arabic.
+
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 

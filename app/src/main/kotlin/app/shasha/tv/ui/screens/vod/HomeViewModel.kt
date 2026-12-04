@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.shasha.core.model.VodType
 import app.shasha.core.service.ChannelGenre
+import app.shasha.core.service.ChannelHabits
 import app.shasha.core.service.ChannelGenres
 import app.shasha.core.service.DisplayNames
 import app.shasha.core.service.NameNormalizer
@@ -39,7 +40,6 @@ import app.shasha.tv.data.db.FollowedTeamEntity
 import app.shasha.tv.data.db.ProfileEntity
 import app.shasha.tv.data.db.ShashaDatabase
 import app.shasha.tv.platform.SettingsRepo
-import app.shasha.tv.playback.PlayMode
 import app.shasha.tv.playback.PlayerController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,7 +61,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -73,7 +72,7 @@ data class GameItem(val game: Game, val channels: List<GameChannel>, val followe
     val best: GameChannel? get() = channels.firstOrNull()
 }
 
-/** A live channel with what's on now and what's next (news cards, live sports channels, favourites). */
+/** A live channel with what's on now and what's next (Most watched channels). */
 data class ChannelNow(val channel: LiveChannel, val now: OnNow?, val next: String? = null, val description: String? = null)
 
 /** The rating on a 10-point scale: some providers rate out of 100 ("63.3"). */
@@ -107,17 +106,16 @@ data class HomeUiState(
     val newest: List<LibraryItem> = emptyList(),
     val topRated: List<LibraryItem> = emptyList(),
     val series: List<LibraryItem> = emptyList(),
-    val docs: List<LibraryItem> = emptyList(),
     val games: List<GameItem> = emptyList(),
     val heroGame: GameItem? = null,
     /** Games the hero turns through (followed and live or soon first, then live ones when Sports leads). */
     val heroGames: List<GameItem> = emptyList(),
-    val sportsChannels: List<ChannelNow> = emptyList(),
-    /** Your news channels: favourite and most watched news channels first, then the rest; one per channel. */
-    val news: List<ChannelNow> = emptyList(),
-    /** Your channels: favourites, then the most watched; one per channel (HD / 4K / RAW copies merged). */
+    /**
+     * Most watched channels: only the ones the profile keeps coming back to ([app.shasha.core.service.ChannelHabits]);
+     * empty until at least three qualify. One per channel (HD / 4K / RAW copies merged).
+     */
     val live: List<ChannelNow> = emptyList(),
-    /** On tonight: favourite, recent, news and sports channels from now to the end of tomorrow. */
+    /** On tonight: what's on the most watched channels from now to the end of tomorrow. */
     val tonight: List<GuideItem> = emptyList(),
     /** Midnight tonight (ms), so the day chips agree with the guide's day. */
     val midnightMs: Long = 0,
@@ -199,42 +197,33 @@ class HomeViewModel @Inject constructor(
      * games, what's on and the hero game, so nothing moves under the user's focus.
      */
     private suspend fun load(i: Inputs, full: Boolean) = coroutineScope {
-        val (p, favs, teamIds) = i
+        val (p, _, teamIds) = i
         val now = System.currentTimeMillis()
         val genres = runCatching { channelsByGenre(p, i.version) }.getOrDefault(emptyMap())
         val gamesJob = async { runCatching { games(p, teamIds, genres, now) }.getOrDefault(emptyList()) }
-        val mine = runCatching { liveRow(p, favs) }.getOrDefault(emptyList())
+        val mine = runCatching { mostWatched(p) }.getOrDefault(emptyList())
         val liveRow = async { runCatching { withNow(mine, now) }.getOrDefault(emptyList()) }
         val hasSources = if (full) live.sourceCount() > 0 else _state.value.hasSources
 
         val games = gamesJob.await()
         val followedLive = games.any { it.followed && soon(it.game, now) }
         val chapters = if (full) {
-            val ctx = HomeContext(Interest.decode(p?.interests), kids = p?.kids == true, followsTeams = teamIds.isNotEmpty(), followedLive = followedLive, hour = LocalTime.now().hour)
+            val ctx = HomeContext(Interest.decode(p?.interests), kids = p?.kids == true, followsTeams = teamIds.isNotEmpty(), followedLive = followedLive)
             HomeOrderer.chapters(ctx)
         } else _state.value.chapters
         val sportsFirst = chapters.firstOrNull() == HomeChapter.SPORTS
         val heroGames = (games.filter { it.followed && soon(it.game, now) } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
             .distinctBy { it.game.id }.take(4)
         val heroGame = heroGames.firstOrNull()
-        val news = async {
-            if (HomeChapter.NEWS !in chapters) return@async emptyList()
-            // Your news channels first (favourite or watched and in a news group), then the other news channels.
-            val newsAll = genres[ChannelGenre.NEWS].orEmpty()
-            val newsKeys = newsAll.mapTo(HashSet()) { it.key }
-            withNow(merged(mine.filter { it.key in newsKeys } + newsAll).take(12), now, next = true)
-        }
-        val sportsCh = async { if (HomeChapter.SPORTS in chapters) withNow(merged(genres[ChannelGenre.SPORTS].orEmpty()).take(12), now) else emptyList() }
-        val tonight = async { runCatching { tonight(mine + genres[ChannelGenre.NEWS].orEmpty().take(10) + genres[ChannelGenre.SPORTS].orEmpty().take(10), now) }.getOrDefault(emptyList()) }
-        val newsList = news.await()
+        val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
-        val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null, hasNews = newsList.isNotEmpty()) else _state.value.heroKind
+        val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null) else _state.value.heroKind
         _state.update {
             it.copy(
                 loading = false, hasSources = hasSources, chapters = chapters, heroKind = heroKind,
                 games = games, heroGame = if (full) heroGame else games.firstOrNull { g -> g.game.id == it.heroGame?.game?.id } ?: it.heroGame, // same game, new score
                 heroGames = if (full || heroKind != HeroKind.GAME) heroGames else heroGames.ifEmpty { it.heroGames },
-                news = newsList, live = liveRow.await(), sportsChannels = sportsCh.await(), nowMs = now,
+                live = liveRow.await(), nowMs = now,
                 tonight = tonight.await(), midnightMs = midnight(now),
             )
         }
@@ -242,13 +231,10 @@ class HomeViewModel @Inject constructor(
         // Library rows can wait for the index; they fill in as they arrive.
         if (_state.value.newest.isEmpty()) _state.update { it.copy(newestLoading = true) }
         val movies = async { runCatching { vod.newest(VodType.MOVIE, p, 16) }.getOrDefault(emptyList()) }
-        val series = async { if (HomeChapter.SERIES in chapters || HomeChapter.KIDS in chapters) runCatching { vod.newest(VodType.SERIES, p, 16) }.getOrDefault(emptyList()) else emptyList() }
+        val series = async { runCatching { vod.newest(VodType.SERIES, p, 16) }.getOrDefault(emptyList()) }
         // Best rated first: Top 10, Rated 8+ and the Spotlight all come from this one page.
         val byRating = async { runCatching { vod.page(vod.limited(LibraryFilter(VodType.MOVIE, sort = LibrarySort.RATING), p), 0, 60) }.getOrDefault(emptyList()) }
         val history = async { p?.let { runCatching { db.watch().observeRecent(it.id, 300).first() }.getOrNull() }.orEmpty() }
-        val docs = async {
-            if (HomeChapter.DOCUMENTARIES in chapters) runCatching { vod.page(vod.limited(LibraryFilter(VodType.MOVIE, genre = DOC_GENRE), p), 0, 16) }.getOrDefault(emptyList()) else emptyList()
-        }
         _state.update { it.copy(newest = movies.await(), newestLoading = false) }
         val rows = history.await()
         val seen = rows.mapTo(HashSet()) { it.titleKey }
@@ -263,7 +249,7 @@ class HomeViewModel @Inject constructor(
         val spotlight = pick?.let { m -> runCatching { vod.details(m.ref) }.getOrNull().let { d -> Spotlight(m, d?.plot, d?.runtimeMin) } }
         _state.update {
             it.copy(
-                series = series.await(), topRated = if (HomeChapter.POPULAR in chapters) top.filter { it.trusted() }.take(10) else emptyList(), docs = docs.await(),
+                series = series.await(), topRated = if (HomeChapter.POPULAR in chapters) top.filter { it.trusted() }.take(10) else emptyList(),
                 watchAgain = watchAgain, becauseOf = lastMovie?.title?.takeIf { because.size >= 3 }, because = if (because.size >= 3) because else emptyList(),
                 rated = rated, spotlight = spotlight,
             )
@@ -300,7 +286,7 @@ class HomeViewModel @Inject constructor(
 
     private var genreCache: Triple<Long?, Int, Map<ChannelGenre, List<LiveChannel>>>? = null
 
-    /** News, sports and documentary channels, from groups whose names say so (several languages). Rebuilt after a sync. */
+    /** Sports channels (and the other genres), from groups whose names say so; games are matched to them. Rebuilt after a sync. */
     private suspend fun channelsByGenre(p: ProfileEntity?, version: Int): Map<ChannelGenre, List<LiveChannel>> {
         genreCache?.takeIf { it.first == p?.id && it.second == version }?.let { return it.third }
         val out = HashMap<ChannelGenre, MutableList<LiveChannel>>()
@@ -340,13 +326,14 @@ class HomeViewModel @Inject constructor(
         }.sortedBy { it.startMs }.take(80)
     }
 
-    /** Your channels: favourites (most watched first), then the most watched; copies of one channel merged. */
-    private suspend fun liveRow(p: ProfileEntity?, favs: List<String>): List<LiveChannel> {
+    /**
+     * Most watched channels: the ones this profile keeps coming back to, copies of one channel merged. Hidden
+     * (empty) until [ChannelHabits.MIN_ROW] qualify, so a new profile never sees a row of one random channel.
+     */
+    private suspend fun mostWatched(p: ProfileEntity?): List<LiveChannel> {
         val pid = p?.id ?: return emptyList()
-        val watched = live.mostWatched(pid, 24)
-        val rank = watched.withIndex().associate { it.value.key to it.index }
-        val fav = favs.take(24).mapNotNull { live.channel(it) }.sortedBy { rank[it.key] ?: Int.MAX_VALUE }
-        return merged(fav + watched).take(12)
+        if (p.kids) return emptyList()
+        return merged(live.mostWatched(pid, 24)).take(12).takeIf { it.size >= ChannelHabits.MIN_ROW }.orEmpty()
     }
 
     /**
@@ -360,19 +347,6 @@ class HomeViewModel @Inject constructor(
             val clean = DisplayNames.channel(c.name).text
             if (seen.add(NameNormalizer.channelKey(clean))) c.copy(name = clean) else null
         }
-    }
-
-    /** The news hero plays its channel muted, as Live TV's preview does. */
-    fun preview(channel: LiveChannel) {
-        val s = player.state.value
-        if (s.mode == PlayMode.PREVIEW && s.channel?.key == channel.key) return // already playing: no restart
-        player.play(channel, PlayMode.PREVIEW)
-    }
-
-    /** Leaving Home stops the muted preview, unless the player took it over full screen. */
-    fun stopPreview() {
-        val s = player.state.value
-        if (s.mode == PlayMode.PREVIEW && s.channel != null && s.replay == null && s.vod == null) player.stop()
     }
 
     /** Loads the hero's year, genre, length and synopsis for [ref] a moment after focus settles. */
@@ -394,6 +368,5 @@ class HomeViewModel @Inject constructor(
 
     private companion object {
         const val HOUR = 60 * 60_000L
-        const val DOC_GENRE = "Documentary"
     }
 }

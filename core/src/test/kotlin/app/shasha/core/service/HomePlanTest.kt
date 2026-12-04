@@ -30,34 +30,31 @@ class HomePlanTest {
     }
 
     @Test
-    fun `sports fan leads with sports, then continue watching`() {
-        val c = HomeOrderer.chapters(HomeContext(listOf(SPORTS, MOVIES, NEWS), followsTeams = true, timeOfDay = false))
-        assertEquals(listOf(C.SPORTS, C.CONTINUE, C.MOVIES, C.NEWS, C.LIVE, C.SERIES, C.POPULAR, C.ADDONS), c)
+    fun `sport profile leads with games, then continue watching and channels, films lower`() {
+        val c = HomeOrderer.chapters(HomeContext(listOf(SPORTS, MOVIES), followsTeams = true))
+        assertEquals(listOf(C.SPORTS, C.CONTINUE, C.LIVE, C.MOVIES, C.SERIES, C.POPULAR, C.ADDONS), c)
     }
 
     @Test
-    fun `film lover starts with continue watching and never sees sports or news`() {
+    fun `movies profile starts with continue watching and keeps games further down`() {
         val c = HomeOrderer.chapters(HomeContext(listOf(MOVIES, SERIES)))
-        assertEquals(listOf(C.CONTINUE, C.MOVIES, C.SERIES, C.LIVE, C.POPULAR, C.ADDONS), c)
-        assertFalse(C.SPORTS in c); assertFalse(C.NEWS in c)
+        assertEquals(listOf(C.CONTINUE, C.MOVIES, C.SERIES, C.LIVE, C.SPORTS, C.POPULAR, C.ADDONS), c)
     }
 
     @Test
-    fun `a followed live game moves sports to the top only for profiles that follow a team`() {
-        val follows = HomeOrderer.chapters(HomeContext(listOf(MOVIES, SPORTS), followsTeams = true, followedLive = true))
+    fun `any first interest but sport gives a movies home`() {
+        assertEquals(HomeLead.MOVIES, HomeLead.of(listOf(NEWS, SPORTS)))
+        assertEquals(HomeLead.MOVIES, HomeLead.of(emptyList()))
+        assertEquals(HomeLead.SPORTS, HomeLead.of(listOf(SPORTS)))
+        assertEquals(C.CONTINUE, HomeOrderer.chapters(HomeContext(listOf(NEWS))).first())
+    }
+
+    @Test
+    fun `a followed live game moves games to the top only for profiles that follow a team`() {
+        val follows = HomeOrderer.chapters(HomeContext(listOf(MOVIES), followsTeams = true, followedLive = true))
         assertEquals(listOf(C.SPORTS, C.CONTINUE, C.MOVIES), follows.take(3))
-        val noTeams = HomeOrderer.chapters(HomeContext(listOf(MOVIES, SPORTS), followsTeams = false, followedLive = true))
+        val noTeams = HomeOrderer.chapters(HomeContext(listOf(MOVIES), followsTeams = false, followedLive = true))
         assertEquals(C.CONTINUE, noTeams.first())
-    }
-
-    @Test
-    fun `news nudges up in the morning and down at night when several interests are picked`() {
-        val picks = listOf(MOVIES, NEWS)
-        assertEquals(C.NEWS, HomeOrderer.chapters(HomeContext(picks, hour = 7)).first())
-        assertEquals(C.CONTINUE, HomeOrderer.chapters(HomeContext(picks, hour = 22)).first())
-        assertEquals(listOf(MOVIES, NEWS), HomeOrderer.picks(HomeContext(listOf(NEWS, MOVIES), hour = 23)))
-        assertEquals(listOf(NEWS), HomeOrderer.picks(HomeContext(listOf(NEWS), hour = 23)), "one interest never moves")
-        assertEquals(listOf(MOVIES, NEWS), HomeOrderer.picks(HomeContext(picks, hour = 7, timeOfDay = false)))
     }
 
     @Test
@@ -66,16 +63,10 @@ class HomePlanTest {
     }
 
     @Test
-    fun `no picks falls back to a general home`() {
-        assertEquals(listOf(C.CONTINUE, C.MOVIES, C.SERIES, C.LIVE, C.POPULAR, C.ADDONS), HomeOrderer.chapters(HomeContext(emptyList())))
-    }
-
-    @Test
-    fun `hero follows the first chapter that can lead`() {
-        assertEquals(HeroKind.GAME, HomeOrderer.hero(listOf(C.SPORTS, C.CONTINUE, C.MOVIES), hasGame = true, hasNews = false))
-        assertEquals(HeroKind.TITLE, HomeOrderer.hero(listOf(C.SPORTS, C.CONTINUE, C.MOVIES), hasGame = false, hasNews = true))
-        assertEquals(HeroKind.NEWS_CHANNEL, HomeOrderer.hero(listOf(C.NEWS, C.CONTINUE), hasGame = false, hasNews = true))
-        assertEquals(HeroKind.TITLE, HomeOrderer.hero(listOf(C.CONTINUE, C.MOVIES, C.NEWS), hasGame = true, hasNews = true))
+    fun `a game leads only when games come first and one is on`() {
+        assertEquals(HeroKind.GAME, HomeOrderer.hero(listOf(C.SPORTS, C.CONTINUE), hasGame = true))
+        assertEquals(HeroKind.TITLE, HomeOrderer.hero(listOf(C.SPORTS, C.CONTINUE), hasGame = false))
+        assertEquals(HeroKind.TITLE, HomeOrderer.hero(listOf(C.CONTINUE, C.SPORTS), hasGame = true))
     }
 
     @Test

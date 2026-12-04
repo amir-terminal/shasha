@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,9 +34,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,7 +54,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -70,12 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.compose.ContentFrame
 import androidx.tv.material3.Text
 import app.shasha.core.model.VodType
 import app.shasha.core.service.HeroKind
@@ -90,7 +81,6 @@ import app.shasha.tv.data.TitleRef
 import app.shasha.tv.platform.ClockFormat
 import app.shasha.tv.platform.ColorKey
 import app.shasha.tv.platform.RemoteAction
-import app.shasha.tv.playback.PlayStatus
 import app.shasha.tv.ui.components.Hint
 import app.shasha.tv.ui.components.HintKey
 import app.shasha.tv.ui.components.MenuShell
@@ -139,8 +129,8 @@ private const val CAROUSEL_MS = 8_000L
 private const val PREVIEW_GRACE_MS = 1_500L
 
 /**
- * 03-01 Home, ordered for the profile: the hero leads with what this profile cares about (a followed live
- * game, a news channel playing muted, or a title), then chapters in [HomeChapter] order. The page takes the
+ * 03-01 Home, ordered for the profile: the hero leads with what this profile cares about (a game on a Sport
+ * Home, a title on a Movies Home), then one strip of rows in [HomeChapter] order. The page takes the
  * colour of the focused card. Every row is lazy, so long pages stay light on 1–2 GB boxes.
  */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
@@ -158,7 +148,6 @@ fun HomeScreen(
     val details by vm.details.collectAsStateWithLifecycle()
     val listKeys by vm.listKeys.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val playback by vm.player.state.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
     val time = rememberTimeFormat(settings?.clock ?: ClockFormat.AUTO)
     val reduceMotion = LocalReduceMotion.current
@@ -169,9 +158,6 @@ fun HomeScreen(
     val hero = heroes.getOrNull(heroIndex % heroes.size.coerceAtLeast(1))
     LaunchedEffect(hero?.ref?.key) { hero?.let { vm.focus(it.ref) } }
     var keyTick by remember { mutableIntStateOf(0) }
-    // News hero: CH ± moves to the next news channel (the preview follows).
-    var newsIndex by rememberSaveable { mutableIntStateOf(0) }
-    val newsHero = state.news.getOrNull(newsIndex % state.news.size.coerceAtLeast(1))
     val heroKind = state.heroKind
     // Game hero: turns through the games that may lead, like the title carousel.
     var gameIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -185,7 +171,6 @@ fun HomeScreen(
         when (heroKind) {
             HeroKind.TITLE -> if (heroes.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
             HeroKind.GAME -> if (heroGames.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); gameIndex = (gameIndex + 1) % heroGames.size }
-            HeroKind.NEWS_CHANNEL -> Unit
         }
     }
     var heroFocused by remember { mutableStateOf(false) }
@@ -196,20 +181,6 @@ fun HomeScreen(
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
-    // The news hero plays its channel muted while Home is in front.
-    // It stops a moment after the hero scrolls away (saves the decoder on small boxes) and at once when Home goes.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val resumed by lifecycle.currentStateFlow.collectAsState()
-    val previewChannel = newsHero?.channel?.takeIf { heroKind == HeroKind.NEWS_CHANNEL }
-    val wantPreview = previewChannel != null && atTop && resumed.isAtLeast(Lifecycle.State.RESUMED)
-    LaunchedEffect(wantPreview, previewChannel?.key) {
-        if (wantPreview) previewChannel?.let(vm::preview)
-        else {
-            if (resumed.isAtLeast(Lifecycle.State.RESUMED)) kotlinx.coroutines.delay(PREVIEW_GRACE_MS)
-            vm.stopPreview()
-        }
-    }
-    DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
 
     fun play(h: HeroItem) {
         val p = h.cont?.progress
@@ -233,9 +204,6 @@ fun HomeScreen(
             keyTick++
             when {
                 a == RemoteAction.Search -> { onSearch(); true }
-                a is RemoteAction.Channel && heroKind == HeroKind.NEWS_CHANNEL && atTop && state.news.size > 1 -> {
-                    newsIndex = (newsIndex + a.delta).mod(state.news.size); true
-                }
                 else -> false
             }
         },
@@ -249,7 +217,7 @@ fun HomeScreen(
             Hint(HintKey.Ok, stringResource(if (hero?.cont != null && heroKind == HeroKind.TITLE) R.string.home_hint_resume else R.string.hint_open)),
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
         ) + listOfNotNull(
-            // My list only applies to titles: no Blue hint on channels, games or a game / news hero.
+            // My list only applies to titles: no Blue hint on channels, games or a game hero.
             Hint(HintKey.Colour(ColorKey.Blue), addLabel).takeIf { if (heroFocused || !pageFocused) heroKind == HeroKind.TITLE else ambient?.title != false },
         ) + listOf(
             Hint(HintKey.Mic, searchLabel),
@@ -266,7 +234,6 @@ fun HomeScreen(
                             val g = heroGames.firstOrNull { it.game.id == id } ?: shownGame
                             SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
                         }
-                        top && heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsBackground(vm, playback, newsHero)
                         top -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
                             val h = heroes.firstOrNull { it.ref.key == key }
                             VodArt(h?.backdrop ?: h?.let { details[it.ref.key]?.backdrop }, key ?: "home", poster = false, 960.dp, 540.dp, Modifier.fillMaxSize(), fallback = h?.poster)
@@ -296,11 +263,12 @@ fun HomeScreen(
                         contentPadding = PaddingValues(bottom = 120.dp),
                     ) {
                         item(key = "hero") {
-                            // Heights put the first row header where each board has it (318 / 326 / 356 dp).
+                            // Heights put the first row header where each board has it (318 / 356 dp); a live game's
+                            // timeline adds 44 dp, or its buttons would sit under the first row.
                             val heroHeight = when {
-                                heroKind == HeroKind.GAME && shownGame != null -> 300.dp
-                                heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> 308.dp
-                                else -> 338.dp
+                                heroKind != HeroKind.GAME || shownGame == null -> 338.dp
+                                shownGame.game.status == GameStatus.LIVE && shownGame.game.minute != null -> 344.dp
+                                else -> 300.dp
                             }
                             Box(Modifier.fillMaxWidth().height(heroHeight).onFocusChanged {
                                 val was = heroFocused
@@ -314,8 +282,6 @@ fun HomeScreen(
                                     heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
                                         onWatch = { shownGame.best?.let { onChannel(it.channel.key) } ?: onNavigate(RailDest.Sports) },
                                         onCentre = { onNavigate(RailDest.Sports) }, onAll = { onNavigate(RailDest.Sports) })
-                                    heroKind == HeroKind.NEWS_CHANNEL && newsHero != null -> NewsHero(newsHero, state.nowMs, time, heroButton, state.news.size > 1,
-                                        onSound = { onChannel(newsHero.channel.key) }, onGuide = { onNavigate(RailDest.Guide) }, onAll = { onNavigate(RailDest.Live) })
                                     hero == null && state.newestLoading -> Text(
                                         stringResource(R.string.browse_loading), color = ShashaColors.TextMuted,
                                         style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp), modifier = Modifier.padding(top = 75.dp),
@@ -375,11 +341,7 @@ private fun Greeting(state: HomeUiState, modifier: Modifier) {
     val hour = LocalTime.now().hour
     val greet = stringResource(when (hour) { in 5..11 -> R.string.home_greet_morning; in 12..17 -> R.string.home_greet_afternoon; else -> R.string.home_greet_evening })
     val liveGames = state.games.count { it.followed && it.game.status == GameStatus.LIVE }
-    val live = when {
-        liveGames > 0 -> pluralStringResource(R.plurals.home_games_live, liveGames, liveGames)
-        state.heroKind == HeroKind.NEWS_CHANNEL && state.news.isNotEmpty() -> pluralStringResource(R.plurals.home_news_live, state.news.size, state.news.size)
-        else -> null
-    }
+    val live = if (liveGames > 0) pluralStringResource(R.plurals.home_games_live, liveGames, liveGames) else null
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(greet, color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
         if (live != null) {
@@ -502,58 +464,9 @@ private fun Timeline(g: Game, modifier: Modifier) {
     }
 }
 
-/** Hero for a news watcher (Home-News): the channel playing muted behind, its bulletin from the guide, CH ± for the next channel. */
-@Composable
-private fun NewsHero(item: ChannelNow, nowMs: Long, time: (Long) -> String, mainButton: FocusRequester, canSwitch: Boolean, onSound: () -> Unit, onGuide: () -> Unit, onAll: () -> Unit) {
-    val c = item.channel
-    Column(Modifier.padding(top = 70.dp).width(520.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            ChannelLogo(c, 22.dp, 5.dp, 8.5.sp, Modifier.width(32.dp))
-            Text((if (c.number > 0) "${c.number} · " else "") + c.name, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp))
-            Row(Modifier.background(ShashaColors.Live, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                PulseDot(4.dp, ShashaColors.OnLive)
-                Text(stringResource(R.string.home_game_live), color = ShashaColors.OnLive, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp))
-            }
-        }
-        // The programme leads; without a guide the channel's clean name stands in, at a calmer size.
-        val onAir = item.now?.title
-        Text(onAir ?: c.name, color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (onAir != null) 52.sp else 40.sp, lineHeight = if (onAir != null) 50.sp else 40.sp, letterSpacing = (-0.035).em).merge(byContent()),
-            modifier = Modifier.padding(top = 8.dp))
-        item.now?.let { n ->
-            Row(Modifier.padding(top = 10.dp).width(500.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text(time(n.startMs), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
-                Box(Modifier.width(220.dp).height(3.dp).background(ShashaColors.White20, RoundedCornerShape(1.5.dp))) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(n.progress(nowMs)).background(Brush.horizontalGradient(listOf(ShashaColors.Live.copy(alpha = .5f), ShashaColors.Live)), RoundedCornerShape(1.5.dp)))
-                }
-                Text(time(n.stopMs), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
-                item.next?.let { Text(stringResource(R.string.home_next, it), color = ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp), modifier = Modifier.padding(start = 3.dp)) }
-            }
-        }
-        Box(Modifier.padding(top = 6.dp)) { Synopsis(item.description, maxLines = 2, fontSize = 10.sp) }
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            HomePlay(stringResource(R.string.home_watch_sound), onSound, Modifier.focusRequester(mainButton), icon = PillIcon.Sound)
-            HomeSecondary(stringResource(R.string.home_guide), onGuide)
-            HomeSecondary(stringResource(R.string.home_all_news), onAll)
-            if (canSwitch) Text(stringResource(R.string.home_next_channel), color = ShashaColors.TextFaint, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp), modifier = Modifier.padding(start = 7.dp))
-        }
-    }
-}
 
-@androidx.annotation.OptIn(UnstableApi::class)
-@Composable
-private fun BoxScope.NewsBackground(vm: HomeViewModel, playback: app.shasha.tv.playback.PlaybackState, item: ChannelNow) {
-    val player by vm.player.player.collectAsStateWithLifecycle()
-    VodArt(null, item.channel.key, poster = false, 960.dp, 540.dp, Modifier.fillMaxSize())
-    val p = player
-    val playing = p != null && playback.channel?.key == item.channel.key && playback.status == PlayStatus.PLAYING
-    androidx.compose.animation.AnimatedVisibility(playing, Modifier.fillMaxSize(), enter = fadeIn(tween(Tokens.Motion.BackdropFadeMs)), exit = fadeOut()) {
-        p?.let { ContentFrame(it, Modifier.fillMaxSize().background(ShashaColors.VideoBg), contentScale = ContentScale.Crop) }
-    }
-}
-
-/** Running layout state while the strip is built: whether a row is the first after the hero or after an opener. */
-private class Strip(var rows: Int = 0, var afterOpener: Boolean = false)
+/** Running layout state while the strip is built: how many rows are in it so far. */
+private class Strip(var rows: Int = 0)
 
 /** What the newer rows need from the screen: the day chip, My list, play and back to top. */
 private class HomeExtras(
@@ -575,8 +488,8 @@ private fun Modifier.rowFocus(key: String, x: HomeExtras): Modifier {
 }
 
 /**
- * One chapter (Home-Full): an opener (not for the first chapter, which follows the hero, nor for Continue
- * watching), then its rows. Rows are 32 dp apart, openers get 28 dp more air; empty rows and chapters hide.
+ * One chapter's rows. Home is one strip: rows follow each other 32 dp apart with no headings between
+ * chapters, and empty rows hide.
  */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 private fun LazyListScope.chapter(
@@ -594,22 +507,10 @@ private fun LazyListScope.chapter(
     options: (TitleRef, String?) -> List<RemoteOption>,
     x: HomeExtras,
 ) {
-    // The first chapter that shows anything follows the hero directly, without an opener.
-    val first = strip.rows == 0
-    fun opener(label: Int, line: @Composable () -> String?, color: Color, live: Boolean) {
-        if (first || ch == HomeChapter.CONTINUE) return
-        strip.afterOpener = true
-        item(key = "h-$ch") { ChapterOpener(stringResource(label), line(), color, live) }
-    }
     /** A row: header, then a lazy row of cards; spacing from the board. */
     fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
-        val top = when {
-            strip.rows == 0 -> 0.dp
-            strip.afterOpener -> 16.dp
-            else -> 32.dp
-        }
+        val top = if (strip.rows == 0) 0.dp else 32.dp
         strip.rows++
-        strip.afterOpener = false
         item(key = key) {
             Column(Modifier.padding(top = top).rowFocus(key, x), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 header()
@@ -621,13 +522,8 @@ private fun LazyListScope.chapter(
     }
     /** A row without a card strip (Spotlight): same spacing as [row]. */
     fun block(key: String, content: @Composable () -> Unit) {
-        val top = when {
-            strip.rows == 0 -> 0.dp
-            strip.afterOpener -> 16.dp
-            else -> 32.dp
-        }
+        val top = if (strip.rows == 0) 0.dp else 32.dp
         strip.rows++
-        strip.afterOpener = false
         item(key = key) { Box(Modifier.padding(top = top).rowFocus(key, x)) { content() } }
     }
     val viewAll = @Composable { stringResource(R.string.home_view_all) }
@@ -671,11 +567,7 @@ private fun LazyListScope.chapter(
             }
         }
         HomeChapter.SPORTS -> {
-            if (s.games.isEmpty() && s.sportsChannels.isEmpty()) return
-            opener(R.string.home_ch_sports, {
-                val n = s.games.count { it.followed && it.game.status == GameStatus.LIVE }
-                if (n > 0) pluralStringResource(R.plurals.home_games_live, n, n) else stringResource(R.string.home_line_sports)
-            }, ShashaColors.Live, live = s.games.any { it.game.status == GameStatus.LIVE })
+            // Games only: each card opens the channel showing it, so a row of sports channels would repeat it.
             if (s.games.isNotEmpty()) row("games", {
                 RowHeader(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today), stringResource(R.string.home_why_games), stringResource(R.string.home_all_sports_link))
             }) {
@@ -684,23 +576,11 @@ private fun LazyListScope.chapter(
                 }
                 item(key = "all") { ViewAllTile(120.dp, 103.dp) { onNav(RailDest.Sports) } }
             }
-            if (s.sportsChannels.isNotEmpty()) row("sports-ch", { RowHeader(stringResource(R.string.home_row_sports_channels), stringResource(R.string.home_why_sports_ch)) }) {
-                items(s.sportsChannels, key = { it.channel.key }) { c -> LiveChannelCard(c, s.nowMs, time, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
-            }
-        }
-        HomeChapter.NEWS -> {
-            if (s.news.isEmpty()) return
-            opener(R.string.home_ch_news, { pluralStringResource(R.plurals.home_news_live, s.news.size, s.news.size) }, ShashaColors.Live, live = true)
-            row("news", { RowHeader(stringResource(R.string.home_row_your_news), stringResource(R.string.home_why_your_news), stringResource(R.string.home_all_news_link)) }) {
-                items(s.news, key = { it.channel.key }) { c -> ChannelTile(c, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
-                item(key = "all") { ViewAllTile(62.dp, 58.dp) { onNav(RailDest.Live) } }
-            }
         }
         HomeChapter.LIVE -> {
-            if (s.live.isEmpty() && s.tonight.isEmpty() && s.spotlight == null) return
-            opener(R.string.home_ch_live, { stringResource(R.string.home_line_live) }, ShashaColors.Live, live = true)
-            // Your channels: favourites, then what the profile watches most; one press tunes in.
-            if (s.live.isNotEmpty()) row("live", { RowHeader(stringResource(R.string.home_row_your_channels), stringResource(R.string.home_why_your_channels), stringResource(R.string.home_all_channels_link)) }) {
+            // Most watched channels: only once the profile keeps coming back to a few; one press tunes in.
+            if (s.live.isEmpty()) return
+            row("live", { RowHeader(stringResource(R.string.home_row_most_watched), stringResource(R.string.home_why_most_watched), stringResource(R.string.home_all_channels_link)) }) {
                 items(s.live, key = { it.channel.key }) { c -> ChannelTile(c, { onChannel(c.channel.key) }) { keyTick(); onFocus(Ambient(c.channel.key, null, title = false)) } }
                 item(key = "all") { ViewAllTile(62.dp, 58.dp) { onNav(RailDest.Live) } }
             }
@@ -725,13 +605,9 @@ private fun LazyListScope.chapter(
                     if (shown.isNotEmpty()) item(key = "all") { ViewAllTile(120.dp, 107.dp) { onNav(RailDest.Guide) } }
                 }
             }
-            spotlight()
         }
         HomeChapter.MOVIES -> {
-            val spot = HomeChapter.LIVE !in s.chapters && s.spotlight != null
-            if (s.newest.isEmpty() && s.because.isEmpty() && s.rated.isEmpty() && !spot) return
-            opener(R.string.home_ch_movies, { stringResource(R.string.home_line_movies) }, ShashaColors.Stremio, live = false)
-            if (spot) spotlight()
+            spotlight()
             s.becauseOf?.let { name -> posters("because", 0, R.string.home_why_because, s.because, RailDest.Movies, titleText = { stringResource(R.string.home_row_because, name) }) }
             posters("movies", R.string.home_row_new_sources, R.string.home_why_new_sources, s.newest, RailDest.Movies,
                 badge = { Triple(stringResource(R.string.home_badge_new), ShashaColors.Accent, ShashaColors.Bg) })
@@ -739,18 +615,9 @@ private fun LazyListScope.chapter(
                 badge = { m -> m.scoreLabel()?.let { Triple("★ $it", ShashaColors.Glass88, ShashaColors.Warning) } })
         }
         HomeChapter.SERIES -> {
-            if (s.series.isEmpty()) return
-            opener(R.string.home_ch_series, { stringResource(R.string.home_line_series) }, ShashaColors.Accent, live = false)
             landscape("series", R.string.home_row_new_series, R.string.home_why_series, s.series, RailDest.Series)
         }
-        HomeChapter.DOCUMENTARIES -> {
-            if (s.docs.isEmpty()) return
-            opener(R.string.home_ch_docs, { stringResource(R.string.home_line_docs) }, ShashaColors.Success, live = false)
-            landscape("docs", R.string.home_row_docs, R.string.home_why_docs, s.docs, RailDest.Movies)
-        }
         HomeChapter.POPULAR -> {
-            if (s.topRated.size < 3 && s.watchAgain.isEmpty()) return
-            opener(R.string.home_ch_popular, { stringResource(R.string.home_line_popular) }, ShashaColors.Accent, live = false)
             if (s.topRated.size >= 3) row("top10", { RowHeader(stringResource(R.string.home_row_top10), stringResource(R.string.home_why_top10)) }) {
                 itemsIndexed(s.topRated, key = { _, m -> m.ref.key }) { i, m ->
                     TopTenCard(i + 1, m, { onDetails(m.ref) }) { keyTick(); onFocus(Ambient(m.ref.key, m.backdrop ?: m.poster)) }
@@ -764,8 +631,6 @@ private fun LazyListScope.chapter(
             }
         }
         HomeChapter.KIDS -> {
-            if (s.newest.isEmpty() && s.series.isEmpty()) return
-            opener(R.string.home_ch_kids, { stringResource(R.string.home_line_kids) }, ShashaColors.Warning, live = false)
             posters("kids-movies", R.string.home_row_new_movies, R.string.home_why_movies, s.newest, RailDest.Movies)
             landscape("kids-series", R.string.home_row_new_series, R.string.home_why_series, s.series, RailDest.Series)
         }

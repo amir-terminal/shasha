@@ -57,10 +57,8 @@ import app.shasha.tv.ui.components.Hint
 import app.shasha.tv.ui.components.HintBar
 import app.shasha.tv.ui.components.HintKey
 import app.shasha.tv.ui.components.RemoteActions
-import app.shasha.tv.ui.components.RemoteOption
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.components.focusRing
-import app.shasha.tv.ui.components.remoteOptions
 import app.shasha.tv.ui.screens.onboarding.ToggleRow
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
@@ -69,20 +67,18 @@ import app.shasha.tv.ui.theme.ShashaColors
 /** One interest tile: label, line and placeholder art. */
 private data class InterestTile(val interest: Interest, @StringRes val name: Int, @StringRes val line: Int, @DrawableRes val art: Int)
 
+/** The two kinds of Home ([app.shasha.core.service.HomeLead]): films and series first, or the game first. */
 private val Tiles = listOf(
-    InterestTile(Interest.SPORTS, R.string.interest_sports, R.string.interest_sports_line, R.drawable.poster_stadium),
     InterestTile(Interest.MOVIES, R.string.interest_movies, R.string.interest_movies_line, R.drawable.poster_aurora),
-    InterestTile(Interest.SERIES, R.string.interest_series, R.string.interest_series_line, R.drawable.poster_canyon),
-    InterestTile(Interest.NEWS, R.string.interest_news, R.string.interest_news_line, R.drawable.poster_city),
-    InterestTile(Interest.LIVE_TV, R.string.interest_live, R.string.interest_live_line, R.drawable.poster_neon),
-    InterestTile(Interest.DOCUMENTARIES, R.string.interest_docs, R.string.interest_docs_line, R.drawable.poster_ocean),
+    InterestTile(Interest.SPORTS, R.string.interest_sports, R.string.interest_sports_line, R.drawable.poster_stadium),
 )
 
-@StringRes fun interestName(i: Interest): Int = Tiles.first { it.interest == i }.name
+/** Older profiles may still hold News, Series… first: those read as a Movies Home. */
+@StringRes fun interestName(i: Interest): Int = Tiles.firstOrNull { it.interest == i }?.name ?: R.string.interest_movies
 
 /**
- * "What do you watch most?" — pick up to three, in order. OK numbers the next pick (OK again removes
- * it); Hold OK moves a pick earlier or later. The line underneath shows the Home order it gives.
+ * "What do you watch most?" — Films & series or Sport: the one picked leads Home, the other stays further
+ * down. The line underneath shows the Home order it gives.
  */
 @Composable
 fun InterestsScreen(
@@ -92,7 +88,6 @@ fun InterestsScreen(
     step: String?,
     followsTeams: Boolean,
     onToggle: (Interest) -> Unit,
-    onMove: (Interest, Int) -> Unit,
     onToggleSuggest: () -> Unit,
     onContinue: () -> Unit,
     onSkip: (() -> Unit)?,
@@ -124,16 +119,7 @@ fun InterestsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Tiles.forEachIndexed { i, t ->
                     val rank = picks.indexOf(t.interest)
-                    Tile(
-                        t, rank, { onToggle(t.interest) },
-                        Modifier.then(if (i == 0) Modifier.focusRequester(first) else Modifier).remoteOptions(
-                            if (rank < 0) emptyList() else listOf(
-                                RemoteOption(stringResource(R.string.interests_move_earlier), enabled = rank > 0) { onMove(t.interest, -1) },
-                                RemoteOption(stringResource(R.string.interests_move_later), enabled = rank < picks.lastIndex) { onMove(t.interest, 1) },
-                                RemoteOption(stringResource(R.string.interests_remove)) { onToggle(t.interest) },
-                            ),
-                        ),
-                    )
+                    Tile(t, rank, { onToggle(t.interest) }, if (i == 0) Modifier.focusRequester(first) else Modifier)
                 }
             }
             Spacer(Modifier.size(20.dp))
@@ -143,11 +129,10 @@ fun InterestsScreen(
                 if (picks.isEmpty()) {
                     OrderChip(stringResource(R.string.interests_home_general), false)
                 } else {
-                    picks.forEachIndexed { i, p ->
-                        OrderChip("${i + 1}  " + stringResource(interestName(p)), true)
-                        Text("→", color = ShashaColors.TextFaint, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
-                    }
-                    OrderChip(stringResource(R.string.interests_then_rest), false)
+                    val sport = picks.first() == Interest.SPORTS
+                    OrderChip(stringResource(interestName(picks.first())), true)
+                    Text("→", color = ShashaColors.TextFaint, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
+                    OrderChip(stringResource(if (sport) R.string.interests_then_films else R.string.interests_then_games), false)
                 }
             }
             Spacer(Modifier.size(14.dp))
@@ -171,7 +156,6 @@ fun InterestsScreen(
         HintBar(
             listOf(
                 Hint(HintKey.Ok, stringResource(R.string.interests_hint_pick)),
-                Hint(HintKey.Pill(stringResource(R.string.key_hold_ok)), stringResource(R.string.interests_hint_move)),
                 Hint(HintKey.Back, stringResource(R.string.hint_back)),
             ),
             Modifier.align(Alignment.BottomStart),
@@ -189,9 +173,9 @@ private fun Tile(t: InterestTile, rank: Int, onClick: () -> Unit, modifier: Modi
     val name = stringResource(t.name)
     val sat by animateFloatAsState(if (picked) 1f else .5f, label = "tile-sat")
     val shape = RoundedCornerShape(11.dp)
-    val picked1 = stringResource(R.string.interests_picked, rank + 1)
+    val picked1 = stringResource(R.string.interests_leads)
     Box(
-        modifier.size(134.dp, 170.dp).focusRing(interaction, 11.dp, scale = 1.04f).clip(shape)
+        modifier.size(280.dp, 170.dp).focusRing(interaction, 11.dp, scale = 1.04f).clip(shape)
             .then(if (picked) Modifier.border(1.5.dp, ShashaColors.Accent, shape) else Modifier.border(0.5.dp, ShashaColors.White10, shape))
             .clickable(interaction, indication = null, role = Role.Checkbox, onClick = onClick)
             .semantics { contentDescription = if (picked) "$name, $picked1" else name; selected = picked },
@@ -204,7 +188,7 @@ private fun Tile(t: InterestTile, rank: Int, onClick: () -> Unit, modifier: Modi
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.2f to ShashaColors.Bg.copy(alpha = .05f), 1f to ShashaColors.Bg.copy(alpha = .92f))))
         if (picked) {
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).background(ShashaColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
-                Text("${rank + 1}", color = ShashaColors.OnAccent, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp))
+                Text("✓", color = ShashaColors.OnAccent, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp))
             }
         }
         Column(Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = 10.dp, bottom = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {

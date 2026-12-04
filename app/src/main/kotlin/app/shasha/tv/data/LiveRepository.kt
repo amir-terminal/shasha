@@ -1,6 +1,8 @@
 package app.shasha.tv.data
 
 import androidx.room.withTransaction
+import app.shasha.core.service.ChannelHabit
+import app.shasha.core.service.ChannelHabits
 import app.shasha.core.model.SourceConfig
 import app.shasha.core.model.SourceKind
 import app.shasha.core.model.StreamCandidate
@@ -255,9 +257,20 @@ class LiveRepository @Inject constructor(
 
     suspend fun watched(profileId: Long, key: String) = db.live().tuned(profileId, key, System.currentTimeMillis())
 
-    /** The profile's most watched channels. */
-    suspend fun mostWatched(profileId: Long, limit: Int): List<LiveChannel> =
-        db.live().mostWatched(profileId, limit + 5).mapNotNull { channel(it) }.take(limit)
+    /** Credits [ms] of real watching to a channel; [countDay] marks today as a day it was watched. */
+    suspend fun keptWatching(profileId: Long, key: String, ms: Long, countDay: Boolean) =
+        db.live().credit(profileId, key, ms, java.time.LocalDate.now().toEpochDay(), countDay)
+
+    /** Channels the profile keeps coming back to ([ChannelHabits]), most days first; channels that are gone are skipped. */
+    suspend fun mostWatched(profileId: Long, limit: Int): List<LiveChannel> {
+        val habits = db.live().habits(profileId).map { it.channelKey to ChannelHabit(it.lastDay, it.dayBits, it.watchedMs) }
+        val out = ArrayList<LiveChannel>(limit)
+        for (key in ChannelHabits.row(habits, java.time.LocalDate.now().toEpochDay())) {
+            channel(key)?.let(out::add)
+            if (out.size >= limit) break
+        }
+        return out
+    }
 
     /** The last channels the profile watched, newest first, that still exist. */
     suspend fun recent(profileId: Long, limit: Int = 2): List<LiveChannel> =

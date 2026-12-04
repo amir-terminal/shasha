@@ -238,42 +238,20 @@
         <item quantity="one">%d addon installed</item>
         <item quantity="other">%d addons installed</item>
     </plurals>
-    <!-- Home by profile: chapters, sports and news -->
-    <string name="home_ch_sports">SPORTS</string>
-    <string name="home_ch_news">NEWS</string>
-    <string name="home_ch_live">LIVE TV</string>
-    <string name="home_ch_movies">MOVIES</string>
-    <string name="home_ch_series">SERIES</string>
-    <string name="home_ch_docs">DOCUMENTARIES</string>
-    <string name="home_ch_popular">POPULAR ON YOUR SOURCES</string>
-    <string name="home_ch_kids">FOR KIDS</string>
+    <!-- Home by profile: games, hero and rows -->
     <plurals name="home_games_live">
         <item quantity="one">%1$d of your games is live</item>
         <item quantity="other">%1$d of your games are live</item>
-    </plurals>
-    <plurals name="home_news_live">
-        <item quantity="one">%1$d news channel is live</item>
-        <item quantity="other">%1$d news channels are live</item>
     </plurals>
     <plurals name="home_more_channels">
         <item quantity="one">%1$d more channel</item>
         <item quantity="other">%1$d more channels</item>
     </plurals>
-    <string name="home_line_sports">Your teams first, then today on your channels</string>
-    <string name="home_line_live">What\'s on your favourite channels now</string>
-    <string name="home_line_movies">Films from your sources and addons</string>
-    <string name="home_line_series">New and returning series</string>
-    <string name="home_line_docs">Nature, history and science</string>
-    <string name="home_line_popular">The highest-rated titles you can play</string>
-    <string name="home_line_kids">Picked for this profile\'s age limit</string>
     <string name="home_row_your_games">Your games</string>
     <string name="home_row_games_today">Games today</string>
-    <string name="home_row_sports_channels">Live sports channels</string>
-    <string name="home_row_news">Live on your news channels</string>
     <string name="home_row_new_movies">New movies</string>
     <string name="home_row_top10">Top 10 movies</string>
     <string name="home_row_new_series">New series</string>
-    <string name="home_row_docs">Documentaries</string>
     <string name="home_game_live">LIVE</string>
     <string name="home_game_today">TODAY</string>
     <string name="home_game_ft">FT</string>
@@ -285,9 +263,6 @@
     <string name="home_watch_live">Watch live</string>
     <string name="home_match_centre">Match centre</string>
     <string name="home_all_sports">All sports</string>
-    <string name="home_watch_sound">Watch with sound</string>
-    <string name="home_guide">Guide</string>
-    <string name="home_all_news">All news</string>
     <string name="home_muted">Muted preview · OK for sound</string>
     <string name="home_next">Next · %1$s</string>
     <string name="home_half_time">HT</string>
@@ -296,12 +271,9 @@
     <string name="home_greet_evening">Good evening</string>
     <string name="home_score_desc">%1$s %2$s, %3$s %4$s</string>
     <string name="home_why_games">· your teams first, then the rest of today on your channels</string>
-    <string name="home_why_sports_ch">· what\'s on now</string>
-    <string name="home_why_news">· what\'s on right now, from the guide</string>
     <string name="home_why_live">· your favourite channels, then the ones you watched last</string>
     <string name="home_why_movies">· new on your sources</string>
     <string name="home_why_series">· new and returning</string>
-    <string name="home_why_docs">· nature, history and science</string>
     <string name="home_why_top10">· rated highest on your sources</string>
     <plurals name="home_in_progress">
         <item quantity="one">· %1$d in progress</item>
@@ -310,8 +282,6 @@
     <string name="home_view_all">View all ›</string>
     <string name="home_view_all_tile">View all</string>
     <string name="home_all_sports_link">All sports ›</string>
-    <string name="home_all_news_link">All news ›</string>
-    <string name="home_next_channel">CH ± · next news channel</string>
     <string name="home_next_up">NEXT UP IN THE CAROUSEL</string>
     <string name="home_carousel_count">%1$d / %2$d</string>
     <string name="home_more_info">More info</string>
@@ -350,10 +320,8 @@
     <string name="home_go_guide">TV guide</string>
     <string name="home_back_to_top">Back to top ↑</string>
     <string name="home_all_guide_link">TV guide ›</string>
-    <string name="home_row_your_channels">Your channels</string>
-    <string name="home_why_your_channels">· favourites first, then what you watch most — one press to tune in</string>
+    <string name="home_row_most_watched">Most watched channels</string>
+    <string name="home_why_most_watched">· the ones you keep coming back to — one press to tune in</string>
     <string name="home_all_channels_link">All channels ›</string>
-    <string name="home_row_your_news">Your news channels</string>
-    <string name="home_why_your_news">· the ones you follow first — one press to tune in</string>
     <string name="home_no_guide">No guide info</string>
 </resources>

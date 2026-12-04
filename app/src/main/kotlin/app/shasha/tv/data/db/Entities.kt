@@ -234,8 +234,13 @@ data class ChannelHistoryEntity(
     val profileId: Long,
     val channelKey: String,
     val watchedAtMs: Long,
-    /** How many times it was tuned to (Home's "Your channels" ranks by it). */
+    /** How many times it was tuned to. */
     @ColumnInfo(defaultValue = "1") val plays: Int = 1,
+    /** Time really watched (a minute is credited after each minute of play), for Most watched channels. */
+    @ColumnInfo(defaultValue = "0") val watchedMs: Long = 0,
+    /** [app.shasha.core.service.ChannelHabit]: the last counted day and the days before it, as bits. */
+    @ColumnInfo(defaultValue = "0") val lastDay: Long = 0,
+    @ColumnInfo(defaultValue = "0") val dayBits: Long = 0,
 )
 
 /**

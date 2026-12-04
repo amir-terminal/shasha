@@ -128,8 +128,8 @@ class EditProfileViewModel @Inject constructor(
     fun setLanguage(tag: String?) = edit { it.copy(language = tag) }
     fun setAge(limit: AgeLimit) = edit { it.copy(ageLimit = limit) }
     fun setGroup(group: String) = edit { it.copy(group = group) }
-    fun toggleInterest(i: Interest) = edit { it.copy(interests = Interest.toggle(it.interests, i)) }
-    fun moveInterest(i: Interest, by: Int) = edit { it.copy(interests = Interest.move(it.interests, i, by)) }
+    /** One kind of Home: picking one replaces the other. */
+    fun toggleInterest(i: Interest) = edit { it.copy(interests = listOf(i)) }
     fun toggleSuggest() = edit { it.copy(homeSuggest = !it.homeSuggest) }
 
     /** A new profile is asked once; Skip or Continue both end the step. */
