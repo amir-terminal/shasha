@@ -135,5 +135,6 @@ test('without a key the proxy never calls the provider', async () => {
   const w = world({ live: [] });
   const res = await get('/fixtures?live=all', w, {});
   assert.equal(res.status, 503);
+  assert.equal((await res.json()).errors.proxy, 'provider key not set');
   assert.equal(w.calls.length, 0);
 });

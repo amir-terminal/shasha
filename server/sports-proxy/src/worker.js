@@ -120,8 +120,11 @@ async function cached(name, query, ttl, cfg, deps) {
   if (hit && deps.now() - storedAt < ttl * 1000) return { data: await hit.json(), stale: false };
   const stale = hit ? await hit.clone().json() : null;
 
+  if (!cfg.key) {
+    return stale ? { data: stale, stale: true } : { errorStatus: 503, data: { errors: { proxy: 'provider key not set' }, response: [] } };
+  }
   const left = await remaining(deps);
-  if (!cfg.key || (left !== null && left <= cfg.reserve)) {
+  if (left !== null && left <= cfg.reserve) {
     return stale ? { data: stale, stale: true } : { errorStatus: 503, data: { errors: { proxy: 'daily limit reached' }, response: [] } };
   }
   const res = await deps.fetch(`${cfg.upstream}/fixtures?${query}`, { headers: { 'x-apisports-key': cfg.key } });
