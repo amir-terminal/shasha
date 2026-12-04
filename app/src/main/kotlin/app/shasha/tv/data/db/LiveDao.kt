@@ -80,6 +80,13 @@ interface LiveDao {
     )
     suspend fun favourites(profileId: Long, sort: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
 
+    /** Channels whose name or group contains [word] (a broadcaster such as "thmanyah"), in number order. */
+    @Query(
+        """SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND NOT $HIDDEN
+           AND (name LIKE '%' || :word || '%' OR groupName LIKE '%' || :word || '%') ORDER BY displayNumber LIMIT :limit""",
+    )
+    suspend fun named(word: String, limit: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
+
     /** Every channel name, for the community logo index. */
     @Query("SELECT DISTINCT name FROM channels WHERE staged = 0")
     suspend fun allNames(): List<String>

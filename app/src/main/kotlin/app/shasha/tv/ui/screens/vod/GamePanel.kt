@@ -87,7 +87,7 @@ fun BoxScope.GamePanel(item: GameItem, kickoff: String, onWatch: (GameChannel) -
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${e.minute}′", color = ShashaColors.TextMuted, style = body(8.sp, FontWeight.Bold), modifier = Modifier.width(16.dp))
                     EventMark(e.kind)
-                    Text(eventLabel(e.kind) + " · " + e.player, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(8.sp), modifier = Modifier.weight(1f))
+                    Text(listOf(eventLabel(e.kind), e.player).filter { it.isNotBlank() }.joinToString(" · "), color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(8.sp), modifier = Modifier.weight(1f))
                     Crest(if (e.teamId == g.away.id) g.away else g.home, 8.dp)
                 }
             }

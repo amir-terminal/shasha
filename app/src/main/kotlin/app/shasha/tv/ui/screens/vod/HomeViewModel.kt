@@ -270,10 +270,16 @@ class HomeViewModel @Inject constructor(
         if (p?.kids == true) return emptyList()
         val games = feed.games(now - 12 * HOUR, now + 18 * HOUR)
         if (games.isEmpty()) return emptyList()
-        val sports = genres[ChannelGenre.SPORTS].orEmpty().take(80)
+        // Channels from sports groups (their guide may name the game), plus every channel named after a broadcaster
+        // of today's leagues, wherever it is filed ("AR| THMANYAH ⚽" is not called a sports group).
+        val fromGroups = genres[ChannelGenre.SPORTS].orEmpty().take(80)
+        val words = games.flatMap { it.broadcasterHints }.map { it.substringBefore(' ') }.distinct().take(30)
+        val byBroadcaster = words.flatMap { w -> runCatching { live.named(w, p) }.getOrDefault(emptyList()) }
+            .filterNot { it.name.trimStart().startsWith("#") } // "##### THMANYAH #####" separator rows
+        val sports = (fromGroups + byBroadcaster).distinctBy { it.key }
         val from = games.minOf { it.kickoffMs } - HOUR
         val to = games.maxOf { it.kickoffMs } + HOUR
-        val guide = live.programmes(sports.mapNotNull { it.epgId }, from, to)
+        val guide = live.programmes(fromGroups.mapNotNull { it.epgId }, from, to)
         val candidates = sports.map { c ->
             ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs) })
         }
@@ -287,6 +293,8 @@ class HomeViewModel @Inject constructor(
         }.sortedWith(
             compareBy<GameItem>(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },
+                // Games the viewer can tune to before ones none of their channels shows ("on your channels").
+                { it.channels.isEmpty() },
                 { when (it.game.status) { GameStatus.LIVE -> 0; GameStatus.SCHEDULED -> 1; GameStatus.FINISHED -> 2 } },
                 { !it.followed },
                 // Then the feed's own order (the leagues people watch most first): the sort is stable.

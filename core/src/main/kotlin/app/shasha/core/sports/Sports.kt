@@ -113,7 +113,7 @@ data class RankedChannel(val key: String, val confidence: ChannelConfidence)
 /**
  * Ranks the user's channels for a game, most confident first:
  * - IN_GUIDE: a guide entry within ±30 min of kick-off names both teams.
- * - LIKELY: the channel's name or group matches one of the competition's usual broadcasters.
+ * - LIKELY: the channel's name or group names one of the competition's usual broadcasters ([Broadcasters]), as whole words.
  * - MIGHT: a guide entry around kick-off names one of the teams.
  * Channels with none of these are left out. Ties keep the input order (channel number).
  */
@@ -123,14 +123,14 @@ object GameChannelRanker {
     fun rank(game: Game, channels: List<ChannelForGame>): List<RankedChannel> {
         val home = names(game.home)
         val away = names(game.away)
-        val hints = game.broadcasterHints.map(NameNormalizer::fold)
+        val hints = game.broadcasterHints.map(NameNormalizer::searchKey).filter { it.isNotEmpty() }
         return channels.mapNotNull { c ->
             val near = c.slots.filter { it.stopMs >= game.kickoffMs - WINDOW_MS && it.startMs <= game.kickoffMs + WINDOW_MS }
                 .map { NameNormalizer.searchKey(it.title) }
             val conf = when {
-                near.any { t -> home.any { it in t } && away.any { it in t } } -> ChannelConfidence.IN_GUIDE
-                hints.isNotEmpty() && hints.any { h -> h in NameNormalizer.fold(c.name) || h in NameNormalizer.fold(c.group.orEmpty()) } -> ChannelConfidence.LIKELY
-                near.any { t -> (home + away).any { it in t } } -> ChannelConfidence.MIGHT
+                near.any { t -> home.any { Broadcasters.matches(it, t) } && away.any { Broadcasters.matches(it, t) } } -> ChannelConfidence.IN_GUIDE
+                hints.isNotEmpty() && listOf(c.name, c.group.orEmpty()).map(Broadcasters::key).let { ns -> hints.any { h -> ns.any { Broadcasters.matches(h, it) } } } -> ChannelConfidence.LIKELY
+                near.any { t -> (home + away).any { Broadcasters.matches(it, t) } } -> ChannelConfidence.MIGHT
                 else -> null
             }
             conf?.let { RankedChannel(c.key, it) }

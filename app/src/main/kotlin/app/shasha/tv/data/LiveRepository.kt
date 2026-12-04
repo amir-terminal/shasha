@@ -165,6 +165,13 @@ class LiveRepository @Inject constructor(
             .filter { allowed(profile, it.groupName) }.take(limit).map { it.toChannel() }
     }
 
+    /** Channels whose name or group contains [word], for matching games to a league's broadcasters. */
+    suspend fun named(word: String, profile: ProfileEntity?, limit: Int = 40): List<LiveChannel> {
+        if (word.length < 3) return emptyList()
+        val f = filters(profile)
+        return db.live().named(word, limit, f.adult, f.loops, f.other, f.keep).filter { allowed(profile, it.groupName) }.map { it.toChannel() }
+    }
+
     /** What's on now for each channel matched to the guide. */
     suspend fun onNow(channels: List<LiveChannel>, nowMs: Long): Map<String, OnNow> {
         val byId = channels.mapNotNull { c -> c.epgId?.let { it to c.key } }.groupBy({ it.first }, { it.second })

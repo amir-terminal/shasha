@@ -193,6 +193,7 @@ class ApiFootballFeed(
                 events = events,
                 venue = f.fixture.venue?.name,
                 competitionId = ID_PREFIX + f.league.id,
+                broadcasterHints = Broadcasters.football(f.league.id),
                 stats = stats(f, home.id, away.id),
             )
         }

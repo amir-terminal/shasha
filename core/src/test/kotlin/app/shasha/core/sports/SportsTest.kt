@@ -34,6 +34,13 @@ class SportsTest {
     }
 
     @Test
+    fun `team names count only as whole words in the guide`() {
+        val gol = game.copy(home = Team("g", "Gol Gohar", "GG", 0), away = Team("m", "Mes Shahr-e Babak", "MSB", 0), broadcasterHints = emptyList())
+        val r = GameChannelRanker.rank(gol, listOf(ch("golf", "Sky Sports Golf", null, "Live Golf: The Masters" to now)))
+        assertTrue(r.isEmpty())
+    }
+
+    @Test
     fun `fake feed has live, upcoming and finished games around now`() = runBlocking {
         val games = FakeSportsFeed { now }.games(now - 12 * 60 * min, now + 12 * 60 * min)
         assertTrue(games.any { it.status == GameStatus.LIVE && it.involves(setOf("riverside")) })
