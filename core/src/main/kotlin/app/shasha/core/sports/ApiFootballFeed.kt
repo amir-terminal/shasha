@@ -15,24 +15,35 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Football scores from API-Football (api-sports.io), with the key built into the app (owner's decision,
- * 2026-12-04). The free plan allows 100 requests a day for every install together, so this feed spends them
- * carefully:
- * - today's fixtures: one request, kept for an hour;
- * - while games are live: `live=all` (one request) at most every 10 minutes updates their scores;
- * - one game with events and stats (`id=`): kept 3 minutes while live, for good once finished;
- * - [RequestBudget] stops lists [RequestBudget] reserve requests before the limit so a watched game keeps its score.
- * The key travels in a header, never in the URL, and is scrubbed from every error message.
+ * Football scores in API-Football's format (api-sports.io), read either through the Shasha sports proxy
+ * ([viaProxy], how the app works: the proxy holds the key and asks the provider once for every TV) or straight
+ * from the provider with a key ([direct], tests and development).
+ * - today's fixtures: one request, kept [Ttl.dayMs];
+ * - while games are live: `live=all` (one request) at most every [Ttl.liveMs] updates their scores;
+ * - one game with events and stats (`id=`): kept [Ttl.detailMs] while live, for good once finished;
+ * - [RequestBudget] keeps a reserve so a watched game keeps its score; intervals double when it runs low.
+ * Credentials travel in headers, never in the URL, and are scrubbed from every error message.
  * Team crests from the provider are not used (copyrighted): the app draws its own.
  */
 class ApiFootballFeed(
     private val http: OkHttpClient,
-    private val key: String,
+    private val base: String,
+    private val headers: Map<String, String>,
     private val budget: RequestBudget,
+    private val ttl: Ttl = Ttl.DIRECT,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val now: () -> Long = System::currentTimeMillis,
-    private val base: String = BASE,
 ) : SportsFeed {
+
+    /** How long each answer is kept before asking again. */
+    data class Ttl(val dayMs: Long, val liveMs: Long, val detailMs: Long) {
+        companion object {
+            /** Straight to the provider: its 100 requests a day are this install's. */
+            val DIRECT = Ttl(60 * 60_000L, 10 * 60_000L, 3 * 60_000L)
+            /** Through the proxy: it decides how often the provider is asked; asking it is cheap. */
+            val PROXY = Ttl(20 * 60_000L, 2 * 60_000L, 60_000L)
+        }
+    }
 
     private class Timed<T>(val value: T, val atMs: Long)
 
@@ -44,7 +55,7 @@ class ApiFootballFeed(
         val t = now()
         val today = Instant.ofEpochMilli(t).atZone(zone()).toLocalDate()
         val cached = day?.takeIf { it.value.first == today }
-        val list = if (cached != null && t - cached.atMs < budget.stretch(DAY_TTL_MS)) cached.value.second else {
+        val list = if (cached != null && t - cached.atMs < budget.stretch(ttl.dayMs)) cached.value.second else {
             fetch("fixtures?date=$today&timezone=${zone().id}", RequestBudget.Kind.LIST)?.let { r ->
                 pick(r.mapNotNull(::toGame)).also { day = Timed(today to it, t) }
             } ?: cached?.value?.second ?: emptyList()
@@ -58,7 +69,7 @@ class ApiFootballFeed(
     override suspend fun game(id: String): Game? {
         val t = now()
         val cached = details[id]
-        val ttl = when (cached?.value?.status) { GameStatus.FINISHED -> Long.MAX_VALUE; GameStatus.LIVE -> budget.stretch(DETAIL_TTL_MS); else -> budget.stretch(DAY_TTL_MS) }
+        val ttl = when (cached?.value?.status) { GameStatus.FINISHED -> Long.MAX_VALUE; GameStatus.LIVE -> budget.stretch(ttl.detailMs); else -> budget.stretch(ttl.dayMs) }
         if (cached != null && t - cached.atMs < ttl) return cached.value
         val fixtureId = id.removePrefix(ID_PREFIX).takeIf { it.all(Char::isDigit) && it.isNotEmpty() } ?: return cached?.value
         val fresh = fetch("fixtures?id=$fixtureId&timezone=${zone().id}", RequestBudget.Kind.DETAIL)?.firstOrNull()?.let(::toGame)
@@ -66,12 +77,12 @@ class ApiFootballFeed(
         return fresh ?: cached?.value ?: day?.value?.second?.firstOrNull { it.id == id }
     }
 
-    /** Live scores for today's list: one `live=all` request at most every [LIVE_TTL_MS] while some game is on. */
+    /** Live scores for today's list: one `live=all` request at most every [Ttl.liveMs] while some game is on. */
     private suspend fun mergeLive(list: List<Game>, t: Long): List<Game> {
         val anyOn = list.any { it.status == GameStatus.LIVE || (it.status == GameStatus.SCHEDULED && it.kickoffMs <= t) }
         if (!anyOn) return list
         val cached = live
-        val games = if (cached != null && t - cached.atMs < budget.stretch(LIVE_TTL_MS)) cached.value else {
+        val games = if (cached != null && t - cached.atMs < budget.stretch(ttl.liveMs)) cached.value else {
             fetch("fixtures?live=all&timezone=${zone().id}", RequestBudget.Kind.LIST)?.mapNotNull(::toGame)?.also { live = Timed(it, t) } ?: cached?.value
         } ?: return list
         val byId = games.associateBy { it.id }
@@ -84,9 +95,9 @@ class ApiFootballFeed(
     }
 
     private suspend fun fetch(path: String, kind: RequestBudget.Kind): List<Fixture>? {
-        if (key.isBlank() || !budget.take(kind)) return null
+        if (base.isBlank() || !budget.take(kind)) return null
         return try {
-            http.getAndRead("$base/$path", headers = mapOf(KEY_HEADER to key), secrets = listOf(key)) { res ->
+            http.getAndRead("$base/$path", headers = headers, secrets = headers.values.filter { it.isNotBlank() }) { res ->
                 res.header("x-ratelimit-requests-remaining")?.toIntOrNull()?.let(budget::sync)
                 val body = json.decodeFromString(Envelope.serializer(), res.body.string())
                 if (body.hasErrors()) {
@@ -113,9 +124,15 @@ class ApiFootballFeed(
         const val BASE = "https://v3.football.api-sports.io"
         const val KEY_HEADER = "x-apisports-key"
         const val ID_PREFIX = "af:"
-        private const val DAY_TTL_MS = 60 * 60_000L
-        private const val LIVE_TTL_MS = 10 * 60_000L
-        private const val DETAIL_TTL_MS = 3 * 60_000L
+        const val APP_HEADER = "x-shasha-app"
+
+        /** Straight to the provider with a key (tests, development). A blank key asks nothing. */
+        fun direct(http: OkHttpClient, key: String, budget: RequestBudget, zone: () -> ZoneId = ZoneId::systemDefault, now: () -> Long = System::currentTimeMillis, base: String = BASE) =
+            ApiFootballFeed(http, if (key.isBlank()) "" else base, mapOf(KEY_HEADER to key), budget, Ttl.DIRECT, zone, now)
+
+        /** Through the Shasha sports proxy; [appToken] is the optional token the proxy may require. */
+        fun viaProxy(http: OkHttpClient, url: String, appToken: String, budget: RequestBudget, zone: () -> ZoneId = ZoneId::systemDefault, now: () -> Long = System::currentTimeMillis) =
+            ApiFootballFeed(http, url.trimEnd('/'), if (appToken.isBlank()) emptyMap() else mapOf(APP_HEADER to appToken), budget, Ttl.PROXY, zone, now)
         private const val MAX_GAMES = 40
         private const val MAX_EXTRA_LIVE = 10
 
@@ -162,7 +179,7 @@ class ApiFootballFeed(
                 } ?: return@mapNotNull null
                 GameEvent(e.time.elapsed ?: 0, ID_PREFIX + e.team.id, e.player.name.orEmpty(), kind)
             }
-            val country = f.league.country?.takeIf { it.isNotBlank() && !it.equals("World", true) }
+            val country = f.league.country?.takeIf { it.isNotBlank() && !it.equals("World", true) }?.replace('-', ' ') // "Saudi-Arabia"
             return Game(
                 id = ID_PREFIX + f.fixture.id,
                 sport = SportKind.FOOTBALL,

@@ -1,0 +1,139 @@
+// Run: node --test server/sports-proxy/test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handle } from '../src/worker.js';
+
+const KEY = 'secret-key-abc';
+const T0 = Date.parse('2026-12-04T16:00:00Z');
+
+function fixture(id, isoUtc) {
+  return { fixture: { id, timestamp: Date.parse(isoUtc) / 1000, status: { short: 'NS' } }, league: { id: 39, name: 'L' }, teams: { home: { id: 1, name: 'A' }, away: { id: 2, name: 'B' } }, goals: {} };
+}
+
+/** A stand-in for the Cache API: keeps responses by URL. */
+class FakeCache {
+  constructor() { this.store = new Map(); }
+  async match(req) { const r = this.store.get(req.url); return r ? r.clone() : undefined; }
+  async put(req, res) { this.store.set(req.url, res.clone()); }
+}
+
+function world({ remaining = '90', days = {}, live = [], detail = {}, errors = null, status = 200 } = {}) {
+  const calls = [];
+  let now = T0;
+  const deps = {
+    cache: new FakeCache(),
+    now: () => now,
+    fetch: async (url, init) => {
+      calls.push({ url, key: init.headers['x-apisports-key'] });
+      const q = new URL(url).searchParams;
+      let response = [];
+      if (q.has('date')) response = days[q.get('date')] || [];
+      if (q.has('live')) response = live;
+      if (q.has('id')) response = detail[q.get('id')] ? [detail[q.get('id')]] : [];
+      return new Response(JSON.stringify({ errors: errors || [], response }), { status, headers: { 'x-ratelimit-requests-remaining': remaining } });
+    },
+  };
+  return { deps, calls, tick: (ms) => { now += ms; } };
+}
+
+const env = { API_KEY: KEY };
+const get = (path, w, e = env, headers = {}) => handle(new Request(`https://proxy.test${path}`, { headers }), e, w.deps);
+
+test('a day in the viewer zone joins two UTC days and keeps only that day', async () => {
+  const w = world({ days: {
+    '2026-12-03': [fixture(1, '2026-12-03T20:30:00Z'), fixture(2, '2026-12-03T22:00:00Z')],
+    '2026-12-04': [fixture(3, '2026-12-04T15:00:00Z'), fixture(4, '2026-12-04T21:30:00Z')],
+  } });
+  // Riyadh is UTC+3: 4 Dec local runs from 3 Dec 21:00 to 4 Dec 21:00 UTC.
+  const res = await get('/fixtures?date=2026-12-04&timezone=Asia/Riyadh', w);
+  assert.equal(res.status, 200);
+  const ids = (await res.json()).response.map((f) => f.fixture.id);
+  assert.deepEqual(ids, [2, 3]);
+  assert.equal(w.calls.length, 2);
+});
+
+test('the key goes to the provider in a header, never to the app', async () => {
+  const w = world({ days: { '2026-12-04': [fixture(3, '2026-12-04T15:00:00Z')] } });
+  const res = await get('/fixtures?date=2026-12-04&timezone=UTC', w);
+  const text = await res.text();
+  assert.ok(!text.includes(KEY));
+  assert.ok(w.calls.every((c) => c.key === KEY && !c.url.includes(KEY)));
+  assert.equal(res.headers.get('x-ratelimit-requests-remaining'), null);
+});
+
+test('one provider request serves every viewer until it is old', async () => {
+  const w = world({ live: [fixture(9, '2026-12-04T15:00:00Z')] });
+  for (let i = 0; i < 5; i++) assert.equal((await get('/fixtures?live=all', w)).status, 200);
+  assert.equal(w.calls.length, 1);
+  w.tick(16 * 60 * 1000); // past LIVE_TTL (15 min)
+  await get('/fixtures?live=all', w);
+  assert.equal(w.calls.length, 2);
+});
+
+test('viewers in different zones share the same UTC day answers', async () => {
+  const w = world({ days: { '2026-12-04': [], '2026-12-05': [], '2026-12-03': [] } });
+  await get('/fixtures?date=2026-12-04&timezone=UTC', w);
+  await get('/fixtures?date=2026-12-04&timezone=Europe/London', w);
+  assert.equal(w.calls.length, 1);
+});
+
+test('details only for games the proxy has listed', async () => {
+  const w = world({ days: { '2026-12-04': [fixture(3, '2026-12-04T15:00:00Z')] }, detail: { 3: fixture(3, '2026-12-04T15:00:00Z') } });
+  assert.equal((await get('/fixtures?id=777', w)).status, 404);
+  assert.equal(w.calls.length, 0);
+  await get('/fixtures?date=2026-12-04&timezone=UTC', w);
+  const res = await get('/fixtures?id=3', w);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).response[0].fixture.id, 3);
+});
+
+test('near the daily limit the last answer is served, marked stale', async () => {
+  const w = world({ remaining: '4', live: [fixture(9, '2026-12-04T15:00:00Z')] });
+  await get('/fixtures?live=all', w); // the provider says 4 left: at the reserve
+  w.tick(20 * 60 * 1000);
+  const res = await get('/fixtures?live=all', w);
+  assert.equal(w.calls.length, 1);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-shasha-stale'), '1');
+});
+
+test('a new UTC day forgets the old count', async () => {
+  const w = world({ remaining: '0', live: [] });
+  await get('/fixtures?live=all', w);
+  w.tick(24 * 3600 * 1000);
+  await get('/fixtures?live=all', w);
+  assert.equal(w.calls.length, 2);
+});
+
+test('the provider saying the limit is reached is not cached and stops further requests', async () => {
+  const w = world({ errors: { requests: 'You have reached the request limit for the day' }, remaining: '' });
+  const res = await get('/fixtures?live=all', w);
+  assert.equal(res.status, 502);
+  w.tick(20 * 60 * 1000);
+  await get('/fixtures?live=all', w);
+  assert.equal(w.calls.length, 1);
+});
+
+test('anything else is refused without asking the provider', async () => {
+  const w = world();
+  for (const path of ['/status', '/fixtures', '/fixtures?live=1', '/fixtures?id=abc', '/fixtures?date=tomorrow', '/fixtures?date=2026-12-04&timezone=Not/AZone', '/fixtures?date=2026-12-04&timezone=../../etc']) {
+    const res = await get(path, w);
+    assert.ok(res.status >= 400, path);
+  }
+  assert.equal((await handle(new Request('https://proxy.test/fixtures?live=all', { method: 'POST' }), env, w.deps)).status, 405);
+  assert.equal(w.calls.length, 0);
+});
+
+test('an app token, when set, is required', async () => {
+  const w = world({ live: [] });
+  const e = { ...env, APP_TOKEN: 'tok' };
+  assert.equal((await get('/fixtures?live=all', w, e)).status, 401);
+  assert.equal((await get('/fixtures?live=all', w, e, { 'x-shasha-app': 'tok' })).status, 200);
+});
+
+test('without a key the proxy never calls the provider', async () => {
+  const w = world({ live: [] });
+  const res = await get('/fixtures?live=all', w, {});
+  assert.equal(res.status, 503);
+  assert.equal(w.calls.length, 0);
+});

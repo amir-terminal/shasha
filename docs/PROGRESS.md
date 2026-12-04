@@ -396,7 +396,15 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - The key goes in the `x-apisports-key` header, never in a URL, and is scrubbed from error messages. Provider crests are not used (copyrighted); teams get drawn crests in a stable colour and a three-letter short name.
 - No key in the build: sample games in debug builds, none in release, as before.
 - 10 core tests with hand-written fixtures in the provider's format. Not checked against the real service: no key on this machine yet (put `shasha.sportsApiKey=…` in `local.properties`, then rebuild). **VERIFY** with a key: whether free-plan live scores are delayed, the league ids, and the per-minute limit.
+- Superseded the same day by the sports proxy (below): the app no longer holds a key.
 - Open: followed teams from onboarding are sample teams, so "your teams" never match real games yet; only today's date is fetched (late in the evening, tomorrow's early games are missing); "the best day" still to be explained by the owner.
+
+**Sports proxy (2026-12-04, owner's decision, like IPTV Deck's own server)**
+- `server/sports-proxy/src/worker.js`: allows only `GET /fixtures?date=…&timezone=…`, `?live=all` and `?id=…` (ids only for games it has already listed); everything else gets 4xx without asking the provider. Day lists are fetched per UTC day and cut to the viewer's local day, so viewers in every time zone share the same requests. Answers are cached for everyone (Cache API) for `DAY_TTL` 1 h, `LIVE_TTL` 15 min and `DETAIL_TTL` 5 min (sized for the free plan; lower them on a paid plan). Keeps 5 requests in reserve, follows the provider's remaining-count header, and serves the last answer (`x-shasha-stale: 1`) when it can't ask. Optional `APP_TOKEN`. The key is never returned or put in a URL.
+- 11 Node tests (`node --test server/sports-proxy/test/*.test.mjs`, built-in runner, no packages). Deploy steps in `server/sports-proxy/README.md` (owner: Cloudflare account, `npx wrangler`, `wrangler secret put API_KEY`).
+- App: `ApiFootballFeed.viaProxy` (no key; refreshes from the proxy every 20 min / 2 min / 1 min, which costs the provider nothing extra) and `ApiFootballFeed.direct` (tests). The build has `SPORTS_PROXY_URL` and `SPORTS_APP_TOKEN` instead of a key; without an address, debug builds keep the sample games. The per-install budget is now only a runaway guard (2,000 a day).
+- Checked end to end on emulator-5554: the app against the real proxy code running locally (Node, in-memory cache) in front of a fake provider. Home showed the four games (live minute, scores, kick-off, FT), the panel showed events and stats from one detail request, and the proxy asked the "provider" 4 times in all. Found on the way: the emulator's clock is two days behind the host's (the harness was shifted to match; worth resetting the emulator's time).
+- Not done: deploying (needs the owner's Cloudflare account and API-Football key); several viewers missing the cache at the same moment can each ask the provider once (fine at this size); other sports (TheSportsDB) still to add.
 
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
@@ -413,7 +421,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
-- Sports data (2026-12-04): **API-Football** (api-sports.io) with **one shared key built into the app**. The owner accepted this exception to "secrets only in encrypted storage": the key is in every APK and can be extracted, and all installs share its 100 requests a day. The key lives in `local.properties` (`shasha.sportsApiKey`) or `SHASHA_SPORTS_API_KEY`, never in git.
+- Sports data (2026-12-04): **API-Football** behind the **Shasha sports proxy** (`server/sports-proxy`, a Cloudflare Worker with no dependencies). The provider key lives only on the proxy as a secret; the app holds none. This replaces the same day's "key built into the app" choice, so "secrets only in encrypted storage" holds again. The app reads the proxy address from `local.properties` (`shasha.sportsProxyUrl`, optional `shasha.sportsAppToken`). New top-level folder `server/`.
 
 ## Open questions
 - Final `applicationId` (suggested `app.shasha.tv`)

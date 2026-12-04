@@ -44,19 +44,21 @@ object AppModule {
 @InstallIn(SingletonComponent::class)
 object ClientModule {
     /**
-     * Scores and fixtures: API-Football with the built-in key when the build has one; otherwise sample games in
-     * debug builds and none in release. The day's request count is kept across restarts (100 a day, every install).
+     * Scores and fixtures through the Shasha sports proxy (it holds the provider's key; the app has none). Without
+     * a proxy address in the build: sample games in debug builds, none in release. The per-install budget only
+     * guards against a runaway loop; the proxy protects the provider's daily allowance.
      */
     @Provides @Singleton
     fun sportsFeed(http: OkHttpClient, @ApplicationContext context: Context): app.shasha.core.sports.SportsFeed {
-        val key = BuildConfig.SPORTS_API_KEY
-        if (key.isBlank()) return if (BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
+        val url = BuildConfig.SPORTS_PROXY_URL
+        if (url.isBlank()) return if (BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
         val prefs = context.getSharedPreferences("sports_budget", Context.MODE_PRIVATE)
         val store = object : app.shasha.core.sports.BudgetStore {
             override fun load(): Pair<String, Int>? = prefs.getString("day", null)?.let { it to prefs.getInt("used", 0) }
             override fun save(day: String, used: Int) { prefs.edit { putString("day", day).putInt("used", used) } }
         }
-        return app.shasha.core.sports.ApiFootballFeed(http, key, app.shasha.core.sports.RequestBudget(store))
+        val budget = app.shasha.core.sports.RequestBudget(store, limit = 2_000, reserve = 100)
+        return app.shasha.core.sports.ApiFootballFeed.viaProxy(http, url, BuildConfig.SPORTS_APP_TOKEN, budget)
     }
 
     /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */

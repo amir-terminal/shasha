@@ -10,15 +10,15 @@ plugins {
 }
 
 /**
- * The shared API-Football key (owner's decision, 2026-12-04: built into the app). It comes from
- * local.properties (`shasha.sportsApiKey=…`, never committed) or the SHASHA_SPORTS_API_KEY environment
- * variable; without one, debug builds show sample games and release builds show none.
+ * Sports scores come through the Shasha sports proxy (server/sports-proxy), which holds the provider's key;
+ * the app has none. Its address, and the optional token it may require, come from local.properties
+ * (`shasha.sportsProxyUrl`, `shasha.sportsAppToken`) or SHASHA_SPORTS_PROXY_URL / SHASHA_SPORTS_APP_TOKEN.
+ * Without an address, debug builds show sample games and release builds none.
  */
-val sportsApiKey: String = run {
-    val props = Properties()
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
-    (props.getProperty("shasha.sportsApiKey") ?: System.getenv("SHASHA_SPORTS_API_KEY")).orEmpty().trim()
-}
+val localProps = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+fun buildSetting(prop: String, env: String): String = (localProps.getProperty(prop) ?: System.getenv(env)).orEmpty().trim().replace("\\", "").replace("\"", "")
+val sportsProxyUrl = buildSetting("shasha.sportsProxyUrl", "SHASHA_SPORTS_PROXY_URL")
+val sportsAppToken = buildSetting("shasha.sportsAppToken", "SHASHA_SPORTS_APP_TOKEN")
 
 room {
     // Schemas are checked in so migrations can be tested.
@@ -39,7 +39,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.2.0"
-        buildConfigField("String", "SPORTS_API_KEY", "\"" + sportsApiKey.replace("\\", "").replace("\"", "") + "\"")
+        buildConfigField("String", "SPORTS_PROXY_URL", "\"$sportsProxyUrl\"")
+        buildConfigField("String", "SPORTS_APP_TOKEN", "\"$sportsAppToken\"")
     }
 
     flavorDimensions += "services"

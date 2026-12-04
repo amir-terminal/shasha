@@ -17,7 +17,7 @@ class ApiFootballFeedTest {
     private val day = 24 * 60 * min
 
     private fun feed(http: FakeHttp, budget: RequestBudget = RequestBudget(MemoryBudgetStore(), now = { now })) =
-        ApiFootballFeed(http.client, key, budget, zone = { ZoneOffset.UTC }, now = { now })
+        ApiFootballFeed.direct(http.client, key, budget, zone = { ZoneOffset.UTC }, now = { now })
 
     private fun http(live: String = "sports/af_live.json") = FakeHttp(listOf(
         FakeHttp.route("date=2026-12-04", "sports/af_day.json"),
@@ -42,6 +42,7 @@ class ApiFootballFeedTest {
         assertEquals(kickoff, g.kickoffMs)
         val cl = games.first { it.id == "af:1002" }
         assertEquals("UEFA Champions League", cl.competition) // "World" is not a country
+        assertEquals("Saudi Arabia · Pro League", ApiFootballFeed.toGame(Fixture(FixtureInfo(1, 0, Status("NS")), League(307, "Pro League", "Saudi-Arabia"), Teams(TeamRef(1, "A"), TeamRef(2, "B")), Goals()))!!.competition)
         assertEquals(GameStatus.SCHEDULED, cl.status)
         assertNull(cl.homeScore)
     }
@@ -144,8 +145,29 @@ class ApiFootballFeedTest {
     @Test
     fun `no key, no requests`() = runBlocking {
         val h = http()
-        val f = ApiFootballFeed(h.client, "", RequestBudget(MemoryBudgetStore(), now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        val f = ApiFootballFeed.direct(h.client, "", RequestBudget(MemoryBudgetStore(), now = { now }), zone = { ZoneOffset.UTC }, now = { now })
         assertTrue(f.games(now - day, now + day).isEmpty())
         assertTrue(h.requested.isEmpty())
+    }
+
+    @Test
+    fun `through the proxy no key is sent, only the app token`() = runBlocking {
+        val h = http()
+        val f = ApiFootballFeed.viaProxy(h.client, "https://proxy.test/", "tok", RequestBudget(MemoryBudgetStore(), limit = 2000, now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        assertEquals(2, f.games(now - day, now + day).size.coerceAtMost(2))
+        assertTrue(h.requested.all { it.startsWith("https://proxy.test/fixtures?") })
+        assertTrue(h.requestHeaders.all { it[ApiFootballFeed.KEY_HEADER] == null && it[ApiFootballFeed.APP_HEADER] == "tok" })
+    }
+
+    @Test
+    fun `through the proxy scores are asked again after two minutes`() = runBlocking {
+        val h = http()
+        val f = ApiFootballFeed.viaProxy(h.client, "https://proxy.test", "", RequestBudget(MemoryBudgetStore(), limit = 2000, now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        f.games(now - day, now + day)
+        val first = h.requested.size
+        now += 3 * min
+        f.games(now - day, now + day)
+        assertEquals(first + 1, h.requested.size)
+        assertTrue(h.requestHeaders.all { it.isEmpty() || ApiFootballFeed.APP_HEADER !in it })
     }
 }
