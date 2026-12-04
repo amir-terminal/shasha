@@ -64,8 +64,12 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 import javax.inject.Inject
 
-/** A channel that may show a game, most confident first. */
-data class GameChannel(val channel: LiveChannel, val confidence: ChannelConfidence)
+/**
+ * A channel that may show a game, most confident first. Every copy is listed (not merged) so the viewer can pick
+ * the quality or source: [tags] are the quality tags pulled from the provider's name ("HD", "4K"), [source] the
+ * source's name.
+ */
+data class GameChannel(val channel: LiveChannel, val confidence: ChannelConfidence, val tags: Set<String> = emptySet(), val source: String? = null)
 
 /** A game card: the game, its ranked channels, and whether the profile follows one of the teams. */
 data class GameItem(val game: Game, val channels: List<GameChannel>, val followed: Boolean, val starred: Set<String> = emptySet()) {
@@ -139,6 +143,8 @@ class HomeViewModel @Inject constructor(
     private val db: ShashaDatabase,
     private val feed: SportsFeed,
     private val indexer: ChannelIndexer,
+    private val liveSession: app.shasha.tv.data.LiveSession,
+    private val gameWatch: app.shasha.tv.playback.GameWatch,
     val player: PlayerController,
     profiles: ProfileRepository,
     profileSession: ProfileSession,
@@ -271,9 +277,13 @@ class HomeViewModel @Inject constructor(
         val candidates = sports.map { c ->
             ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs) })
         }
-        val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> c.copy(name = DisplayNames.channel(c.name).text) }
+        val sourceNames = runCatching { db.sources().all().associate { it.id to it.name } }.getOrDefault(emptyMap())
+        val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> DisplayNames.channel(c.name).let { n -> c.copy(name = n.text) to n.tags } }
         return games.map { g ->
-            GameItem(g, GameChannelRanker.rank(g, candidates).mapNotNull { r -> byKey[r.key]?.let { GameChannel(it, r.confidence) } }, g.involves(teamIds), setOf(g.home.id, g.away.id).intersect(teamIds))
+            val channels = GameChannelRanker.rank(g, candidates).mapNotNull { r ->
+                byKey[r.key]?.let { (c, tags) -> GameChannel(c, r.confidence, tags, sourceNames[c.sourceId]) }
+            }
+            GameItem(g, channels, g.involves(teamIds), setOf(g.home.id, g.away.id).intersect(teamIds))
         }.sortedWith(
             compareBy<GameItem>(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },
@@ -350,6 +360,17 @@ class HomeViewModel @Inject constructor(
     }
 
     /** Loads the hero's year, genre, length and synopsis for [ref] a moment after focus settles. */
+    /**
+     * Play [channel] for [item]: the player's channel list becomes the game's channels (so ▲▼ and CH± switch
+     * between them) and the score stays on screen whatever is playing.
+     */
+    fun watchGame(item: GameItem, channel: GameChannel) {
+        liveSession.list = item.channels.map { it.channel }
+        liveSession.listGroup = LiveGroup.Named(item.game.home.name + " – " + item.game.away.name)
+        liveSession.focusKey = channel.channel.key
+        gameWatch.follow(item.game)
+    }
+
     fun focus(ref: TitleRef) {
         if (_details.value.containsKey(ref.key)) return
         detailJob?.cancel()

@@ -131,6 +131,7 @@ private data class LivePosition(
 fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, onNotReady: () -> Unit) {
     val playback by vm.playback.collectAsStateWithLifecycle()
     val exo by vm.player.player.collectAsStateWithLifecycle()
+    val game by vm.game.collectAsStateWithLifecycle()
     val list by vm.list.collectAsStateWithLifecycle()
     val onNow by vm.onNow.collectAsStateWithLifecycle()
     val upcoming by vm.upcoming.collectAsStateWithLifecycle()
@@ -227,7 +228,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
     )
-    val liveOptions = listOf(
+    val liveOptions = listOfNotNull(
         RemoteOption(stringResource(R.string.player_last_channel), colorKey = ColorKey.Yellow) { vm.lastChannel() },
         RemoteOption(stringResource(if (favourite) R.string.live_fav_remove else R.string.live_fav_add), colorKey = ColorKey.Blue) { vm.toggleFavourite() },
         RemoteOption(stringResource(R.string.player_channels)) { listOpen = true },
@@ -237,6 +238,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_full_guide)) { onGuide() },
         RemoteOption(stringResource(R.string.player_multiview)) { onNotReady() },
+        game?.let { RemoteOption(stringResource(R.string.game_hide_score)) { vm.hideScore() } },
     )
     RemoteActions(options = if (replay != null) replayOptions else liveOptions) { action ->
         touch()
@@ -332,12 +334,20 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             QuickZapStrip(list, strip.index, onNow, upcoming.takeIf { list.getOrNull(strip.index)?.key == channel?.key }, now, time)
         }
         if (digits.isNotEmpty()) ZapDigits(digits, matches, Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp))
-        if (!showOsd && !failed && playback.status == PlayStatus.LOADING) {
-            Text(
-                stringResource(R.string.live_starting), color = ShashaColors.TextRail, style = body(9.sp),
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 27.dp)
-                    .background(ShashaColors.VideoChip, RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
-            )
+        // Top-start: the score of the game chosen on Home (below the top bar while it shows), then "Starting…".
+        val bug = game?.takeIf { replay == null && !listOpen }
+        val starting = !showOsd && !failed && playback.status == PlayStatus.LOADING
+        if (bug != null || starting) {
+            Column(
+                Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = if (showOsd) 78.dp else 27.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                bug?.let { ScoreBug(it, time(it.kickoffMs)) }
+                if (starting) Text(
+                    stringResource(R.string.live_starting), color = ShashaColors.TextRail, style = body(9.sp),
+                    modifier = Modifier.background(ShashaColors.VideoChip, RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
         }
     }
 }

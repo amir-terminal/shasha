@@ -10,7 +10,18 @@ enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 /** [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. */
 data class Team(val id: String, val name: String, val short: String, val color: Long)
 
-data class GameEvent(val minute: Int, val teamId: String, val player: String)
+enum class EventKind { GOAL, YELLOW_CARD, RED_CARD, SUBSTITUTION }
+
+data class GameEvent(val minute: Int, val teamId: String, val player: String, val kind: EventKind = EventKind.GOAL)
+
+/** Match statistics the panel draws as paired bars; the app names them in the viewer's language. */
+enum class StatKind { POSSESSION, SHOTS, ON_TARGET, CORNERS, FOULS, YELLOW_CARDS }
+
+/** One statistic for both sides; possession is a percentage, the rest are counts. */
+data class GameStat(val kind: StatKind, val home: Int, val away: Int) {
+    /** The home side's share of the bar, 0..1 (half each when both are 0). */
+    val homeShare: Float get() = if (home + away == 0) 0.5f else home.toFloat() / (home + away)
+}
 
 data class Game(
     val id: String,
@@ -32,6 +43,7 @@ data class Game(
     val broadcasterHints: List<String> = emptyList(),
     /** Full length in minutes, for the timeline (90 for football). */
     val lengthMin: Int = 90,
+    val stats: List<GameStat> = emptyList(),
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
@@ -52,7 +64,11 @@ class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : 
             Game(
                 "g1", SportKind.FOOTBALL, "Premier Division", riverside, northgate, GameStatus.LIVE, t - 77 * min,
                 minute = 67, clock = "67′", homeScore = 2, awayScore = 1,
-                events = listOf(GameEvent(23, "riverside", "Okafor"), GameEvent(51, "riverside", "Lind"), GameEvent(64, "northgate", "Reyes")),
+                events = listOf(GameEvent(23, "riverside", "Okafor"), GameEvent(38, "northgate", "Brandt", EventKind.YELLOW_CARD), GameEvent(51, "riverside", "Lind"), GameEvent(64, "northgate", "Reyes")),
+                stats = listOf(
+                    GameStat(StatKind.POSSESSION, 58, 42), GameStat(StatKind.SHOTS, 11, 7), GameStat(StatKind.ON_TARGET, 5, 3),
+                    GameStat(StatKind.CORNERS, 6, 2), GameStat(StatKind.FOULS, 9, 13), GameStat(StatKind.YELLOW_CARDS, 1, 2),
+                ),
                 venue = "Riverside Park", broadcasterHints = listOf("sports one"),
             ),
             Game(

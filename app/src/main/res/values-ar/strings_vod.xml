@@ -346,4 +346,33 @@
     <string name="home_why_most_watched">· القنوات التي تعود إليها دائمًا — ضغطة واحدة للتشغيل</string>
     <string name="home_all_channels_link">كل القنوات ›</string>
     <string name="home_no_guide">لا معلومات في الدليل</string>
+    <!-- لوحة المباراة وشريط النتيجة -->
+    <string name="game_key_events">أبرز الأحداث</string>
+    <string name="game_stats">الإحصاءات</string>
+    <string name="game_watch_on">شاهد على</string>
+    <string name="game_vs">ضد</string>
+    <string name="game_starts">تبدأ %1$s</string>
+    <string name="game_no_channels">لا توجد بعد قناة في مصادرك تعرض هذه المباراة.</string>
+    <string name="game_all_sports">كل الرياضات</string>
+    <string name="game_tune_in">شاهد القناة</string>
+    <string name="game_event_goal">هدف</string>
+    <string name="game_event_yellow">بطاقة صفراء</string>
+    <string name="game_event_red">بطاقة حمراء</string>
+    <string name="game_event_sub">تبديل</string>
+    <string name="game_stat_possession">الاستحواذ</string>
+    <string name="game_stat_shots">التسديدات</string>
+    <string name="game_stat_on_target">على المرمى</string>
+    <string name="game_stat_corners">الركنيات</string>
+    <string name="game_stat_fouls">الأخطاء</string>
+    <string name="game_stat_yellow">البطاقات الصفراء</string>
+    <string name="game_hide_score">إخفاء النتيجة</string>
+    <string name="game_score_desc">%1$s %2$s، %3$s %4$s، %5$s</string>
+    <plurals name="game_more_channels">
+        <item quantity="zero">عرض %d قناة أخرى</item>
+        <item quantity="one">عرض قناة أخرى</item>
+        <item quantity="two">عرض قناتين أخريين</item>
+        <item quantity="few">عرض %d قنوات أخرى</item>
+        <item quantity="many">عرض %d قناة أخرى</item>
+        <item quantity="other">عرض %d قناة أخرى</item>
+    </plurals>
 </resources>

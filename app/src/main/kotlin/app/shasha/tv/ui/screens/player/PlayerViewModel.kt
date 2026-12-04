@@ -62,7 +62,13 @@ class PlayerViewModel @Inject constructor(
     val player: PlayerController,
     settings: SettingsRepo,
     private val replays: ReplayRepository,
+    private val gameWatch: app.shasha.tv.playback.GameWatch,
 ) : ViewModel() {
+    /** The game chosen on Home; its score stays on screen whatever channel plays. */
+    val game: StateFlow<app.shasha.core.sports.Game?> = gameWatch.game
+
+    fun hideScore() = gameWatch.stop()
+
     private val route = handle.toRoute<PlayerRoute>()
     private val startKey = route.channelKey
 

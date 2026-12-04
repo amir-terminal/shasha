@@ -180,6 +180,13 @@ fun HomeScreen(
     val focusedRow = remember { mutableStateOf<String?>(null) }
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    // Game panel (04-04): open over Home; Back returns focus to the card (or hero button) that opened it.
+    var panelGameId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnTo by rememberSaveable { mutableStateOf<String?>(null) }
+    val gameReturn = remember { FocusRequester() }
+    val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: heroGames.firstOrNull { it.game.id == id } }
+    fun watchGame(item: GameItem, c: GameChannel) { vm.watchGame(item, c); onChannel(c.channel.key) }
+    fun openGame(item: GameItem, from: String) { returnTo = from; panelGameId = item.game.id }
 
 
     fun play(h: HeroItem) {
@@ -280,8 +287,8 @@ fun HomeScreen(
                                 Greeting(state, Modifier.padding(top = 29.dp))
                                 when {
                                     heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
-                                        onWatch = { shownGame.best?.let { onChannel(it.channel.key) } ?: onNavigate(RailDest.Sports) },
-                                        onCentre = { onNavigate(RailDest.Sports) }, onAll = { onNavigate(RailDest.Sports) })
+                                        onWatch = { shownGame.best?.let { watchGame(shownGame, it) } ?: openGame(shownGame, HERO_RETURN) },
+                                        onCentre = { openGame(shownGame, HERO_RETURN) }, onAll = { onNavigate(RailDest.Sports) })
                                     hero == null && state.newestLoading -> Text(
                                         stringResource(R.string.browse_loading), color = ShashaColors.TextMuted,
                                         style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp), modifier = Modifier.padding(top = 75.dp),
@@ -305,7 +312,8 @@ fun HomeScreen(
                         val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList, { onPlay(it, -1, -1) }, focusedRow)
                         state.chapters.forEach { ch ->
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
-                                onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras)
+                                onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras,
+                                onGame = { openGame(it, it.game.id) }, gameFocus = { id -> if (id == returnTo) Modifier.focusRequester(gameReturn) else Modifier })
                         }
                         if (strip.rows > 0) item(key = "end") {
                             KeepExploring(onNavigate) { scope.launch { listState.animateScrollToItem(0); runCatching { heroButton.requestFocus() } } }
@@ -324,6 +332,16 @@ fun HomeScreen(
                 profile?.let { p -> val (tone, ink) = profileColors(p.colorIndex); ProfileDot(profileInitial(p.name), tone, ink) }
             }
         }
+        panelGame?.let { g ->
+            GamePanel(g, time(g.game.kickoffMs), onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
+                onClose = {
+                    panelGameId = null
+                    scope.launch {
+                        kotlinx.coroutines.delay(32)
+                        runCatching { if (returnTo == HERO_RETURN) heroButton.requestFocus() else gameReturn.requestFocus() }
+                    }
+                })
+        }
     }
     // First focus: the hero's main button.
     LaunchedEffect(state.loading, heroKind, hero != null) {
@@ -332,6 +350,8 @@ fun HomeScreen(
         runCatching { heroButton.requestFocus() }
     }
 }
+
+private const val HERO_RETURN = "hero"
 
 private fun play2(onPlay: (TitleRef, Int, Int) -> Unit): (ContinueItem) -> Unit = { c -> onPlay(c.ref, c.progress.season ?: -1, c.progress.episode ?: -1) }
 
@@ -452,7 +472,7 @@ private fun Timeline(g: Game, modifier: Modifier) {
         Text("0′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(top = 21.dp))
         Text(stringResource(R.string.home_half_time), color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(start = w / 2 - 5.dp, top = 21.dp))
         Text("${g.lengthMin}′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.align(Alignment.TopEnd).padding(top = 21.dp))
-        g.events.forEach { e ->
+        g.events.filter { it.kind == app.shasha.core.sports.EventKind.GOAL }.forEach { e ->
             val x = w * (e.minute / len).coerceIn(0f, 1f)
             val home = e.teamId == g.home.id
             val tone = if (home) g.home.tone() else g.away.tone()
@@ -506,6 +526,8 @@ private fun LazyListScope.chapter(
     onChannel: (String) -> Unit,
     options: (TitleRef, String?) -> List<RemoteOption>,
     x: HomeExtras,
+    onGame: (GameItem) -> Unit,
+    gameFocus: (String) -> Modifier,
 ) {
     /** A row: header, then a lazy row of cards; spacing from the board. */
     fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
@@ -567,12 +589,12 @@ private fun LazyListScope.chapter(
             }
         }
         HomeChapter.SPORTS -> {
-            // Games only: each card opens the channel showing it, so a row of sports channels would repeat it.
+            // Games only: each card opens its panel with every channel showing it, so a row of sports channels would repeat it.
             if (s.games.isNotEmpty()) row("games", {
                 RowHeader(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today), stringResource(R.string.home_why_games), stringResource(R.string.home_all_sports_link))
             }) {
                 items(s.games, key = { it.game.id }) { g ->
-                    GameCard(g, time(g.game.kickoffMs), onClick = { g.best?.let { onChannel(it.channel.key) } ?: onNav(RailDest.Sports) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) })
+                    GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
                 }
                 item(key = "all") { ViewAllTile(120.dp, 103.dp) { onNav(RailDest.Sports) } }
             }

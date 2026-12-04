@@ -324,4 +324,29 @@
     <string name="home_why_most_watched">· the ones you keep coming back to — one press to tune in</string>
     <string name="home_all_channels_link">All channels ›</string>
     <string name="home_no_guide">No guide info</string>
+    <!-- Game panel (04-04) and score bug (05-05) -->
+    <string name="game_key_events">Key events</string>
+    <string name="game_stats">Stats</string>
+    <string name="game_watch_on">Watch on</string>
+    <string name="game_vs">vs</string>
+    <string name="game_starts">Starts %1$s</string>
+    <string name="game_no_channels">No channel in your sources seems to show this game yet.</string>
+    <string name="game_all_sports">All sports</string>
+    <string name="game_tune_in">Watch the channel</string>
+    <string name="game_event_goal">Goal</string>
+    <string name="game_event_yellow">Yellow card</string>
+    <string name="game_event_red">Red card</string>
+    <string name="game_event_sub">Substitution</string>
+    <string name="game_stat_possession">Possession</string>
+    <string name="game_stat_shots">Shots</string>
+    <string name="game_stat_on_target">On target</string>
+    <string name="game_stat_corners">Corners</string>
+    <string name="game_stat_fouls">Fouls</string>
+    <string name="game_stat_yellow">Yellow cards</string>
+    <string name="game_hide_score">Hide score</string>
+    <string name="game_score_desc">%1$s %2$s, %3$s %4$s, %5$s</string>
+    <plurals name="game_more_channels">
+        <item quantity="one">Show %d more channel</item>
+        <item quantity="other">Show %d more channels</item>
+    </plurals>
 </resources>

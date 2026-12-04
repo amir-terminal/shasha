@@ -40,4 +40,11 @@ class SportsTest {
         assertTrue(games.any { it.status == GameStatus.SCHEDULED })
         assertTrue(games.any { it.status == GameStatus.FINISHED })
     }
+
+    @Test
+    fun `stat bars split by share, evenly when both sides are zero`() {
+        org.junit.jupiter.api.Assertions.assertEquals(0.58f, GameStat(StatKind.POSSESSION, 58, 42).homeShare, 0.001f)
+        org.junit.jupiter.api.Assertions.assertEquals(0.5f, GameStat(StatKind.CORNERS, 0, 0).homeShare, 0.001f)
+        org.junit.jupiter.api.Assertions.assertEquals(0.25f, GameStat(StatKind.SHOTS, 1, 3).homeShare, 0.001f)
+    }
 }
