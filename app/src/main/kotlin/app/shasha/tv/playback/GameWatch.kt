@@ -34,10 +34,9 @@ class GameWatch @Inject constructor(private val feed: SportsFeed) {
             while (true) {
                 val cur = _game.value ?: break
                 if (cur.status == GameStatus.FINISHED) { delay(AFTER_FT_MS); _game.value = null; break }
+                // The feed decides how often it really asks the provider (it has a daily allowance).
+                runCatching { feed.game(cur.id) }.getOrNull()?.let { fresh -> if (_game.value?.id == fresh.id) _game.value = fresh }
                 delay(REFRESH_MS)
-                val now = System.currentTimeMillis()
-                runCatching { feed.games(now - 12 * HOUR, now + 18 * HOUR) }.getOrNull()
-                    ?.firstOrNull { it.id == cur.id }?.let { fresh -> if (_game.value?.id == fresh.id) _game.value = fresh }
             }
         }
     }
@@ -50,6 +49,5 @@ class GameWatch @Inject constructor(private val feed: SportsFeed) {
     private companion object {
         const val REFRESH_MS = 30_000L
         const val AFTER_FT_MS = 2 * 60_000L
-        const val HOUR = 60 * 60_000L
     }
 }

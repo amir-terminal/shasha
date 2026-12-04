@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,17 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+}
+
+/**
+ * The shared API-Football key (owner's decision, 2026-12-04: built into the app). It comes from
+ * local.properties (`shasha.sportsApiKey=…`, never committed) or the SHASHA_SPORTS_API_KEY environment
+ * variable; without one, debug builds show sample games and release builds show none.
+ */
+val sportsApiKey: String = run {
+    val props = Properties()
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
+    (props.getProperty("shasha.sportsApiKey") ?: System.getenv("SHASHA_SPORTS_API_KEY")).orEmpty().trim()
 }
 
 room {
@@ -26,6 +39,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.2.0"
+        buildConfigField("String", "SPORTS_API_KEY", "\"" + sportsApiKey.replace("\\", "").replace("\"", "") + "\"")
     }
 
     flavorDimensions += "services"

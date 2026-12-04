@@ -1,0 +1,151 @@
+package app.shasha.core.sports
+
+import app.shasha.core.FakeHttp
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.ZoneOffset
+
+class ApiFootballFeedTest {
+    private val kickoff = 1_796_396_400_000L // 2026-12-04 15:00 UTC
+    private val min = 60_000L
+    private var now = kickoff + 77 * min
+    private val key = "test-key-123"
+    private val day = 24 * 60 * min
+
+    private fun feed(http: FakeHttp, budget: RequestBudget = RequestBudget(MemoryBudgetStore(), now = { now })) =
+        ApiFootballFeed(http.client, key, budget, zone = { ZoneOffset.UTC }, now = { now })
+
+    private fun http(live: String = "sports/af_live.json") = FakeHttp(listOf(
+        FakeHttp.route("date=2026-12-04", "sports/af_day.json"),
+        FakeHttp.route("live=all", live),
+        FakeHttp.route("id=1001", "sports/af_detail.json"),
+    ))
+
+    @Test
+    fun `today's fixtures map to games, postponed ones dropped, big leagues first`() = runBlocking {
+        val h = http(live = "sports/af_limit.json")
+        val games = feed(h).games(now - day, now + day)
+        assertEquals(listOf("af:1002", "af:1001"), games.map { it.id }) // Champions League before Premier League; small-league FT and postponed left out
+        val g = games.first { it.id == "af:1001" }
+        assertEquals(GameStatus.LIVE, g.status)
+        assertEquals(67, g.minute)
+        assertEquals("67′", g.clock)
+        assertEquals(2, g.homeScore)
+        assertEquals("England · Premier League", g.competition)
+        assertEquals("Sample Park", g.venue)
+        assertEquals("RTO", g.home.short)
+        assertEquals("af:40", g.home.id)
+        assertEquals(kickoff, g.kickoffMs)
+        val cl = games.first { it.id == "af:1002" }
+        assertEquals("UEFA Champions League", cl.competition) // "World" is not a country
+        assertEquals(GameStatus.SCHEDULED, cl.status)
+        assertNull(cl.homeScore)
+    }
+
+    @Test
+    fun `the key goes in a header, never in the URL`() = runBlocking {
+        val h = http()
+        feed(h).games(now - day, now + day)
+        assertTrue(h.requested.isNotEmpty())
+        assertTrue(h.requested.none { key in it })
+        assertTrue(h.requestHeaders.all { it[ApiFootballFeed.KEY_HEADER] == key })
+    }
+
+    @Test
+    fun `live scores update the day list and add other live games`() = runBlocking {
+        val games = feed(http()).games(now - day, now + day)
+        val g = games.first { it.id == "af:1001" }
+        assertEquals(3, g.homeScore)
+        assertEquals(75, g.minute)
+        val extra = games.first { it.id == "af:2001" }
+        assertEquals("HT", extra.clock)
+    }
+
+    @Test
+    fun `lists are cached, so a minute later nothing is requested`() = runBlocking {
+        val h = http()
+        val f = feed(h)
+        f.games(now - day, now + day)
+        val first = h.requested.size
+        now += min
+        f.games(now - day, now + day)
+        assertEquals(first, h.requested.size)
+        now += 11 * min // live scores are old; the day list is not
+        f.games(now - day, now + day)
+        assertEquals(first + 1, h.requested.size)
+        assertTrue(h.requested.last().contains("live=all"))
+    }
+
+    @Test
+    fun `one game brings events and stats`() = runBlocking {
+        val g = feed(http()).game("af:1001")!!
+        assertEquals("90+3′", g.clock)
+        assertEquals(
+            listOf(EventKind.GOAL, EventKind.YELLOW_CARD, EventKind.SUBSTITUTION, EventKind.RED_CARD),
+            g.events.map { it.kind }, // missed penalty and VAR left out; a second yellow is a red
+        )
+        assertEquals("Player One", g.events.first().player)
+        assertEquals("af:40", g.events.first().teamId)
+        val stats = g.stats.associateBy { it.kind }
+        assertEquals(58, stats.getValue(StatKind.POSSESSION).home)
+        assertEquals(42, stats.getValue(StatKind.POSSESSION).away)
+        assertEquals(11, stats.getValue(StatKind.SHOTS).home)
+        assertEquals(5, stats.getValue(StatKind.ON_TARGET).home)
+        assertEquals(0, stats.getValue(StatKind.YELLOW_CARDS).home) // null is none
+        assertEquals(2, stats.getValue(StatKind.YELLOW_CARDS).away)
+    }
+
+    @Test
+    fun `a live game's details are kept three minutes`() = runBlocking {
+        val h = http()
+        val f = feed(h)
+        f.game("af:1001"); f.game("af:1001")
+        assertEquals(1, h.requested.size)
+        now += 4 * min
+        f.game("af:1001")
+        assertEquals(2, h.requested.size)
+    }
+
+    @Test
+    fun `the day's limit reached, no more requests until tomorrow`() = runBlocking {
+        val store = MemoryBudgetStore()
+        val budget = RequestBudget(store, now = { now })
+        val h = FakeHttp(listOf(FakeHttp.route("", "sports/af_limit.json")))
+        val f = feed(h, budget)
+        assertTrue(f.games(now - day, now + day).isEmpty())
+        assertEquals(0, budget.remaining)
+        val before = h.requested.size
+        f.game("af:1001")
+        assertEquals(before, h.requested.size)
+    }
+
+    @Test
+    fun `lists keep a reserve for the game being watched`() {
+        val budget = RequestBudget(MemoryBudgetStore(), limit = 20, reserve = 5, now = { now })
+        repeat(15) { assertTrue(budget.take(RequestBudget.Kind.LIST)) }
+        assertFalse(budget.take(RequestBudget.Kind.LIST))
+        repeat(5) { assertTrue(budget.take(RequestBudget.Kind.DETAIL)) }
+        assertFalse(budget.take(RequestBudget.Kind.DETAIL))
+        now += day // resets at 00:00 UTC
+        assertTrue(budget.take(RequestBudget.Kind.LIST))
+    }
+
+    @Test
+    fun `the provider's remaining count wins over ours`() {
+        val budget = RequestBudget(MemoryBudgetStore(), now = { now })
+        budget.sync(remainingOnServer = 12)
+        assertEquals(12, budget.remaining)
+    }
+
+    @Test
+    fun `no key, no requests`() = runBlocking {
+        val h = http()
+        val f = ApiFootballFeed(h.client, "", RequestBudget(MemoryBudgetStore(), now = { now }), zone = { ZoneOffset.UTC }, now = { now })
+        assertTrue(f.games(now - day, now + day).isEmpty())
+        assertTrue(h.requested.isEmpty())
+    }
+}

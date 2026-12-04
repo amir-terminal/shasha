@@ -1,6 +1,7 @@
 package app.shasha.tv.di
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.room.Room
 import app.shasha.tv.BuildConfig
 import app.shasha.tv.data.db.MIGRATION_1_2
@@ -42,12 +43,23 @@ object AppModule {
 @Module
 @InstallIn(SingletonComponent::class)
 object ClientModule {
-    /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */
-    /** Scores and fixtures: sample games in debug builds until a provider is chosen (VERIFY). */
+    /**
+     * Scores and fixtures: API-Football with the built-in key when the build has one; otherwise sample games in
+     * debug builds and none in release. The day's request count is kept across restarts (100 a day, every install).
+     */
     @Provides @Singleton
-    fun sportsFeed(): app.shasha.core.sports.SportsFeed =
-        if (app.shasha.tv.BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
+    fun sportsFeed(http: OkHttpClient, @ApplicationContext context: Context): app.shasha.core.sports.SportsFeed {
+        val key = BuildConfig.SPORTS_API_KEY
+        if (key.isBlank()) return if (BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
+        val prefs = context.getSharedPreferences("sports_budget", Context.MODE_PRIVATE)
+        val store = object : app.shasha.core.sports.BudgetStore {
+            override fun load(): Pair<String, Int>? = prefs.getString("day", null)?.let { it to prefs.getInt("used", 0) }
+            override fun save(day: String, used: Int) { prefs.edit { putString("day", day).putInt("used", used) } }
+        }
+        return app.shasha.core.sports.ApiFootballFeed(http, key, app.shasha.core.sports.RequestBudget(store))
+    }
 
+    /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */
     @Provides @Singleton
     fun stremioAccount(http: OkHttpClient): app.shasha.core.client.IStremioAccountClient =
         app.shasha.core.client.StremioAccountClient(http)

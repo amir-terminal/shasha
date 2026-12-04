@@ -1,0 +1,238 @@
+package app.shasha.core.sports
+
+import app.shasha.core.client.SourceException
+import app.shasha.core.client.getAndRead
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import okhttp3.OkHttpClient
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Football scores from API-Football (api-sports.io), with the key built into the app (owner's decision,
+ * 2026-12-04). The free plan allows 100 requests a day for every install together, so this feed spends them
+ * carefully:
+ * - today's fixtures: one request, kept for an hour;
+ * - while games are live: `live=all` (one request) at most every 10 minutes updates their scores;
+ * - one game with events and stats (`id=`): kept 3 minutes while live, for good once finished;
+ * - [RequestBudget] stops lists [RequestBudget] reserve requests before the limit so a watched game keeps its score.
+ * The key travels in a header, never in the URL, and is scrubbed from every error message.
+ * Team crests from the provider are not used (copyrighted): the app draws its own.
+ */
+class ApiFootballFeed(
+    private val http: OkHttpClient,
+    private val key: String,
+    private val budget: RequestBudget,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val now: () -> Long = System::currentTimeMillis,
+    private val base: String = BASE,
+) : SportsFeed {
+
+    private class Timed<T>(val value: T, val atMs: Long)
+
+    @Volatile private var day: Timed<Pair<LocalDate, List<Game>>>? = null
+    @Volatile private var live: Timed<List<Game>>? = null
+    private val details = java.util.concurrent.ConcurrentHashMap<String, Timed<Game>>()
+
+    override suspend fun games(fromMs: Long, toMs: Long): List<Game> {
+        val t = now()
+        val today = Instant.ofEpochMilli(t).atZone(zone()).toLocalDate()
+        val cached = day?.takeIf { it.value.first == today }
+        val list = if (cached != null && t - cached.atMs < budget.stretch(DAY_TTL_MS)) cached.value.second else {
+            fetch("fixtures?date=$today&timezone=${zone().id}", RequestBudget.Kind.LIST)?.let { r ->
+                pick(r.mapNotNull(::toGame)).also { day = Timed(today to it, t) }
+            } ?: cached?.value?.second ?: emptyList()
+        }
+        val withLive = mergeLive(list, t)
+        // Events and stats come from the detail request; the score from whichever is newer (the list's live merge).
+        return withLive.map { g -> details[g.id]?.value?.let { d -> g.copy(events = d.events.ifEmpty { g.events }, stats = d.stats.ifEmpty { g.stats }) } ?: g }
+            .filter { it.kickoffMs + it.lengthMin * 2 * 60_000L >= fromMs && it.kickoffMs <= toMs }
+    }
+
+    override suspend fun game(id: String): Game? {
+        val t = now()
+        val cached = details[id]
+        val ttl = when (cached?.value?.status) { GameStatus.FINISHED -> Long.MAX_VALUE; GameStatus.LIVE -> budget.stretch(DETAIL_TTL_MS); else -> budget.stretch(DAY_TTL_MS) }
+        if (cached != null && t - cached.atMs < ttl) return cached.value
+        val fixtureId = id.removePrefix(ID_PREFIX).takeIf { it.all(Char::isDigit) && it.isNotEmpty() } ?: return cached?.value
+        val fresh = fetch("fixtures?id=$fixtureId&timezone=${zone().id}", RequestBudget.Kind.DETAIL)?.firstOrNull()?.let(::toGame)
+        if (fresh != null) details[id] = Timed(fresh, t)
+        return fresh ?: cached?.value ?: day?.value?.second?.firstOrNull { it.id == id }
+    }
+
+    /** Live scores for today's list: one `live=all` request at most every [LIVE_TTL_MS] while some game is on. */
+    private suspend fun mergeLive(list: List<Game>, t: Long): List<Game> {
+        val anyOn = list.any { it.status == GameStatus.LIVE || (it.status == GameStatus.SCHEDULED && it.kickoffMs <= t) }
+        if (!anyOn) return list
+        val cached = live
+        val games = if (cached != null && t - cached.atMs < budget.stretch(LIVE_TTL_MS)) cached.value else {
+            fetch("fixtures?live=all&timezone=${zone().id}", RequestBudget.Kind.LIST)?.mapNotNull(::toGame)?.also { live = Timed(it, t) } ?: cached?.value
+        } ?: return list
+        val byId = games.associateBy { it.id }
+        val ids = list.map { it.id }.toSet()
+        return list.map { g ->
+            byId[g.id]?.let { l -> g.copy(status = l.status, minute = l.minute, clock = l.clock, homeScore = l.homeScore, awayScore = l.awayScore, events = l.events.ifEmpty { g.events }) }
+                // Gone from live=all after kick-off: finished meanwhile; the next day refresh confirms it.
+                ?: g
+        } + pick(games.filter { it.id !in ids }).take(MAX_EXTRA_LIVE)
+    }
+
+    private suspend fun fetch(path: String, kind: RequestBudget.Kind): List<Fixture>? {
+        if (key.isBlank() || !budget.take(kind)) return null
+        return try {
+            http.getAndRead("$base/$path", headers = mapOf(KEY_HEADER to key), secrets = listOf(key)) { res ->
+                res.header("x-ratelimit-requests-remaining")?.toIntOrNull()?.let(budget::sync)
+                val body = json.decodeFromString(Envelope.serializer(), res.body.string())
+                if (body.hasErrors()) {
+                    if (body.errors.toString().contains("request", ignoreCase = true)) budget.exhaust()
+                    null
+                } else body.response
+            }
+        } catch (e: SourceException) {
+            null
+        }
+    }
+
+    /** Games worth a row: the leagues people watch most first, then kick-off; finished ones last. */
+    private fun pick(games: List<Game>): List<Game> {
+        val rank = { g: Game -> PRIORITY.indexOf(g.leagueId).let { if (it < 0) PRIORITY.size else it } }
+        val top = games.filter { rank(it) < PRIORITY.size }.sortedWith(compareBy({ rank(it) }, { it.kickoffMs }))
+        val rest = games.filter { rank(it) == PRIORITY.size && it.status == GameStatus.LIVE }.sortedBy { it.kickoffMs }
+        return (top + rest).take(MAX_GAMES)
+    }
+
+    private val Game.leagueId: Int get() = competitionId?.removePrefix(ID_PREFIX)?.toIntOrNull() ?: -1
+
+    companion object {
+        const val BASE = "https://v3.football.api-sports.io"
+        const val KEY_HEADER = "x-apisports-key"
+        const val ID_PREFIX = "af:"
+        private const val DAY_TTL_MS = 60 * 60_000L
+        private const val LIVE_TTL_MS = 10 * 60_000L
+        private const val DETAIL_TTL_MS = 3 * 60_000L
+        private const val MAX_GAMES = 40
+        private const val MAX_EXTRA_LIVE = 10
+
+        /**
+         * League ids people in the app's audience watch most, in order (VERIFY against the provider's /leagues):
+         * world and continental cups, the big five, Arab leagues, then other popular ones.
+         */
+        val PRIORITY = listOf(
+            1, 4, 9, 6, 2, 3, 848, 17, 12, // World Cup, Euro, Copa América, AFCON, UCL, UEL, UECL, AFC CL, CAF CL
+            39, 140, 135, 78, 61, // England, Spain, Italy, Germany, France
+            307, 233, 200, 202, 186, // Saudi, Egypt, Morocco, Tunisia, Algeria
+            45, 143, 137, 81, 66, // national cups
+            88, 94, 253, // Netherlands, Portugal, MLS
+        )
+
+        private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
+
+        /** A provider fixture as the app's [Game]. */
+        internal fun toGame(f: Fixture): Game? {
+            val status = when (f.fixture.status.short) {
+                "TBD", "NS" -> GameStatus.SCHEDULED
+                "1H", "HT", "2H", "ET", "BT", "P", "LIVE", "INT", "SUSP" -> GameStatus.LIVE
+                "FT", "AET", "PEN" -> GameStatus.FINISHED
+                else -> return null // postponed, cancelled, abandoned, awarded
+            }
+            val elapsed = f.fixture.status.elapsed
+            val extra = f.fixture.status.extra
+            val clock = when (f.fixture.status.short) {
+                "HT" -> "HT"
+                "BT" -> "ET · HT"
+                "P" -> "PENS"
+                "FT", "AET", "PEN" -> "FT"
+                else -> elapsed?.let { if (extra != null && extra > 0) "$it+$extra′" else "$it′" }
+            }
+            val home = team(f.teams.home)
+            val away = team(f.teams.away)
+            val events = f.events.orEmpty().mapNotNull { e ->
+                val kind = when {
+                    e.type.equals("Goal", true) && !e.detail.orEmpty().contains("Missed", true) -> EventKind.GOAL
+                    e.type.equals("Card", true) && e.detail.orEmpty().contains("Yellow", true) && !e.detail.orEmpty().contains("Second", true) -> EventKind.YELLOW_CARD
+                    e.type.equals("Card", true) -> EventKind.RED_CARD
+                    e.type.equals("subst", true) -> EventKind.SUBSTITUTION
+                    else -> null
+                } ?: return@mapNotNull null
+                GameEvent(e.time.elapsed ?: 0, ID_PREFIX + e.team.id, e.player.name.orEmpty(), kind)
+            }
+            val country = f.league.country?.takeIf { it.isNotBlank() && !it.equals("World", true) }
+            return Game(
+                id = ID_PREFIX + f.fixture.id,
+                sport = SportKind.FOOTBALL,
+                competition = listOfNotNull(country, f.league.name).joinToString(" · "),
+                home = home, away = away, status = status,
+                kickoffMs = f.fixture.timestamp * 1000,
+                minute = if (status == GameStatus.LIVE) elapsed else null,
+                clock = clock,
+                homeScore = f.goals.home, awayScore = f.goals.away,
+                events = events,
+                venue = f.fixture.venue?.name,
+                competitionId = ID_PREFIX + f.league.id,
+                stats = stats(f, home.id, away.id),
+            )
+        }
+
+        private fun team(t: TeamRef): Team {
+            val words = t.name.split(' ', '-').filter { w -> w.any(Char::isLetter) }
+            val short = when {
+                words.size >= 3 -> words.take(3).joinToString("") { it.take(1) }
+                words.size == 2 -> words[0].take(1) + words[1].take(2)
+                else -> t.name.filter(Char::isLetter).take(3)
+            }.uppercase()
+            return Team(ID_PREFIX + t.id, t.name, short, TONES[Math.floorMod(t.id, TONES.size)])
+        }
+
+        private fun stats(f: Fixture, homeId: String, awayId: String): List<GameStat> {
+            val by = f.statistics.orEmpty().associate { s -> (ID_PREFIX + s.team.id) to s.statistics.associate { it.type to number(it.value) } }
+            val h = by[homeId] ?: return emptyList()
+            val a = by[awayId] ?: return emptyList()
+            return listOf(
+                StatKind.POSSESSION to "Ball Possession", StatKind.SHOTS to "Total Shots", StatKind.ON_TARGET to "Shots on Goal",
+                StatKind.CORNERS to "Corner Kicks", StatKind.FOULS to "Fouls", StatKind.YELLOW_CARDS to "Yellow Cards",
+            ).mapNotNull { (kind, name) ->
+                val hv = h[name]; val av = a[name]
+                if (hv == null && av == null) null else GameStat(kind, hv ?: 0, av ?: 0)
+            }
+        }
+
+        /** 11, "58%", null → 11, 58, null. */
+        private fun number(v: JsonElement?): Int? = (v as? JsonPrimitive)?.let { p -> p.intOrNull ?: p.content.trimEnd('%').toIntOrNull() }
+
+        /** Crest tones for teams (the provider gives no colours); the same team always gets the same one. */
+        private val TONES = longArrayOf(
+            0xFF2F6FD6, 0xFFC8423A, 0xFF2E9E5B, 0xFFD6A419, 0xFF6E56CF, 0xFFE07B39, 0xFF1F8A99, 0xFFB03A7A, 0xFF5E7A2E, 0xFF8A5A3C,
+        ).toList()
+    }
+}
+
+@Serializable internal data class Envelope(val errors: JsonElement? = null, val response: List<Fixture> = emptyList()) {
+    fun hasErrors(): Boolean = when (val e = errors) {
+        is JsonArray -> e.isNotEmpty()
+        is JsonObject -> e.isNotEmpty()
+        else -> false
+    }
+}
+@Serializable internal data class Fixture(
+    val fixture: FixtureInfo, val league: League, val teams: Teams, val goals: Goals,
+    val events: List<Event>? = null, val statistics: List<TeamStats>? = null,
+)
+@Serializable internal data class FixtureInfo(val id: Long, val timestamp: Long, val status: Status, val venue: Venue? = null)
+@Serializable internal data class Status(val short: String, val elapsed: Int? = null, val extra: Int? = null)
+@Serializable internal data class Venue(val name: String? = null)
+@Serializable internal data class League(val id: Int, val name: String, val country: String? = null)
+@Serializable internal data class Teams(val home: TeamRef, val away: TeamRef)
+@Serializable internal data class TeamRef(val id: Int, val name: String)
+@Serializable internal data class Goals(val home: Int? = null, val away: Int? = null)
+@Serializable internal data class Event(val time: EventTime, val team: TeamId, val player: Player = Player(), val type: String, val detail: String? = null)
+@Serializable internal data class EventTime(val elapsed: Int? = null)
+@Serializable internal data class TeamId(val id: Int)
+@Serializable internal data class Player(val name: String? = null)
+@Serializable internal data class TeamStats(val team: TeamId, val statistics: List<StatItem> = emptyList())
+@Serializable internal data class StatItem(val type: String, val value: JsonElement? = null)

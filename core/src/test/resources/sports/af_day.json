@@ -1,0 +1,19 @@
+{"get":"fixtures","parameters":{"date":"2026-12-04"},"errors":[],"results":4,"paging":{"current":1,"total":1},
+"response":[
+{"fixture":{"id":1001,"timezone":"UTC","date":"2026-12-04T15:00:00+00:00","timestamp":1796396400,"venue":{"id":1,"name":"Sample Park","city":"Sample"},"status":{"long":"Second Half","short":"2H","elapsed":67,"extra":null}},
+ "league":{"id":39,"name":"Premier League","country":"England","logo":"x","season":2026,"round":"Regular Season - 15"},
+ "teams":{"home":{"id":40,"name":"Riverside Town","logo":"x","winner":true},"away":{"id":41,"name":"Northgate United","logo":"x","winner":false}},
+ "goals":{"home":2,"away":1},"score":{"halftime":{"home":1,"away":0}}},
+{"fixture":{"id":1002,"timezone":"UTC","date":"2026-12-04T20:00:00+00:00","timestamp":1796414400,"venue":{"id":2,"name":null,"city":null},"status":{"long":"Not Started","short":"NS","elapsed":null}},
+ "league":{"id":2,"name":"UEFA Champions League","country":"World","logo":"x","season":2026,"round":"Group A"},
+ "teams":{"home":{"id":50,"name":"Lake City","logo":"x","winner":null},"away":{"id":51,"name":"Old Town","logo":"x","winner":null}},
+ "goals":{"home":null,"away":null}},
+{"fixture":{"id":1003,"timezone":"UTC","date":"2026-12-04T12:00:00+00:00","timestamp":1796385600,"venue":{"id":3,"name":"Far Ground"},"status":{"long":"Match Finished","short":"FT","elapsed":90}},
+ "league":{"id":9999,"name":"Regional Cup","country":"Nowhere"},
+ "teams":{"home":{"id":60,"name":"A Side","logo":"x"},"away":{"id":61,"name":"B Side","logo":"x"}},
+ "goals":{"home":0,"away":0}},
+{"fixture":{"id":1004,"timezone":"UTC","date":"2026-12-04T18:00:00+00:00","timestamp":1796407200,"venue":{"id":4,"name":"X"},"status":{"long":"Match Postponed","short":"PST","elapsed":null}},
+ "league":{"id":140,"name":"La Liga","country":"Spain"},
+ "teams":{"home":{"id":70,"name":"Postponed FC","logo":"x"},"away":{"id":71,"name":"Other FC","logo":"x"}},
+ "goals":{"home":null,"away":null}}
+]}

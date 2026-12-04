@@ -44,6 +44,8 @@ data class Game(
     /** Full length in minutes, for the timeline (90 for football). */
     val lengthMin: Int = 90,
     val stats: List<GameStat> = emptyList(),
+    /** The provider's competition id, when it has one. */
+    val competitionId: String? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
@@ -51,7 +53,15 @@ data class Game(
 /** Scores and fixtures. No provider is chosen yet; [FakeSportsFeed] stands in (debug builds only). */
 interface SportsFeed {
     suspend fun games(fromMs: Long, toMs: Long): List<Game>
+
+    /** One game with its events and stats (the list may leave them out). Null when unknown or out of requests. */
+    suspend fun game(id: String): Game? {
+        val now = System.currentTimeMillis()
+        return games(now - 36 * HOUR_MS, now + 36 * HOUR_MS).firstOrNull { it.id == id }
+    }
 }
+
+private const val HOUR_MS = 60 * 60_000L
 
 /** Sample games around "now": two live, one tonight, one finished. Team ids match the onboarding teams. */
 class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : SportsFeed {

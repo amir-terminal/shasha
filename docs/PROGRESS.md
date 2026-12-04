@@ -389,6 +389,15 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Core: `GameStat` / `StatKind`, `EventKind` (cards, substitutions); the fake feed has stats and a yellow card. Still a fake feed in debug builds and none in release: real data waits for the provider choice.
 - Checked on emulator-5554 (English, Sport profile): panel with no channels; panel with 80 matching channels (from a broadcaster hint changed only for the test, then reverted); OK plays the channel; the score bug shows and stays after CH+; Back closes the panel and focus returns to the card. Both flavors build, core tests and lint pass. Not checked: "Show more" on screen (added after the run), Arabic, a real score change.
 
+**Real games from API-Football (2026-12-04)**
+- `core/sports/ApiFootballFeed` (football only). Requests: today's fixtures (one, kept an hour), `live=all` at most every 10 minutes while a game is on (updates scores and adds other live games), and one game with events and stats when its panel opens or while it is followed (kept 3 minutes while live, for good once finished). Intervals double when fewer than 30 requests are left.
+- `RequestBudget`: 100 a day, reset at 00:00 UTC, count kept across restarts; lists stop 15 short so the watched game keeps its score; the provider's `x-ratelimit-requests-remaining` header and its "request limit" error override our count.
+- Games shown: up to 40, the leagues in `PRIORITY` first (world and continental cups, the big five, Saudi, Egypt, Morocco, Tunisia, Algeria, national cups, Netherlands, Portugal, MLS; ids to **VERIFY** against `/leagues`), then other live games. Postponed, cancelled and abandoned games are dropped. Missed penalties and VAR are not events; a second yellow is a red.
+- The key goes in the `x-apisports-key` header, never in a URL, and is scrubbed from error messages. Provider crests are not used (copyrighted); teams get drawn crests in a stable colour and a three-letter short name.
+- No key in the build: sample games in debug builds, none in release, as before.
+- 10 core tests with hand-written fixtures in the provider's format. Not checked against the real service: no key on this machine yet (put `shasha.sportsApiKey=…` in `local.properties`, then rebuild). **VERIFY** with a key: whether free-plan live scores are delayed, the league ids, and the per-minute limit.
+- Open: followed teams from onboarding are sample teams, so "your teams" never match real games yet; only today's date is fetched (late in the evening, tomorrow's early games are missing); "the best day" still to be explained by the owner.
+
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 
@@ -404,6 +413,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
+- Sports data (2026-12-04): **API-Football** (api-sports.io) with **one shared key built into the app**. The owner accepted this exception to "secrets only in encrypted storage": the key is in every APK and can be extracted, and all installs share its 100 requests a day. The key lives in `local.properties` (`shasha.sportsApiKey`) or `SHASHA_SPORTS_API_KEY`, never in git.
 
 ## Open questions
 - Final `applicationId` (suggested `app.shasha.tv`)

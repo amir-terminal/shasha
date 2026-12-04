@@ -371,6 +371,16 @@ class HomeViewModel @Inject constructor(
         gameWatch.follow(item.game)
     }
 
+    private val _gameDetail = MutableStateFlow<Map<String, Game>>(emptyMap())
+    /** Games with their events and stats, fetched when their panel opens. */
+    val gameDetail: StateFlow<Map<String, Game>> = _gameDetail.asStateFlow()
+
+    fun loadGame(id: String) {
+        viewModelScope.launch {
+            runCatching { feed.game(id) }.getOrNull()?.let { g -> _gameDetail.update { it + (id to g) } }
+        }
+    }
+
     fun focus(ref: TitleRef) {
         if (_details.value.containsKey(ref.key)) return
         detailJob?.cancel()
