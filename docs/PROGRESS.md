@@ -407,6 +407,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Deployed (2026-12-04) as `shasha-sports` at `https://shasha-sports.shashatv.workers.dev`, key set as a Worker secret. The real proxy answered with 341 games for the day, 17 in the priority leagues. On emulator-5554 the Sport profile's Home shows real live games (Saudi Pro League first), and the game panel opens with the real scoreline, minute and venue.
 - Fixed with real data: Home sorted games by kick-off, which put minor live games ahead of the big leagues, so it now keeps the feed's order. Goals close together on the hero timeline no longer overlap: every goal gets a dot, and a label only where there is room. When two teams' crests come out in the same tone, the away crest moves to the next one.
 - Not checked yet with real data: goals on the timeline, and events and stats in the panel (the games checked had none yet). Channel matching found no channel because the guide on the emulator has no real team names.
+- Team crests (owner's decision, 2026-12-04): the provider's club badges are shown on the hero, game cards, panel and the player's score bug. Only https addresses are accepted; the drawn shield shows until the image loads or when it fails. Coil keeps them in its cache, so each crest is downloaded once.
 - Not done: several viewers missing the cache at the same moment can each ask the provider once (fine at this size); other sports (TheSportsDB) still to add.
 
 **Fixed after the review**
@@ -424,6 +425,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
+- Team crests from the sports provider allowed (2026-12-04), a second exception to "no copyrighted logos" after iptv-org channel logos
 - Sports data (2026-12-04): **API-Football** behind the **Shasha sports proxy** (`server/sports-proxy`, a Cloudflare Worker with no dependencies). The provider key lives only on the proxy as a secret; the app holds none. This replaces the same day's "key built into the app" choice, so "secrets only in encrypted storage" holds again. The app reads the proxy address from `local.properties` (`shasha.sportsProxyUrl`, optional `shasha.sportsAppToken`). New top-level folder `server/`.
 
 ## Open questions

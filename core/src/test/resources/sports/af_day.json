@@ -2,7 +2,7 @@
 "response":[
 {"fixture":{"id":1001,"timezone":"UTC","date":"2026-12-04T15:00:00+00:00","timestamp":1796396400,"venue":{"id":1,"name":"Sample Park","city":"Sample"},"status":{"long":"Second Half","short":"2H","elapsed":67,"extra":null}},
  "league":{"id":39,"name":"Premier League","country":"England","logo":"x","season":2026,"round":"Regular Season - 15"},
- "teams":{"home":{"id":40,"name":"Riverside Town","logo":"x","winner":true},"away":{"id":41,"name":"Northgate United","logo":"x","winner":false}},
+ "teams":{"home":{"id":40,"name":"Riverside Town","logo":"https://media.example.test/teams/40.png","winner":true},"away":{"id":41,"name":"Northgate United","logo":"x","winner":false}},
  "goals":{"home":2,"away":1},"score":{"halftime":{"home":1,"away":0}}},
 {"fixture":{"id":1002,"timezone":"UTC","date":"2026-12-04T20:00:00+00:00","timestamp":1796414400,"venue":{"id":2,"name":null,"city":null},"status":{"long":"Not Started","short":"NS","elapsed":null}},
  "league":{"id":2,"name":"UEFA Champions League","country":"World","logo":"x","season":2026,"round":"Group A"},

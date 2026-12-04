@@ -39,6 +39,8 @@ class ApiFootballFeedTest {
         assertEquals("Sample Park", g.venue)
         assertEquals("RTO", g.home.short)
         assertEquals("af:40", g.home.id)
+        assertEquals("https://media.example.test/teams/40.png", g.home.crestUrl)
+        assertNull(g.away.crestUrl) // "x" is not an image address
         assertEquals(kickoff, g.kickoffMs)
         val cl = games.first { it.id == "af:1002" }
         assertEquals("UEFA Champions League", cl.competition) // "World" is not a country

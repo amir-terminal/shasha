@@ -204,7 +204,8 @@ class ApiFootballFeed(
                 words.size == 2 -> words[0].take(1) + words[1].take(2)
                 else -> t.name.filter(Char::isLetter).take(3)
             }.uppercase()
-            return Team(ID_PREFIX + t.id, t.name, short, TONES[Math.floorMod(t.id, TONES.size)])
+            val crest = t.logo?.trim()?.takeIf { it.startsWith("https://") && it.length < 300 }
+            return Team(ID_PREFIX + t.id, t.name, short, TONES[Math.floorMod(t.id, TONES.size)], crest)
         }
 
         private fun stats(f: Fixture, homeId: String, awayId: String): List<GameStat> {
@@ -246,7 +247,7 @@ class ApiFootballFeed(
 @Serializable internal data class Venue(val name: String? = null)
 @Serializable internal data class League(val id: Int, val name: String, val country: String? = null)
 @Serializable internal data class Teams(val home: TeamRef, val away: TeamRef)
-@Serializable internal data class TeamRef(val id: Int, val name: String)
+@Serializable internal data class TeamRef(val id: Int, val name: String, val logo: String? = null)
 @Serializable internal data class Goals(val home: Int? = null, val away: Int? = null)
 @Serializable internal data class Event(val time: EventTime, val team: TeamId, val player: Player = Player(), val type: String, val detail: String? = null)
 @Serializable internal data class EventTime(val elapsed: Int? = null)

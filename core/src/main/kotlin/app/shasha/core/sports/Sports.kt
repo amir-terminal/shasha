@@ -8,7 +8,8 @@ enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RA
 enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 
 /** [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. */
-data class Team(val id: String, val name: String, val short: String, val color: Long)
+/** [crestUrl]: the club badge from the sports provider (https only); the app draws a shield with [short] until it loads or without one. */
+data class Team(val id: String, val name: String, val short: String, val color: Long, val crestUrl: String? = null)
 
 enum class EventKind { GOAL, YELLOW_CARD, RED_CARD, SUBSTITUTION }
 

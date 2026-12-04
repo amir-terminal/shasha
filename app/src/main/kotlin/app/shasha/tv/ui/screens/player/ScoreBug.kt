@@ -32,7 +32,7 @@ import app.shasha.core.sports.GameStatus
 import app.shasha.tv.R
 import app.shasha.tv.ui.screens.vod.PulseDot
 import app.shasha.tv.ui.screens.vod.gameClock
-import app.shasha.tv.ui.screens.vod.tone
+import app.shasha.tv.ui.screens.vod.Crest
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
 import app.shasha.tv.ui.theme.ShashaColors
@@ -61,11 +61,11 @@ fun ScoreBug(game: Game, kickoff: String, modifier: Modifier = Modifier) {
             .semantics { contentDescription = desc; liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Swatch(game.home.tone())
+        Crest(game.home, 9.dp)
         val scoreText = if (game.status == GameStatus.SCHEDULED) "–" else score
         Text("${game.home.short} $scoreText ${game.away.short}", color = ShashaColors.TextPrimary,
             style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 9.sp))
-        Swatch(game.away.tone())
+        Crest(game.away, 9.dp)
         if (game.status == GameStatus.LIVE) PulseDot(4.dp, if (flash) ShashaColors.OnLive else ShashaColors.Live)
         Text(clock, color = when {
             flash -> ShashaColors.OnLive
@@ -74,8 +74,5 @@ fun ScoreBug(game: Game, kickoff: String, modifier: Modifier = Modifier) {
         }, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 9.sp))
     }
 }
-
-@Composable
-private fun Swatch(c: androidx.compose.ui.graphics.Color) = Box(Modifier.size(6.dp).background(c, RoundedCornerShape(1.5.dp)))
 
 private const val FLASH_MS = 4_000L

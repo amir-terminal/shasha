@@ -27,7 +27,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.size.Precision
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,11 +86,36 @@ fun PulseDot(size: Dp = 5.dp, color: Color = ShashaColors.Live) {
     })
 }
 
-/** A shield crest in the team colour with its initials (crests from a feed or playlist can replace it later). */
+/**
+ * The club's badge from the sports feed when it has one; until it loads, or if it fails, a shield in the team
+ * colour with its initials.
+ */
 @Composable
 fun Crest(team: Team, size: Dp, modifier: Modifier = Modifier) {
-    val tone = team.tone()
+    val url = team.crestUrl
+    var state by remember(url) { mutableStateOf(if (url == null) CrestState.NONE else CrestState.LOADING) }
     Box(modifier.size(size, size * 1.12f), contentAlignment = Alignment.Center) {
+        if (state != CrestState.SHOWN) DrawnCrest(team, size)
+        if (url != null && state != CrestState.NONE) {
+            val px = with(LocalDensity.current) { (size * 1.12f).roundToPx() }
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current).data(url).size(px, px).precision(Precision.INEXACT).build(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                onSuccess = { state = CrestState.SHOWN },
+                onError = { state = CrestState.NONE },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+private enum class CrestState { NONE, LOADING, SHOWN }
+
+@Composable
+private fun DrawnCrest(team: Team, size: Dp) {
+    val tone = team.tone()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = this.size.width
             val h = this.size.height
