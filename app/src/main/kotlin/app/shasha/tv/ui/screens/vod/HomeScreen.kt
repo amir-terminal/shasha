@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -357,6 +358,9 @@ fun HomeScreen(
 
 private const val HERO_RETURN = "hero"
 
+/** Room one goal label needs on the timeline, in dp. */
+private const val LABEL_GAP = 62f
+
 private fun play2(onPlay: (TitleRef, Int, Int) -> Unit): (ContinueItem) -> Unit = { c -> onPlay(c.ref, c.progress.season ?: -1, c.progress.episode ?: -1) }
 
 /** Greeting line: time of day, then the most important live thing for this profile. */
@@ -476,13 +480,19 @@ private fun Timeline(g: Game, modifier: Modifier) {
         Text("0′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(top = 21.dp))
         Text(stringResource(R.string.home_half_time), color = ShashaColors.TextMuted, style = label, modifier = Modifier.padding(start = w / 2 - 5.dp, top = 21.dp))
         Text("${g.lengthMin}′", color = ShashaColors.TextMuted, style = label, modifier = Modifier.align(Alignment.TopEnd).padding(top = 21.dp))
-        g.events.filter { it.kind == app.shasha.core.sports.EventKind.GOAL }.forEach { e ->
+        // Every goal gets a dot; a name only where it has room (home above the line, away below, clear of 0′ · HT · 90′).
+        val taken = mutableListOf<Pair<Boolean, Dp>>(false to 0.dp, false to w / 2, false to w)
+        g.events.filter { it.kind == app.shasha.core.sports.EventKind.GOAL }.sortedBy { it.minute }.forEach { e ->
             val x = w * (e.minute / len).coerceIn(0f, 1f)
             val home = e.teamId == g.home.id
             val tone = if (home) g.home.tone() else g.away.tone()
-            Box(Modifier.padding(start = x - 2.5.dp, top = 12.dp).size(5.dp).background(tone, RoundedCornerShape(50)).border(1.dp, ShashaColors.TextPrimary, RoundedCornerShape(50)))
-            Text("${e.minute}′ ${e.player}", color = if (home) ShashaColors.TextPrimary else ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp),
-                modifier = Modifier.padding(start = (x - 20.dp).coerceAtLeast(0.dp), top = if (home) 0.dp else 21.dp))
+            Box(Modifier.padding(start = (x - 2.5.dp).coerceAtLeast(0.dp), top = 12.dp).size(5.dp).background(tone, RoundedCornerShape(50)).border(1.dp, ShashaColors.TextPrimary, RoundedCornerShape(50)))
+            if (taken.none { (row, at) -> row == home && (x - at).value.let { it > -LABEL_GAP && it < LABEL_GAP } }) {
+                taken += home to x
+                Text("${e.minute}′ ${e.player}", color = if (home) ShashaColors.TextPrimary else ShashaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp),
+                    modifier = Modifier.padding(start = (x - 20.dp).coerceAtLeast(0.dp), top = if (home) 0.dp else 21.dp).widthIn(max = (LABEL_GAP - 4).dp))
+            }
         }
         Box(Modifier.padding(start = (w * share - 4.dp).coerceAtLeast(0.dp), top = 10.5.dp)) { PulseDot(8.dp) }
     }

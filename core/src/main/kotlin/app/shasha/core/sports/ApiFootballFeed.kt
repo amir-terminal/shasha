@@ -168,7 +168,8 @@ class ApiFootballFeed(
                 else -> elapsed?.let { if (extra != null && extra > 0) "$it+$extra′" else "$it′" }
             }
             val home = team(f.teams.home)
-            val away = team(f.teams.away)
+            // Two crests in the same colour read as one team: the away side moves to the next tone.
+            val away = team(f.teams.away).let { a -> if (a.color == home.color) a.copy(color = TONES[(TONES.indexOf(a.color) + 1) % TONES.size]) else a }
             val events = f.events.orEmpty().mapNotNull { e ->
                 val kind = when {
                     e.type.equals("Goal", true) && !e.detail.orEmpty().contains("Missed", true) -> EventKind.GOAL

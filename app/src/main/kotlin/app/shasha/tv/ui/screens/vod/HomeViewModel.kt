@@ -289,7 +289,7 @@ class HomeViewModel @Inject constructor(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },
                 { when (it.game.status) { GameStatus.LIVE -> 0; GameStatus.SCHEDULED -> 1; GameStatus.FINISHED -> 2 } },
                 { !it.followed },
-                { it.game.kickoffMs },
+                // Then the feed's own order (the leagues people watch most first): the sort is stable.
             ),
         ).take(10)
     }

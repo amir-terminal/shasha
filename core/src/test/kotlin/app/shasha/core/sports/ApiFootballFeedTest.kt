@@ -48,6 +48,12 @@ class ApiFootballFeedTest {
     }
 
     @Test
+    fun `the two teams never share a crest colour`() {
+        val g = ApiFootballFeed.toGame(Fixture(FixtureInfo(1, 0, Status("NS")), League(39, "L"), Teams(TeamRef(3, "A"), TeamRef(13, "B")), Goals()))!!
+        assertTrue(g.home.color != g.away.color) // 3 and 13 land on the same tone
+    }
+
+    @Test
     fun `the key goes in a header, never in the URL`() = runBlocking {
         val h = http()
         feed(h).games(now - day, now + day)
