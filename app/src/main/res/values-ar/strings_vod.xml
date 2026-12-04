@@ -349,6 +349,9 @@
     <!-- لوحة المباراة وشريط النتيجة -->
     <string name="game_key_events">أبرز الأحداث</string>
     <string name="game_stats">الإحصاءات</string>
+    <string name="game_lineups">التشكيلات</string>
+    <string name="game_subs">البدلاء</string>
+    <string name="game_coach">المدرب: %1$s</string>
     <string name="game_watch_on">شاهد على</string>
     <string name="game_vs">ضد</string>
     <string name="game_starts">تبدأ %1$s</string>

@@ -194,6 +194,7 @@ class ApiFootballFeed(
                 venue = f.fixture.venue?.name,
                 competitionId = ID_PREFIX + f.league.id,
                 broadcasterHints = Broadcasters.football(f.league.id),
+                lineups = lineups(f),
                 stats = stats(f, home.id, away.id),
             )
         }
@@ -207,6 +208,13 @@ class ApiFootballFeed(
             }.uppercase()
             val crest = t.logo?.trim()?.takeIf { it.startsWith("https://") && it.length < 300 }
             return Team(ID_PREFIX + t.id, t.name, short, TONES[Math.floorMod(t.id, TONES.size)], crest)
+        }
+
+        private fun lineups(f: Fixture): List<Lineup> = f.lineups.orEmpty().mapNotNull { l ->
+            fun List<PlayerSlot>.players() = mapNotNull { s -> s.player.name?.trim()?.takeIf { it.isNotEmpty() }?.let { LineupPlayer(s.player.number, it, s.player.pos) } }
+            val starters = l.startXI.players()
+            if (starters.isEmpty()) null
+            else Lineup(ID_PREFIX + l.team.id, l.formation?.takeIf { it.isNotBlank() }, starters, l.substitutes.players(), l.coach?.name?.takeIf { it.isNotBlank() })
         }
 
         private fun stats(f: Fixture, homeId: String, awayId: String): List<GameStat> {
@@ -241,8 +249,14 @@ class ApiFootballFeed(
 }
 @Serializable internal data class Fixture(
     val fixture: FixtureInfo, val league: League, val teams: Teams, val goals: Goals,
-    val events: List<Event>? = null, val statistics: List<TeamStats>? = null,
+    val events: List<Event>? = null, val statistics: List<TeamStats>? = null, val lineups: List<LineupJson>? = null,
 )
+@Serializable internal data class LineupJson(
+    val team: TeamId, val formation: String? = null, val coach: Player? = null,
+    val startXI: List<PlayerSlot> = emptyList(), val substitutes: List<PlayerSlot> = emptyList(),
+)
+@Serializable internal data class PlayerSlot(val player: SheetPlayer)
+@Serializable internal data class SheetPlayer(val name: String? = null, val number: Int? = null, val pos: String? = null)
 @Serializable internal data class FixtureInfo(val id: Long, val timestamp: Long, val status: Status, val venue: Venue? = null)
 @Serializable internal data class Status(val short: String, val elapsed: Int? = null, val extra: Int? = null)
 @Serializable internal data class Venue(val name: String? = null)

@@ -106,6 +106,12 @@ class ApiFootballFeedTest {
         assertEquals(5, stats.getValue(StatKind.ON_TARGET).home)
         assertEquals(0, stats.getValue(StatKind.YELLOW_CARDS).home) // null is none
         assertEquals(2, stats.getValue(StatKind.YELLOW_CARDS).away)
+        val sheet = g.lineups.single() // a team without a published eleven is left out
+        assertEquals("af:40", sheet.teamId)
+        assertEquals("4-3-3", sheet.formation)
+        assertEquals("Coach One", sheet.coach)
+        assertEquals(listOf(LineupPlayer(1, "Keeper One", "G"), LineupPlayer(2, "Back Two", "D")), sheet.starters) // a nameless player is dropped
+        assertEquals("Bench Twelve", sheet.substitutes.single().name)
     }
 
     @Test

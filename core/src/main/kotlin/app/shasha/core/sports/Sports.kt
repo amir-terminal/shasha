@@ -24,6 +24,18 @@ data class GameStat(val kind: StatKind, val home: Int, val away: Int) {
     val homeShare: Float get() = if (home + away == 0) 0.5f else home.toFloat() / (home + away)
 }
 
+/** One player on a team sheet; [position] is the provider's letter (G, D, M, F). */
+data class LineupPlayer(val number: Int?, val name: String, val position: String? = null)
+
+/** A team's sheet for the game: shape, starting eleven in the provider's order (goalkeeper first), bench and coach. */
+data class Lineup(
+    val teamId: String,
+    val formation: String?,
+    val starters: List<LineupPlayer>,
+    val substitutes: List<LineupPlayer> = emptyList(),
+    val coach: String? = null,
+)
+
 data class Game(
     val id: String,
     val sport: SportKind,
@@ -47,6 +59,8 @@ data class Game(
     val stats: List<GameStat> = emptyList(),
     /** The provider's competition id, when it has one. */
     val competitionId: String? = null,
+    /** Team sheets, usually published about an hour before kick-off (detail requests only). */
+    val lineups: List<Lineup> = emptyList(),
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
@@ -81,6 +95,10 @@ class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : 
                     GameStat(StatKind.CORNERS, 6, 2), GameStat(StatKind.FOULS, 9, 13), GameStat(StatKind.YELLOW_CARDS, 1, 2),
                 ),
                 venue = "Riverside Park", broadcasterHints = listOf("sports one"),
+                lineups = listOf(
+                    sampleSheet("riverside", "4-3-3", "M. Hale", listOf("Varga", "Coyle", "Mensah", "Ortiz", "Pike", "Lind", "Duarte", "Sato", "Okafor", "Banks", "Rowe"), listOf("Hughes", "Ivanov", "Tran")),
+                    sampleSheet("northgate", "4-4-2", "J. Rinaldi", listOf("Kerr", "Abara", "Holm", "Fitch", "Quinn", "Reyes", "Brandt", "Moss", "Patel", "Lowe", "Dunn"), listOf("Ng", "Silva")),
+                ),
             ),
             Game(
                 "g2", SportKind.BASKETBALL, "City League", Team("capital", "Capital Kings", "CK", 0xFFD6A419), Team("harbor", "Harbor City", "HC", 0xFF2E9E5B),
@@ -143,6 +161,13 @@ object GameChannelRanker {
         val first = full.substringBefore(' ')
         return listOf(full, first).filter { it.length >= 3 }.distinct()
     }
+}
+
+/** Made-up team sheet for the sample games: goalkeeper, four defenders, then midfield and attack. */
+private fun sampleSheet(team: String, formation: String, coach: String, starters: List<String>, bench: List<String>): Lineup {
+    val pos = listOf("G", "D", "D", "D", "D", "M", "M", "M", "F", "F", "F")
+    return Lineup(team, formation, starters.mapIndexed { i, n -> LineupPlayer(listOf(1, 2, 4, 5, 3, 8, 6, 10, 7, 9, 11)[i], n, pos[i]) },
+        bench.mapIndexed { i, n -> LineupPlayer(12 + i * 2, n) }, coach)
 }
 
 /** Release builds until a provider is chosen: no games, so Sports rows and the game hero stay hidden. */

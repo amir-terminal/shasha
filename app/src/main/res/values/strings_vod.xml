@@ -327,6 +327,9 @@
     <!-- Game panel (04-04) and score bug (05-05) -->
     <string name="game_key_events">Key events</string>
     <string name="game_stats">Stats</string>
+    <string name="game_lineups">Line-ups</string>
+    <string name="game_subs">Substitutes</string>
+    <string name="game_coach">Coach: %1$s</string>
     <string name="game_watch_on">Watch on</string>
     <string name="game_vs">vs</string>
     <string name="game_starts">Starts %1$s</string>

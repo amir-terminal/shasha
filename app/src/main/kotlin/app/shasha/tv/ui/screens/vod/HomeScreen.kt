@@ -189,7 +189,7 @@ fun HomeScreen(
     LaunchedEffect(panelGameId) { panelGameId?.let(vm::loadGame) }
     // The panel shows the card's game with the events and stats the detail request brought.
     val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: heroGames.firstOrNull { it.game.id == id } }
-        ?.let { item -> gameDetail[item.game.id]?.let { d -> item.copy(game = item.game.copy(events = d.events.ifEmpty { item.game.events }, stats = d.stats.ifEmpty { item.game.stats }, clock = d.clock ?: item.game.clock)) } ?: item }
+        ?.let { item -> gameDetail[item.game.id]?.let { d -> item.copy(game = item.game.copy(events = d.events.ifEmpty { item.game.events }, stats = d.stats.ifEmpty { item.game.stats }, lineups = d.lineups.ifEmpty { item.game.lineups }, clock = d.clock ?: item.game.clock)) } ?: item }
     fun watchGame(item: GameItem, c: GameChannel) { vm.watchGame(item, c); onChannel(c.channel.key) }
     fun openGame(item: GameItem, from: String) { returnTo = from; panelGameId = item.game.id }
 

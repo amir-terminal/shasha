@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import app.shasha.core.sports.EventKind
 import app.shasha.core.sports.Game
+import app.shasha.core.sports.Lineup
+import app.shasha.core.sports.LineupPlayer
 import app.shasha.core.sports.GameStatus
 import app.shasha.core.sports.StatKind
 import app.shasha.core.sports.Team
@@ -95,6 +97,52 @@ fun BoxScope.GamePanel(item: GameItem, kickoff: String, onWatch: (GameChannel) -
         if (g.stats.isNotEmpty()) Section(stringResource(R.string.game_stats), focusable = true) {
             g.stats.forEach { s -> StatBar(statLabel(s.kind), s.home, s.away, s.homeShare, g.home, g.away, percent = s.kind == StatKind.POSSESSION) }
         }
+        if (g.lineups.isNotEmpty()) Section(stringResource(R.string.game_lineups), focusable = true) {
+            Lineups(g)
+        }
+    }
+}
+
+/** The two team sheets side by side: crest and shape, the eleven with shirt numbers, the bench, the coach. */
+@Composable
+private fun Lineups(g: Game) {
+    val home = g.lineups.firstOrNull { it.teamId == g.home.id }
+    val away = g.lineups.firstOrNull { it.teamId == g.away.id }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Sheet(g.home, home, Modifier.weight(1f))
+        Sheet(g.away, away, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun Sheet(team: Team, sheet: Lineup?, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Crest(team, 10.dp)
+            Text(sheet?.formation ?: team.short, color = ShashaColors.TextPrimary, maxLines = 1, style = body(8.sp, FontWeight.Bold))
+        }
+        if (sheet == null) {
+            Text("–", color = ShashaColors.TextMuted, style = body(7.5.sp))
+            return@Column
+        }
+        sheet.starters.forEach { PlayerLine(it, ShashaColors.TextPrimary) }
+        if (sheet.substitutes.isNotEmpty()) {
+            Spacer(Modifier.height(2.dp))
+            Text(stringResource(R.string.game_subs), color = ShashaColors.TextMuted, style = body(7.sp, FontWeight.SemiBold))
+            sheet.substitutes.forEach { PlayerLine(it, ShashaColors.TextSecondary) }
+        }
+        sheet.coach?.let {
+            Spacer(Modifier.height(2.dp))
+            Text(stringResource(R.string.game_coach, it), color = ShashaColors.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(7.sp))
+        }
+    }
+}
+
+@Composable
+private fun PlayerLine(p: LineupPlayer, color: androidx.compose.ui.graphics.Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(p.number?.toString().orEmpty(), color = ShashaColors.TextMuted, textAlign = TextAlign.End, style = body(7.5.sp, FontWeight.Bold), modifier = Modifier.width(11.dp))
+        Text(p.name, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(7.5.sp))
     }
 }
 
