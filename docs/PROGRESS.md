@@ -11,8 +11,9 @@ Claude Code updates this file after each milestone.
 | 5 Live TV & player | done (2026-11-30) | Both flavors build, lint clean, 134 core + 17 app unit tests. Checked on the emulator in English and Arabic with local test streams. See below. |
 | 6 Guide & catch-up | done (2026-11-30) | Both flavors build, lint clean, 142 core + 17 app unit tests. Checked on the emulator in English and Arabic with a local XMLTV guide and archive. See below. |
 | 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in checked in a second pass (2026-12-03). |
+| Home redesign & live sports | done (2026-12-05) | Profile-driven Home, real games from API-Sports through the Shasha sports proxy, game panel, score bug, crests, league channel list, line-ups, paused-scores note, six sports. Both flavors build, 210 core + 17 app unit tests, 20 proxy tests; lint: 6 old UnusedResources warnings, no errors. See *Home redesign* below. |
 | 8 Search & My list | not started | |
-| 9 Sports | not started | |
+| 9 Sports | started | Feed, proxy and Home's sports chapter done (above). Not started: Sports screen, Match day rules, Match centre screen, goal alert toast. |
 | 10 Power tools | not started | |
 | 11 Player extras | not started | |
 | 12 Casting | not started | |
@@ -419,6 +420,11 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Why hockey and rugby were refused (2026-12-05): the provider's per-minute limit ("Too many requests … per minute"), not the account. The proxy took any refusal that mentioned "request" as the day's limit and stopped asking that sport until 00:00 UTC. Fixed in the proxy and in the app's direct mode: a per-minute refusal now answers 429 *busy, try again in a minute* and the next poll tries again; only the day's limit pauses. The proxy also passes the provider's reason along (`errors.detail`, with the key and addresses removed), and its count moved to a new cache name so the wrong zeros from that day were dropped. 20 proxy tests. Deployed. Since then hockey (268 games) and rugby (71) answer; American football is refused with the per-minute message even when asked alone after a quiet minute, so it is likely not enabled on the API-Sports account (VERIFY on the provider's dashboard).
 - Not done: several viewers missing the cache at the same moment can each ask the provider once (fine at this size); other sports (TheSportsDB) still to add.
 
+**Close-out (2026-12-05)**
+- All checks run on the committed work: `:core:test` (210), app unit tests (17), proxy tests (20), `assembleGoogleDebug`, `assembleAospDebug`, lint (6 `UnusedResources` warnings, there before this work; no errors).
+- Superseded notes above, kept for history: "provider crests are not used" (crests allowed since 2026-12-04) and "release builds have no sports data until a provider is chosen" (any build with `shasha.sportsProxyUrl` set gets real data).
+- Still open: followed teams from onboarding are sample teams; only today's date is fetched; "the best day" to be explained by the owner; Arabic (RTL) not checked on the new Home; American football to enable on the provider's dashboard.
+
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 
@@ -439,7 +445,6 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 
 ## Open questions
 - Final `applicationId` (suggested `app.shasha.tv`)
-- Sports data provider for `ISportsFeed`
 - Options menu (Hold OK) has no design — current version described under Milestone 2
 - Remaining doc conflicts:
   - `SCREENS.md` says 49 screens + 4 boards; `design/screenshots/` has 47 screens + 5 boards
