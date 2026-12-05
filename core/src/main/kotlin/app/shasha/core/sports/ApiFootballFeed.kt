@@ -114,7 +114,9 @@ class ApiFootballFeed(
                 res.header("x-ratelimit-requests-remaining")?.toIntOrNull()?.let(budget::sync)
                 val body = json.decodeFromString(Envelope.serializer(), res.body.string())
                 if (body.hasErrors()) {
-                    if (body.errors.toString().contains("request", ignoreCase = true)) { budget.exhaust(); pause() }
+                    // "Too many requests … per minute" is not the day's limit: the next poll tries again.
+                    val said = body.errors.toString()
+                    if (said.contains("request", ignoreCase = true) && !said.contains("minute", ignoreCase = true)) { budget.exhaust(); pause() }
                     null
                 } else {
                     // The proxy serves its last answer, marked, once the provider can't be asked today.

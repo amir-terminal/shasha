@@ -215,4 +215,14 @@ class ApiFootballFeedTest {
         now += day
         assertNull(f.resumeAtMs)
     }
+
+    @Test
+    fun `too many requests in a minute neither pauses scores nor spends the day`() = runBlocking {
+        val budget = RequestBudget(MemoryBudgetStore(), now = { now })
+        val h = FakeHttp(listOf(FakeHttp.raw("", """{"errors":{"rateLimit":"Too many requests. You have exceeded the limit of requests per minute of your subscription."},"response":[]}""")))
+        val f = feed(h, budget)
+        f.games(now - day, now + day)
+        assertNull(f.resumeAtMs)
+        assertTrue(budget.remaining > 0)
+    }
 }
