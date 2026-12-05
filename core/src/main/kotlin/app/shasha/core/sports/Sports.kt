@@ -3,7 +3,7 @@ package app.shasha.core.sports
 import app.shasha.core.service.NameNormalizer
 
 /** Sports with their own drawn scene behind the hero. */
-enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING }
+enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING, BASEBALL, HANDBALL, VOLLEYBALL, RUGBY, AMERICAN_FOOTBALL }
 
 enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 
@@ -71,6 +71,9 @@ interface SportsFeed {
 
     /** While scores are frozen (the provider's requests for the day are used up): when they update again. */
     val resumeAtMs: Long? get() = null
+
+    /** The same for one sport: each sport's API has its own daily allowance. */
+    fun resumeAtFor(kind: SportKind): Long? = resumeAtMs
 
     /** One game with its events and stats (the list may leave them out). Null when unknown or out of requests. */
     suspend fun game(id: String): Game? {

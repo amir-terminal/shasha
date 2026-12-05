@@ -269,7 +269,7 @@ class HomeViewModel @Inject constructor(
     private suspend fun games(p: ProfileEntity?, teamIds: Set<String>, genres: Map<ChannelGenre, List<LiveChannel>>, now: Long): List<GameItem> {
         if (p?.kids == true) return emptyList()
         val games = feed.games(now - 12 * HOUR, now + 18 * HOUR)
-        _scoresPausedUntil.value = feed.resumeAtMs
+        _scoresPausedUntil.value = pausedBySport()
         if (games.isEmpty()) return emptyList()
         // Channels from sports groups (their guide may name the game), plus every channel named after a broadcaster
         // of today's leagues, wherever it is filed ("AR| THMANYAH ⚽" is not called a sports group).
@@ -380,9 +380,11 @@ class HomeViewModel @Inject constructor(
         gameWatch.follow(item.game)
     }
 
-    private val _scoresPausedUntil = MutableStateFlow<Long?>(null)
-    /** While the sports provider's requests for the day are used up: when scores update again (else null). */
-    val scoresPausedUntil: StateFlow<Long?> = _scoresPausedUntil.asStateFlow()
+    private val _scoresPausedUntil = MutableStateFlow<Map<app.shasha.core.sports.SportKind, Long>>(emptyMap())
+    /** Sports whose requests for the day are used up, and when their scores update again. */
+    val scoresPausedUntil: StateFlow<Map<app.shasha.core.sports.SportKind, Long>> = _scoresPausedUntil.asStateFlow()
+
+    private fun pausedBySport() = app.shasha.core.sports.SportKind.entries.mapNotNull { k -> feed.resumeAtFor(k)?.let { k to it } }.toMap()
 
     private val _gameDetail = MutableStateFlow<Map<String, Game>>(emptyMap())
     /** Games with their events and stats, fetched when their panel opens. */
@@ -391,7 +393,7 @@ class HomeViewModel @Inject constructor(
     fun loadGame(id: String) {
         viewModelScope.launch {
             runCatching { feed.game(id) }.getOrNull()?.let { g -> _gameDetail.update { it + (id to g) } }
-            _scoresPausedUntil.value = feed.resumeAtMs
+            _scoresPausedUntil.value = pausedBySport()
         }
     }
 

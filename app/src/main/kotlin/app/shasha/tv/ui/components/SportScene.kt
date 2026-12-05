@@ -127,6 +127,10 @@ private fun DrawScope.lines(color: Color, width: Float, vararg paths: Path) = pa
 private fun lookOf(sport: SportKind): Look {
     val white = Color.White.copy(alpha = 0.26f)
     return when (sport) {
+        // No scene of their own yet: the nearest venue (indoor court, ball park, field).
+        SportKind.HANDBALL, SportKind.VOLLEYBALL -> lookOf(SportKind.BASKETBALL)
+        SportKind.BASEBALL -> lookOf(SportKind.CRICKET)
+        SportKind.RUGBY, SportKind.AMERICAN_FOOTBALL -> lookOf(SportKind.FOOTBALL)
         SportKind.FOOTBALL -> Look(Color(0xFF04060A), Color(0xFF06120D), Color(0xFF0A2418), Color(0xFF0E3523), bands = Brush.linearGradient(listOf(Color(0x09FFFFFF), Color(0x09FFFFFF)))) { f ->
             val s = size.height * 0.004f
             lines(white, s, f.rect(0f, 0f, 1f, 1f), f.line(0f, 0.5f, 1f, 0.5f), f.ellipse(0.5f, 0.5f, 0.13f, 0.11f),

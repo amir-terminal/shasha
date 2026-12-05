@@ -313,6 +313,11 @@
     <string name="sport_cricket">الكريكيت</string>
     <string name="sport_boxing">الملاكمة</string>
     <string name="sport_athletics">ألعاب القوى</string>
+    <string name="sport_baseball">البيسبول</string>
+    <string name="sport_handball">كرة اليد</string>
+    <string name="sport_volleyball">الكرة الطائرة</string>
+    <string name="sport_rugby">الرغبي</string>
+    <string name="sport_american_football">كرة القدم الأمريكية</string>
     <string name="sport_horse_racing">سباق الخيل</string>
     <string name="home_day_all">الكل</string>
     <string name="home_day_now">الآن</string>

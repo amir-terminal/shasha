@@ -1,4 +1,4 @@
-// Run: node --test server/sports-proxy/test
+// Run: node --test server/sports-proxy/test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handle } from '../src/worker.js';
@@ -137,4 +137,63 @@ test('without a key the proxy never calls the provider', async () => {
   assert.equal(res.status, 503);
   assert.equal((await res.json()).errors.proxy, 'provider key not set');
   assert.equal(w.calls.length, 0);
+});
+
+function game(id, isoUtc, short = 'NS') {
+  return { id, timestamp: Date.parse(isoUtc) / 1000, status: { short }, league: { id: 12, name: 'L' }, teams: { home: { id: 1, name: 'A' }, away: { id: 2, name: 'B' } }, scores: {} };
+}
+
+test('other sports go to their own API with the same key', async () => {
+  const w = world({ days: { '2026-12-04': [game(5, '2026-12-04T15:00:00Z')] } });
+  const res = await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(res.status, 200);
+  assert.deepEqual((await res.json()).response.map((g) => g.id), [5]);
+  assert.ok(w.calls.every((c) => c.url.startsWith('https://v1.basketball.api-sports.io/games?') && c.key === KEY));
+});
+
+test('sports keep separate answers', async () => {
+  const w = world({ days: { '2026-12-04': [] } });
+  await get('/fixtures?date=2026-12-04&timezone=UTC', w);
+  await get('/hockey/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 2);
+  assert.ok(w.calls[1].url.startsWith('https://v1.hockey.api-sports.io/'));
+});
+
+test('a day with a game on is asked again as often as live scores', async () => {
+  const w = world({ days: { '2026-12-04': [game(5, '2026-12-04T15:00:00Z', 'Q2')] } });
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  w.tick(10 * 60 * 1000);
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 1);
+  w.tick(6 * 60 * 1000); // past LIVE_TTL (15 min), well short of DAY_TTL
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 2);
+});
+
+test('a day with nothing on keeps the day TTL', async () => {
+  const w = world({ days: { '2026-12-04': [game(5, '2026-12-04T20:00:00Z', 'NS')] } });
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  w.tick(30 * 60 * 1000);
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 1);
+});
+
+test('each sport has its own daily count', async () => {
+  const w = world({ remaining: '4', live: [], days: { '2026-12-04': [] } });
+  await get('/fixtures?live=all', w); // football says 4 left: at the reserve
+  w.tick(20 * 60 * 1000);
+  await get('/fixtures?live=all', w);
+  assert.equal(w.calls.length, 1);
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 2);
+});
+
+test('other sports: details only for their own listed games, no live list, unknown sports refused', async () => {
+  const w = world({ days: { '2026-12-04': [game(5, '2026-12-04T15:00:00Z')] }, detail: { 5: game(5, '2026-12-04T15:00:00Z') } });
+  await get('/basketball/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal((await get('/hockey/games?id=5', w)).status, 404); // listed for basketball, not hockey
+  assert.equal((await get('/basketball/games?id=5', w)).status, 200);
+  assert.equal((await get('/basketball/games?live=all', w)).status, 400);
+  assert.equal((await get('/tennis/games?date=2026-12-04', w)).status, 404);
+  assert.equal((await get('/basketball/fixtures?date=2026-12-04', w)).status, 404);
 });

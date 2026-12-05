@@ -1,10 +1,11 @@
 # Shasha sports proxy
 
-A small Cloudflare Worker between the app and the sports data provider (API-Football today).
+A small Cloudflare Worker between the app and the sports data provider (API-Sports: API-Football and its sister APIs for other sports).
 
 - **The key stays here.** The app never contains it; it is a Worker secret, sent to the provider in a header and never returned or logged.
 - **One request serves every TV.** Answers are cached and shared, so the provider sees a few requests an hour however many people watch.
-- **Only what the app needs.** `GET /fixtures?date=…&timezone=…`, `?live=all` and `?id=…` (only for games already listed). Everything else is refused.
+- **Only what the app needs.** Football: `GET /fixtures?date=…&timezone=…`, `?live=all` and `?id=…` (only for games already listed). Other sports: `GET /<sport>/games?date=…&timezone=…` and `?id=…` for basketball, hockey, baseball, handball, volleyball, rugby and american-football. Everything else is refused.
+- **One key, every sport.** The same API-Sports key works for each sport's API; each has its own daily allowance, and the proxy counts them separately. Other sports have no live list, so a day with a game on is refreshed every `LIVE_TTL`.
 - **It stops before the daily limit**, keeping `RESERVE` requests back, and serves the last answer it has (header `x-shasha-stale: 1`).
 
 No npm dependencies. Tests use Node's built-in runner:

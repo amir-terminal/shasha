@@ -188,7 +188,7 @@ fun HomeScreen(
     val gameDetail by vm.gameDetail.collectAsStateWithLifecycle()
     val pausedUntil by vm.scoresPausedUntil.collectAsStateWithLifecycle()
     val clockTime = rememberTimeFormat(settings?.clock ?: ClockFormat.AUTO, withPeriod = true)
-    val paused = pausedUntil?.let { clockTime(it) }
+    val paused: (Game) -> String? = { g -> pausedUntil[g.sport]?.let(clockTime) }
     LaunchedEffect(panelGameId) { panelGameId?.let(vm::loadGame) }
     // The panel shows the card's game with the events and stats the detail request brought.
     val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: heroGames.firstOrNull { it.game.id == id } }
@@ -294,7 +294,7 @@ fun HomeScreen(
                             }) {
                                 Greeting(state, Modifier.padding(top = 29.dp))
                                 when {
-                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), paused, heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
+                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), paused(shownGame.game), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
                                         onWatch = { shownGame.best?.let { watchGame(shownGame, it) } ?: openGame(shownGame, HERO_RETURN) },
                                         onCentre = { openGame(shownGame, HERO_RETURN) }, onAll = { onNavigate(RailDest.Sports) })
                                     hero == null && state.newestLoading -> Text(
@@ -341,7 +341,7 @@ fun HomeScreen(
             }
         }
         panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), paused, onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
+            GamePanel(g, time(g.game.kickoffMs), paused(g.game), onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
                 onClose = {
                     panelGameId = null
                     scope.launch {
@@ -455,6 +455,11 @@ private fun sportName(kind: app.shasha.core.sports.SportKind): Int = when (kind)
     app.shasha.core.sports.SportKind.ICE_HOCKEY -> R.string.sport_ice_hockey
     app.shasha.core.sports.SportKind.CRICKET -> R.string.sport_cricket
     app.shasha.core.sports.SportKind.BOXING -> R.string.sport_boxing
+    app.shasha.core.sports.SportKind.BASEBALL -> R.string.sport_baseball
+    app.shasha.core.sports.SportKind.HANDBALL -> R.string.sport_handball
+    app.shasha.core.sports.SportKind.VOLLEYBALL -> R.string.sport_volleyball
+    app.shasha.core.sports.SportKind.RUGBY -> R.string.sport_rugby
+    app.shasha.core.sports.SportKind.AMERICAN_FOOTBALL -> R.string.sport_american_football
 }
 
 /** Crest 64×72 px, name 84 px, score 96 px right after the name (not in a column). */

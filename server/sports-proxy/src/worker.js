@@ -1,11 +1,15 @@
 /**
  * Shasha sports proxy: one place that holds the sports provider's key and asks it once for every TV.
  *
- * The app calls the same three requests it would make to API-Football, without a key:
- *   GET /fixtures?date=YYYY-MM-DD&timezone=Area/City   today's games in the viewer's time zone
- *   GET /fixtures?live=all                             games being played now
- *   GET /fixtures?id=123                               one game with events and stats
- * Anything else is refused. Answers are cached (Cache API) and shared by every install, so the number of
+ * The app calls the same requests it would make to API-Sports, without a key:
+ *   GET /fixtures?date=YYYY-MM-DD&timezone=Area/City   football: today's games in the viewer's time zone
+ *   GET /fixtures?live=all                             football: games being played now
+ *   GET /fixtures?id=123                               football: one game with events and stats
+ *   GET /<sport>/games?date=…&timezone=…               other sports (basketball, hockey, baseball, handball,
+ *   GET /<sport>/games?id=123                          volleyball, rugby, american-football): same key, each
+ *                                                      sport its own API and its own daily allowance
+ * Anything else is refused. Other sports have no live list: while one of their games is on, the day list itself
+ * is refreshed every LIVE_TTL. Answers are cached (Cache API) and shared by every install, so the number of
  * requests to the provider depends on time, not on how many people watch. Before the provider's daily
  * allowance runs out the proxy stops asking and serves the last answer it has.
  *
@@ -22,6 +26,10 @@
  */
 
 const DEFAULT_UPSTREAM = 'https://v3.football.api-sports.io';
+/** Other API-Sports APIs (one host each); the same key works for all. */
+const OTHER_SPORTS = ['basketball', 'hockey', 'baseball', 'handball', 'volleyball', 'rugby', 'american-football'];
+/** Statuses of a game not being played (scheduled, over, called off) across API-Sports' sports. */
+const NOT_PLAYING = new Set(['NS', 'TBD', 'FT', 'AOT', 'AET', 'AP', 'PEN', 'POST', 'CANC', 'ABD', 'AWD', 'WO', 'SUSP', 'INTR', 'PST']);
 const KEEP_SECONDS = 2 * 24 * 3600; // how long the cache keeps stale answers to fall back on
 const ORIGIN = 'https://shasha-sports.internal'; // cache keys only
 
@@ -36,27 +44,29 @@ export async function handle(request, env, deps) {
   if (request.method !== 'GET') return json({ errors: { method: 'GET only' }, response: [] }, 405);
   if (env.APP_TOKEN && request.headers.get('x-shasha-app') !== env.APP_TOKEN) return json({ errors: { token: 'unknown app' }, response: [] }, 401);
   const url = new URL(request.url);
-  if (url.pathname.replace(/\/+$/, '') !== '/fixtures') return json({ errors: { path: 'not found' }, response: [] }, 404);
-  const p = url.searchParams;
   const cfg = settings(env);
+  const src = source(url.pathname, cfg);
+  if (!src) return json({ errors: { path: 'not found' }, response: [] }, 404);
+  const p = url.searchParams;
   try {
     if (p.has('live')) {
+      if (!src.live) return bad('no live list for this sport');
       if (p.get('live') !== 'all') return bad('live must be all');
-      return answer(await cached(`live`, 'live=all', cfg.liveTtl, cfg, deps));
+      return answer(await cached(src, `live`, 'live=all', cfg.liveTtl, cfg, deps));
     }
     if (p.has('id')) {
       const id = p.get('id');
       if (!/^\d{1,10}$/.test(id)) return bad('id must be a number');
       // Only games the proxy has listed, so made-up ids can't spend the provider's allowance.
-      if (!(await known(id, cfg, deps))) return json({ errors: { id: 'unknown game' }, response: [] }, 404);
-      return answer(await cached(`id/${id}`, `id=${id}`, cfg.detailTtl, cfg, deps));
+      if (!(await known(src, id, deps))) return json({ errors: { id: 'unknown game' }, response: [] }, 404);
+      return answer(await cached(src, `id/${id}`, `id=${id}`, cfg.detailTtl, cfg, deps));
     }
     if (p.has('date')) {
       const date = p.get('date');
       const zone = p.get('timezone') || 'UTC';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('date must be YYYY-MM-DD');
       if (!validZone(zone)) return bad('unknown timezone');
-      return answer(await localDay(date, zone, cfg, deps));
+      return answer(await localDay(src, date, zone, cfg, deps));
     }
     return bad('date, live or id needed');
   } catch (e) {
@@ -64,6 +74,25 @@ export async function handle(request, env, deps) {
     return json({ errors: { proxy: 'provider unavailable' }, response: [] }, 502);
   }
 }
+
+/**
+ * Which provider API a path asks: football keeps its original names (`/fixtures`, cache keys without a prefix),
+ * other sports live under `/<sport>/games` with their own cache keys and daily count.
+ */
+function source(pathname, cfg) {
+  const path = pathname.replace(/\/+$/, '');
+  if (path === '/fixtures') return { sport: 'football', upstream: cfg.upstream, endpoint: 'fixtures', live: true, prefix: '' };
+  const m = /^\/([a-z-]{3,20})\/games$/.exec(path);
+  if (!m || !OTHER_SPORTS.includes(m[1])) return null;
+  return { sport: m[1], upstream: `https://v1.${m[1]}.api-sports.io`, endpoint: 'games', live: false, prefix: `${m[1]}/` };
+}
+
+const gameId = (f) => f?.fixture?.id ?? f?.id;
+const gameTime = (f) => f?.fixture?.timestamp ?? f?.timestamp ?? 0;
+const playing = (f) => {
+  const s = f?.fixture?.status?.short ?? f?.status?.short;
+  return !!s && !NOT_PLAYING.has(s);
+};
 
 function settings(env) {
   const n = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
@@ -81,60 +110,61 @@ function settings(env) {
  * A day in the viewer's zone spans one or two UTC days. The provider is asked per UTC day (one answer for
  * everyone, whatever their zone) and the games are cut to the viewer's day here.
  */
-async function localDay(date, zone, cfg, deps) {
+async function localDay(src, date, zone, cfg, deps) {
   const start = zonedMidnight(date, zone);
   const end = zonedMidnight(nextDate(date), zone);
   const utcDays = [...new Set([utcDate(start), utcDate(end - 1)])];
-  const bodies = await Promise.all(utcDays.map((d) => cached(`date/${d}`, `date=${d}&timezone=UTC`, cfg.dayTtl, cfg, deps)));
+  // Without a live list, a day with a game on is asked again as often as live scores would be.
+  const ttl = src.live ? cfg.dayTtl : (body) => ((body.response || []).some(playing) ? cfg.liveTtl : cfg.dayTtl);
+  const bodies = await Promise.all(utcDays.map((d) => cached(src, `date/${d}`, `date=${d}&timezone=UTC`, ttl, cfg, deps)));
   const failed = bodies.find((b) => b.errorStatus);
   if (failed && bodies.every((b) => b.errorStatus)) return failed;
   const games = bodies.flatMap((b) => b.data?.response || []).filter((f) => {
-    const t = (f.fixture?.timestamp || 0) * 1000;
+    const t = gameTime(f) * 1000;
     return t >= start && t < end;
   });
   return { data: { errors: [], results: games.length, response: games }, stale: bodies.some((b) => b.stale) };
 }
 
 /** Is this game in a day list the proxy already has (yesterday, today or tomorrow in UTC)? */
-async function known(id, cfg, deps) {
+async function known(src, id, deps) {
   const now = deps.now();
-  for (const off of [-1, 0, 1]) {
-    const hit = await deps.cache.match(cacheKey(`date/${utcDate(now + off * 86400000)}`));
-    if (!hit) continue;
-    const body = await hit.json();
-    if ((body.response || []).some((f) => String(f.fixture?.id) === id)) return true;
+  const names = [-1, 0, 1].map((off) => `date/${utcDate(now + off * 86400000)}`).concat(src.live ? ['live'] : []);
+  for (const name of names) {
+    const hit = await deps.cache.match(cacheKey(src.prefix + name));
+    if (hit && ((await hit.json()).response || []).some((f) => String(gameId(f)) === id)) return true;
   }
-  const live = await deps.cache.match(cacheKey('live'));
-  if (live && ((await live.json()).response || []).some((f) => String(f.fixture?.id) === id)) return true;
   return false;
 }
 
 /**
  * The cached answer when it is fresh; otherwise one provider request (if the allowance allows), cached for
- * everyone. When the provider can't be asked, the last answer is served, marked stale.
+ * everyone. When the provider can't be asked, the last answer is served, marked stale. [ttl] is seconds, or a
+ * function of the cached body giving seconds.
  */
-async function cached(name, query, ttl, cfg, deps) {
-  const key = cacheKey(name);
+async function cached(src, name, query, ttl, cfg, deps) {
+  const key = cacheKey(src.prefix + name);
   const hit = await deps.cache.match(key);
   const storedAt = hit ? Number(hit.headers.get('x-stored-at')) : 0;
-  if (hit && deps.now() - storedAt < ttl * 1000) return { data: await hit.json(), stale: false };
-  const stale = hit ? await hit.clone().json() : null;
+  const stale = hit ? await hit.json() : null;
+  const fresh = typeof ttl === 'function' ? (stale ? ttl(stale) : 0) : ttl;
+  if (hit && deps.now() - storedAt < fresh * 1000) return { data: stale, stale: false };
 
   if (!cfg.key) {
     return stale ? { data: stale, stale: true } : { errorStatus: 503, data: { errors: { proxy: 'provider key not set' }, response: [] } };
   }
-  const left = await remaining(deps);
+  const left = await remaining(src, deps);
   if (left !== null && left <= cfg.reserve) {
     return stale ? { data: stale, stale: true } : { errorStatus: 503, data: { errors: { proxy: 'daily limit reached' }, response: [] } };
   }
-  const res = await deps.fetch(`${cfg.upstream}/fixtures?${query}`, { headers: { 'x-apisports-key': cfg.key } });
+  const res = await deps.fetch(`${src.upstream}/${src.endpoint}?${query}`, { headers: { 'x-apisports-key': cfg.key } });
   const header = res.headers.get('x-ratelimit-requests-remaining');
-  if (header !== null && header !== '') await setRemaining(Number(header), deps);
+  if (header !== null && header !== '') await setRemaining(src, Number(header), deps);
   let body = null;
   try { body = await res.json(); } catch { body = null; }
   const errors = body && body.errors && (Array.isArray(body.errors) ? body.errors.length : Object.keys(body.errors).length);
   if (!res.ok || !body || errors) {
-    if (body && errors && JSON.stringify(body.errors).toLowerCase().includes('request')) await setRemaining(0, deps);
+    if (body && errors && JSON.stringify(body.errors).toLowerCase().includes('request')) await setRemaining(src, 0, deps);
     return stale ? { data: stale, stale: true } : { errorStatus: 502, data: { errors: { proxy: 'provider unavailable' }, response: [] } };
   }
   const put = new Response(JSON.stringify(body), {
@@ -144,17 +174,17 @@ async function cached(name, query, ttl, cfg, deps) {
   return { data: body, stale: false };
 }
 
-/** The provider's own count of requests left today, as last seen (null: not seen yet). */
-async function remaining(deps) {
-  const hit = await deps.cache.match(cacheKey('budget'));
+/** The provider's own count of requests left today for this sport's API, as last seen (null: not seen yet). */
+async function remaining(src, deps) {
+  const hit = await deps.cache.match(cacheKey(src.prefix + 'budget'));
   if (!hit) return null;
   const { left, day } = await hit.json();
   return day === utcDate(deps.now()) ? left : null; // a new UTC day: the provider has reset
 }
 
-async function setRemaining(left, deps) {
+async function setRemaining(src, left, deps) {
   if (!Number.isFinite(left)) return;
-  await deps.cache.put(cacheKey('budget'), new Response(JSON.stringify({ left, day: utcDate(deps.now()) }), {
+  await deps.cache.put(cacheKey(src.prefix + 'budget'), new Response(JSON.stringify({ left, day: utcDate(deps.now()) }), {
     headers: { 'content-type': 'application/json', 'cache-control': `max-age=${KEEP_SECONDS}` },
   }));
 }

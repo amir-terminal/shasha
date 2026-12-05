@@ -44,7 +44,8 @@ object AppModule {
 @InstallIn(SingletonComponent::class)
 object ClientModule {
     /**
-     * Scores and fixtures through the Shasha sports proxy (it holds the provider's key; the app has none). Without
+     * Scores and fixtures through the Shasha sports proxy (it holds the provider's key; the app has none): football,
+     * then basketball, baseball, handball and volleyball. Without
      * a proxy address in the build: sample games in debug builds, none in release. The per-install budget only
      * guards against a runaway loop; the proxy protects the provider's daily allowance.
      */
@@ -53,12 +54,20 @@ object ClientModule {
         val url = BuildConfig.SPORTS_PROXY_URL
         if (url.isBlank()) return if (BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
         val prefs = context.getSharedPreferences("sports_budget", Context.MODE_PRIVATE)
-        val store = object : app.shasha.core.sports.BudgetStore {
-            override fun load(): Pair<String, Int>? = prefs.getString("day", null)?.let { it to prefs.getInt("used", 0) }
-            override fun save(day: String, used: Int) { prefs.edit { putString("day", day).putInt("used", used) } }
+        // One runaway guard per sport ("" keeps football's original keys), as the provider counts each sport apart.
+        fun budget(name: String): app.shasha.core.sports.RequestBudget {
+            val store = object : app.shasha.core.sports.BudgetStore {
+                override fun load(): Pair<String, Int>? = prefs.getString("${name}day", null)?.let { it to prefs.getInt("${name}used", 0) }
+                override fun save(day: String, used: Int) { prefs.edit { putString("${name}day", day).putInt("${name}used", used) } }
+            }
+            return app.shasha.core.sports.RequestBudget(store, limit = 2_000, reserve = 100)
         }
-        val budget = app.shasha.core.sports.RequestBudget(store, limit = 2_000, reserve = 100)
-        return app.shasha.core.sports.ApiFootballFeed.viaProxy(http, url, BuildConfig.SPORTS_APP_TOKEN, budget)
+        val token = BuildConfig.SPORTS_APP_TOKEN
+        val football = app.shasha.core.sports.ApiFootballFeed.viaProxy(http, url, token, budget(""))
+        val others = app.shasha.core.sports.ApiSportsGamesFeed.Sport.ALL.map { s ->
+            app.shasha.core.sports.ApiSportsGamesFeed.viaProxy(http, url, token, s, budget("${s.path}_"))
+        }
+        return app.shasha.core.sports.CombinedSportsFeed(listOf(football) + others)
     }
 
     /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */

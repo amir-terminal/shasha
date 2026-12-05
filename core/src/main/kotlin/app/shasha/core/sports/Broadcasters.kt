@@ -49,6 +49,21 @@ object Broadcasters {
 
     fun football(leagueId: Int): List<String> = FOOTBALL[leagueId].orEmpty()
 
+    /** Other sports: league id (API-Sports, per sport) → hints, plus the sport's general channels. */
+    private val OTHER: Map<SportKind, Pair<Map<Int, List<String>>, List<String>>> = mapOf(
+        SportKind.BASKETBALL to (mapOf(
+            12 to listOf("nba", "espn", "abc", "tnt", "sky sports", "bein sports", "sport tv", "dazn"), // NBA
+            120 to listOf("euroleague", "dazn", "bein sports", "cosmote sport", "sport tv"), // EuroLeague
+            117 to listOf("movistar", "dazn"), // Liga ACB
+        ) to listOf("basket")),
+        SportKind.BASEBALL to (mapOf(1 to listOf("mlb", "espn", "fox sports", "tbs")) to listOf("mlb")),
+        SportKind.HANDBALL to (emptyMap<Int, List<String>>() to listOf("ehf", "handball")),
+        SportKind.VOLLEYBALL to (emptyMap<Int, List<String>>() to listOf("volley", "volleyball")),
+    )
+
+    fun forLeague(kind: SportKind, leagueId: Int): List<String> =
+        if (kind == SportKind.FOOTBALL) football(leagueId) else OTHER[kind]?.let { (leagues, general) -> leagues[leagueId].orEmpty() + general }.orEmpty()
+
     /** A channel name or group as a search key; playlists often write a ball for the o ("beIN Sp⚽rts"). */
     fun key(text: String): String = NameNormalizer.searchKey(text.replace('⚽', 'o'))
 

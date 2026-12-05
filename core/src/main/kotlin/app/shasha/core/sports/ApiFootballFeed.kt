@@ -59,6 +59,8 @@ class ApiFootballFeed(
         get() = pausedAtMs?.let { at -> Instant.ofEpochMilli(at).atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }
             ?.takeIf { it > now() }
 
+    override fun resumeAtFor(kind: SportKind): Long? = if (kind == SportKind.FOOTBALL) resumeAtMs else null
+
     private fun pause() { pausedAtMs = now() }
 
     override suspend fun games(fromMs: Long, toMs: Long): List<Game> {
@@ -185,9 +187,8 @@ class ApiFootballFeed(
                 "FT", "AET", "PEN" -> "FT"
                 else -> elapsed?.let { if (extra != null && extra > 0) "$it+$extra′" else "$it′" }
             }
-            val home = team(f.teams.home)
-            // Two crests in the same colour read as one team: the away side moves to the next tone.
-            val away = team(f.teams.away).let { a -> if (a.color == home.color) a.copy(color = TONES[(TONES.indexOf(a.color) + 1) % TONES.size]) else a }
+            val home = team(f.teams.home.id, f.teams.home.name, f.teams.home.logo)
+            val away = distinct(home, team(f.teams.away.id, f.teams.away.name, f.teams.away.logo))
             val events = f.events.orEmpty().mapNotNull { e ->
                 val kind = when {
                     e.type.equals("Goal", true) && !e.detail.orEmpty().contains("Missed", true) -> EventKind.GOAL
@@ -217,16 +218,21 @@ class ApiFootballFeed(
             )
         }
 
-        private fun team(t: TeamRef): Team {
-            val words = t.name.split(' ', '-').filter { w -> w.any(Char::isLetter) }
+        /** A team with initials, a tone and the provider's crest (https only); shared by every API-Sports sport. */
+        internal fun team(id: Int, name: String, logo: String?, prefix: String = ID_PREFIX): Team {
+            val words = name.split(' ', '-').filter { w -> w.any(Char::isLetter) }
             val short = when {
                 words.size >= 3 -> words.take(3).joinToString("") { it.take(1) }
                 words.size == 2 -> words[0].take(1) + words[1].take(2)
-                else -> t.name.filter(Char::isLetter).take(3)
+                else -> name.filter(Char::isLetter).take(3)
             }.uppercase()
-            val crest = t.logo?.trim()?.takeIf { it.startsWith("https://") && it.length < 300 }
-            return Team(ID_PREFIX + t.id, t.name, short, TONES[Math.floorMod(t.id, TONES.size)], crest)
+            val crest = logo?.trim()?.takeIf { it.startsWith("https://") && it.length < 300 }
+            return Team(prefix + id, name, short, TONES[Math.floorMod(id, TONES.size)], crest)
         }
+
+        /** Two crests in the same colour read as one team: the away side moves to the next tone. */
+        internal fun distinct(home: Team, away: Team): Team =
+            if (away.color == home.color) away.copy(color = TONES[(TONES.indexOf(away.color) + 1) % TONES.size]) else away
 
         private fun lineups(f: Fixture): List<Lineup> = f.lineups.orEmpty().mapNotNull { l ->
             fun List<PlayerSlot>.players() = mapNotNull { s -> s.player.name?.trim()?.takeIf { it.isNotEmpty() }?.let { LineupPlayer(s.player.number, it, s.player.pos) } }

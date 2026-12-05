@@ -291,6 +291,11 @@
     <string name="sport_cricket">Cricket</string>
     <string name="sport_boxing">Boxing</string>
     <string name="sport_athletics">Athletics</string>
+    <string name="sport_baseball">Baseball</string>
+    <string name="sport_handball">Handball</string>
+    <string name="sport_volleyball">Volleyball</string>
+    <string name="sport_rugby">Rugby</string>
+    <string name="sport_american_football">American football</string>
     <string name="sport_horse_racing">Horse racing</string>
     <string name="home_day_all">All</string>
     <string name="home_day_now">Now</string>
