@@ -197,3 +197,28 @@ test('other sports: details only for their own listed games, no live list, unkno
   assert.equal((await get('/tennis/games?date=2026-12-04', w)).status, 404);
   assert.equal((await get('/basketball/fixtures?date=2026-12-04', w)).status, 404);
 });
+
+test('a provider refusal says why, without the key or any address', async () => {
+  const w = world({ errors: { plan: `Your plan does not include this API (key ${KEY}, see https://dashboard.example/x)` } });
+  const res = await get('/hockey/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(res.status, 502);
+  const body = await res.json();
+  assert.equal(body.errors.proxy, 'provider unavailable');
+  assert.ok(body.errors.detail.includes('plan does not include'));
+  assert.ok(!JSON.stringify(body).includes(KEY) && !body.errors.detail.includes('https://'));
+});
+
+test('a provider failure without a message gives the HTTP status', async () => {
+  const w = world({ status: 500 });
+  const body = await (await get('/rugby/games?date=2026-12-04&timezone=UTC', w)).json();
+  assert.equal(body.errors.detail, 'HTTP 500');
+});
+
+test('too many requests in a minute is not the day limit: the next request goes through', async () => {
+  const w = world({ errors: { rateLimit: 'Too many requests. You have exceeded the limit of requests per minute of your subscription.' }, remaining: '' });
+  const res = await get('/rugby/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(res.status, 429);
+  w.tick(60 * 1000);
+  await get('/rugby/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(w.calls.length, 2);
+});

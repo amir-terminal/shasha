@@ -30,6 +30,8 @@ const DEFAULT_UPSTREAM = 'https://v3.football.api-sports.io';
 const OTHER_SPORTS = ['basketball', 'hockey', 'baseball', 'handball', 'volleyball', 'rugby', 'american-football'];
 /** Statuses of a game not being played (scheduled, over, called off) across API-Sports' sports. */
 const NOT_PLAYING = new Set(['NS', 'TBD', 'FT', 'AOT', 'AET', 'AP', 'PEN', 'POST', 'CANC', 'ABD', 'AWD', 'WO', 'SUSP', 'INTR', 'PST']);
+/** Cache name of the provider's count. Was 'budget' before 2026-12-05, when a per-minute refusal could zero a day. */
+const QUOTA = 'quota';
 const KEEP_SECONDS = 2 * 24 * 3600; // how long the cache keeps stale answers to fall back on
 const ORIGIN = 'https://shasha-sports.internal'; // cache keys only
 
@@ -70,8 +72,8 @@ export async function handle(request, env, deps) {
     }
     return bad('date, live or id needed');
   } catch (e) {
-    // Never echo the provider's URL or the key.
-    return json({ errors: { proxy: 'provider unavailable' }, response: [] }, 502);
+    // Never echo the provider's URL or the key: only the error's kind and a cleaned message.
+    return json({ errors: { proxy: 'provider unavailable', detail: clean(`${e?.name || 'Error'}: ${e?.message || ''}`, cfg.key) }, response: [] }, 502);
   }
 }
 
@@ -164,8 +166,15 @@ async function cached(src, name, query, ttl, cfg, deps) {
   try { body = await res.json(); } catch { body = null; }
   const errors = body && body.errors && (Array.isArray(body.errors) ? body.errors.length : Object.keys(body.errors).length);
   if (!res.ok || !body || errors) {
-    if (body && errors && JSON.stringify(body.errors).toLowerCase().includes('request')) await setRemaining(src, 0, deps);
-    return stale ? { data: stale, stale: true } : { errorStatus: 502, data: { errors: { proxy: 'provider unavailable' }, response: [] } };
+    const said = errors ? JSON.stringify(body.errors).toLowerCase() : '';
+    const detail = errors ? clean(Object.values(body.errors).map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join('; '), cfg.key) : `HTTP ${res.status}`;
+    // Too many requests this minute (the free plan allows a few a minute across all sports): try again shortly,
+    // the day's allowance is untouched. Only the day's limit stops requests until 00:00 UTC.
+    if (res.status === 429 || said.includes('minute')) {
+      return stale ? { data: stale, stale: true } : { errorStatus: 429, data: { errors: { proxy: 'busy, try again in a minute', detail }, response: [] } };
+    }
+    if (said.includes('request')) await setRemaining(src, 0, deps);
+    return stale ? { data: stale, stale: true } : { errorStatus: 502, data: { errors: { proxy: 'provider unavailable', detail }, response: [] } };
   }
   const put = new Response(JSON.stringify(body), {
     headers: { 'content-type': 'application/json', 'x-stored-at': String(deps.now()), 'cache-control': `max-age=${KEEP_SECONDS}` },
@@ -176,7 +185,7 @@ async function cached(src, name, query, ttl, cfg, deps) {
 
 /** The provider's own count of requests left today for this sport's API, as last seen (null: not seen yet). */
 async function remaining(src, deps) {
-  const hit = await deps.cache.match(cacheKey(src.prefix + 'budget'));
+  const hit = await deps.cache.match(cacheKey(src.prefix + QUOTA));
   if (!hit) return null;
   const { left, day } = await hit.json();
   return day === utcDate(deps.now()) ? left : null; // a new UTC day: the provider has reset
@@ -184,7 +193,7 @@ async function remaining(src, deps) {
 
 async function setRemaining(src, left, deps) {
   if (!Number.isFinite(left)) return;
-  await deps.cache.put(cacheKey(src.prefix + 'budget'), new Response(JSON.stringify({ left, day: utcDate(deps.now()) }), {
+  await deps.cache.put(cacheKey(src.prefix + QUOTA), new Response(JSON.stringify({ left, day: utcDate(deps.now()) }), {
     headers: { 'content-type': 'application/json', 'cache-control': `max-age=${KEEP_SECONDS}` },
   }));
 }
@@ -192,6 +201,13 @@ async function setRemaining(src, left, deps) {
 function answer(r) {
   if (r.errorStatus) return json(r.data, r.errorStatus);
   return json(r.data, 200, r.stale ? { 'x-shasha-stale': '1' } : {});
+}
+
+/** The provider's reason, safe to show: no key, no addresses, short. */
+function clean(text, key) {
+  let t = String(text);
+  if (key) t = t.split(key).join('[key]');
+  return t.replace(/https?:\/\/\S+/g, '[url]').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
 
 function bad(why) {
