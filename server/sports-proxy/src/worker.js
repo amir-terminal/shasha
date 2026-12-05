@@ -171,7 +171,8 @@ async function cached(src, name, query, ttl, cfg, deps) {
     // Too many requests this minute (the free plan allows a few a minute across all sports): try again shortly,
     // the day's allowance is untouched. Only the day's limit stops requests until 00:00 UTC.
     if (res.status === 429 || said.includes('minute')) {
-      return stale ? { data: stale, stale: true } : { errorStatus: 429, data: { errors: { proxy: 'busy, try again in a minute', detail }, response: [] } };
+      // The last answer, not marked stale: the mark tells the app scores are paused until 00:00 UTC.
+      return stale ? { data: stale, stale: false } : { errorStatus: 429, data: { errors: { proxy: 'busy, try again in a minute', detail }, response: [] } };
     }
     if (said.includes('request')) await setRemaining(src, 0, deps);
     return stale ? { data: stale, stale: true } : { errorStatus: 502, data: { errors: { proxy: 'provider unavailable', detail }, response: [] } };

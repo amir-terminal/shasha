@@ -18,7 +18,8 @@ import java.time.ZoneId
  * `GET <proxy>/<sport>/games?date=…&timezone=…`. These APIs share one shape (`id`, `timestamp`, `status.short`,
  * `league`, `country`, `teams`, `scores`) with the score either a number or `{ total }`. They have no live list:
  * the day list carries the scores, and the proxy refreshes it often while a game is on.
- * Checked against real answers for basketball, baseball, handball and volleyball (2026-12-04).
+ * Checked against real answers for basketball, baseball, handball and volleyball (2026-12-04), ice hockey
+ * and rugby (2026-12-05).
  */
 class ApiSportsGamesFeed(
     private val http: OkHttpClient,
@@ -39,7 +40,11 @@ class ApiSportsGamesFeed(
             val BASEBALL = Sport("baseball", SportKind.BASEBALL, 180, listOf(1, 2, 5, 11, 49))
             val HANDBALL = Sport("handball", SportKind.HANDBALL, 60, listOf(131, 145, 39, 103, 35))
             val VOLLEYBALL = Sport("volleyball", SportKind.VOLLEYBALL, 120, listOf(25, 97, 88, 113, 140))
-            val ALL = listOf(BASKETBALL, BASEBALL, HANDBALL, VOLLEYBALL)
+            // NHL, KHL, SHL, Liiga, Swiss National League, AHL, UK Elite League (seen 2026-12-05).
+            val ICE_HOCKEY = Sport("hockey", SportKind.ICE_HOCKEY, 80, listOf(57, 35, 47, 16, 51, 58, 55))
+            // United Rugby Championship, Top 14, Premiership Rugby, Sevens World Series, Europe Super Cup (seen 2026-12-05).
+            val RUGBY = Sport("rugby", SportKind.RUGBY, 80, listOf(76, 16, 13, 112, 128, 83))
+            val ALL = listOf(BASKETBALL, ICE_HOCKEY, BASEBALL, RUGBY, HANDBALL, VOLLEYBALL)
         }
     }
 
@@ -98,7 +103,7 @@ class ApiSportsGamesFeed(
             ApiSportsGamesFeed(http, url.trimEnd('/'), sport, if (appToken.isBlank()) emptyMap() else mapOf(ApiFootballFeed.APP_HEADER to appToken), budget, zone = zone, now = now)
 
         /** Called off, postponed or abandoned: not shown. */
-        private val DROPPED = setOf("POST", "CANC", "ABD", "AWD", "WO", "SUSP", "INTR", "PST", "TBD")
+        private val DROPPED = setOf("POST", "CANC", "ABD", "AWD", "WO", "SUSP", "INTR", "PST", "TBD", "AW")
         private val FINISHED = setOf("FT", "AOT", "AET", "AP", "PEN")
 
         internal fun toGame(g: SportGame, sport: Sport): Game? {
@@ -129,7 +134,7 @@ class ApiSportsGamesFeed(
 
         private fun prefix(sport: Sport) = "as-${sport.path}:"
 
-        /** "Q2", "OT", "HT", "S3" (volleyball set), "IN7" (baseball inning): the provider's own short codes. */
+        /** "Q2", "OT", "HT", "S3" (volleyball set), "IN7" (baseball inning), "P2" (hockey period): the provider's own short codes. */
         private fun clock(short: String): String = short
 
         /** The score is a number (handball, volleyball) or an object with a total (basketball, baseball). */

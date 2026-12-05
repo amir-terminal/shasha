@@ -56,6 +56,18 @@ object Broadcasters {
             120 to listOf("euroleague", "dazn", "bein sports", "cosmote sport", "sport tv"), // EuroLeague
             117 to listOf("movistar", "dazn"), // Liga ACB
         ) to listOf("basket")),
+        SportKind.ICE_HOCKEY to (mapOf(
+            57 to listOf("nhl", "espn", "tnt", "sportsnet", "tsn", "viaplay", "sky sport"), // NHL
+            35 to listOf("khl", "match"), // KHL
+            47 to listOf("shl", "tv4", "c more"), // SHL
+            16 to listOf("liiga", "c more", "mtv"), // Liiga
+        ) to listOf("hockey")),
+        SportKind.RUGBY to (mapOf(
+            76 to listOf("premier sports", "rte", "tg4", "s4c", "supersport", "viaplay"), // United Rugby Championship
+            16 to listOf("canal", "bein sports", "france tv"), // Top 14
+            13 to listOf("tnt sports", "itv"), // Premiership Rugby
+            112 to listOf("sevens", "supersport", "sky sport"), 128 to listOf("sevens", "supersport", "sky sport"), // Sevens
+        ) to listOf("rugby")),
         SportKind.BASEBALL to (mapOf(1 to listOf("mlb", "espn", "fox sports", "tbs")) to listOf("mlb")),
         SportKind.HANDBALL to (emptyMap<Int, List<String>>() to listOf("ehf", "handball")),
         SportKind.VOLLEYBALL to (emptyMap<Int, List<String>>() to listOf("volley", "volleyball")),

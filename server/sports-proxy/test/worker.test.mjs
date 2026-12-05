@@ -222,3 +222,15 @@ test('too many requests in a minute is not the day limit: the next request goes 
   await get('/rugby/games?date=2026-12-04&timezone=UTC', w);
   assert.equal(w.calls.length, 2);
 });
+
+test('a per-minute refusal serves the last answer without the paused mark', async () => {
+  const w = world({ days: { '2026-12-04': [fixture(3, '2026-12-04T15:00:00Z')] } });
+  await get('/hockey/games?date=2026-12-04&timezone=UTC', w);
+  w.tick(2 * 3600 * 1000);
+  const busy = world({ errors: { rateLimit: 'Too many requests. You have exceeded the limit of requests per minute of your subscription.' } });
+  w.deps.fetch = busy.deps.fetch;
+  const res = await get('/hockey/games?date=2026-12-04&timezone=UTC', w);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-shasha-stale'), null);
+  assert.equal((await res.json()).response.length, 1);
+});

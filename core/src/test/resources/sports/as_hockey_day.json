@@ -1,0 +1,7 @@
+{"errors":[],"results":5,"response":[
+ {"id":901,"timestamp":1796500800,"status":{"long":"Second Period","short":"P2"},"country":{"id":31,"name":"USA"},"league":{"id":59,"name":"ECHL"},"teams":{"home":{"id":11,"name":"Minor Home","logo":"https://media.example.test/h/11.png"},"away":{"id":12,"name":"Minor Away"}},"scores":{"home":1,"away":0}},
+ {"id":902,"timestamp":1796518800,"status":{"long":"Not Started","short":"NS"},"country":{"id":31,"name":"USA"},"league":{"id":57,"name":"NHL"},"teams":{"home":{"id":21,"name":"Sample Blades"},"away":{"id":22,"name":"Sample Pucks"}},"scores":{"home":null,"away":null}},
+ {"id":903,"timestamp":1796490000,"status":{"long":"Over Time","short":"AOT"},"country":{"id":31,"name":"USA"},"league":{"id":57,"name":"NHL"},"teams":{"home":{"id":23,"name":"Sample Ice"},"away":{"id":24,"name":"Sample Frost"}},"scores":{"home":3,"away":2}},
+ {"id":904,"timestamp":1796500800,"status":{"long":"Awarded","short":"AW"},"country":{"id":31,"name":"USA"},"league":{"id":57,"name":"NHL"},"teams":{"home":{"id":25,"name":"A"},"away":{"id":26,"name":"B"}},"scores":{"home":5,"away":0}},
+ {"id":905,"timestamp":1796500800,"status":{"long":"Not Started","short":"NS"},"country":{"id":31,"name":"USA"},"league":{"id":59,"name":"ECHL"},"teams":{"home":{"id":27,"name":"C"},"away":{"id":28,"name":"D"}},"scores":{"home":null,"away":null}}
+]}

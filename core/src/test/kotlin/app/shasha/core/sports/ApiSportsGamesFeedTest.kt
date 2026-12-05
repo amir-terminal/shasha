@@ -98,4 +98,35 @@ class ApiSportsGamesFeedTest {
         assertTrue(all.resumeAtFor(SportKind.HANDBALL) != null)
         assertNull(all.resumeAtFor(SportKind.BASKETBALL))
     }
+
+    @Test
+    fun `ice hockey, NHL first, periods as the clock, awarded games dropped`() = runBlocking {
+        now = 1_796_502_600_000L // 2026-12-05 20:30 UTC
+        val h = FakeHttp(listOf(FakeHttp.route("hockey/games?date=2026-12-05", "sports/as_hockey_day.json")))
+        val games = feed(h, ApiSportsGamesFeed.Sport.ICE_HOCKEY).games(now - day, now + day)
+        assertEquals(listOf("as-hockey:903", "as-hockey:902", "as-hockey:901"), games.map { it.id }) // ECHL only while live
+        val ot = games.first()
+        assertEquals(SportKind.ICE_HOCKEY, ot.sport)
+        assertEquals("USA · NHL", ot.competition)
+        assertEquals(GameStatus.FINISHED, ot.status) // won in overtime
+        assertEquals(3, ot.homeScore)
+        val live = games.last()
+        assertEquals("P2", live.clock)
+        assertEquals(1, live.homeScore)
+        assertEquals("https://media.example.test/h/11.png", live.home.crestUrl)
+        assertTrue(games[1].broadcasterHints.containsAll(listOf("nhl", "hockey")))
+    }
+
+    @Test
+    fun `rugby games go to their own API and get rugby channels`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.raw("rugby/games", """{"response":[{"id":7,"timestamp":1796396400,"status":{"short":"2H"},"country":{"name":"France"},"league":{"id":16,"name":"Top 14"},"teams":{"home":{"id":1,"name":"Sample XV"},"away":{"id":2,"name":"Other XV"}},"scores":{"home":17,"away":12}}]}""")))
+        val g = feed(h, ApiSportsGamesFeed.Sport.RUGBY).games(now - day, now + day).single()
+        assertTrue(h.requested.single().startsWith("https://proxy.test/rugby/games?"))
+        assertEquals("as-rugby:7", g.id)
+        assertEquals(SportKind.RUGBY, g.sport)
+        assertEquals("France · Top 14", g.competition)
+        assertEquals("2H", g.clock)
+        assertEquals(17, g.homeScore)
+        assertTrue("canal" in g.broadcasterHints && "rugby" in g.broadcasterHints)
+    }
 }
