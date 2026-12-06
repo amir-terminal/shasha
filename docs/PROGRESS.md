@@ -431,6 +431,15 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
 
+## Stremio check with real addons (2026-12-07)
+
+- Installed Cinemeta (official catalogs and metadata) and OpenSubtitles v3 by URL from Sources on emulator-5554. Test connection, install and naming from the manifest work; Discover shows Cinemeta's real catalogs with art, Details shows real metadata (runtime, rating, genres), and with no stream addon the Streams panel says none were found and Play opens "No playable streams" instead of failing.
+- **Fixed: Stremio sign-in always failed with "Unreadable answer from Stremio".** The account client read the answer on the calling (main) thread, which Android refuses; it had only been tested against fixtures. The answer is now read on the IO dispatcher; a test fails on the old code. Stremio's real wrong-password answer (`{"error":{"code":3,"message":"Wrong passphrase","wrongPass":true}}`) is a fixture now. On the TV a wrong password now shows "Stremio didn't accept this email or password". A real sign-in is still to be done by the owner.
+- **Fixed: focus trapped in text fields.** Closing the system keyboard with Back left `TvTextField` in typing mode, so the D-pad only moved the cursor and the next Back left the screen (the Sources URL could never reach Install). Back now returns to the field and Up / Down leave it. Affects every text field (Sources, onboarding, Stremio sign-in).
+- **Fixed in core: other sports looked up one game on the real clock** instead of the feed's (a date-dependent test failure; no effect for users).
+- Found, not fixed yet: Discover shows Cinemeta's movie and series catalogs with the same names (two "Cinemeta · Popular" chips, two "Popular" rows); the hero focuses Play even with "0 streams found"; the Manifest preview box in Sources never fills; "Retry this source" on "No playable streams" when there is no source; the fixture addon (server gone) still shows Active; the Xtream source shows Failed from the day the emulator had no DNS (needs a refresh).
+- Not checked: streams and subtitles in playback (needs a stream addon chosen by the owner), series catalogs, the account's addon install.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
