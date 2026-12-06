@@ -71,6 +71,8 @@ data class SourceSummary(
     val guideChannels: Int? = null,
     val account: XtreamAccount? = null,
     val addonName: String? = null,
+    /** A Stremio addon's manifest, for the preview before installing. */
+    val addon: AddonPreview? = null,
     /** Guide links announced by the playlist header (`url-tvg`). */
     val epgUrls: List<String> = emptyList(),
 )
@@ -89,3 +91,6 @@ private val credentialParam = Regex("""(?i)[?&](?:username|user|password|pass|pa
 /** Values of credential-like query parameters, decoded. */
 internal fun credentialParams(url: String): List<String> =
     credentialParam.findAll(url).map { java.net.URLDecoder.decode(it.groupValues[1], "UTF-8") }.toList()
+
+/** What a Stremio addon offers, from its manifest: shown before installing. [resources] are Stremio's names (catalog, meta, stream, subtitles). */
+data class AddonPreview(val name: String, val version: String, val description: String?, val catalogs: Int, val resources: List<String>)

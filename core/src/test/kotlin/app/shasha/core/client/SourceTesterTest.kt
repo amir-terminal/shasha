@@ -72,6 +72,9 @@ class SourceTesterTest {
         assertEquals(3, (g as SourceTestResult.Ok).summary.guideChannels)
         val a = test(SourceConfig.StremioAddon("a", "A", "https://addon.example.invalid/manifest.json"))
         assertTrue((a as SourceTestResult.Ok).summary.addonName!!.isNotBlank())
+        val preview = a.summary.addon!!
+        assertEquals(a.summary.addonName, preview.name)
+        assertTrue(preview.catalogs > 0 && "catalog" in preview.resources && "stream" in preview.resources)
     }
 
     @Test

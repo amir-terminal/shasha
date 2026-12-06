@@ -68,6 +68,19 @@
     <string name="src_epg_note">تُطابَق القنوات بـ tvg-id ثم بالاسم. يمكن ربط القنوات غير المطابقة يدويًا.</string>
     <string name="src_manifest">رابط ملف الإضافة (manifest)</string>
     <string name="src_preview">معاينة الإضافة</string>
+    <string name="src_preview_name">%1$s · الإصدار %2$s</string>
+    <plurals name="src_preview_catalogs">
+        <item quantity="zero">لا كتالوجات</item>
+        <item quantity="one">كتالوج واحد</item>
+        <item quantity="two">كتالوجان</item>
+        <item quantity="few">%d كتالوجات</item>
+        <item quantity="many">%d كتالوجًا</item>
+        <item quantity="other">%d كتالوج</item>
+    </plurals>
+    <string name="src_res_meta">تفاصيل</string>
+    <string name="src_res_stream">بثوث</string>
+    <string name="src_res_subtitles">ترجمات</string>
+    <string name="src_preview_no_streams">لا بثوث: تضيف هذه الإضافة كتالوجات أو تفاصيل أو ترجمات. ثبّت إضافة بثوث لتشغيل العناوين.</string>
     <string name="src_preview_d">يفحص «اختبار الاتصال» الملف ويعرض اسم الإضافة هنا قبل التثبيت.</string>
     <string name="src_cta_m3u">إضافة القائمة</string>
     <string name="src_cta_xtream">دخول واستيراد</string>

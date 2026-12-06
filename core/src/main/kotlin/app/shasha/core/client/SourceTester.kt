@@ -1,5 +1,6 @@
 package app.shasha.core.client
 
+import app.shasha.core.model.AddonPreview
 import app.shasha.core.model.SourceConfig
 import app.shasha.core.model.SourceSummary
 import app.shasha.core.model.SourceTestResult
@@ -106,6 +107,8 @@ class SourceTester(
 
     private suspend fun testAddon(config: SourceConfig.StremioAddon): SourceSummary {
         val addon = StremioAddonClient(http).fetchManifest(config.manifestUrl)
-        return SourceSummary(addonName = addon.manifest.name)
+        val m = addon.manifest
+        val resources = (m.resources.map { it.name } + if (m.catalogs.isNotEmpty()) listOf("catalog") else emptyList()).distinct()
+        return SourceSummary(addonName = m.name, addon = AddonPreview(m.name, m.version, m.description?.takeIf { it.isNotBlank() }, m.catalogs.size, resources))
     }
 }

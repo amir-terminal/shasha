@@ -37,6 +37,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -157,12 +158,12 @@ fun DiscoverScreen(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     itemsIndexed(state.catalogs, key = { _, c -> c.id }) { i, c ->
-                        CatalogChip("${c.addon.name} · ${c.catalog.name}", i == state.selected) { vm.select(i); focusedId = null }
+                        CatalogChip("${c.addon.name} · ${catalogName(c, state.catalogs)}", i == state.selected) { vm.select(i); focusedId = null }
                     }
                     item(key = "more") { CatalogChip(stringResource(R.string.discover_get_addons), false, onGetAddons) }
                 }
                 Column(Modifier.padding(top = 4.dp).height(200.dp).fillMaxWidth(), verticalArrangement = Arrangement.Bottom) {
-                    if (hero != null) DiscoverHero(hero, counts[hero.ref.key], hero.ref.key in listKeys, featured.any { it.meta.id == hero.meta.id } && focusedFromFeatured, selected, playButton, onPlay, onDetails) { vm.toggleList(hero) }
+                    if (hero != null) DiscoverHero(hero, counts[hero.ref.key], hero.ref.key in listKeys, featured.any { it.meta.id == hero.meta.id } && focusedFromFeatured, selected?.let { "${it.addon.name} · ${catalogName(it, state.catalogs)}" }, playButton, onPlay, onDetails) { vm.toggleList(hero) }
                     else if (state.rows[selected?.id]?.loading != false) Text(stringResource(R.string.discover_loading), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
                     else Text(stringResource(R.string.discover_catalog_failed), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
                 }
@@ -182,7 +183,7 @@ fun DiscoverScreen(
                         val row = state.rows[c.id] ?: return@forEach
                         if (row.items.isEmpty() && !row.loading) return@forEach
                         item(key = c.id) {
-                            CatalogRowView(c, row, onFocus = { item -> focusedId = "${item.catalog.id}|${item.meta.id}"; focusedFromFeatured = false }, onOpen = { onDetails(it.ref) }, options = ::options, onEnd = { vm.loadMore(c) })
+                            CatalogRowView(c, catalogName(c, state.catalogs), row, onFocus = { item -> focusedId = "${item.catalog.id}|${item.meta.id}"; focusedFromFeatured = false }, onOpen = { onDetails(it.ref) }, options = ::options, onEnd = { vm.loadMore(c) })
                         }
                     }
                 }
@@ -227,14 +228,14 @@ private fun DiscoverHero(
     streams: Int?,
     inList: Boolean,
     featured: Boolean,
-    catalog: CatalogRef?,
+    catalog: String?,
     playButton: FocusRequester,
     onPlay: (TitleRef) -> Unit,
     onDetails: (TitleRef) -> Unit,
     onToggleList: () -> Unit,
 ) {
     Column(Modifier.width(450.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val kicker = if (featured && catalog != null) stringResource(R.string.discover_featured, "${catalog.addon.name} · ${catalog.catalog.name}") else stringResource(R.string.discover_selected)
+        val kicker = if (featured && catalog != null) stringResource(R.string.discover_featured, catalog) else stringResource(R.string.discover_selected)
         Kicker(kicker, ShashaColors.TextPrimary, dot = false)
         HeroTitle(item.meta.name, size = 38.sp)
         MetaChips(
@@ -245,13 +246,18 @@ private fun DiscoverHero(
             ),
         )
         Synopsis(item.meta.description, maxLines = 2, fontSize = 10.sp)
+        // The count arrives after the hero: if it turns out to be none while Play has focus, move to Details.
+        var playFocused by remember { mutableStateOf(false) }
+        LaunchedEffect(item.ref.key, streams) { if (streams == 0 && playFocused) runCatching { playButton.requestFocus() } }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             app.shasha.tv.ui.components.ShashaButton(
-                stringResource(R.string.vod_play), { onPlay(item.ref) }, Modifier.focusRequester(playButton),
+                // With no stream found, Play only explains that; the screen starts on Details & streams instead.
+                stringResource(R.string.vod_play), { onPlay(item.ref) },
+                (if (streams == 0) Modifier else Modifier.focusRequester(playButton)).onFocusChanged { playFocused = it.isFocused },
                 kind = app.shasha.tv.ui.components.ButtonKind.Primary, padding = PaddingValues(horizontal = 17.dp, vertical = 7.5.dp), fontSize = 9.5f, radius = 6.dp,
             )
             app.shasha.tv.ui.components.ShashaButton(
-                stringResource(R.string.discover_details_streams), { onDetails(item.ref) },
+                stringResource(R.string.discover_details_streams), { onDetails(item.ref) }, if (streams == 0) Modifier.focusRequester(playButton) else Modifier,
                 kind = app.shasha.tv.ui.components.ButtonKind.Dark, padding = PaddingValues(horizontal = 14.dp, vertical = 7.5.dp), fontSize = 9.5f, radius = 6.dp,
             )
             app.shasha.tv.ui.components.ShashaButton(
@@ -265,6 +271,7 @@ private fun DiscoverHero(
 @Composable
 private fun CatalogRowView(
     c: CatalogRef,
+    title: String,
     row: CatalogRow,
     onFocus: (DiscoverItem) -> Unit,
     onOpen: (DiscoverItem) -> Unit,
@@ -273,7 +280,7 @@ private fun CatalogRowView(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(c.catalog.name, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp))
+            Text(title, color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp))
             Text(c.addon.name, color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
         }
         val list = rememberLazyListState()
@@ -294,4 +301,13 @@ private fun CatalogRowView(
             }
         }
     }
+}
+
+/** A catalog's name, with "Movies" or "Series" added when the addon has another catalog of that name (Cinemeta's two "Popular"). */
+@Composable
+private fun catalogName(c: CatalogRef, all: List<CatalogRef>): String {
+    val twin = all.any { it.id != c.id && it.addon.sourceId == c.addon.sourceId && it.catalog.name.equals(c.catalog.name, ignoreCase = true) }
+    if (!twin) return c.catalog.name
+    val type = when (c.vodType) { VodType.SERIES -> stringResource(R.string.nav_series); VodType.MOVIE -> stringResource(R.string.nav_movies); null -> c.catalog.type }
+    return "${c.catalog.name} · $type"
 }

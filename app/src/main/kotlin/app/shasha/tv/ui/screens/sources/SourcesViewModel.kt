@@ -37,6 +37,8 @@ data class AddForm(
     val shiftHours: String = "0",
     val test: TestUi? = null,
     val busy: Boolean = false,
+    /** The addon's manifest after Test connection (Stremio tab). */
+    val preview: app.shasha.core.model.AddonPreview? = null,
 )
 
 /** 07-01 Sources: the list (status, refresh, remove) and the add panel. */
@@ -61,7 +63,7 @@ class SourcesViewModel @Inject constructor(
 
     fun selectTab(tab: AddTab) = _form.update { AddForm(tab = tab, name = defaultName(tab)) }
     fun moveTab(delta: Int) = selectTab(AddTab.entries[(form.value.tab.ordinal + delta).mod(AddTab.entries.size)])
-    fun edit(change: (AddForm) -> AddForm) = _form.update { change(it).copy(test = null) }
+    fun edit(change: (AddForm) -> AddForm) = _form.update { f -> change(f).let { n -> n.copy(test = null, preview = if (n.url == f.url) f.preview else null) } }
 
     fun defaultName(tab: AddTab): String = res.getString(
         when (tab) {
@@ -111,7 +113,7 @@ class SourcesViewModel @Inject constructor(
                 _message.value = res.getString(R.string.src_added, named.name)
                 _form.value = AddForm(tab = form.value.tab, name = defaultName(form.value.tab))
             } else {
-                _form.update { it.copy(test = shown, busy = false) }
+                _form.update { it.copy(test = shown, busy = false, preview = (result as? SourceTestResult.Ok)?.summary?.addon) }
             }
         }
     }

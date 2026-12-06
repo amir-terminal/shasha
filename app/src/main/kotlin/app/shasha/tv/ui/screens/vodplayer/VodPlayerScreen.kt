@@ -421,10 +421,15 @@ private fun VodError(vm: VodPlayerViewModel, playback: app.shasha.tv.playback.Pl
                 if (!state.error && next < playback.attempts.size) {
                     ShashaButton(stringResource(R.string.vod_err_try_next), { vm.player.tryAttempt(next) }, Modifier.focusRequester(first), kind = ButtonKind.Primary, padding = pad, fontSize = 9f, radius = 6.dp)
                     ShashaButton(stringResource(R.string.err_retry), { vm.player.retry() }, padding = pad, fontSize = 9f, radius = 6.dp)
-                } else {
+                } else if (!noStreams || state.error) {
                     ShashaButton(stringResource(R.string.err_retry), { if (state.error) vm.retry() else vm.player.retry() }, Modifier.focusRequester(first), kind = ButtonKind.Primary, padding = pad, fontSize = 9f, radius = 6.dp)
                 }
-                ShashaButton(stringResource(R.string.player_back), onBack, padding = pad, fontSize = 9f, radius = 6.dp)
+                // No stream at all: there is no source to retry, so Back is the only (and first) choice.
+                val onlyBack = noStreams && !state.error
+                ShashaButton(
+                    stringResource(R.string.player_back), onBack, if (onlyBack) Modifier.focusRequester(first) else Modifier,
+                    kind = if (onlyBack) ButtonKind.Primary else ButtonKind.Secondary, padding = pad, fontSize = 9f, radius = 6.dp,
+                )
             }
         }
     }

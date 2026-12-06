@@ -321,7 +321,21 @@ private fun AddPanel(vm: SourcesViewModel, form: AddForm, firstTab: FocusRequest
                             verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Text(stringResource(R.string.src_preview), color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp))
-                            Text(stringResource(R.string.src_preview_d), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
+                            val p = form.preview
+                            if (p == null) {
+                                Text(stringResource(R.string.src_preview_d), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
+                            } else {
+                                Text(stringResource(R.string.src_preview_name, p.name, p.version), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 9.sp))
+                                p.description?.let { Text(it, color = ShashaColors.TextMuted, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp)) }
+                                val gives = listOfNotNull(
+                                    if (p.catalogs > 0) androidx.compose.ui.res.pluralStringResource(R.plurals.src_preview_catalogs, p.catalogs, p.catalogs) else null,
+                                    if ("meta" in p.resources) stringResource(R.string.src_res_meta) else null,
+                                    if ("stream" in p.resources) stringResource(R.string.src_res_stream) else null,
+                                    if ("subtitles" in p.resources) stringResource(R.string.src_res_subtitles) else null,
+                                )
+                                if (gives.isNotEmpty()) Text(gives.joinToString(" · "), color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
+                                if ("stream" !in p.resources) Text(stringResource(R.string.src_preview_no_streams), color = ShashaColors.Warning, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
+                            }
                         }
                         // 02-05: install every addon of a Stremio account instead of one by URL.
                         ShashaButton(stringResource(R.string.stremio_connect_account), onStremioAccount, kind = ButtonKind.Secondary, fontSize = 8.5f, padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 6.dp), radius = 6.dp)

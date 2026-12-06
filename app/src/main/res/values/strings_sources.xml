@@ -52,6 +52,15 @@
     <string name="src_epg_note">Channels are matched by tvg-id, then by name. Unmatched channels can be mapped by hand.</string>
     <string name="src_manifest">Addon manifest URL</string>
     <string name="src_preview">Manifest preview</string>
+    <string name="src_preview_name">%1$s · v%2$s</string>
+    <plurals name="src_preview_catalogs">
+        <item quantity="one">%d catalog</item>
+        <item quantity="other">%d catalogs</item>
+    </plurals>
+    <string name="src_res_meta">Details</string>
+    <string name="src_res_stream">Streams</string>
+    <string name="src_res_subtitles">Subtitles</string>
+    <string name="src_preview_no_streams">No streams: this addon adds catalogs, details or subtitles. Install a stream addon to play titles.</string>
     <string name="src_preview_d">Test connection checks the manifest and shows the addon\'s name here before you install.</string>
     <string name="src_cta_m3u">Add playlist</string>
     <string name="src_cta_xtream">Sign in &amp; import</string>
