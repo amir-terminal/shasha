@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -98,6 +99,8 @@ fun DetailsScreen(
     val series = vm.series
     val playButton = remember { FocusRequester() }
     val trailerButton = remember { FocusRequester() }
+    val listButton = remember { FocusRequester() }
+    var playFocused by remember { mutableStateOf(false) }
     // What opened the screen on top (Trailer or an episode), so Back lands focus there again.
     var returnFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val episodeFocus = remember { mutableMapOf<String, FocusRequester>() }
@@ -116,6 +119,14 @@ fun DetailsScreen(
     val removeLabel = stringResource(R.string.vod_remove_from_list)
     val trailerLabel = stringResource(R.string.details_trailer)
     val target = if (series) state.episode else null
+    // No playable stream for what Play would start: the screen starts on Trailer (or My list) instead.
+    val noStreams = d != null && !state.streamsLoading && state.streams.none { it.playable } && (!series || state.episode == start)
+    val firstFocus = when {
+        !noStreams -> playButton
+        vm.trailerId != null -> trailerButton
+        else -> listButton
+    }
+    LaunchedEffect(noStreams) { if (noStreams && playFocused) runCatching { firstFocus.requestFocus() } }
     RemoteActions(
         options = listOfNotNull(
             RemoteOption(if (vm.isWatched(target)) unwatchedLabel else watchedLabel, colorKey = ColorKey.Blue) { vm.toggleWatched(target) }.takeIf { d != null },
@@ -132,7 +143,7 @@ fun DetailsScreen(
         active = dest,
         backdrop = PlaceholderArt.backdropFor(vm.ref.key),
         hints = listOfNotNull(
-            Hint(HintKey.Ok, stringResource(R.string.details_hint_play)),
+            Hint(HintKey.Ok, stringResource(if (playFocused) R.string.details_hint_play else R.string.hint_select)),
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
             Hint(HintKey.Colour(ColorKey.Blue), watchedLabel),
             Hint(HintKey.Pill("◀ ▶"), stringResource(R.string.details_hint_season)).takeIf { series && seasons.size > 1 },
@@ -173,9 +184,9 @@ fun DetailsScreen(
                             movieProgress != null -> stringResource(R.string.vod_resume)
                             else -> stringResource(R.string.vod_play)
                         }
-                        HeroPlay(cta, { play(start) }, Modifier.focusRequester(playButton))
+                        HeroPlay(cta, { play(start) }, Modifier.focusRequester(playButton).onFocusChanged { playFocused = it.isFocused })
                         HeroSecondary(trailerLabel, { vm.trailerId?.let { returnFocus = FOCUS_TRAILER; onTrailer(it, d.title) } }, Modifier.focusRequester(trailerButton), enabled = vm.trailerId != null)
-                        ListButton(inList, vm::toggleList)
+                        ListButton(inList, vm::toggleList, Modifier.focusRequester(listButton))
                     }
                 }
                 // Seasons and episodes.
@@ -234,7 +245,7 @@ fun DetailsScreen(
             back != null && back.startsWith(FOCUS_EPISODE) -> episodeFocus[back.removePrefix(FOCUS_EPISODE)]
             else -> null
         }
-        if (target == null || runCatching { target.requestFocus() }.isFailure) runCatching { playButton.requestFocus() }
+        if (target == null || runCatching { target.requestFocus() }.isFailure) runCatching { firstFocus.requestFocus() }
     }
 }
 

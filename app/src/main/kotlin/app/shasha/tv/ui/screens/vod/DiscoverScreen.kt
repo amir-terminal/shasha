@@ -99,6 +99,8 @@ fun DiscoverScreen(
     val hero = all.firstOrNull { "${it.catalog.id}|${it.meta.id}" == focusedId } ?: featured.firstOrNull()
     LaunchedEffect(hero?.ref?.key) { hero?.let(vm::focus) }
     val playButton = remember { FocusRequester() }
+    // OK says "Play best stream" only while Play has focus.
+    var playFocused by remember { mutableStateOf(false) }
 
     val addLabel = stringResource(R.string.vod_add_to_list)
     val removeLabel = stringResource(R.string.vod_remove_from_list)
@@ -126,7 +128,7 @@ fun DiscoverScreen(
         active = RailDest.Discover,
         backdrop = PlaceholderArt.backdropFor("discover"),
         hints = listOf(
-            Hint(HintKey.Ok, stringResource(R.string.discover_hint_play)),
+            Hint(HintKey.Ok, stringResource(if (playFocused) R.string.discover_hint_play else R.string.hint_select)),
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
             Hint(HintKey.Colour(ColorKey.Blue), addLabel),
             Hint(HintKey.Mic, searchLabel),
@@ -163,7 +165,7 @@ fun DiscoverScreen(
                     item(key = "more") { CatalogChip(stringResource(R.string.discover_get_addons), false, onGetAddons) }
                 }
                 Column(Modifier.padding(top = 4.dp).height(200.dp).fillMaxWidth(), verticalArrangement = Arrangement.Bottom) {
-                    if (hero != null) DiscoverHero(hero, counts[hero.ref.key], hero.ref.key in listKeys, featured.any { it.meta.id == hero.meta.id } && focusedFromFeatured, selected?.let { "${it.addon.name} · ${catalogName(it, state.catalogs)}" }, playButton, onPlay, onDetails) { vm.toggleList(hero) }
+                    if (hero != null) DiscoverHero(hero, counts[hero.ref.key], hero.ref.key in listKeys, featured.any { it.meta.id == hero.meta.id } && focusedFromFeatured, selected?.let { "${it.addon.name} · ${catalogName(it, state.catalogs)}" }, playButton, { playFocused = it }, onPlay, onDetails) { vm.toggleList(hero) }
                     else if (state.rows[selected?.id]?.loading != false) Text(stringResource(R.string.discover_loading), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
                     else Text(stringResource(R.string.discover_catalog_failed), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
                 }
@@ -230,6 +232,7 @@ private fun DiscoverHero(
     featured: Boolean,
     catalog: String?,
     playButton: FocusRequester,
+    onPlayFocus: (Boolean) -> Unit,
     onPlay: (TitleRef) -> Unit,
     onDetails: (TitleRef) -> Unit,
     onToggleList: () -> Unit,
@@ -253,7 +256,7 @@ private fun DiscoverHero(
             app.shasha.tv.ui.components.ShashaButton(
                 // With no stream found, Play only explains that; the screen starts on Details & streams instead.
                 stringResource(R.string.vod_play), { onPlay(item.ref) },
-                (if (streams == 0) Modifier else Modifier.focusRequester(playButton)).onFocusChanged { playFocused = it.isFocused },
+                (if (streams == 0) Modifier else Modifier.focusRequester(playButton)).onFocusChanged { playFocused = it.isFocused; onPlayFocus(it.isFocused) },
                 kind = app.shasha.tv.ui.components.ButtonKind.Primary, padding = PaddingValues(horizontal = 17.dp, vertical = 7.5.dp), fontSize = 9.5f, radius = 6.dp,
             )
             app.shasha.tv.ui.components.ShashaButton(

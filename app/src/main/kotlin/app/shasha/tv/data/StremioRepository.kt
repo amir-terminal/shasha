@@ -78,17 +78,24 @@ class StremioRepository @Inject constructor(
             .sortedWith(compareBy({ it.position }, { it.addedAtMs }))
         val ids = rows.map { it.id }
         cached?.takeIf { it.first == ids }?.let { return it.second }
-        val loaded = coroutineScope {
+        val results = coroutineScope {
             rows.map { row ->
                 async {
-                    val url = sources.secretsOf(row.id)?.manifestUrl ?: return@async null
-                    runCatching { withTimeoutOrNull(TIMEOUT_MS) { client.fetchManifest(url) } }
+                    val url = sources.secretsOf(row.id)?.manifestUrl ?: return@async row to null
+                    row to runCatching { withTimeoutOrNull(TIMEOUT_MS) { client.fetchManifest(url) } }
                         .onFailure { Log.w(TAG, "Addon manifest failed: ${it.javaClass.simpleName}") }
                         .getOrNull()
                         ?.let { InstalledAddon(row.id, row.addonName ?: it.manifest.name, it) }
                 }
-            }.awaitAll().filterNotNull()
+            }.awaitAll()
         }
+        // Sources shows whether each addon answers: Failed while its manifest doesn't load, Active again once it does.
+        val now = System.currentTimeMillis()
+        for ((row, addon) in results) {
+            val ok = addon != null
+            if (row.lastOk != ok) db.sources().get(row.id)?.let { db.sources().upsert(it.copy(lastOk = ok, lastSyncMs = now, lastError = null)) }
+        }
+        val loaded = results.mapNotNull { it.second }
         // Only remember a complete answer, so a network blip doesn't hide an addon until restart.
         if (loaded.size == rows.size) cached = ids to loaded
         loaded
