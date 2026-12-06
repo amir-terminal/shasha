@@ -71,6 +71,14 @@ class ApiSportsGamesFeed(
         return list.filter { it.kickoffMs + it.lengthMin * 2 * 60_000L >= fromMs && it.kickoffMs <= toMs }
     }
 
+    /** A game from today's list (these APIs' day list already has the score); asks only if the list is old. */
+    override suspend fun game(id: String): Game? {
+        if (!id.startsWith(prefix(sport))) return null
+        day?.value?.second?.firstOrNull { it.id == id }?.let { cached -> if (now() - (day?.atMs ?: 0) < budget.stretch(listTtlMs)) return cached }
+        val t = now()
+        return games(t - 36 * 3_600_000L, t + 36 * 3_600_000L).firstOrNull { it.id == id } ?: day?.value?.second?.firstOrNull { it.id == id }
+    }
+
     private suspend fun fetch(path: String): List<SportGame>? {
         if (base.isBlank()) return null
         if (!budget.take(RequestBudget.Kind.LIST)) { pausedAtMs = now(); return null }

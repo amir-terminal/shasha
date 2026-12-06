@@ -13,6 +13,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** A signed-in Stremio account. [authKey] is a secret: stored encrypted, never logged. */
@@ -66,10 +68,15 @@ class StremioAccountClient(
         } catch (e: IOException) {
             throw SourceException.Network("Stremio can't be reached", null)
         }
-        val root = response.use {
-            if (it.code !in 200..299) throw SourceException.Http(it.code, "Stremio answered HTTP ${it.code}")
-            runCatching { Json.parseToJsonElement(it.body.string()) as JsonObject }.getOrNull()
-                ?: throw SourceException.Malformed("Unreadable answer from Stremio")
+        // Reading the body is network I/O: never on the caller's thread, which is the main thread from a screen
+        // (Android refuses it there, and that showed as "Unreadable answer").
+        val root = withContext(Dispatchers.IO) {
+            response.use {
+                if (it.code !in 200..299) throw SourceException.Http(it.code, "Stremio answered HTTP ${it.code}")
+                val text = try { it.body.string() } catch (e: IOException) { throw SourceException.Network("Stremio can't be reached", null) }
+                runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull()
+                    ?: throw SourceException.Malformed("Unreadable answer from Stremio")
+            }
         }
         root.obj("error")?.let { err ->
             val msg = err.str("message") ?: "Stremio refused the request"
