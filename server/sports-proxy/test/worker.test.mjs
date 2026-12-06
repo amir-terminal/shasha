@@ -36,7 +36,7 @@ function world({ remaining = '90', days = {}, live = [], detail = {}, errors = n
   return { deps, calls, tick: (ms) => { now += ms; } };
 }
 
-const env = { API_KEY: KEY };
+const env = { API_KEY: KEY, PER_MINUTE: '100' };
 const get = (path, w, e = env, headers = {}) => handle(new Request(`https://proxy.test${path}`, { headers }), e, w.deps);
 
 test('a day in the viewer zone joins two UTC days and keeps only that day', async () => {
@@ -233,4 +233,20 @@ test('a per-minute refusal serves the last answer without the paused mark', asyn
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-shasha-stale'), null);
   assert.equal((await res.json()).response.length, 1);
+});
+
+test('the proxy asks the provider at most PER_MINUTE times a minute and lets the rest wait', async () => {
+  const w = world();
+  const e = { API_KEY: KEY, PER_MINUTE: '3' };
+  const sports = ['basketball', 'hockey', 'baseball', 'handball', 'volleyball'];
+  const first = await Promise.all(sports.map((s) => get(`/${s}/games?date=2026-12-04&timezone=UTC`, w, e)));
+  assert.equal(w.calls.length, 3);
+  const waiting = first.filter((r) => r.status === 429);
+  assert.equal(waiting.length, 2);
+  assert.ok(Number(waiting[0].headers.get('retry-after')) > 0);
+  assert.equal(waiting[0].headers.get('x-shasha-stale'), null);
+  w.tick(60 * 1000); // next minute: the two that waited get their turn, the others are cached
+  const second = await Promise.all(sports.map((s) => get(`/${s}/games?date=2026-12-04&timezone=UTC`, w, e)));
+  assert.equal(w.calls.length, 5);
+  assert.ok(second.every((r) => r.status === 200));
 });

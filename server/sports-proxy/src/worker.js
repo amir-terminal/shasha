@@ -21,6 +21,7 @@
  *   LIVE_TTL     seconds live scores stay fresh        (default 900: sized for the free plan's 100 a day)
  *   DETAIL_TTL   seconds one game's details stay fresh (default 300)
  *   RESERVE      provider requests kept back           (default 5)
+ *   PER_MINUTE   provider requests a minute, all sports (default 3: the free plan refuses a few more)
  *
  * No dependencies: runs on Cloudflare Workers and, for tests, on Node 18+.
  */
@@ -33,11 +34,17 @@ const NOT_PLAYING = new Set(['NS', 'TBD', 'FT', 'AOT', 'AET', 'AP', 'PEN', 'POST
 /** Cache name of the provider's count. Was 'budget' before 2026-12-05, when a per-minute refusal could zero a day. */
 const QUOTA = 'quota';
 const KEEP_SECONDS = 2 * 24 * 3600; // how long the cache keeps stale answers to fall back on
+/**
+ * Provider requests made this minute. The free plan refuses beyond a few a minute across all sports, so the proxy
+ * stops itself first and spreads a new day's lists over the next minutes. Kept in memory: one Worker instance
+ * serves a data centre's requests, which is where the bursts come from.
+ */
+const GATE = { minute: -1, used: 0 };
 const ORIGIN = 'https://shasha-sports.internal'; // cache keys only
 
 export default {
   async fetch(request, env) {
-    return handle(request, env, { fetch: (...a) => fetch(...a), cache: caches.default, now: () => Date.now() });
+    return handle(request, env, { fetch: (...a) => fetch(...a), cache: caches.default, now: () => Date.now(), gate: GATE });
   },
 };
 
@@ -105,6 +112,7 @@ function settings(env) {
     liveTtl: n(env.LIVE_TTL, 900),
     detailTtl: n(env.DETAIL_TTL, 300),
     reserve: n(env.RESERVE, 5),
+    perMinute: n(env.PER_MINUTE, 3),
   };
 }
 
@@ -159,6 +167,14 @@ async function cached(src, name, query, ttl, cfg, deps) {
   if (left !== null && left <= cfg.reserve) {
     return stale ? { data: stale, stale: true } : { errorStatus: 503, data: { errors: { proxy: 'daily limit reached' }, response: [] } };
   }
+  const gate = deps.gate || (deps.gate = { minute: -1, used: 0 });
+  const minute = Math.floor(deps.now() / 60000);
+  if (gate.minute !== minute) { gate.minute = minute; gate.used = 0; }
+  if (gate.used >= cfg.perMinute) {
+    // Not refused by the provider, just waiting our turn: the last answer if there is one, else ask again shortly.
+    return stale ? { data: stale, stale: false } : { errorStatus: 429, retryAfter: 60 - Math.floor((deps.now() % 60000) / 1000), data: { errors: { proxy: 'busy, try again in a minute' }, response: [] } };
+  }
+  gate.used += 1;
   const res = await deps.fetch(`${src.upstream}/${src.endpoint}?${query}`, { headers: { 'x-apisports-key': cfg.key } });
   const header = res.headers.get('x-ratelimit-requests-remaining');
   if (header !== null && header !== '') await setRemaining(src, Number(header), deps);
@@ -200,7 +216,7 @@ async function setRemaining(src, left, deps) {
 }
 
 function answer(r) {
-  if (r.errorStatus) return json(r.data, r.errorStatus);
+  if (r.errorStatus) return json(r.data, r.errorStatus, r.retryAfter ? { 'retry-after': String(r.retryAfter) } : {});
   return json(r.data, 200, r.stale ? { 'x-shasha-stale': '1' } : {});
 }
 
