@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -52,6 +53,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -415,6 +422,10 @@ fun TvTextField(
         if (editing) { inner.requestFocus(); keyboard?.show() }
     }
     val stopEditing = { editing = false; keyboard?.hide(); frame.requestFocus() }
+    val focusManager = LocalFocusManager.current
+    // The keyboard closed with Back (not Done) leaves the field in typing mode: the next Back returns to the
+    // field instead of leaving the screen, and Up / Down leave the field, so a remote is never stuck in it.
+    BackHandler(enabled = editing) { stopEditing() }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Text(label, style = labelStyle)
@@ -442,7 +453,11 @@ fun TvTextField(
                     .fillMaxWidth()
                     .focusRequester(inner)
                     .focusProperties { canFocus = editing }
-                    .onFocusChanged { if (!it.isFocused && editing) editing = false },
+                    .onFocusChanged { if (!it.isFocused && editing) editing = false }
+                    .onPreviewKeyEvent { e ->
+                        val dir = when (e.key) { Key.DirectionDown -> FocusDirection.Down; Key.DirectionUp -> FocusDirection.Up; else -> null }
+                        if (dir == null || e.type != KeyEventType.KeyDown) false else { stopEditing(); focusManager.moveFocus(dir); true }
+                    },
                 decorationBox = { field ->
                     Box {
                         if (value.isEmpty()) Text(placeholder, color = ShashaColors.TextMuted.copy(alpha = .7f), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
