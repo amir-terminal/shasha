@@ -426,7 +426,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 **Close-out (2026-12-05)**
 - All checks run on the committed work: `:core:test` (210), app unit tests (17), proxy tests (20), `assembleGoogleDebug`, `assembleAospDebug`, lint (6 `UnusedResources` warnings, there before this work; no errors).
 - Superseded notes above, kept for history: "provider crests are not used" (crests allowed since 2026-12-04) and "release builds have no sports data until a provider is chosen" (any build with `shasha.sportsProxyUrl` set gets real data).
-- Still open: followed teams from onboarding are sample teams; only today's date is fetched; "the best day" to be explained by the owner; Arabic (RTL) not checked on the new Home; American football to enable on the provider's dashboard.
+- Still open: only today's date is fetched; "the best day" to be explained by the owner; Arabic (RTL) not checked on the new Home; American football to enable on the provider's dashboard.
 
 **Fixed after the review**
 - The menu's Home did nothing when a profile starts on another screen (Sports, Last channel…): it navigated to Home with save/restore state, which restored the screen just left. Home now goes back down the stack to Home.
@@ -441,6 +441,17 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Seen once, not reproduced (2 tries): Play on a 0-stream title went to Home instead of the "No playable streams" screen.
 - Second round (checked on the TV): with no playable stream for what Play would start, Details starts on Trailer (or My list when there is no trailer), and moves there if the stream list comes back empty while Play has focus; the OK hint on Discover and Details says Play only while Play has focus, "Select" otherwise; an addon whose manifest doesn't load now shows Failed in Sources (checked whenever the addons are loaded, e.g. opening Discover) and Active again once it answers. The Xtream source was refreshed and shows Synced again.
 - Not checked: streams and subtitles in playback (needs a stream addon chosen by the owner), series catalogs, the account's addon install.
+
+## Followed teams (2026-12-07)
+- **Real teams** replace the 12 sample teams. Sports proxy (deployed 2026-12-07): `GET /teams?search=…` (3–30 letters or digits, cleaned and lower-cased so one name is one cached answer) and `GET /teams?league=…&season=…`, also as `/<sport>/teams`, kept `TEAMS_TTL` (a week). The free plan only has the 2022–2024 seasons for league lists ("try from 2022 to 2024"): the proxy then asks the newest season allowed and keeps that answer under the season asked too. 26 proxy tests.
+- Core `TeamDirectory` (unit-tested with a real answer): search per sport, a league's clubs, team ids the same as in games (`af:2932`, `as-basketball:145`) so a followed team is found in any game; a saved team gets its sport and crest back from its id. `REGIONS`: country → top football league (17 countries; VERIFY ids — 307 and 39 not yet checked against an answer).
+- **Popular in your region** (owner's order): teams in today's three biggest games first (the feed already lists the big leagues first), then teams playing today in the viewer's country, then its top league's clubs; at most 12. Region = the one picked in setup, else the TV's country.
+- Search waits 0.7 s after typing, covers football plus basketball when that chip is picked (the design's other chips, tennis, motorsport, combat and cycling, have no teams on the provider); teams from the viewer's country come first. States: searching, no match, fewer than 3 letters, busy (429: "try again in a minute"), failed.
+- 01-06 Teams step uses it; picks are saved for the owner profile at Finish setup.
+- **Edit profile › Teams you follow** (new row, not in the 02-03 design — added so teams can be changed after setup and per profile): opens a full-screen picker (search field focused, followed teams first with ✓, Done/Back keeps them and saves straight away, focus returns to the row). The row shows "None yet", the team, or "Team +N".
+- Checked on the TV: popular teams from today's CAF Champions League games with crests, search "hilal" (12 clubs with crests and countries), follow / unfollow, saved across restarts, focus back on the row.
+- Not checked: a league list from the provider (football answered only "too many requests per minute" for over an hour after 00:00 UTC on 2026-12-07, even with the TV app stopped; basketball searches worked), the Saudi-first ranking (emulator is set to the US), the setup step itself on the TV (only reachable by resetting the app), Arabic layout.
+- Midnight recheck (00:05 UTC 2026-12-07): basketball 88 games and baseball 11 games, so their refusals were the daily allowance; American football refused per minute, still unknown.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teams_results">Results</string>
+    <string name="teams_searching">Searching…</string>
+    <string name="teams_busy">Busy right now — try again in a minute</string>
+    <string name="teams_failed">Couldn’t search teams. Check the connection and try again.</string>
+    <string name="teams_short">Type at least 3 letters</string>
+    <string name="teams_loading">Finding teams near you…</string>
+    <string name="teams_popular_none">Search for a team to follow</string>
+    <string name="teams_title">Teams you follow</string>
+    <string name="teams_body">Their games come first on Home, with the channels showing them.</string>
+    <string name="teams_done">Done</string>
+    <string name="teams_hint_pick">Follow or unfollow</string>
+    <string name="pe_teams">Teams you follow</string>
+    <string name="pe_teams_sub">Their games come first</string>
+    <string name="pe_teams_none">None yet</string>
+    <string name="pe_teams_more">%1$s +%2$d</string>
+</resources>

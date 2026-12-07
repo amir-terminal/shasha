@@ -80,8 +80,6 @@ data class OnboardingDraft(
     val profiles: List<DraftProfile>,
     val selectedProfile: Int = 0,
     val sports: Set<String> = setOf("football"),
-    val teams: Set<String> = emptySet(),
-    val teamQuery: String = "",
     val goalAlerts: Boolean = true,
     val matchDay: Boolean = false,
     val genres: Set<String> = emptySet(),
@@ -118,27 +116,6 @@ val SetupSports = listOf(
     SportChoice("motorsport", R.string.sport_motorsport),
     SportChoice("combat", R.string.sport_combat),
     SportChoice("cycling", R.string.sport_cycling),
-)
-
-/**
- * Placeholder teams from the 01-06 design until a sports provider is chosen (milestone 9, SportsFeed).
- * Bracketed names are design placeholders, not real clubs.
- */
-data class PlaceholderTeam(val id: String, val name: String, val competition: String, val color: Color)
-
-val PlaceholderTeams = listOf(
-    PlaceholderTeam("riverside", "Riverside FC", "[League]", Color(0xFF2F6FD6)),
-    PlaceholderTeam("northgate", "Northgate Utd", "[League]", Color(0xFFC8423A)),
-    PlaceholderTeam("lakeside", "Lakeside", "[Cup]", Color(0xFFFFB547)),
-    PlaceholderTeam("oldtown", "Old Town", "[League]", Color(0xFFC3A8FF)),
-    PlaceholderTeam("eastport", "Eastport", "[League]", Color(0xFF3FA34D)),
-    PlaceholderTeam("valley", "Valley Rovers", "[League]", Color(0xFFC99A1C)),
-    PlaceholderTeam("westfield", "Westfield", "[League]", Color(0xFF6FD6E0)),
-    PlaceholderTeam("southbank", "Southbank", "[League]", Color(0xFFFF8A80)),
-    PlaceholderTeam("national", "National team", "Internationals", Color(0xFF7FD49B)),
-    PlaceholderTeam("capital", "Capital Kings", "Basketball", Color(0xFFB6C2CE)),
-    PlaceholderTeam("harbor", "Harbor City", "Basketball", Color(0xFFFFD27A)),
-    PlaceholderTeam("league-all", "[League] · all", "Whole competition", Color(0xFF4CC2FF)),
 )
 
 data class GenreChoice(val key: String, @StringRes val label: Int, @DrawableRes val art: Int)

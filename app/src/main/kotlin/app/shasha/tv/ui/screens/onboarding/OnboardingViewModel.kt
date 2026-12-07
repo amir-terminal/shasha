@@ -36,6 +36,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import app.shasha.core.sports.SportsFeed
+import app.shasha.core.sports.TeamDirectory
+import app.shasha.tv.ui.screens.teams.TeamPicker
+import app.shasha.tv.ui.screens.teams.sportKindOf
 import javax.inject.Inject
 
 /**
@@ -51,6 +55,8 @@ class OnboardingViewModel @Inject constructor(
     private val secrets: SecretStore,
     private val stremioAccount: IStremioAccountClient,
     private val db: ShashaDatabase,
+    sportsFeed: SportsFeed,
+    teamDirectory: TeamDirectory,
 ) : AndroidViewModel(app) {
 
     private val res = app.resources
@@ -58,6 +64,22 @@ class OnboardingViewModel @Inject constructor(
     val draft: StateFlow<OnboardingDraft> = _draft.asStateFlow()
 
     private var stremioAuthKey: String? = null
+
+    /** 01-06: team search and popular teams; the region picked in step 01-02 decides the league. */
+    val teams = TeamPicker(viewModelScope, sportsFeed, teamDirectory) { _draft.value.region }
+    private var teamsStarted = false
+
+    fun startTeams() {
+        if (teamsStarted) return
+        teamsStarted = true
+        teams.setSports(_draft.value.sports.mapNotNull { sportKindOf(it) }.toSet())
+        teams.start(emptyList())
+    }
+
+    fun toggleSport(key: String) {
+        _draft.update { d -> d.copy(sports = if (key in d.sports) d.sports - key else d.sports + key) }
+        teams.setSports(_draft.value.sports.mapNotNull { sportKindOf(it) }.toSet())
+    }
 
     private fun initialDraft(): OnboardingDraft {
         val ui = LocaleController.effective(getApplication())
@@ -236,7 +258,7 @@ class OnboardingViewModel @Inject constructor(
                 if (p.owner) ownerId = id
             }
             db.teams().clear(ownerId)
-            db.teams().upsertAll(PlaceholderTeams.filter { it.id in d.teams }.map { FollowedTeamEntity(ownerId, it.id, it.name, it.competition) })
+            db.teams().upsertAll(teams.state.value.picked.map { FollowedTeamEntity(ownerId, it.id, it.name, it.detail) })
 
             settings.update {
                 it.copy(

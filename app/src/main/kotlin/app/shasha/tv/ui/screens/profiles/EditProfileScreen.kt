@@ -111,6 +111,13 @@ fun EditProfileScreen(
     val isOwner by vm.isOwner.collectAsStateWithLifecycle()
     val canDelete by vm.canDelete.collectAsStateWithLifecycle()
     val followsTeams by vm.followsTeams.collectAsStateWithLifecycle()
+    val followed by vm.followed.collectAsStateWithLifecycle()
+    val teamsRow = remember { FocusRequester() }
+    // Focus goes back to the row once the teams screen has left the tree (asking at once finds nothing).
+    var backToTeams by remember { mutableStateOf(false) }
+    LaunchedEffect(backToTeams) {
+        if (backToTeams) { kotlinx.coroutines.delay(48); runCatching { teamsRow.requestFocus() }; backToTeams = false }
+    }
     val confirmDelete by vm.confirmDelete.collectAsStateWithLifecycle()
     val pin by vm.pin.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -189,6 +196,17 @@ fun EditProfileScreen(
                             d.interests.map { stringResource(interestName(it)) }.joinToString(", ").ifEmpty { stringResource(R.string.pe_interests_none) },
                             { picking = "interests" }, Modifier.focusRequester(interestsRow),
                         )
+                        if (!vm.isNew) {
+                            ValueRow(
+                                stringResource(R.string.pe_teams), stringResource(R.string.pe_teams_sub),
+                                when (followed.size) {
+                                    0 -> stringResource(R.string.pe_teams_none)
+                                    1 -> followed.first()
+                                    else -> stringResource(R.string.pe_teams_more, followed.first(), followed.size - 1)
+                                },
+                                { vm.openTeams(); picking = "teams" }, Modifier.focusRequester(teamsRow),
+                            )
+                        }
                     }
                     ValueRow(
                         stringResource(R.string.pe_language), stringResource(R.string.pe_language_sub),
@@ -259,6 +277,9 @@ fun EditProfileScreen(
                 onSkip = if (isNewStep) ({ picking = null; vm.interestsDone(save = true, skip = true) }) else null,
                 onBack = close,
             )
+        }
+        "teams" -> app.shasha.tv.ui.screens.teams.TeamsScreen(d.name, vm.teams) {
+            vm.closeTeams(); picking = null; backToTeams = true
         }
         "language" -> {
             val tags = listOf<String?>(null) + LocaleController.offered

@@ -27,6 +27,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import app.shasha.core.sports.SportsFeed
+import app.shasha.core.sports.TeamDirectory
+import app.shasha.tv.ui.screens.teams.TeamPicker
+import app.shasha.tv.data.db.FollowedTeamEntity
+import app.shasha.tv.platform.SettingsRepo
 import javax.inject.Inject
 
 /** What the Edit profile form holds. The new PIN (if one was chosen) stays in memory until Save. */
@@ -61,6 +66,9 @@ class EditProfileViewModel @Inject constructor(
     private val pins: PinRepository,
     private val session: ProfileSession,
     private val db: ShashaDatabase,
+    private val settings: SettingsRepo,
+    sportsFeed: SportsFeed,
+    teamDirectory: TeamDirectory,
 ) : AndroidViewModel(app) {
     private val res = app.resources
     private val profileId = handle.toRoute<ProfileEditRoute>().profileId
@@ -93,6 +101,33 @@ class EditProfileViewModel @Inject constructor(
     /** The profile already follows a team (Sports picked → no "choose your teams" line). */
     val followsTeams: StateFlow<Boolean> = _followsTeams.asStateFlow()
 
+    private var region: String? = null
+
+    /** Edit profile › Teams you follow (saved profiles only); saved when the teams screen closes. */
+    val teams = TeamPicker(viewModelScope, sportsFeed, teamDirectory) { region }
+    private val _followed = MutableStateFlow<List<String>>(emptyList())
+    /** Names of the followed teams, for the row. */
+    val followed: StateFlow<List<String>> = _followed.asStateFlow()
+
+    fun openTeams() {
+        val p = original ?: return
+        viewModelScope.launch {
+            region = settings.current().region
+            teams.start(db.teams().of(p.id).map { TeamDirectory.saved(it.teamId, it.name, it.competition) })
+        }
+    }
+
+    fun closeTeams() {
+        val p = original ?: return
+        val picked = teams.state.value.picked
+        viewModelScope.launch {
+            db.teams().clear(p.id)
+            db.teams().upsertAll(picked.map { FollowedTeamEntity(p.id, it.id, it.name, it.detail) })
+            _followed.value = picked.map { it.name }
+            _followsTeams.value = picked.isNotEmpty()
+        }
+    }
+
     private val _events = Channel<EditEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -115,7 +150,9 @@ class EditProfileViewModel @Inject constructor(
             initialDraft = d
             _draft.value = d
             _groups.value = runCatching { db.channels().groups() }.getOrDefault(emptyList())
-            _followsTeams.value = p != null && db.teams().of(p.id).isNotEmpty()
+            val followedNow = p?.let { db.teams().of(it.id) }.orEmpty()
+            _followsTeams.value = followedNow.isNotEmpty()
+            _followed.value = followedNow.map { it.name }
         }
     }
 

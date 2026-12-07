@@ -197,13 +197,14 @@ private fun RenameDialog(current: String, onSave: (String) -> Unit, onDismiss: (
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
 
-/** 01-06 Teams to follow (placeholder teams until milestone 9). */
+/** 01-06 Teams to follow: real teams from the sports proxy (search, then popular in your region). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SportsStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit) {
     val draft by vm.draft.collectStateFlowValue()
     val focus = primaryFocus()
-    val teams = PlaceholderTeams.filter { draft.teamQuery.isBlank() || it.name.contains(draft.teamQuery.trim(), ignoreCase = true) || it.competition.contains(draft.teamQuery.trim(), ignoreCase = true) }
+    val teams: app.shasha.tv.ui.screens.teams.TeamPickerState by vm.teams.state.collectStateFlowValue()
+    LaunchedEffect(Unit) { vm.startTeams() }
 
     ObScaffold(
         step = ObStep.SPORTS,
@@ -224,39 +225,14 @@ fun SportsStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit) 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             SetupSports.forEach { sp ->
                 val on = sp.key in draft.sports
-                ObChip(stringResource(sp.label), on, { vm.update { d -> d.copy(sports = if (on) d.sports - sp.key else d.sports + sp.key) } }, mark = ChipMark.Box, fontSize = 8.5f)
+                ObChip(stringResource(sp.label), on, { vm.toggleSport(sp.key) }, mark = ChipMark.Box, fontSize = 8.5f)
             }
         }
         TvTextField(
-            draft.teamQuery, { q -> vm.update { it.copy(teamQuery = q) } }, stringResource(R.string.ob_sports_search_label),
+            teams.query, { q -> vm.teams.setQuery(q.take(30)) }, stringResource(R.string.ob_sports_search_label),
             placeholder = stringResource(R.string.ob_sports_search), keyboardType = KeyboardType.Text,
         )
-        ObSectionLabel(stringResource(R.string.ob_sports_popular))
-        if (teams.isEmpty()) {
-            Text(stringResource(R.string.ob_sports_none), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))
-        }
-        teams.chunked(4).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                row.forEach { t ->
-                    val on = t.id in draft.teams
-                    SelectCard(
-                        on, { vm.update { d -> d.copy(teams = if (on) d.teams - t.id else d.teams + t.id) } }, Modifier.weight(1f),
-                        radius = 8.dp, role = androidx.compose.ui.semantics.Role.Checkbox, selectedBg = ObColors.TeamSelected, ringColor = ShashaColors.Success,
-                    ) {
-                        Row(Modifier.padding(7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.size(20.dp).background(t.color, CircleShape), contentAlignment = Alignment.Center) {
-                                if (on) Image(painterResource(R.drawable.ic_check), null, Modifier.size(9.dp), colorFilter = ColorFilter.tint(ShashaColors.Bg))
-                            }
-                            Column {
-                                Text(t.name, color = ShashaColors.TextPrimary, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.sp))
-                                Text(t.competition, color = ShashaColors.TextMuted, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp))
-                            }
-                        }
-                    }
-                }
-                repeat(4 - row.size) { Box(Modifier.weight(1f)) }
-            }
-        }
+        app.shasha.tv.ui.screens.teams.TeamGrid(teams, vm.teams::toggle)
     }
 }
 

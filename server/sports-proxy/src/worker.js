@@ -8,6 +8,9 @@
  *   GET /<sport>/games?date=…&timezone=…               other sports (basketball, hockey, baseball, handball,
  *   GET /<sport>/games?id=123                          volleyball, rugby, american-football): same key, each
  *                                                      sport its own API and its own daily allowance
+ *   GET /teams?search=name                             teams by name (3 to 30 letters or digits), for any sport
+ *   GET /<sport>/teams?search=name                     under its own path, like games
+ *   GET /teams?league=39&season=2025                   a league's teams (the app's "popular in your region")
  * Anything else is refused. Other sports have no live list: while one of their games is on, the day list itself
  * is refreshed every LIVE_TTL. Answers are cached (Cache API) and shared by every install, so the number of
  * requests to the provider depends on time, not on how many people watch. Before the provider's daily
@@ -22,6 +25,7 @@
  *   DETAIL_TTL   seconds one game's details stay fresh (default 300)
  *   RESERVE      provider requests kept back           (default 5)
  *   PER_MINUTE   provider requests a minute, all sports (default 3: the free plan refuses a few more)
+ *   TEAMS_TTL    seconds a team search or league list stays fresh (default 7 days: teams rarely change)
  *
  * No dependencies: runs on Cloudflare Workers and, for tests, on Node 18+.
  */
@@ -58,6 +62,7 @@ export async function handle(request, env, deps) {
   if (!src) return json({ errors: { path: 'not found' }, response: [] }, 404);
   const p = url.searchParams;
   try {
+    if (src.endpoint === 'teams') return answer(await teams(src, p, cfg, deps));
     if (p.has('live')) {
       if (!src.live) return bad('no live list for this sport');
       if (p.get('live') !== 'all') return bad('live must be all');
@@ -91,9 +96,42 @@ export async function handle(request, env, deps) {
 function source(pathname, cfg) {
   const path = pathname.replace(/\/+$/, '');
   if (path === '/fixtures') return { sport: 'football', upstream: cfg.upstream, endpoint: 'fixtures', live: true, prefix: '' };
-  const m = /^\/([a-z-]{3,20})\/games$/.exec(path);
+  if (path === '/teams') return { sport: 'football', upstream: cfg.upstream, endpoint: 'teams', live: false, prefix: '' };
+  const m = /^\/([a-z-]{3,20})\/(games|teams)$/.exec(path);
   if (!m || !OTHER_SPORTS.includes(m[1])) return null;
-  return { sport: m[1], upstream: `https://v1.${m[1]}.api-sports.io`, endpoint: 'games', live: false, prefix: `${m[1]}/` };
+  return { sport: m[1], upstream: `https://v1.${m[1]}.api-sports.io`, endpoint: m[2], live: false, prefix: `${m[1]}/` };
+}
+
+/**
+ * Teams by name or by league. A search is cut to letters, digits and single spaces, lower-cased, so the same
+ * name typed differently is one cached answer; both are kept TEAMS_TTL since teams rarely change.
+ */
+async function teams(src, p, cfg, deps) {
+  if (p.has('search')) {
+    const q = String(p.get('search')).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (q.length < 3 || q.length > 30) return { errorStatus: 400, data: { errors: { request: 'search must be 3 to 30 letters' }, response: [] } };
+    return cached(src, `teams/search/${encodeURIComponent(q)}`, `search=${encodeURIComponent(q)}`, cfg.teamsTtl, cfg, deps);
+  }
+  if (p.has('league')) {
+    const league = p.get('league');
+    const season = p.get('season') || '';
+    if (!/^\d{1,6}$/.test(league)) return { errorStatus: 400, data: { errors: { request: 'league must be a number' }, response: [] } };
+    if (!/^\d{4}(-\d{4})?$/.test(season)) return { errorStatus: 400, data: { errors: { request: 'season must be YYYY or YYYY-YYYY' }, response: [] } };
+    const list = (s) => cached(src, `teams/league/${league}/${s}`, `league=${league}&season=${s}`, cfg.teamsTtl, cfg, deps);
+    const got = await list(season);
+    // The free plan only has older seasons ("try from 2022 to 2024"): a league's teams change little, so the
+    // newest season allowed stands in.
+    const allowed = /try from (\d{4}) to (\d{4})/i.exec(got.data?.errors?.detail || '');
+    if (got.errorStatus && allowed && Number(season.slice(0, 4)) > Number(allowed[2])) {
+      const year = allowed[2];
+      const older = await list(season.includes('-') ? `${year}-${Number(year) + 1}` : year);
+      // Kept under the season asked too, so the refused season isn't asked again every time.
+      if (!older.errorStatus && !older.stale) await store(cacheKey(src.prefix + `teams/league/${league}/${season}`), older.data, cfg.teamsTtl, deps);
+      return older;
+    }
+    return got;
+  }
+  return { errorStatus: 400, data: { errors: { request: 'search or league needed' }, response: [] } };
 }
 
 const gameId = (f) => f?.fixture?.id ?? f?.id;
@@ -113,6 +151,7 @@ function settings(env) {
     detailTtl: n(env.DETAIL_TTL, 300),
     reserve: n(env.RESERVE, 5),
     perMinute: n(env.PER_MINUTE, 3),
+    teamsTtl: n(env.TEAMS_TTL, 7 * 24 * 3600),
   };
 }
 
@@ -193,11 +232,16 @@ async function cached(src, name, query, ttl, cfg, deps) {
     if (said.includes('request')) await setRemaining(src, 0, deps);
     return stale ? { data: stale, stale: true } : { errorStatus: 502, data: { errors: { proxy: 'provider unavailable', detail }, response: [] } };
   }
-  const put = new Response(JSON.stringify(body), {
-    headers: { 'content-type': 'application/json', 'x-stored-at': String(deps.now()), 'cache-control': `max-age=${KEEP_SECONDS}` },
-  });
-  await deps.cache.put(key, put);
+  await store(key, body, ttl, deps);
   return { data: body, stale: false };
+}
+
+async function store(key, body, ttl, deps) {
+  // Long-lived answers (team lists) are kept past their freshness too, to fall back on.
+  const keep = Math.max(KEEP_SECONDS, typeof ttl === 'number' ? 2 * ttl : 0);
+  await deps.cache.put(key, new Response(JSON.stringify(body), {
+    headers: { 'content-type': 'application/json', 'x-stored-at': String(deps.now()), 'cache-control': `max-age=${keep}` },
+  }));
 }
 
 /** The provider's own count of requests left today for this sport's API, as last seen (null: not seen yet). */

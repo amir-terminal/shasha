@@ -250,3 +250,51 @@ test('the proxy asks the provider at most PER_MINUTE times a minute and lets the
   assert.equal(w.calls.length, 5);
   assert.ok(second.every((r) => r.status === 200));
 });
+
+test('team search: cleaned, lower-cased, cached a week, any sport under its own path', async () => {
+  const w = world();
+  let res = await get('/teams?search=Al%20Hilal!', w);
+  assert.equal(res.status, 200);
+  res = await get('/teams?search=al%20%20HILAL', w);
+  assert.equal(res.status, 200);
+  assert.equal(w.calls.length, 1);
+  assert.ok(w.calls[0].url.startsWith('https://v3.football.api-sports.io/teams?search=al%20hilal'));
+  w.tick(6 * 24 * 3600 * 1000);
+  await get('/teams?search=al%20hilal', w);
+  assert.equal(w.calls.length, 1);
+  await get('/basketball/teams?search=lakers', w);
+  assert.equal(w.calls[1].url, 'https://v1.basketball.api-sports.io/teams?search=lakers');
+});
+
+test('team search needs 3 to 30 letters; other team questions are refused', async () => {
+  const w = world();
+  assert.equal((await get('/teams?search=a%20', w)).status, 400);
+  assert.equal((await get(`/teams?search=${'x'.repeat(31)}`, w)).status, 400);
+  assert.equal((await get('/teams?id=33', w)).status, 400);
+  assert.equal((await get('/teams?league=39', w)).status, 400);
+  assert.equal((await get('/cricket/teams?search=india', w)).status, 404);
+  assert.equal(w.calls.length, 0);
+});
+
+test('a league team list is asked once with its season', async () => {
+  const w = world();
+  assert.equal((await get('/teams?league=307&season=2025', w)).status, 200);
+  await get('/teams?league=307&season=2025', w);
+  assert.equal(w.calls.length, 1);
+  assert.equal(w.calls[0].url, 'https://v3.football.api-sports.io/teams?league=307&season=2025');
+  assert.equal((await get('/basketball/teams?league=12&season=2025-2026', w)).status, 200);
+});
+
+test('a season the plan does not have falls back to the newest one it has', async () => {
+  const w = world();
+  const real = w.deps.fetch;
+  w.deps.fetch = async (url, init) => {
+    if (url.includes('season=2025')) { w.calls.push({ url }); return new Response(JSON.stringify({ errors: { plan: 'Free plans do not have access to this season, try from 2022 to 2024.' }, response: [] }), { headers: { 'x-ratelimit-requests-remaining': '80' } }); }
+    return real(url, init);
+  };
+  const res = await get('/teams?league=307&season=2025', w);
+  assert.equal(res.status, 200);
+  assert.deepEqual(w.calls.map((c) => new URL(c.url).searchParams.get('season')), ['2025', '2024']);
+  await get('/teams?league=307&season=2025', w);
+  assert.equal(w.calls.length, 2);
+});

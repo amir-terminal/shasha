@@ -70,6 +70,11 @@ object ClientModule {
         return app.shasha.core.sports.CombinedSportsFeed(listOf(football) + others)
     }
 
+    /** Teams to follow, through the same proxy; without one, searches find nothing and popular teams come from the games. */
+    @Provides @Singleton
+    fun teamDirectory(http: OkHttpClient): app.shasha.core.sports.TeamDirectory =
+        app.shasha.core.sports.TeamDirectory.viaProxy(http, BuildConfig.SPORTS_PROXY_URL, BuildConfig.SPORTS_APP_TOKEN)
+
     /** Stremio account (VERIFY: unofficial API) behind an interface so it can be swapped or switched off. */
     @Provides @Singleton
     fun stremioAccount(http: OkHttpClient): app.shasha.core.client.IStremioAccountClient =
