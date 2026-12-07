@@ -534,7 +534,20 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 - Both flavors build; lint has 6 old UnusedResources warnings (two unused search strings removed).
 - Not checked on the TV: the ANR session was using the same emulator and reinstalled its own build, so the new hero order is only covered by the unit tests.
 
-**Next**: 1.6 follows (leagues, fighters, events, modes; Room table), the Match night hero of 10.1, the Football row with filters, then the 04-04 Sports screen.
+**1.6 What gets you excited? (2026-12-07)**
+- Setup step 5 now follows the `ObFollow` design: search, sport tabs with counts (Football, MMA, Basketball, Special events), groups of follow tiles (leagues or tournaments as initials on a colour, teams with crests), *Your mix* chips and a *Your Home will look like* preview, Skip / Back / Continue · N follows. It replaces 01-06 *Teams to follow*.
+- Hold OK on a league: All games / Big games only / My teams only (✓ on the current one; picking one follows the league), Goal alerts on/off, Follow / Unfollow. On a team: Goal alerts, Follow / Unfollow.
+- Core `FollowCatalog` (5 tests): 12 football leagues (the viewer's own league first), NBA and EuroLeague, and 4 tournaments (World Cup, Asian Cup, Euros, AFCON), with ids as they appear in games (`af:39`); local search for leagues; main-sport order; the provider's round name gives big-game tags (Final, knockout rounds). Qatar (305) and UAE (301) added to the football feed's league list, otherwise their upcoming games never reached a follower. 240 core tests pass.
+- Room v10 (`MIGRATION_9_10`): `followed_competitions` (mode, alerts) and `alerts` / `pinned` on `followed_teams`. The upgrade was run on the emulator's existing data without loss.
+- Edit profile › *Sports you follow* (was *Teams you follow*) uses the same lists and panel.
+- Home reads league follows and their modes into the importance score; a game counts as followed through a team or a league.
+- Fixed for every screen: an item's Hold OK menu kept the options it had when focus arrived, so following a league and holding OK still offered "Follow". The Sports you follow screen also kept focus from reaching the menu, and focus now returns to the tile when the menu closes.
+- Deviations: MMA tab shows "Fighters and fight cards arrive with MMA scores, which aren't connected yet" (no MMA source on the proxy; adding one is a proxy change that needs your go-ahead). Olympics is not offered: the provider only has the football tournament. The preview row for tournaments reads "Tournaments" instead of "Olympics & events". No "Hold mic to say it" (this field has no voice search yet). Up to 12 leagues and 12 teams per tab (the design shows 8; the rest scroll). The header says "change it any time in Settings › My sports" as designed; until Settings (M13) it's Edit profile › Sports you follow. The old step's global goal-alert and Match day switches are no longer asked; their settings keep the defaults.
+- Checked on the TV through Edit profile: tabs and badge, follow and unfollow, Hold OK modes and the ✓, alerts line, saved and reloaded ("La Liga +2").
+- Not checked: the setup step itself (reaching it needs the app's data cleared), Arabic layout, the Home hero with league follows on the TV (unit tests only).
+- Merge note: the ANR session's uncommitted work changes `HomeViewModel.kt` and `Sports.kt` too.
+
+**Next**: the Match night hero of 10.1, the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
@@ -544,6 +557,7 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
+- M9: league and tournament follows in their own table with a mode (All / Big games only / My teams only); 1.6 replaces 01-06
 - M8: search over Room (`searchKey` columns) instead of an in-memory index; Watch Next through the platform TvContract with the `WRITE_EPG_DATA` permission, not `androidx.tvprovider`
 - M7: Up next in the last 30 s; trailer in an in-app YouTube embed; Home Live now without scores; Stremio first pages cached; manual addon sync; no Rate episode; Stremio sign-in from Discover, Sources and a Settings stub
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)

@@ -17,7 +17,6 @@ import app.shasha.tv.R
 import app.shasha.tv.ui.screens.sources.describeTest
 import app.shasha.tv.data.SourceRepository
 import app.shasha.tv.data.SyncCoordinator
-import app.shasha.tv.data.db.FollowedTeamEntity
 import app.shasha.tv.data.KIDS_GROUP
 import app.shasha.tv.data.db.ProfileEntity
 import app.shasha.tv.data.db.StartScreen
@@ -39,7 +38,7 @@ import java.io.File
 import app.shasha.core.sports.SportsFeed
 import app.shasha.core.sports.TeamDirectory
 import app.shasha.tv.ui.screens.teams.TeamPicker
-import app.shasha.tv.ui.screens.teams.sportKindOf
+import app.shasha.tv.ui.screens.teams.FollowPicker
 import javax.inject.Inject
 
 /**
@@ -65,20 +64,17 @@ class OnboardingViewModel @Inject constructor(
 
     private var stremioAuthKey: String? = null
 
-    /** 01-06: team search and popular teams; the region picked in step 01-02 decides the league. */
-    val teams = TeamPicker(viewModelScope, sportsFeed, teamDirectory) { _draft.value.region }
-    private var teamsStarted = false
+    /** Team search and popular teams; the region picked in step 01-02 decides the league. */
+    private val teams = TeamPicker(viewModelScope, sportsFeed, teamDirectory) { _draft.value.region }
 
-    fun startTeams() {
-        if (teamsStarted) return
-        teamsStarted = true
-        teams.setSports(_draft.value.sports.mapNotNull { sportKindOf(it) }.toSet())
-        teams.start(emptyList())
-    }
+    /** 1.6: leagues, tournaments and teams with their modes and alerts. */
+    val follows = FollowPicker(teams) { _draft.value.region }
+    private var followsStarted = false
 
-    fun toggleSport(key: String) {
-        _draft.update { d -> d.copy(sports = if (key in d.sports) d.sports - key else d.sports + key) }
-        teams.setSports(_draft.value.sports.mapNotNull { sportKindOf(it) }.toSet())
+    fun startFollows() {
+        if (followsStarted) return
+        followsStarted = true
+        follows.start(emptyList(), emptyList())
     }
 
     private fun initialDraft(): OnboardingDraft {
@@ -257,8 +253,7 @@ class OnboardingViewModel @Inject constructor(
                 )
                 if (p.owner) ownerId = id
             }
-            db.teams().clear(ownerId)
-            db.teams().upsertAll(teams.state.value.picked.map { FollowedTeamEntity(ownerId, it.id, it.name, it.detail) })
+            db.teams().replaceFollows(ownerId, follows.teamRows(ownerId), follows.competitionRows(ownerId))
 
             settings.update {
                 it.copy(
@@ -266,7 +261,7 @@ class OnboardingViewModel @Inject constructor(
                     region = d.region, clock = d.clock,
                     contentLanguages = d.languages, genres = d.genres,
                     hideAdult = d.hideAdult, hideLoops = d.hideLoops, hideOtherLanguages = d.hideOther,
-                    sports = d.sports, goalAlerts = d.goalAlerts, matchDayAutoSwitch = d.matchDay,
+                    sports = if (followsStarted) follows.sportKeys() else d.sports, goalAlerts = d.goalAlerts, matchDayAutoSwitch = d.matchDay,
                     autoPlayNext = d.prefs[0], instantSwitching = d.prefs[1], matchFrameRate = d.prefs[2], casting = d.prefs[3],
                     askBeforeCast = d.prefs[4], ambientMode = d.prefs[5], nightlyDeadCheck = d.prefs[6], crashReports = d.prefs[7],
                 )

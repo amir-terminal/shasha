@@ -3,6 +3,10 @@ package app.shasha.tv.ui.screens.onboarding
 import app.shasha.tv.ui.components.ProfileColors
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.focusGroup
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -197,43 +201,58 @@ private fun RenameDialog(current: String, onSave: (String) -> Unit, onDismiss: (
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }
 
-/** 01-06 Teams to follow: real teams from the sports proxy (search, then popular in your region). */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * 1.6 What gets you excited? (ObFollow, replaces 01-06): leagues, teams and tournaments with a mode each,
+ * and a preview of the Home they make. Teams come from the sports proxy; fighters wait for an MMA source.
+ */
 @Composable
 fun SportsStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit) {
-    val draft by vm.draft.collectStateFlowValue()
-    val focus = primaryFocus()
-    val teams: app.shasha.tv.ui.screens.teams.TeamPickerState by vm.teams.state.collectStateFlowValue()
-    LaunchedEffect(Unit) { vm.startTeams() }
-
-    ObScaffold(
-        step = ObStep.SPORTS,
-        kicker = stringResource(R.string.ob_sports_kicker),
-        kickerColor = ShashaColors.Success,
-        title = stringResource(R.string.ob_sports_title),
-        body = stringResource(R.string.ob_sports_body),
-        onBack = onBack,
-        onSkip = onNext,
-        primaryLabel = stringResource(R.string.ob_continue),
-        onPrimary = onNext,
-        primaryFocus = focus,
-        leftExtras = {
-            ToggleRow(stringResource(R.string.ob_sports_alerts), draft.goalAlerts, { on -> vm.update { it.copy(goalAlerts = on) } }, subtitle = stringResource(R.string.ob_sports_alerts_d))
-            ToggleRow(stringResource(R.string.ob_sports_auto), draft.matchDay, { on -> vm.update { it.copy(matchDay = on) } }, subtitle = stringResource(R.string.ob_sports_auto_d))
-        },
-    ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            SetupSports.forEach { sp ->
-                val on = sp.key in draft.sports
-                ObChip(stringResource(sp.label), on, { vm.toggleSport(sp.key) }, mark = ChipMark.Box, fontSize = 8.5f)
-            }
-        }
-        TvTextField(
-            teams.query, { q -> vm.teams.setQuery(q.take(30)) }, stringResource(R.string.ob_sports_search_label),
-            placeholder = stringResource(R.string.ob_sports_search), keyboardType = KeyboardType.Text,
-        )
-        app.shasha.tv.ui.screens.teams.TeamGrid(teams, vm.teams::toggle)
+    val follows = vm.follows
+    val state by follows.state.collectStateFlowValue()
+    val teams by follows.teams.state.collectStateFlowValue()
+    val firstTile = remember { FocusRequester() }
+    LaunchedEffect(Unit) { vm.startFollows() }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(64)
+        runCatching { firstTile.requestFocus() }
     }
+    val total = state.competitions.size + teams.picked.size
+
+    Box(Modifier.fillMaxSize().background(ShashaColors.Bg)) {
+        Image(painterResource(ObStep.SPORTS.backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(.55f))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to ShashaColors.FollowScrimTop, .4f to ShashaColors.FollowScrimMid, 1f to ShashaColors.Bg)))
+
+        ObHeader(ObStep.SPORTS, Modifier.padding(start = 60.dp, end = 60.dp, top = 26.dp), note = stringResource(R.string.follow_note, ObStep.SPORTS.number))
+        ObSteps(ObStep.SPORTS, Modifier.padding(start = 60.dp, top = 56.dp).width(800.dp))
+
+        Column(Modifier.padding(start = 60.dp, top = 98.dp).width(580.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(stringResource(R.string.follow_kicker).uppercase(), color = ShashaColors.FollowKicker, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.5.sp, letterSpacing = .16.em))
+            Text(stringResource(R.string.follow_title), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 30.sp))
+            Text(stringResource(R.string.follow_body), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 10.sp, lineHeight = 15.sp))
+        }
+        app.shasha.tv.ui.screens.teams.FollowList(
+            follows, firstTile,
+            Modifier.padding(start = 60.dp, top = 183.dp, bottom = 71.dp).width(580.dp).focusGroup(),
+        )
+        app.shasha.tv.ui.screens.teams.FollowSummary(
+            follows,
+            Modifier.align(Alignment.TopEnd).padding(end = 60.dp, top = 98.dp, bottom = 71.dp).width(240.dp).fillMaxHeight(),
+        )
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 60.dp, end = 60.dp, bottom = 28.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            ShashaButton(stringResource(R.string.follow_skip), onNext, padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), fontSize = 9f, radius = 7.dp)
+            Spacer(Modifier.weight(1f))
+            ShashaButton(stringResource(R.string.hint_back), onBack, padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), fontSize = 9f, radius = 7.dp)
+            ShashaButton(
+                pluralStringResource(R.plurals.follow_continue, total, total), onNext, kind = ButtonKind.Primary,
+                padding = PaddingValues(horizontal = 17.dp, vertical = 9.dp), fontSize = 10.5f, radius = 8.dp,
+                trailing = { tint -> Image(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(9.dp), colorFilter = ColorFilter.tint(tint)) },
+            )
+        }
+    }
+    BackHandler(onBack = onBack)
 }
 
 /** 01-07 Interests & cleanup. Nothing is deleted; hidden groups stay one click away. */

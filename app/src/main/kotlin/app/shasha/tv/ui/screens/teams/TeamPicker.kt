@@ -126,10 +126,3 @@ class TeamPicker(
         const val SEARCH_PAUSE_MS = 700L
     }
 }
-
-/** The setup step's sport chips that have teams on the provider. */
-fun sportKindOf(key: String): SportKind? = when (key) {
-    "football" -> SportKind.FOOTBALL
-    "basketball" -> SportKind.BASKETBALL
-    else -> null
-}

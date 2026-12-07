@@ -165,7 +165,7 @@ class ApiFootballFeed(
         val PRIORITY = listOf(
             1, 4, 9, 6, 2, 3, 848, 17, 12, // World Cup, Euro, Copa América, AFCON, UCL, UEL, UECL, AFC CL, CAF CL
             39, 140, 135, 78, 61, // England, Spain, Italy, Germany, France
-            307, 233, 200, 202, 186, // Saudi, Egypt, Morocco, Tunisia, Algeria
+            307, 305, 301, 233, 200, 202, 186, // Saudi, Qatar, UAE, Egypt, Morocco, Tunisia, Algeria
             45, 143, 137, 81, 66, // national cups
             88, 94, 253, // Netherlands, Portugal, MLS
         )
@@ -217,6 +217,7 @@ class ApiFootballFeed(
                 broadcasterHints = Broadcasters.football(f.league.id),
                 lineups = lineups(f),
                 stats = stats(f, home.id, away.id),
+                tags = FollowCatalog.tagsOfRound(f.league.round),
             )
         }
 
@@ -286,7 +287,7 @@ class ApiFootballFeed(
 @Serializable internal data class FixtureInfo(val id: Long, val timestamp: Long, val status: Status, val venue: Venue? = null)
 @Serializable internal data class Status(val short: String, val elapsed: Int? = null, val extra: Int? = null)
 @Serializable internal data class Venue(val name: String? = null)
-@Serializable internal data class League(val id: Int, val name: String, val country: String? = null)
+@Serializable internal data class League(val id: Int, val name: String, val country: String? = null, val round: String? = null)
 @Serializable internal data class Teams(val home: TeamRef, val away: TeamRef)
 @Serializable internal data class TeamRef(val id: Int, val name: String, val logo: String? = null)
 @Serializable internal data class Goals(val home: Int? = null, val away: Int? = null)

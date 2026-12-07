@@ -10,9 +10,9 @@ import androidx.room.RoomDatabase
         FavouriteEntity::class, ChannelHistoryEntity::class, StreamStatsEntity::class,
         ReminderEntity::class, ReplayProgressEntity::class, SavedProgrammeEntity::class,
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
-        FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class,
+        FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class, FollowedCompetitionEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -130,6 +130,15 @@ val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `favourite_list_items` (`listId` INTEGER NOT NULL, `channelKey` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`listId`, `channelKey`))")
         db.execSQL("CREATE TABLE IF NOT EXISTS `recent_searches` (`profileId` INTEGER NOT NULL, `text` TEXT NOT NULL, `searchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `text`))")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_recent_searches_profileId_searchedAtMs` ON `recent_searches` (`profileId`, `searchedAtMs`)")
+    }
+}
+
+/** 9 → 10 (M9, 1.6): followed leagues and tournaments; alerts and pin per followed team. */
+val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE followed_teams ADD COLUMN alerts INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE followed_teams ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `followed_competitions` (`profileId` INTEGER NOT NULL, `competitionId` TEXT NOT NULL, `name` TEXT NOT NULL, `mode` TEXT NOT NULL, `alerts` INTEGER NOT NULL, `addedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `competitionId`))")
     }
 }
 

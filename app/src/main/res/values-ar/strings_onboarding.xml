@@ -181,23 +181,12 @@
     <string name="start_group">مجموعة قنوات</string>
     <string name="start_guide">دليل البرامج</string>
 
-    <string name="ob_sports_kicker">الرياضة · اختياري</string>
-    <string name="ob_sports_title">تابِع فِرقك</string>
-    <string name="ob_sports_body">سنعرض مبارياتها أولًا، ونربطها بالقنوات الصحيحة وننبّهك عند الأهداف. يمكنك متابعة المزيد لاحقًا.</string>
-    <string name="ob_sports_alerts">تنبيهات الأهداف والبطاقات الحمراء</string>
-    <string name="ob_sports_alerts_d">شريط أثناء مشاهدة شيء آخر</string>
-    <string name="ob_sports_auto">التبديل التلقائي يوم المباراة</string>
-    <string name="ob_sports_auto_d">ينتقل إلى المباراة عند حدث كبير</string>
-    <string name="ob_sports_search_label">بحث</string>
-    <string name="ob_sports_search">ابحث عن فرق ودوريات…</string>
-    <string name="ob_sports_popular">الأشهر في منطقتك</string>
     <string name="ob_sports_none">لا فريق يطابق هذا البحث</string>
     <string name="sport_football">كرة القدم</string>
     <string name="sport_basketball">كرة السلة</string>
     <string name="sport_tennis">التنس</string>
     <string name="sport_motorsport">رياضة السيارات</string>
     <string name="sport_combat">الرياضات القتالية</string>
-    <string name="sport_cycling">الدراجات</string>
 
     <string name="ob_taste_kicker">ما تحبه</string>
     <string name="ob_taste_title">اضبط ما تراه</string>

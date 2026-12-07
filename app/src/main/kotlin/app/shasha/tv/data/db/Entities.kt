@@ -218,6 +218,22 @@ data class FollowedTeamEntity(
     val teamId: String,
     val name: String,
     val competition: String?,
+    /** Goal alerts for this team (1.6 › Hold OK). */
+    @ColumnInfo(defaultValue = "1") val alerts: Boolean = true,
+    /** A pinned team always wins the hero (10.3 / 10.5); at most one per profile. */
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+)
+
+/** A followed league or tournament (1.6): [competitionId] as in games (`af:39`), with its mode and alerts. */
+@Entity(tableName = "followed_competitions", primaryKeys = ["profileId", "competitionId"])
+data class FollowedCompetitionEntity(
+    val profileId: Long,
+    val competitionId: String,
+    val name: String,
+    /** A `FollowMode` name: ALL, BIG_ONLY or MY_TEAMS. */
+    val mode: String,
+    val alerts: Boolean = true,
+    val addedAtMs: Long = 0,
 )
 
 /**

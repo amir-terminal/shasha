@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import app.shasha.core.sports.SportsFeed
 import app.shasha.core.sports.TeamDirectory
 import app.shasha.tv.ui.screens.teams.TeamPicker
+import app.shasha.tv.ui.screens.teams.FollowPicker
 import app.shasha.tv.data.db.FollowedTeamEntity
 import app.shasha.tv.platform.SettingsRepo
 import javax.inject.Inject
@@ -105,6 +106,7 @@ class EditProfileViewModel @Inject constructor(
 
     /** Edit profile › Teams you follow (saved profiles only); saved when the teams screen closes. */
     val teams = TeamPicker(viewModelScope, sportsFeed, teamDirectory) { region }
+    val follows = FollowPicker(teams) { region }
     private val _followed = MutableStateFlow<List<String>>(emptyList())
     /** Names of the followed teams, for the row. */
     val followed: StateFlow<List<String>> = _followed.asStateFlow()
@@ -113,18 +115,18 @@ class EditProfileViewModel @Inject constructor(
         val p = original ?: return
         viewModelScope.launch {
             region = settings.current().region
-            teams.start(db.teams().of(p.id).map { TeamDirectory.saved(it.teamId, it.name, it.competition) })
+            follows.start(db.teams().competitionsOf(p.id), db.teams().of(p.id))
         }
     }
 
     fun closeTeams() {
         val p = original ?: return
-        val picked = teams.state.value.picked
+        val teamRows = follows.teamRows(p.id)
+        val competitionRows = follows.competitionRows(p.id)
         viewModelScope.launch {
-            db.teams().clear(p.id)
-            db.teams().upsertAll(picked.map { FollowedTeamEntity(p.id, it.id, it.name, it.detail) })
-            _followed.value = picked.map { it.name }
-            _followsTeams.value = picked.isNotEmpty()
+            db.teams().replaceFollows(p.id, teamRows, competitionRows)
+            _followed.value = competitionRows.map { it.name } + teamRows.map { it.name }
+            _followsTeams.value = teamRows.isNotEmpty() || competitionRows.isNotEmpty()
         }
     }
 
@@ -152,7 +154,7 @@ class EditProfileViewModel @Inject constructor(
             _groups.value = runCatching { db.channels().groups() }.getOrDefault(emptyList())
             val followedNow = p?.let { db.teams().of(it.id) }.orEmpty()
             _followsTeams.value = followedNow.isNotEmpty()
-            _followed.value = followedNow.map { it.name }
+            _followed.value = p?.let { db.teams().competitionsOf(it.id) }.orEmpty().map { it.name } + followedNow.map { it.name }
         }
     }
 

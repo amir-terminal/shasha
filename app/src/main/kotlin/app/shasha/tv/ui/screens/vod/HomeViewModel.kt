@@ -171,8 +171,15 @@ class HomeViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     /** What the live parts were last built from, so the minute tick can rebuild just those. */
-    private data class Inputs(val p: ProfileEntity?, val favs: List<String>, val teams: Set<String>, val version: Int)
+    private data class Inputs(val p: ProfileEntity?, val favs: List<String>, val follows: Follows, val version: Int)
     private var inputs: Inputs? = null
+
+    /** A profile's follows for the importance score: teams (the pinned one too) and leagues with their modes. */
+    private fun followsOf(teams: List<FollowedTeamEntity>, comps: List<app.shasha.tv.data.db.FollowedCompetitionEntity>) = Follows(
+        teams = teams.mapTo(HashSet()) { it.teamId },
+        competitions = comps.associate { it.competitionId to (runCatching { app.shasha.core.sports.FollowMode.valueOf(it.mode) }.getOrNull() ?: app.shasha.core.sports.FollowMode.ALL) },
+        pinnedTeam = teams.firstOrNull { it.pinned }?.teamId,
+    )
 
     init {
         // Continue watching changes every few seconds while something plays: it only updates its own row.
@@ -183,7 +190,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             profile.flatMapLatest<ProfileEntity?, Inputs> { p ->
                 val teams: Flow<List<FollowedTeamEntity>> = p?.let { db.teams().observe(it.id) } ?: flowOf(emptyList())
-                combine(live.favouriteKeys(p?.id), teams, indexer.version) { favs, t, v -> Inputs(p, favs, t.map { it.teamId }.toSet(), v) }
+                val comps = p?.let { db.teams().observeCompetitions(it.id) } ?: flowOf(emptyList())
+                combine(live.favouriteKeys(p?.id), teams, comps, indexer.version) { favs, t, c, v ->
+                    Inputs(p, favs, followsOf(t, c), v)
+                }
             }.distinctUntilChanged().collect { i ->
                 inputs = i
                 loadJob?.cancel()
@@ -206,10 +216,10 @@ class HomeViewModel @Inject constructor(
      * games, what's on and the hero game, so nothing moves under the user's focus.
      */
     private suspend fun load(i: Inputs, full: Boolean) = coroutineScope {
-        val (p, _, teamIds) = i
+        val (p, _, follows) = i
         val now = System.currentTimeMillis()
         val genres = runCatching { channelsByGenre(p, i.version) }.getOrDefault(emptyMap())
-        val gamesJob = async { runCatching { games(p, teamIds, genres, now) }.getOrDefault(emptyList()) }
+        val gamesJob = async { runCatching { games(p, follows, genres, now) }.getOrDefault(emptyList()) }
         val mine = runCatching { mostWatched(p) }.getOrDefault(emptyList())
         val liveRow = async { runCatching { withNow(mine, now) }.getOrDefault(emptyList()) }
         val hasSources = if (full) live.sourceCount() > 0 else _state.value.hasSources
@@ -217,12 +227,11 @@ class HomeViewModel @Inject constructor(
         val games = gamesJob.await()
         val followedLive = games.any { it.followed && soon(it.game, now) }
         val chapters = if (full) {
-            val ctx = HomeContext(Interest.decode(p?.interests), kids = p?.kids == true, followsTeams = teamIds.isNotEmpty(), followedLive = followedLive)
+            val ctx = HomeContext(Interest.decode(p?.interests), kids = p?.kids == true, followsTeams = !follows.isEmpty, followedLive = followedLive)
             HomeOrderer.chapters(ctx)
         } else _state.value.chapters
         val sportsFirst = chapters.firstOrNull() == HomeChapter.SPORTS
         // Importance score (sports doc › system 2): the hero is the top slide, a clash shows both games.
-        val follows = Follows(teams = teamIds)
         val byId = games.associateBy { it.game.id }
         val slides = EventImportance.slides(games.map { it.game }, follows, now, java.time.ZoneId.systemDefault())
         val ranked = slides.flatMap { s ->
@@ -279,7 +288,7 @@ class HomeViewModel @Inject constructor(
     private fun soon(g: Game, now: Long) = g.status == GameStatus.LIVE || (g.status == GameStatus.SCHEDULED && g.kickoffMs - now in 0..30 * 60_000L)
 
     /** Today's games: followed live first, then live, upcoming, finished; each with its ranked channels. */
-    private suspend fun games(p: ProfileEntity?, teamIds: Set<String>, genres: Map<ChannelGenre, List<LiveChannel>>, now: Long): List<GameItem> {
+    private suspend fun games(p: ProfileEntity?, follows: Follows, genres: Map<ChannelGenre, List<LiveChannel>>, now: Long): List<GameItem> {
         if (p?.kids == true) return emptyList()
         val games = feed.games(now - 12 * HOUR, now + 18 * HOUR)
         _scoresPausedUntil.value = pausedBySport()
@@ -303,7 +312,7 @@ class HomeViewModel @Inject constructor(
             val channels = GameChannelRanker.rank(g, candidates).mapNotNull { r ->
                 byKey[r.key]?.let { (c, tags) -> GameChannel(c, r.confidence, tags, sourceNames[c.sourceId]) }
             }
-            GameItem(g, channels, g.involves(teamIds), setOf(g.home.id, g.away.id).intersect(teamIds))
+            GameItem(g, channels, EventImportance.followed(g, follows), setOf(g.home.id, g.away.id).intersect(follows.teams))
         }.sortedWith(
             compareBy<GameItem>(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },

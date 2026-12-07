@@ -206,6 +206,24 @@ object ShashaColors {
     val DetailsScrimFaint = Color(0x5905070A)
     val DetailsScrimRight = Color(0x9905070A)
     val PerkCard = Color(0xA8080B10)
+
+    // 1.6 What gets you excited? (ObFollow) and section 10: one colour per sport tab
+    val SportFootball = Tokens.Colors.Accent
+    val SportMma = Color(0xFFFF7A5C)
+    val SportBasketball = Color(0xFFFF9F43)
+    val SportEvents = Color(0xFF7FD49B)
+    val FollowKicker = Color(0xFFFF8A3D)
+    val FollowScrimTop = Color(0xCC040816)
+    val FollowScrimMid = Color(0xED05070A)
+    val FollowPanel = Color(0xE60A0D13)
+    val FollowTile = Color(0x0DFFFFFF)
+    val FollowGroupNote = Color(0xFF6F7C89)
+    val FollowRowSub = Color(0xFF93A0AE)
+    val FollowHeroA = Color(0xFF0B1A44)
+    val FollowHeroB = Color(0xFF14234F)
+    val FollowHeroC = Color(0xFF3A0F14)
+    val FollowHeroSub = Color(0xFFC6D3E6)
+    val Gold = Color(0xFFF2C14E)
 }
 
 object ShashaFocus {

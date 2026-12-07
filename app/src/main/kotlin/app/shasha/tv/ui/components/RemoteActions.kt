@@ -124,6 +124,12 @@ fun Modifier.remoteOptions(options: List<RemoteOption>): Modifier = composed {
     val host = LocalRemoteActions.current
     val owner = remember { Any() }
     val current by rememberUpdatedState(options)
+    var focused by remember { mutableStateOf(false) }
     DisposableEffect(host) { onDispose { host.setFocusedItem(owner, null) } }
-    onFocusChanged { host.setFocusedItem(owner, if (it.isFocused) current else null) }
+    // The item can change while it keeps focus (followed → its menu gains modes): hand the menu the new list.
+    androidx.compose.runtime.SideEffect { if (focused) host.setFocusedItem(owner, options) }
+    onFocusChanged {
+        focused = it.isFocused
+        host.setFocusedItem(owner, if (it.isFocused) current else null)
+    }
 }

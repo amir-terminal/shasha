@@ -155,23 +155,12 @@
     <string name="start_group">Channel group</string>
     <string name="start_guide">TV Guide</string>
 
-    <string name="ob_sports_kicker">Sports · optional</string>
-    <string name="ob_sports_title">Follow your teams</string>
-    <string name="ob_sports_body">We’ll show their games first, link them to the right channels and alert you to goals. You can follow more later.</string>
-    <string name="ob_sports_alerts">Goal &amp; red-card alerts</string>
-    <string name="ob_sports_alerts_d">A banner while you watch something else</string>
-    <string name="ob_sports_auto">Match day auto-switch</string>
-    <string name="ob_sports_auto_d">Jump to the game when something big happens</string>
-    <string name="ob_sports_search_label">Search</string>
-    <string name="ob_sports_search">Search teams and leagues…</string>
-    <string name="ob_sports_popular">Popular in your region</string>
     <string name="ob_sports_none">No team matches that search</string>
     <string name="sport_football">Football</string>
     <string name="sport_basketball">Basketball</string>
     <string name="sport_tennis">Tennis</string>
     <string name="sport_motorsport">Motorsport</string>
     <string name="sport_combat">Combat sports</string>
-    <string name="sport_cycling">Cycling</string>
 
     <string name="ob_taste_kicker">What you like</string>
     <string name="ob_taste_title">Tune what you see</string>

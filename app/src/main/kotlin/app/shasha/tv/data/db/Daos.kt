@@ -207,4 +207,24 @@ interface TeamDao {
 
     @Query("SELECT * FROM followed_teams WHERE profileId = :profileId")
     suspend fun of(profileId: Long): List<FollowedTeamEntity>
+
+    // ---- Leagues and tournaments (1.6)
+
+    @Upsert suspend fun upsertCompetitions(rows: List<FollowedCompetitionEntity>)
+
+    @Query("DELETE FROM followed_competitions WHERE profileId = :profileId")
+    suspend fun clearCompetitions(profileId: Long)
+
+    @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
+    fun observeCompetitions(profileId: Long): Flow<List<FollowedCompetitionEntity>>
+
+    @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
+    suspend fun competitionsOf(profileId: Long): List<FollowedCompetitionEntity>
+
+    /** Teams and competitions together, replacing what the profile followed before. */
+    @androidx.room.Transaction
+    suspend fun replaceFollows(profileId: Long, teams: List<FollowedTeamEntity>, competitions: List<FollowedCompetitionEntity>) {
+        clear(profileId); upsertAll(teams)
+        clearCompetitions(profileId); upsertCompetitions(competitions)
+    }
 }

@@ -107,16 +107,6 @@ fun StartScreen.label(): Int = when (this) {
     StartScreen.TV_GUIDE -> R.string.start_guide
 }
 
-data class SportChoice(val key: String, @StringRes val label: Int)
-
-val SetupSports = listOf(
-    SportChoice("football", R.string.sport_football),
-    SportChoice("basketball", R.string.sport_basketball),
-    SportChoice("tennis", R.string.sport_tennis),
-    SportChoice("motorsport", R.string.sport_motorsport),
-    SportChoice("combat", R.string.sport_combat),
-    SportChoice("cycling", R.string.sport_cycling),
-)
 
 data class GenreChoice(val key: String, @StringRes val label: Int, @DrawableRes val art: Int)
 

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.6 What gets you excited? (ObFollow) -->
+    <string name="follow_kicker">Make Home yours</string>
+    <string name="follow_title">What gets you excited?</string>
+    <string name="follow_body">Follow leagues, teams, fighters or events. Each sport gets one row on Home; big nights take over the top.</string>
+    <string name="follow_note">Step %1$d · optional · change it any time in Settings › My sports</string>
+    <string name="follow_search">Search a team, league, fighter or event…</string>
+    <string name="follow_tab_football">Football</string>
+    <string name="follow_tab_mma">MMA</string>
+    <string name="follow_tab_basketball">Basketball</string>
+    <string name="follow_tab_events">Special events</string>
+    <string name="follow_leagues">Leagues</string>
+    <string name="follow_leagues_d">every game, or just the big ones</string>
+    <string name="follow_teams">Teams</string>
+    <string name="follow_teams_d">all their games, in any competition</string>
+    <string name="follow_events">Take over Home while they’re on</string>
+    <string name="follow_events_d">every match of the tournament</string>
+    <string name="follow_found">Leagues &amp; events</string>
+    <string name="follow_mma_none">Fighters and fight cards arrive with MMA scores, which aren’t connected yet.</string>
+    <string name="follow_mode_all">All games</string>
+    <string name="follow_mode_big">Big games only</string>
+    <string name="follow_mode_mine">My teams only</string>
+    <string name="follow_mix">Your mix</string>
+    <plurals name="follow_count">
+        <item quantity="one">%d follow</item>
+        <item quantity="other">%d follows</item>
+    </plurals>
+    <plurals name="follow_continue">
+        <item quantity="one">Continue · %d follow</item>
+        <item quantity="other">Continue · %d follows</item>
+    </plurals>
+    <string name="follow_mix_none">Nothing yet. Pick a few on the left.</string>
+    <string name="follow_preview">Your Home will look like</string>
+    <string name="follow_hero_k">Hero · Tonight for you</string>
+    <string name="follow_hero_t">Your biggest event, in its own style</string>
+    <string name="follow_hero_s">Big nights from any sport you follow</string>
+    <string name="follow_badge_main">Main sport</string>
+    <string name="follow_badge_when">When on</string>
+    <string name="follow_badge_event">Event</string>
+    <string name="follow_row_main_s">All your leagues and teams in one row</string>
+    <string name="follow_row_mma_s">Only in weeks your fighters fight</string>
+    <string name="follow_row_teams_s">Only when your teams play</string>
+    <string name="follow_row_events">Tournaments</string>
+    <string name="follow_row_events_s">Only while the event is on</string>
+    <string name="follow_row_continue">Continue watching · films &amp; series</string>
+    <string name="follow_row_continue_s">Always there, below your sports</string>
+    <string name="follow_tip">Hold OK on a follow to set it to %1$s, %2$s or %3$s, and choose its alerts.</string>
+    <string name="follow_skip">Skip — I’m here for films &amp; series</string>
+    <string name="follow_alerts_on">Goal alerts: on</string>
+    <string name="follow_alerts_off">Goal alerts: off</string>
+    <string name="follow_follow">Follow</string>
+    <string name="follow_unfollow">Unfollow</string>
+</resources>

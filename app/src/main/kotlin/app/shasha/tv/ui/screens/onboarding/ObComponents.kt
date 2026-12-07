@@ -163,7 +163,7 @@ fun ObScaffold(
 }
 
 @Composable
-private fun ObHeader(step: ObStep, modifier: Modifier) {
+internal fun ObHeader(step: ObStep, modifier: Modifier, note: String? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Box(Modifier.size(20.dp).background(ShashaColors.Accent, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
             Image(painterResource(R.drawable.shasha_mark_on_accent), null, Modifier.size(15.5.dp))
@@ -175,7 +175,9 @@ private fun ObHeader(step: ObStep, modifier: Modifier) {
         // The wordmark and "· Setup" read as one line in 01-02: 3 dp apart, not the 7 dp icon gap.
         Text(stringResource(R.string.ob_setup), color = ShashaColors.TextMuted, modifier = Modifier.offset(x = (-4).dp), style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Medium, fontSize = 10.sp))
         Spacer(Modifier.weight(1f))
-        if (step.number <= ObStep.entries.size - 1) {
+        if (note != null) {
+            Text(note, color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
+        } else if (step.number <= ObStep.entries.size - 1) {
             val left = if (step.minutesLeft > 0) stringResource(R.string.ob_minutes_left, step.minutesLeft) else stringResource(R.string.ob_under_a_minute)
             Text(stringResource(R.string.ob_step_of, step.number, ObStep.entries.size, left), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
         }

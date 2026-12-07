@@ -278,7 +278,7 @@ fun EditProfileScreen(
                 onBack = close,
             )
         }
-        "teams" -> app.shasha.tv.ui.screens.teams.TeamsScreen(d.name, vm.teams) {
+        "teams" -> app.shasha.tv.ui.screens.teams.TeamsScreen(d.name, vm.follows) {
             vm.closeTeams(); picking = null; backToTeams = true
         }
         "language" -> {
