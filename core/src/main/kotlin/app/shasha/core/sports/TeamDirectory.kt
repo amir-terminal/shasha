@@ -95,7 +95,8 @@ class TeamDirectory(
             return (if (region.calendarSeason || d.monthValue >= 7) d.year else d.year - 1).toString()
         }
 
-        // API-Football league ids; VERIFY each season (checked: 307 Saudi Pro League, 39 Premier League).
+        // API-Football league ids, checked against real fixtures (Dec 2026) except 144 Belgium, 233 Egypt and 71 Brazil
+        // (no games those days; their neighbours 145 Challenger Pro League and 73 Copa do Brasil fit).
         val REGIONS = listOf(
             Region("SA", "Saudi Arabia", 307), Region("AE", "United Arab Emirates", 301), Region("QA", "Qatar", 305),
             Region("EG", "Egypt", 233), Region("MA", "Morocco", 200),
