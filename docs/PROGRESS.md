@@ -629,7 +629,7 @@ Canvas board **League page** (`LeaguePage.dc.html`). It opens from a football le
   - New routes `/standings`, `/fixtures/rounds`, `/fixtures?league=&season=&round=`, `/players/topscorers`, football only, with validated parameters.
   - Cache: a day for tables, scorers and the current round; longer for the round list; 2 min while a round has a live game.
   - Tests: 29 pass.
-  - **Not deployed yet**: until it is, the page says "Couldn't get the table just now" and shows the league's games from yesterday to tomorrow.
+  - **Deployed** (2026-12-07). Checked on the TV: on the free plan, La Liga 2026/27 says the table, matchdays and scorers aren't in the plan ("it has seasons 2022 to 2024") and lists the games from yesterday to tomorrow. The CH ± hint only shows when there are matchdays to step through.
 - **The free sports plan has no current season** ("try from 2022 to 2024"). Once the proxy is deployed, on the free plan, the page says the table, matchdays and scorers aren't in the plan yet (with the seasons it has) and lists the league's games from yesterday to tomorrow. A paid plan shows the real table with no app change. The page never shows an older season in place of the current one.
 - **Deviations**:
   - Rows go to the game this matchday, not to a Team page (not built yet).
@@ -640,7 +640,7 @@ Canvas board **League page** (`LeaguePage.dc.html`). It opens from a football le
   - With the sample league (a temporary build): the table, zones, form, YOURS, matchday games with LIVE, scorers, CH ± to matchday 18 and back, and OK on a row opening its game.
   - Not checked: Arabic / RTL, TalkBack, a kids profile, the real table (needs the deploy and a paid plan).
 
-**Next**: deploy the proxy's league routes (needs your go-ahead), then the Team page, or a paid sports plan (Match day in time, full week, current tables).
+**Next**: the Team page, or a paid sports plan (Match day in time, full week, current tables).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

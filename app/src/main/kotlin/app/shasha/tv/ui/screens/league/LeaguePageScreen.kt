@@ -137,10 +137,11 @@ fun LeaguePageScreen(
     MenuShell(
         active = RailDest.Sports,
         backdrop = PlaceholderArt.backdropFor("sports"),
-        hints = listOf(
+        hints = listOfNotNull(
             Hint(HintKey.Ok, stringResource(R.string.hint_open)),
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
-            Hint(HintKey.Pill("CH ±"), stringResource(R.string.lg_hint_matchday)),
+            // Only when there are matchdays to step through.
+            if (state.rounds.size > 1 && !state.recent) Hint(HintKey.Pill("CH ±"), stringResource(R.string.lg_hint_matchday)) else null,
             Hint(HintKey.Pill(stringResource(R.string.key_hold_ok)), stringResource(R.string.lg_hint_follow)),
         ),
         onNavigate = onNavigate,
