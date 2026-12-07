@@ -36,8 +36,6 @@
     <string name="lg_table_not_in_plan">The %1$s %2$s table, matchdays and scorers aren\'t in your sports plan yet (it has seasons %3$d to %4$d). The games from yesterday to tomorrow are on the right.</string>
     <string name="lg_table_not_in_plan_plain">The %1$s %2$s table, matchdays and scorers aren\'t in your sports plan yet. The games from yesterday to tomorrow are on the right.</string>
     <string name="lg_not_in_plan_short">Not in your sports plan yet</string>
-    <string name="lg_no_game">%1$s doesn\'t play in this matchday.</string>
-    <string name="lg_no_matchday">%1$s doesn\'t play from yesterday to tomorrow.</string>
     <string name="lg_matchday_kicker">MATCHDAY %1$d</string>
     <string name="lg_recent_kicker">YESTERDAY TO TOMORROW</string>
     <string name="lg_fixtures_loading">Getting the games…</string>

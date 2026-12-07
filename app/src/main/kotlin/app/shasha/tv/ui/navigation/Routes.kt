@@ -47,6 +47,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object SportsWeekRoute
 /** League page: a competition id as in games ("af:140"). */
 @Serializable data class LeaguePageRoute(val competitionId: String)
+/** Team page: the team as the screen that opened it knew it, so the header shows at once. */
+@Serializable data class TeamPageRoute(val teamId: String, val name: String, val short: String, val color: Long, val crest: String? = null)
 @Serializable data object GuideRoute
 @Serializable data object MoviesRoute
 @Serializable data object SeriesRoute

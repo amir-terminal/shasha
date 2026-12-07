@@ -101,6 +101,8 @@ fun LeaguePageScreen(
     onProfiles: () -> Unit,
     onBack: () -> Unit,
     onChannel: (String) -> Unit,
+    /** Team page, for a row of the table. */
+    onTeam: (app.shasha.core.sports.Team) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -121,8 +123,6 @@ fun LeaguePageScreen(
     fun open(item: GameItem, key: String) { returnKey = key; panelGameId = item.game.id }
     fun returnMod(key: String) = if (key == returnKey) Modifier.focusRequester(returnFocus) else Modifier
 
-    val said by vm.noGameFor.collectAsStateWithLifecycle()
-    LaunchedEffect(said) { if (said != null) { delay(4_000); vm.clearMessage() } }
 
     val prevLabel = stringResource(R.string.lg_prev)
     val nextLabel = stringResource(R.string.lg_next)
@@ -160,12 +160,9 @@ fun LeaguePageScreen(
                 return@Column
             }
             Row(Modifier.fillMaxSize().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Table(state, said?.first, Modifier.weight(1f).fillMaxSize(),
+                Table(state, Modifier.weight(1f).fillMaxSize(),
                     first = firstFocus.takeIf { state.table is LeagueAnswer.Ok }, returnMod = ::returnMod,
-                    onRow = { r ->
-                        val g = state.fixtures.firstOrNull { it.game.home.id == r.team.id || it.game.away.id == r.team.id }
-                        if (g != null && !state.recent) open(g, "row:" + r.team.id) else vm.noGame(r.team.name)
-                    })
+                    onRow = { r -> returnKey = "row:" + r.team.id; onTeam(r.team) })
                 Aside(state, vm, time, Modifier.width(280.dp).fillMaxSize(),
                     first = firstFocus.takeIf { state.table !is LeagueAnswer.Ok && state.fixtures.isNotEmpty() }, returnMod = ::returnMod,
                     onOpen = { open(it, "fx:" + it.game.id) })
@@ -272,7 +269,7 @@ private val COLS = listOf(22.dp, null, 25.dp, 25.dp, 25.dp, 25.dp, 32.dp, 32.dp,
 
 @Composable
 private fun Table(
-    state: LeagueUiState, noGameFor: String?, modifier: Modifier, first: FocusRequester?,
+    state: LeagueUiState, modifier: Modifier, first: FocusRequester?,
     returnMod: (String) -> Modifier, onRow: (TableRow) -> Unit,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -307,19 +304,15 @@ private fun Table(
                 }
                 val shown by remember(list) { derivedStateOf { list.layoutInfo.visibleItemsInfo.let { v -> (v.firstOrNull()?.index ?: 0) to (v.lastOrNull()?.index ?: 0) } } }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp, start = 2.dp).heightIn(min = 10.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (noGameFor != null) {
-                        Text(stringResource(if (state.recent) R.string.lg_no_matchday else R.string.lg_no_game, noGameFor), color = ShashaColors.TextSecondary, maxLines = 1, style = body(6.5.sp))
-                    } else {
-                        t.value.mapNotNull { it.zone }.filter { it != TableZone.OTHER }.distinct().sortedBy { it.ordinal }.forEach { z ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("●", color = zoneColor(z), style = body(6.5.sp))
-                                Text(zoneLabel(z), color = ShashaColors.WeekSub, maxLines = 1, style = body(6.5.sp))
-                            }
+                    t.value.mapNotNull { it.zone }.filter { it != TableZone.OTHER }.distinct().sortedBy { it.ordinal }.forEach { z ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("●", color = zoneColor(z), style = body(6.5.sp))
+                            Text(zoneLabel(z), color = ShashaColors.WeekSub, maxLines = 1, style = body(6.5.sp))
                         }
-                        val total = t.value.size
-                        val (a, b) = shown
-                        if (groups.size <= 1 && b + 1 < total) Text(stringResource(R.string.lg_showing, a + 1, b + 1, total), color = ShashaColors.WeekSub, maxLines = 1, style = body(6.5.sp))
                     }
+                    val total = t.value.size
+                    val (a, b) = shown
+                    if (groups.size <= 1 && b + 1 < total) Text(stringResource(R.string.lg_showing, a + 1, b + 1, total), color = ShashaColors.WeekSub, maxLines = 1, style = body(6.5.sp))
                 }
             }
         }

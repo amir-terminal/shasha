@@ -330,3 +330,14 @@ test('a season the plan does not have is refused to the app, never swapped for a
   assert.match((await res.json()).errors.detail, /try from 2022 to 2024/);
   assert.equal(w.calls.length, 1);
 });
+
+test('team page: a team season is asked once; only team and season, football only', async () => {
+  const w = world();
+  assert.equal((await get('/fixtures?team=541&season=2026', w)).status, 200);
+  assert.equal((await get('/fixtures?team=541&season=2026', w)).status, 200);
+  assert.deepEqual(w.calls.map((c) => new URL(c.url).search), ['?team=541&season=2026']);
+  for (const path of ['/fixtures?team=x&season=2026', '/fixtures?team=541', '/fixtures?team=541&season=2026&last=5', '/basketball/games?team=12&season=2026']) {
+    assert.equal((await get(path, w)).status, 400, path);
+  }
+  assert.equal(w.calls.length, 1);
+});

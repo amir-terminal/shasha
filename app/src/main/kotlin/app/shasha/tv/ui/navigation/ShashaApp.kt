@@ -201,6 +201,7 @@ private fun AppNavHost(
     // Single top: a second request (start effect, Launch auto-continue, a key press) never stacks Who's watching twice.
     val profiles = { nav.navigate(ProfilesRoute) { launchSingleTop = true } }
     val openSearch = { goTo(RailDest.Search) }
+    val openTeam: (app.shasha.core.sports.Team) -> Unit = { t -> nav.navigate(TeamPageRoute(t.id, t.name, t.short, t.color, t.crestUrl)) { launchSingleTop = true } }
     val styleGuide = { nav.navigate(StyleGuideRoute) }
     val playVod: (TitleRef, Int, Int) -> Unit = { ref, season, episode -> nav.navigate(VodPlayerRoute(ref.encode(), season, episode)) }
     val openDetails: (TitleRef) -> Unit = { ref -> nav.navigate(DetailsRoute(ref.encode())) }
@@ -314,6 +315,7 @@ private fun AppNavHost(
                         onMatchDay = { nav.navigate(MatchDayRoute) { launchSingleTop = true } },
                         onWeek = { nav.navigate(SportsWeekRoute) { launchSingleTop = true } },
                         onLeague = { id -> nav.navigate(LeaguePageRoute(id)) { launchSingleTop = true } },
+                        onTeam = openTeam,
                     )
                 }
                 RailDest.Guide -> composable<GuideRoute> {
@@ -356,7 +358,7 @@ private fun AppNavHost(
             // Back returns to the page that opened the player (Live TV, the guide, Catch-up, Home, Search, My list), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>() || previous.hasRoute<SportsWeekRoute>() || previous.hasRoute<LeaguePageRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>() || previous.hasRoute<SportsWeekRoute>() || previous.hasRoute<LeaguePageRoute>() || previous.hasRoute<TeamPageRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
@@ -416,6 +418,15 @@ private fun AppNavHost(
                 hiltViewModel(), goTo, profiles,
                 onBack = { nav.popBackStack() },
                 onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                onTeam = openTeam,
+            )
+        }
+        composable<TeamPageRoute> {
+            app.shasha.tv.ui.screens.team.TeamPageScreen(
+                hiltViewModel(), goTo, profiles,
+                onBack = { nav.popBackStack() },
+                onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                onEditProfile = { id -> nav.navigate(ProfileEditRoute(id)) },
             )
         }
         composable<MatchDayRoute> {

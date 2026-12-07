@@ -297,6 +297,14 @@ object ShashaColors {
     val LeagueWin = Color(0xFF7FD49B)
     val LeagueDraw = Color(0xFFAEB9C4)
     val LeagueLoss = Color(0xFFFF7A7A)
+
+    // Team page (TeamPage.dc.html); the page's wash comes from the team's own colour.
+    val TeamSub = Color(0xFFC6D3E6)
+    val TeamFollow = Color(0x29D4AF37)
+    val TeamFollowLine = Color(0x8CD4AF37)
+    val TeamTile = Color(0x9905070A)
+    val TeamCardScrim = Color(0xEB05070A)
+    val TeamCardScrimEnd = Color(0x8C05070A)
     val MatchDayGreen = Color(0xFF7FD49B)
     val MatchDayGreenSoft = Color(0x297FD49B)
     val MatchDayGreenLine = Color(0x737FD49B)

@@ -640,7 +640,51 @@ Canvas board **League page** (`LeaguePage.dc.html`). It opens from a football le
   - With the sample league (a temporary build): the table, zones, form, YOURS, matchday games with LIVE, scorers, CH ± to matchday 18 and back, and OK on a row opening its game.
   - Not checked: Arabic / RTL, TalkBack, a kids profile, the real table (needs the deploy and a paid plan).
 
-**Next**: the Team page, or a paid sports plan (Match day in time, full week, current tables).
+### Team page
+Canvas board **Team page** (`TeamPage.dc.html`).
+- **Ways in**:
+  - The tiles under **Yours** on Sports. OK now opens the Team page, as on the board; Hold OK › *Open the game* opens the game panel as before.
+  - The **League page** table rows. They now open the Team page instead of the team's game.
+  - Back returns to the tile or row.
+- **Screen** (`ui/screens/team/`):
+  - Background: the team's colour washed into the dark, its crest large and faint top right, a stripe along the top.
+  - Header: the crest, "YOUR TEAM · PINNED", the name, and "league · 1st · 41 pts · ground". The position and points come from the league table; the ground is where the team plays its home games.
+  - **Following** pill: OK cycles goal alerts → full time only → no alerts; "Follow" when the team isn't followed. Hold OK sets an alert level directly, **Pin to Home** / Unpin, or Stop following.
+  - **Alert settings** opens Edit profile.
+  - The **next game** card (first focus): LIVE with the score, or "NEXT · TONIGHT 21:00 · IN 14 MIN", "vs / at opponent", the tag (derby, final…) and the best channel. OK opens the game panel; Blue / Hold OK › **Remind me**.
+  - **Coming up**: the next four, each with its competition in its colour. OK opens the game; Blue reminds.
+  - **Recent results**: five cards, W/D/L and the score from the team's side.
+  - Four tiles:
+    - FORM, with "Unbeaten in 9", "Won the last 4" and similar.
+    - TOP SCORER, from the league's top scorers.
+    - GOALS, scored · conceded.
+    - **YOU WATCHED**, this team's games the profile played this season.
+- **Data**:
+  - Core: `LeagueFeed.teamGames` (one question: `/fixtures?team=&season=`, the whole season in every competition) and `TeamSeason.summarize`, which gives next, coming up, results, form, streak, goals, the regular-season league and the home ground (tests).
+  - The day lists from yesterday to tomorrow are merged in, as they are fresher for today's games.
+  - Table and scorers come from the League page's questions.
+  - Live or near kick-off, the page refreshes every 90 s.
+  - Debug builds without a proxy: `FakeLeagueFeed.teamGames`, a sample season.
+- **Database 10 → 11**:
+  - `followed_teams.alertLevel` (GOALS / FULL_TIME / OFF); `alerts` stays in step.
+  - New `watched_games` table, filled when a channel is played from a game (`GameWatch.follow`).
+  - Saving follows (Edit profile, onboarding) now keeps each team's pin and alert level. Before, a save would have dropped a pin, although nothing set pins until now.
+- **Proxy**:
+  - New `/fixtures?team=…&season=…` route, football only, those two parameters only. Tests: 30 pass.
+  - **Not deployed yet.** Until it is, the page shows yesterday to tomorrow, saying "The rest of the season comes in a minute".
+  - **On the free plan** the season is refused ("2022 to 2024"). The page then says so above the results, and only yesterday to tomorrow is known, so there is little form and no table position or scorer. A paid plan fills everything with no app change.
+- **Deviations**:
+  - *Highlights · 4 min* on the result cards: there is no highlights source, so the card shows the competition instead.
+  - "Full time only" is stored, but alerts themselves are not delivered yet: the score-alert toast is still to come (M9).
+  - The board's Alert settings goes to the profile's sports section; here it opens Edit profile.
+  - The tile wash is computed from the team's colour (the board's is drawn for Real Madrid).
+  - ▲ from the card and ▶ from Back go to the Following pill, which sits apart from them.
+- **Checked on the TV**:
+  - With the real feed (Al-Hilal live vs Al Ain): from Yours, the live card, the header, the pill cycle, the Hold OK menu, Pin (kicker → PINNED) and Unpin, alerts set back. Playing the game → YOU WATCHED 1 game. Back returns to the tile.
+  - With the sample season (a temporary build): coming up, five results, form, goals.
+  - Not checked: Arabic / RTL, TalkBack, a kids profile, Remind me on a coming-up game (none on the free plan), the free-plan refusal (needs the deploy).
+
+**Next**: deploy the proxy's team route (needs your go-ahead), then a paid sports plan, or the score-alert toast (goal / full-time alerts).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

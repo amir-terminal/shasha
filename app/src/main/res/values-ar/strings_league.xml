@@ -36,8 +36,6 @@
     <string name="lg_table_not_in_plan">ترتيب %1$s %2$s وجولاته وهدّافوه ليست ضمن باقتك الرياضية بعد (تشمل مواسم %3$d إلى %4$d). مباريات الأمس واليوم والغد على اليسار.</string>
     <string name="lg_table_not_in_plan_plain">ترتيب %1$s %2$s وجولاته وهدّافوه ليست ضمن باقتك الرياضية بعد. مباريات الأمس واليوم والغد على اليسار.</string>
     <string name="lg_not_in_plan_short">ليس ضمن باقتك الرياضية بعد</string>
-    <string name="lg_no_game">لا يلعب %1$s في هذه الجولة.</string>
-    <string name="lg_no_matchday">لا يلعب %1$s بين الأمس والغد.</string>
     <string name="lg_matchday_kicker">الجولة %1$d</string>
     <string name="lg_recent_kicker">من الأمس إلى الغد</string>
     <string name="lg_fixtures_loading">جارٍ جلب المباريات…</string>

@@ -110,11 +110,6 @@ class LeaguePageViewModel @Inject constructor(
     })
     val state: StateFlow<LeagueUiState> = _state.asStateFlow()
 
-    private val _message = MutableStateFlow<Pair<String, Long>?>(null)
-    /** A team that has no game in the shown matchday (the row's OK), with when. */
-    val noGameFor: StateFlow<Pair<String, Long>?> = _message.asStateFlow()
-    fun clearMessage() { _message.value = null }
-    fun noGame(team: String) { _message.value = team to System.nanoTime() }
 
     private var follows = Follows()
     private var roundJob: Job? = null

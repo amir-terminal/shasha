@@ -10,9 +10,9 @@ import androidx.room.RoomDatabase
         FavouriteEntity::class, ChannelHistoryEntity::class, StreamStatsEntity::class,
         ReminderEntity::class, ReplayProgressEntity::class, SavedProgrammeEntity::class,
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
-        FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class, FollowedCompetitionEntity::class,
+        FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class, FollowedCompetitionEntity::class, WatchedGameEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -139,6 +139,16 @@ val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
         db.execSQL("ALTER TABLE followed_teams ADD COLUMN alerts INTEGER NOT NULL DEFAULT 1")
         db.execSQL("ALTER TABLE followed_teams ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
         db.execSQL("CREATE TABLE IF NOT EXISTS `followed_competitions` (`profileId` INTEGER NOT NULL, `competitionId` TEXT NOT NULL, `name` TEXT NOT NULL, `mode` TEXT NOT NULL, `alerts` INTEGER NOT NULL, `addedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `competitionId`))")
+    }
+}
+
+/** 10 → 11 (Team page): alert level per followed team, and the games each profile watched. */
+val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE followed_teams ADD COLUMN alertLevel TEXT NOT NULL DEFAULT 'GOALS'")
+        db.execSQL("UPDATE followed_teams SET alertLevel = 'OFF' WHERE alerts = 0")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `watched_games` (`profileId` INTEGER NOT NULL, `gameId` TEXT NOT NULL, `homeId` TEXT NOT NULL, `awayId` TEXT NOT NULL, `kickoffMs` INTEGER NOT NULL, `watchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `gameId`))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_watched_games_profileId_kickoffMs` ON `watched_games` (`profileId`, `kickoffMs`)")
     }
 }
 

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- صفحة الفريق -->
+    <string name="tm_yours">فريقك</string>
+    <string name="tm_yours_pinned">فريقك · مثبّت</string>
+    <string name="tm_rank">المركز %1$s</string>
+    <plurals name="tm_points">
+        <item quantity="zero">%d نقطة</item>
+        <item quantity="one">نقطة واحدة</item>
+        <item quantity="two">نقطتان</item>
+        <item quantity="few">%d نقاط</item>
+        <item quantity="many">%d نقطة</item>
+        <item quantity="other">%d نقطة</item>
+    </plurals>
+    <string name="tm_follow">متابعة</string>
+    <string name="tm_following">متابَع · %1$s</string>
+    <string name="tm_alerts_goals">كل المباريات · تنبيهات الأهداف</string>
+    <string name="tm_alerts_ft">كل المباريات · النتيجة النهائية فقط</string>
+    <string name="tm_alerts_off">كل المباريات · بلا تنبيهات</string>
+    <string name="tm_alerts_goals_opt">تنبيهات الأهداف</string>
+    <string name="tm_alerts_ft_opt">النتيجة النهائية فقط</string>
+    <string name="tm_alerts_off_opt">بلا تنبيهات</string>
+    <string name="tm_pin">تثبيت في الرئيسية</string>
+    <string name="tm_unpin">إلغاء التثبيت من الرئيسية</string>
+    <string name="tm_unfollow">إلغاء المتابعة</string>
+    <string name="tm_alert_settings">إعدادات التنبيهات</string>
+    <string name="tm_next">التالية</string>
+    <string name="tm_tonight">الليلة</string>
+    <string name="tm_tomorrow">غدًا</string>
+    <plurals name="tm_in_min">
+        <item quantity="zero">بعد %d دقيقة</item>
+        <item quantity="one">بعد دقيقة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %d دقائق</item>
+        <item quantity="many">بعد %d دقيقة</item>
+        <item quantity="other">بعد %d دقيقة</item>
+    </plurals>
+    <string name="tm_vs">ضد %1$s</string>
+    <string name="tm_at">عند %1$s</string>
+    <string name="tm_tag_derby">ديربي</string>
+    <string name="tm_tag_final">نهائي</string>
+    <string name="tm_tag_title">حسم اللقب</string>
+    <string name="tm_tag_knockout">أدوار إقصائية</string>
+    <string name="tm_loading">جارٍ جلب المباريات…</string>
+    <string name="tm_no_next">لا مباراة قادمة تعرفها شاشة.</string>
+    <string name="tm_coming_up">القادم</string>
+    <string name="tm_coming_none">لا مباريات أخرى مجدولة بعد.</string>
+    <string name="tm_coming_plan">المباريات اللاحقة ليست ضمن باقتك الرياضية بعد.</string>
+    <string name="tm_recent">آخر النتائج</string>
+    <string name="tm_recent_plan">هذا الموسم ليس ضمن باقتك الرياضية بعد (تشمل مواسم %1$d إلى %2$d): من الأمس إلى الغد فقط.</string>
+    <string name="tm_recent_plan_plain">هذا الموسم ليس ضمن باقتك الرياضية بعد: من الأمس إلى الغد فقط.</string>
+    <string name="tm_recent_partial">من الأمس إلى الغد حاليًا. باقي الموسم بعد دقيقة.</string>
+    <string name="tm_no_results">لا نتائج بعد.</string>
+    <string name="tm_w">ف</string>
+    <string name="tm_d">ت</string>
+    <string name="tm_l">خ</string>
+    <string name="tm_stat_form">آخر النتائج</string>
+    <string name="tm_stat_scorer">الهدّاف</string>
+    <string name="tm_stat_goals">الأهداف</string>
+    <string name="tm_stat_watched">شاهدتَ</string>
+    <string name="tm_form_sub">آخر خمس مباريات</string>
+    <plurals name="tm_streak_wins">
+        <item quantity="zero">فاز في آخر %d</item>
+        <item quantity="one">فاز في المباراة الأخيرة</item>
+        <item quantity="two">فاز في آخر مباراتين</item>
+        <item quantity="few">فاز في آخر %d مباريات</item>
+        <item quantity="many">فاز في آخر %d مباراة</item>
+        <item quantity="other">فاز في آخر %d مباراة</item>
+    </plurals>
+    <plurals name="tm_streak_unbeaten">
+        <item quantity="zero">لم يُهزم في %d</item>
+        <item quantity="one">لم يُهزم في مباراة</item>
+        <item quantity="two">لم يُهزم في مباراتين</item>
+        <item quantity="few">لم يُهزم في %d مباريات</item>
+        <item quantity="many">لم يُهزم في %d مباراة</item>
+        <item quantity="other">لم يُهزم في %d مباراة</item>
+    </plurals>
+    <plurals name="tm_streak_losses">
+        <item quantity="zero">خسر آخر %d</item>
+        <item quantity="one">خسر المباراة الأخيرة</item>
+        <item quantity="two">خسر آخر مباراتين</item>
+        <item quantity="few">خسر آخر %d مباريات</item>
+        <item quantity="many">خسر آخر %d مباراة</item>
+        <item quantity="other">خسر آخر %d مباراة</item>
+    </plurals>
+    <plurals name="tm_streak_winless">
+        <item quantity="zero">بلا فوز في %d</item>
+        <item quantity="one">بلا فوز في مباراة</item>
+        <item quantity="two">بلا فوز في مباراتين</item>
+        <item quantity="few">بلا فوز في %d مباريات</item>
+        <item quantity="many">بلا فوز في %d مباراة</item>
+        <item quantity="other">بلا فوز في %d مباراة</item>
+    </plurals>
+    <string name="tm_scorer_sub">أهداف الدوري</string>
+    <string name="tm_scorer_none">لا أحد بين هدّافي الدوري</string>
+    <string name="tm_scorer_unknown">يأتي مع ترتيب الدوري</string>
+    <string name="tm_goals_sub">له · عليه</string>
+    <string name="tm_goals_sub_recent">له · عليه، آخر المباريات</string>
+    <plurals name="tm_watched">
+        <item quantity="zero">%d مباراة</item>
+        <item quantity="one">مباراة واحدة</item>
+        <item quantity="two">مباراتان</item>
+        <item quantity="few">%d مباريات</item>
+        <item quantity="many">%d مباراة</item>
+        <item quantity="other">%d مباراة</item>
+    </plurals>
+    <string name="tm_watched_sub">هذا الموسم على شاشة</string>
+    <string name="tm_hint_alerts">التنبيهات</string>
+    <string name="tm_open_game">فتح المباراة</string>
+</resources>

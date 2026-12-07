@@ -73,6 +73,7 @@ import app.shasha.tv.ui.components.RailDest
 import app.shasha.tv.ui.components.RemoteActions
 import app.shasha.tv.ui.components.RemoteOption
 import app.shasha.tv.ui.components.focusRing
+import app.shasha.tv.ui.components.remoteOptions
 import app.shasha.tv.ui.screens.live.rememberTimeFormat
 import app.shasha.tv.ui.screens.vod.Crest
 import app.shasha.tv.ui.screens.vod.GameItem
@@ -118,6 +119,8 @@ fun SportsScreen(
     onWeek: () -> Unit = {},
     /** League page, for a football league's header in the day list. */
     onLeague: (String) -> Unit = {},
+    /** Team page, for a tile under Yours. */
+    onTeam: (Team) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
@@ -181,7 +184,7 @@ fun SportsScreen(
             LiveNow(state, time, firstFocus.takeIf { state.live.isNotEmpty() }, ::returnMod) { watch(it, "live:" + it.game.id) }
             Row(Modifier.padding(top = if (state.live.isEmpty()) LIST_TOP_NO_LIVE else LIST_TOP, end = 48.dp).fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween) {
                 DayList(state, time, firstFocus.takeIf { state.live.isEmpty() }, ::returnMod, { id -> returnKey = "league:$id"; onLeague(id) }) { open(it, "row:" + it.game.id) }
-                Yours(state, time, ::returnMod, onMySports) { open(it, "team:" + it.game.id) }
+                Yours(state, time, ::returnMod, onMySports, onTeam = { t -> returnKey = "teamtile:" + t.id; onTeam(t) }) { open(it, "team:" + it.game.id) }
             }
         }
         panelGame?.let { g ->
@@ -198,7 +201,7 @@ fun SportsScreen(
         if (state.loading || contentFocused) return@LaunchedEffect
         kotlinx.coroutines.delay(48)
         // Back from the League page: its header again, when it's still on the list.
-        if (returnKey?.startsWith("league:") == true && runCatching { returnFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+        if ((returnKey?.startsWith("league:") == true || returnKey?.startsWith("teamtile:") == true) && runCatching { returnFocus.requestFocus() }.isSuccess) return@LaunchedEffect
         runCatching { firstFocus.requestFocus() }
     }
 }
@@ -454,7 +457,7 @@ private fun TeamDot(team: Team) {
 
 /** Yours: the followed teams, two to a row, each with its live, next or last game. */
 @Composable
-private fun Yours(state: SportsUiState, time: (Long) -> String, returnMod: (String) -> Modifier, onMySports: (() -> Unit)?, onClick: (GameItem) -> Unit) {
+private fun Yours(state: SportsUiState, time: (Long) -> String, returnMod: (String) -> Modifier, onMySports: (() -> Unit)?, onTeam: (Team) -> Unit, onClick: (GameItem) -> Unit) {
     Column(Modifier.width(ASIDE_W), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(stringResource(R.string.sp_yours), color = ShashaColors.TextPrimary, modifier = Modifier.semantics { heading() }, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp))
         if (state.teams.isEmpty()) {
@@ -464,7 +467,11 @@ private fun Yours(state: SportsUiState, time: (Long) -> String, returnMod: (Stri
         }
         state.teams.take(MAX_TILES).chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                pair.forEach { t -> TeamTileCard(t, state, time, Modifier.weight(1f).then(t.game?.let { returnMod("team:" + it.game.id) } ?: Modifier)) { t.game?.let(onClick) } }
+                // OK opens the Team page (the board's link); Hold OK › Open game opens its game panel.
+                pair.forEach { t ->
+                    TeamTileCard(t, state, time, Modifier.weight(1f).then(returnMod("teamtile:" + t.team.id)).then(t.game?.let { returnMod("team:" + it.game.id) } ?: Modifier),
+                        onGame = t.game?.let { g -> { onClick(g) } }) { onTeam(t.team) }
+                }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -472,16 +479,17 @@ private fun Yours(state: SportsUiState, time: (Long) -> String, returnMod: (Stri
 }
 
 @Composable
-private fun TeamTileCard(t: TeamTile, state: SportsUiState, time: (Long) -> String, modifier: Modifier, onClick: () -> Unit) {
+private fun TeamTileCard(t: TeamTile, state: SportsUiState, time: (Long) -> String, modifier: Modifier, onGame: (() -> Unit)?, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(7.dp)
     val g = t.game?.game
     val line = g?.let { teamLine(t.team, it, state, time) } ?: stringResource(R.string.sp_team_none)
     val live = g?.status == GameStatus.LIVE
+    val openGame = stringResource(R.string.tm_open_game)
     Row(
-        modifier.focusRing(interaction, 7.dp, scale = 1.04f).clip(shape).background(ShashaColors.SportsRow).border(0.5.dp, ShashaColors.White10, shape)
-            // No game known: nothing to open, so the tile isn't a stop for the remote.
-            .then(if (g != null) Modifier.clickable(interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
+        modifier.remoteOptions(listOfNotNull(onGame?.let { RemoteOption(openGame, onSelect = it) }))
+            .focusRing(interaction, 7.dp, scale = 1.04f).clip(shape).background(ShashaColors.SportsRow).border(0.5.dp, ShashaColors.White10, shape)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 7.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),

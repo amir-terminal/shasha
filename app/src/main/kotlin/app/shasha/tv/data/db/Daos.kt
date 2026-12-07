@@ -218,16 +218,45 @@ interface TeamDao {
     @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
     fun observeCompetitions(profileId: Long): Flow<List<FollowedCompetitionEntity>>
 
+    @Query("DELETE FROM followed_teams WHERE profileId = :profileId AND teamId = :teamId")
+    suspend fun removeTeam(profileId: Long, teamId: String)
+
+    /** Pins [teamId] and unpins the profile's other teams (one pin per profile). */
+    @Query("UPDATE followed_teams SET pinned = (teamId = :teamId) WHERE profileId = :profileId")
+    suspend fun pinOnly(profileId: Long, teamId: String)
+
+    @Query("UPDATE followed_teams SET pinned = 0 WHERE profileId = :profileId")
+    suspend fun unpinAll(profileId: Long)
+
+    @Query("UPDATE followed_teams SET alertLevel = :level, alerts = (:level != 'OFF') WHERE profileId = :profileId AND teamId = :teamId")
+    suspend fun setAlertLevel(profileId: Long, teamId: String, level: String)
+
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun putWatched(game: WatchedGameEntity)
+
+    /** Games of [teamId] the profile watched that kicked off from [fromMs] (this season). */
+    @Query("SELECT COUNT(*) FROM watched_games WHERE profileId = :profileId AND (homeId = :teamId OR awayId = :teamId) AND kickoffMs >= :fromMs")
+    fun observeWatchedCount(profileId: Long, teamId: String, fromMs: Long): Flow<Int>
+
     @Query("DELETE FROM followed_competitions WHERE profileId = :profileId AND competitionId = :competitionId")
     suspend fun removeCompetition(profileId: Long, competitionId: String)
 
     @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
     suspend fun competitionsOf(profileId: Long): List<FollowedCompetitionEntity>
 
-    /** Teams and competitions together, replacing what the profile followed before. */
+    /**
+     * Teams and competitions together, replacing what the profile followed before. A team followed before keeps
+     * its pin and its alert level (the pickers only say alerts on or off).
+     */
     @androidx.room.Transaction
     suspend fun replaceFollows(profileId: Long, teams: List<FollowedTeamEntity>, competitions: List<FollowedCompetitionEntity>) {
-        clear(profileId); upsertAll(teams)
+        val old = of(profileId).associateBy { it.teamId }
+        val kept = teams.map { t ->
+            val o = old[t.teamId]
+            val level = when { !t.alerts -> "OFF"; o != null && o.alertLevel != "OFF" -> o.alertLevel; t.alertLevel != "OFF" -> t.alertLevel; else -> "GOALS" }
+            t.copy(pinned = t.pinned || o?.pinned == true, alertLevel = level)
+        }
+        clear(profileId); upsertAll(kept)
         clearCompetitions(profileId); upsertCompetitions(competitions)
     }
 }

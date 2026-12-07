@@ -222,6 +222,19 @@ data class FollowedTeamEntity(
     @ColumnInfo(defaultValue = "1") val alerts: Boolean = true,
     /** A pinned team always wins the hero (10.3 / 10.5); at most one per profile. */
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    /** Team page alerts: GOALS, FULL_TIME or OFF ([alerts] is false only for OFF). */
+    @ColumnInfo(defaultValue = "GOALS") val alertLevel: String = "GOALS",
+)
+
+/** A game the profile watched (a channel played from a game), for the Team page's "You watched". */
+@Entity(tableName = "watched_games", primaryKeys = ["profileId", "gameId"], indices = [Index(value = ["profileId", "kickoffMs"])])
+data class WatchedGameEntity(
+    val profileId: Long,
+    val gameId: String,
+    val homeId: String,
+    val awayId: String,
+    val kickoffMs: Long,
+    val watchedAtMs: Long,
 )
 
 /** A followed league or tournament (1.6): [competitionId] as in games (`af:39`), with its mode and alerts. */

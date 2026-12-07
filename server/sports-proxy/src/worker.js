@@ -68,6 +68,8 @@ export async function handle(request, env, deps) {
   try {
     if (src.endpoint === 'teams') return answer(await teams(src, p, cfg, deps));
     if (src.league || (src.endpoint === 'fixtures' && p.has('league'))) return answer(await league(src, p, cfg, deps));
+    if (src.endpoint === 'fixtures' && src.sport === 'football' && p.has('team')) return answer(await teamSeason(src, p, cfg, deps));
+    if (p.has('team')) return bad('team questions are football fixtures only');
     if (p.has('league')) return bad('league questions are football only');
     if (p.has('live')) {
       if (!src.live) return bad('no live list for this sport');
@@ -173,6 +175,21 @@ async function league(src, p, cfg, deps) {
       return cached(src, `round/${lg}/${season}/${encodeURIComponent(round)}`, `${base}&round=${encodeURIComponent(round)}`, ttl, cfg, deps);
     }
   }
+}
+
+/**
+ * Team page: /fixtures?team=…&season=… is one team's whole season in every competition (about 60 games at
+ * most). Kept liveTtl while one of them is playing or starts within three hours, otherwise dayTtl.
+ */
+async function teamSeason(src, p, cfg, deps) {
+  const team = p.get('team') || '';
+  const season = p.get('season') || '';
+  if (!/^\d{1,7}$/.test(team)) return { errorStatus: 400, data: { errors: { request: 'team must be a number' }, response: [] } };
+  if (!/^\d{4}$/.test(season)) return { errorStatus: 400, data: { errors: { request: 'season must be YYYY' }, response: [] } };
+  if ([...p.keys()].some((k) => k !== 'team' && k !== 'season')) return { errorStatus: 400, data: { errors: { request: 'only team and season' }, response: [] } };
+  const near = (f) => Math.abs(gameTime(f) * 1000 - deps.now()) < 3 * 3600 * 1000;
+  const ttl = (body) => ((body.response || []).some((f) => playing(f) || near(f)) ? cfg.liveTtl : cfg.dayTtl);
+  return cached(src, `teamseason/${team}/${season}`, `team=${team}&season=${season}`, ttl, cfg, deps);
 }
 
 const gameId = (f) => f?.fixture?.id ?? f?.id;

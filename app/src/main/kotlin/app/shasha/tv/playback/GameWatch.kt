@@ -21,7 +21,11 @@ import javax.inject.Singleton
  * the feed every [REFRESH_MS] and goes away [AFTER_FT_MS] after full time, or when the viewer hides it.
  */
 @Singleton
-class GameWatch @Inject constructor(private val feed: SportsFeed) {
+class GameWatch @Inject constructor(
+    private val feed: SportsFeed,
+    private val db: app.shasha.tv.data.db.ShashaDatabase,
+    private val profiles: app.shasha.tv.data.ProfileSession,
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _game = MutableStateFlow<Game?>(null)
     val game: StateFlow<Game?> = _game.asStateFlow()
@@ -29,6 +33,10 @@ class GameWatch @Inject constructor(private val feed: SportsFeed) {
 
     fun follow(game: Game) {
         _game.value = game
+        // Counted for the Team page's "You watched" (once per game and profile).
+        profiles.activeId.value?.let { pid ->
+            scope.launch { runCatching { db.teams().putWatched(app.shasha.tv.data.db.WatchedGameEntity(pid, game.id, game.home.id, game.away.id, game.kickoffMs, System.currentTimeMillis())) } }
+        }
         job?.cancel()
         job = scope.launch {
             while (true) {

@@ -38,9 +38,12 @@ interface LeagueFeed {
     suspend fun currentRound(leagueId: String, season: Int): LeagueAnswer<String?>
     suspend fun roundGames(leagueId: String, season: Int, round: String): LeagueAnswer<List<Game>>
     suspend fun scorers(leagueId: String, season: Int): LeagueAnswer<List<Scorer>>
+    /** A team's season in every competition (Team page). [teamId] is the app's ("af:541"). */
+    suspend fun teamGames(teamId: String, season: Int): LeagueAnswer<List<Game>>
 
     /** No league data (tests, no proxy set). */
     object None : LeagueFeed {
+        override suspend fun teamGames(teamId: String, season: Int) = LeagueAnswer.Unavailable
         override suspend fun table(leagueId: String, season: Int) = LeagueAnswer.Unavailable
         override suspend fun rounds(leagueId: String, season: Int) = LeagueAnswer.Unavailable
         override suspend fun currentRound(leagueId: String, season: Int) = LeagueAnswer.Unavailable
@@ -126,6 +129,16 @@ class ApiFootballLeague(
                 Scorer(name, ApiFootballFeed.team(st.team.id, st.team.name, st.team.logo), st.goals.total ?: 0)
             }
         }
+
+    override suspend fun teamGames(teamId: String, season: Int): LeagueAnswer<List<Game>> {
+        val id = teamId.removePrefix(ApiFootballFeed.ID_PREFIX).toIntOrNull() ?: return LeagueAnswer.Unavailable
+        if (!teamId.startsWith(ApiFootballFeed.ID_PREFIX)) return LeagueAnswer.Unavailable
+        // Asked again sooner on a game day: while one is playing or starts within three hours.
+        val near = { v: Any? -> (v as List<*>).any { g -> (g as Game).status == GameStatus.LIVE || kotlin.math.abs(g.kickoffMs - now()) < 3 * 3_600_000L } }
+        return ask("fixtures?team=$id&season=$season", roundMs, liveTtl = { v -> if (near(v)) liveRoundMs else roundMs }) { body ->
+            json.decodeFromString(Envelope.serializer(), body).response.mapNotNull(ApiFootballFeed::toGame).sortedBy { it.kickoffMs }
+        }
+    }
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T> ask(path: String, ttlMs: Long, liveTtl: ((Any?) -> Long)? = null, read: (String) -> T): LeagueAnswer<T> {
@@ -237,6 +250,25 @@ class FakeLeagueFeed(private val now: () -> Long = System::currentTimeMillis) : 
                 minute = if (status == GameStatus.LIVE) 34 else null, clock = if (status == GameStatus.LIVE) "34′" else null,
                 homeScore = if (status == GameStatus.SCHEDULED) null else k % 3, awayScore = if (status == GameStatus.SCHEDULED) null else (k + 1) % 2,
                 competitionId = leagueId, tags = if (k == 2) setOf(GameTag.DERBY) else emptySet(), round = round, season = season)
+        })
+    }
+
+    /** Ten games played and six to come around now, a week apart, the third from now live. */
+    override suspend fun teamGames(teamId: String, season: Int): LeagueAnswer<List<Game>> {
+        val me = teams.firstOrNull { it.id == teamId } ?: Team(teamId, "Riverside FC", "RFC", colors[0])
+        val others = teams.filter { it.id != teamId }
+        val base = now() - now() % 3_600_000L
+        return LeagueAnswer.Ok((-10 until 6).map { k ->
+            val other = others[(k + 10) % others.size]
+            val home = k % 2 == 0
+            val at = base + k * 7 * 86_400_000L + if (k == 0) -30 * 60_000L else 0
+            val status = when { k < 0 -> GameStatus.FINISHED; k == 0 -> GameStatus.LIVE; else -> GameStatus.SCHEDULED }
+            val f = if (status == GameStatus.SCHEDULED) null else (k + 12) % 4
+            val a = if (status == GameStatus.SCHEDULED) null else (k + 11) % 3
+            Game("fake-t-$k", SportKind.FOOTBALL, "Sample League", if (home) me else other, if (home) other else me, status, at,
+                minute = if (k == 0) 34 else null, clock = if (k == 0) "34′" else null,
+                homeScore = if (home) f else a, awayScore = if (home) a else f, venue = if (home) "Riverside Park" else null,
+                competitionId = "af:140", round = "Regular Season - ${17 + k}", season = season, tags = if (k == 2) setOf(GameTag.DERBY) else emptySet())
         })
     }
 
