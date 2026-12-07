@@ -259,6 +259,20 @@ object ShashaColors {
     val SportsVs = Color(0xFF6F7C89)
 
     // 6.14 Match day.
+    // 6.2 Your week in sport.
+    val WeekLeague = Color(0xFFB78CFF)
+    val WeekCard = Color(0xD10A0E16)
+    val WeekClash = Color(0xFFFF8A3D)
+    val WeekClashRing = Color(0x99FF8A3D)
+    val WeekClashSoft = Color(0x1FFF8A3D)
+    val WeekClashLine = Color(0x73FF8A3D)
+    val WeekDayLine = Color(0x1AFFFFFF)
+    val WeekEmptyLine = Color(0x24FFFFFF)
+    val WeekMuted = Color(0xFF6F7C89)
+    val WeekSub = Color(0xFF93A0AE)
+    val WeekScrimTop = Color(0xA6040A22)
+    val WeekScrimMid = Color(0xD104091E)
+    val WeekScrimLow = Color(0xF7040710)
     val MatchDayGreen = Color(0xFF7FD49B)
     val MatchDayGreenSoft = Color(0x297FD49B)
     val MatchDayGreenLine = Color(0x737FD49B)

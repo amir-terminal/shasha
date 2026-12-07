@@ -20,7 +20,8 @@ import kotlin.coroutines.resumeWithException
 sealed class SourceException(message: String, cause: Throwable? = null) : IOException(message, cause) {
     /** Wrong username/password, expired or banned account. */
     class AuthFailed(message: String) : SourceException(message)
-    class Http(val code: Int, message: String) : SourceException(message)
+    /** [body]: the start of the error response (the sports proxy explains itself there); never put in the message. */
+    class Http(val code: Int, message: String, val body: String = "") : SourceException(message)
     class Network(message: String, cause: Throwable?) : SourceException(message, cause)
     class Malformed(message: String, cause: Throwable? = null) : SourceException(message, cause)
 }
@@ -60,7 +61,10 @@ internal suspend fun <T> OkHttpClient.getAndRead(
         when (it.code) {
             in 200..299 -> Unit
             401, 403 -> throw SourceException.AuthFailed("HTTP ${it.code} for $safeUrl")
-            else -> throw SourceException.Http(it.code, "HTTP ${it.code} for $safeUrl")
+            else -> {
+                val body = runCatching { withContext(Dispatchers.IO) { Redactor.redact(it.peekBody(4_096).string(), secrets) } }.getOrDefault("")
+                throw SourceException.Http(it.code, "HTTP ${it.code} for $safeUrl", body)
+            }
         }
         // Reading the body blocks; never do it on the caller's (possibly main) thread.
         return try {

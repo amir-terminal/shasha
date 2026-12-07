@@ -246,4 +246,19 @@ class ApiFootballFeedTest {
         // Today is the list games() keeps, cut to the day's kick-offs.
         assertTrue(f.day(java.time.LocalDate.of(2026, 12, 4), ZoneOffset.UTC, football).all { it.kickoffMs in 1_796_342_400_000L until 1_796_428_800_000L })
     }
+
+    @Test
+    fun `a day the plan doesn't show is learnt from the proxy's answer and not asked again`() = runBlocking {
+        val refusal = """{"errors":{"proxy":"provider unavailable","detail":"Free plans do not have access to this date, try from 2026-12-03 to 2026-12-05."},"response":[]}"""
+        val h = FakeHttp(listOf(FakeHttp.raw("date=2026-12-08", refusal, 502), FakeHttp.route("date=2026-12-05", "sports/af_day.json"), FakeHttp.route("live=all", "sports/af_live.json")))
+        val f = feed(h)
+        val football = setOf(SportKind.FOOTBALL)
+        assertTrue(f.covers(java.time.LocalDate.of(2026, 12, 8)))
+        assertTrue(f.day(java.time.LocalDate.of(2026, 12, 8), ZoneOffset.UTC, football).isEmpty())
+        assertEquals(false, f.covers(java.time.LocalDate.of(2026, 12, 8)))
+        assertTrue(f.covers(java.time.LocalDate.of(2026, 12, 5)))
+        f.day(java.time.LocalDate.of(2026, 12, 9), ZoneOffset.UTC, football)
+        assertEquals(1, h.requested.size)
+        assertEquals(2, f.day(java.time.LocalDate.of(2026, 12, 5), ZoneOffset.UTC, football).size)
+    }
 }

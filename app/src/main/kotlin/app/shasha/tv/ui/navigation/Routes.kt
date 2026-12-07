@@ -44,6 +44,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object LiveRoute
 @Serializable data object SportsRoute
 @Serializable data object MatchDayRoute
+@Serializable data object SportsWeekRoute
 @Serializable data object GuideRoute
 @Serializable data object MoviesRoute
 @Serializable data object SeriesRoute

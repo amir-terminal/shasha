@@ -81,12 +81,31 @@ class ApiFootballFeed(
     /** Another day's fixtures: asked when the day is picked, then kept ([Ttl.dayMs] ahead, for good once past). */
     private val otherDays = java.util.concurrent.ConcurrentHashMap<LocalDate, Timed<List<Game>>>()
 
+    /** The days the provider's plan shows, as days from today, once it has said so ("try from … to …"). */
+    @Volatile private var planDays: IntRange? = null
+
+    override fun covers(date: LocalDate): Boolean {
+        val r = planDays ?: return true
+        val today = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate()
+        return (date.toEpochDay() - today.toEpochDay()).toInt() in r
+    }
+
+    /** "Free plans do not have access to this date, try from 2026-12-06 to 2026-12-08." */
+    private fun learnPlan(body: String) {
+        val m = PLAN_RANGE.find(body) ?: return
+        val today = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate().toEpochDay()
+        val from = runCatching { LocalDate.parse(m.groupValues[1]).toEpochDay() - today }.getOrNull() ?: return
+        val to = runCatching { LocalDate.parse(m.groupValues[2]).toEpochDay() - today }.getOrNull() ?: return
+        planDays = from.toInt()..to.toInt()
+    }
+
     override suspend fun day(date: LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> {
         if (SportKind.FOOTBALL !in kinds) return emptyList()
         val t = now()
         val today = Instant.ofEpochMilli(t).atZone(zone()).toLocalDate()
         if (date == today) return super.day(date, zone, kinds)
         val cached = otherDays[date]
+        if (!covers(date)) return cached?.value ?: emptyList()
         val fresh = cached != null && (date < today && cached.value.isNotEmpty() || t - cached.atMs < budget.stretch(ttl.dayMs))
         if (fresh) return cached.value
         val got = fetch("fixtures?date=$date&timezone=${zone().id}", RequestBudget.Kind.LIST)?.let { r -> pick(r.mapNotNull(::toGame)) }
@@ -146,6 +165,7 @@ class ApiFootballFeed(
         } catch (e: SourceException) {
             // 503 from the proxy: nothing saved and the provider's day is used up (or no key).
             if (e is SourceException.Http && e.code == 503) pause()
+            if (e is SourceException.Http) learnPlan(e.body)
             null
         }
     }
@@ -177,7 +197,8 @@ class ApiFootballFeed(
         private const val MAX_GAMES = 40
         private const val MAX_EXTRA_LIVE = 10
         /** Days other than today kept at once (the day picker offers five). */
-        private const val MAX_OTHER_DAYS = 6
+        private const val MAX_OTHER_DAYS = 8
+        private val PLAN_RANGE = Regex("""access to this date.*?from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})""", RegexOption.IGNORE_CASE)
 
         /**
          * League ids people in the app's audience watch most, in order (VERIFY against the provider's /leagues):

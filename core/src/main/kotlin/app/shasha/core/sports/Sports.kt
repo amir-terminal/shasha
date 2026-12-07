@@ -88,6 +88,12 @@ interface SportsFeed {
     fun resumeAtFor(kind: SportKind): Long? = resumeAtMs
 
     /**
+     * Whether the provider's plan lets the app see [date]'s fixtures (the free API-Football plan: yesterday to
+     * tomorrow). True until a feed has been told otherwise.
+     */
+    fun covers(date: LocalDate): Boolean = true
+
+    /**
      * The games of these sports that kick off on [date] in [zone] (the Sports screen's day picker). Feeds ask for
      * another day only when it is picked; today is the list [games] already keeps.
      */

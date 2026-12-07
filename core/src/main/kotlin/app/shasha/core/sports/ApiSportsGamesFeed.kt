@@ -86,7 +86,7 @@ class ApiSportsGamesFeed(
         val got = fetch("${sport.path}/games?date=$key&timezone=${zone().id}")?.let { r -> pick(r.mapNotNull { toGame(it, sport) }) }
         if (got != null) {
             otherDays[key] = Timed(got, t)
-            if (otherDays.size > 6) otherDays.keys.maxByOrNull { kotlin.math.abs(java.time.LocalDate.parse(it).toEpochDay() - today.toEpochDay()) }?.let(otherDays::remove)
+            if (otherDays.size > 8) otherDays.keys.maxByOrNull { kotlin.math.abs(java.time.LocalDate.parse(it).toEpochDay() - today.toEpochDay()) }?.let(otherDays::remove)
         }
         return got ?: cached?.value ?: emptyList()
     }
@@ -202,4 +202,7 @@ class CombinedSportsFeed(private val feeds: List<SportsFeed>) : SportsFeed {
     override val resumeAtMs: Long? get() = feeds.firstNotNullOfOrNull { it.resumeAtMs }
 
     override fun resumeAtFor(kind: SportKind): Long? = feeds.firstNotNullOfOrNull { it.resumeAtFor(kind) }
+
+    /** Football's plan decides (the other API-Sports feeds don't report theirs yet). */
+    override fun covers(date: java.time.LocalDate): Boolean = feeds.all { it.covers(date) }
 }
