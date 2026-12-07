@@ -83,9 +83,12 @@ interface LiveDao {
     @Query("SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND (groupName IS NULL OR groupName = '') AND NOT $HIDDEN $ORDER")
     suspend fun ungrouped(sort: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
 
+    /** The profile's favourites; "number" order is the order set in My list (Hold OK › Move). */
     @Query(
         """SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND NOT $HIDDEN
-           AND mergeKey IN (SELECT channelKey FROM favourites WHERE profileId = :profileId) $ORDER""",
+           AND mergeKey IN (SELECT channelKey FROM favourites WHERE profileId = :profileId)
+           ORDER BY CASE WHEN :sort = 1 THEN name END COLLATE NOCASE, CASE WHEN :sort = 2 THEN ordinal END,
+           (SELECT position FROM favourites f WHERE f.profileId = :profileId AND f.channelKey = mergeKey), displayNumber""",
     )
     suspend fun favourites(profileId: Long, sort: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
 

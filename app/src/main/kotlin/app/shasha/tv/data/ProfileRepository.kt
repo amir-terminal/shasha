@@ -70,6 +70,9 @@ class ProfileRepository @Inject constructor(
             db.replay().clearProgress(profile.id)
             db.replay().clearSaved(profile.id)
             db.search().clear(profile.id)
+            db.myList().clearProfile(profile.id)
+            db.myList().clearWatchlist(profile.id)
+            db.myList().clearWatchHistory(profile.id)
             db.profiles().delete(profile.id)
         }
         pins.clear(profile.id)

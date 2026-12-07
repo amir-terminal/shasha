@@ -29,6 +29,7 @@ abstract class ShashaDatabase : RoomDatabase() {
     abstract fun watch(): WatchDao
     abstract fun catalogs(): CatalogDao
     abstract fun search(): SearchDao
+    abstract fun myList(): MyListDao
 }
 
 /** 1 → 2 (milestone 4): profile owner, language, channel group, age limit, last used. Keeps all data. */

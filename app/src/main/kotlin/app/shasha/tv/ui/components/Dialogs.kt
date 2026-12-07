@@ -89,3 +89,20 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, mod
         )
     }
 }
+
+/** Asks before something that can't be undone (Clear all…). Focus starts on the safe choice. */
+@Composable
+fun ConfirmDialog(title: String, body: String, confirm: String, cancel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val safe = remember { FocusRequester() }
+    DialogFrame(onDismiss, width = 280.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, color = ShashaColors.TextPrimary, style = ShashaType.ScreenTitle)
+            Text(body, color = ShashaColors.TextSecondary, style = ShashaType.Body)
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShashaButton(cancel, onDismiss, Modifier.focusRequester(safe), kind = ButtonKind.Primary)
+                ShashaButton(confirm, onConfirm, kind = ButtonKind.Danger)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { safe.requestFocus() } }
+}

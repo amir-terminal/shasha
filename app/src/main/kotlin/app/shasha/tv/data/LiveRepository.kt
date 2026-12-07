@@ -297,7 +297,8 @@ class LiveRepository @Inject constructor(
     fun favouriteKeys(profileId: Long?): Flow<List<String>> = profileId?.let { db.live().favouriteKeys(it) } ?: flowOf(emptyList())
 
     suspend fun setFavourite(profileId: Long, key: String, on: Boolean) =
-        if (on) db.live().addFavourite(FavouriteEntity(profileId, key, System.currentTimeMillis())) else db.live().removeFavourite(profileId, key)
+        if (on) db.live().addFavourite(FavouriteEntity(profileId, key, System.currentTimeMillis(), db.myList().nextFavouritePosition(profileId)))
+        else { db.live().removeFavourite(profileId, key); db.myList().removeFromAllLists(profileId, key) }
 
     suspend fun watched(profileId: Long, key: String) = db.live().tuned(profileId, key, System.currentTimeMillis())
 

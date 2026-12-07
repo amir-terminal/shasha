@@ -5,10 +5,13 @@ import javax.inject.Inject
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
+import app.shasha.tv.platform.WatchNextLink
 import app.shasha.tv.platform.AndroidKeys
 import app.shasha.tv.platform.KeyResult
 import app.shasha.tv.platform.KeyRouter
@@ -24,6 +27,8 @@ class MainActivity : ComponentActivity() {
 
     private val keyRouter = KeyRouter()
     private val actions = RemoteActionHost()
+    /** A Watch Next row opened from the TV home, until the app has played it. */
+    private val watchNext = mutableStateOf<WatchNextLink?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleController.wrap(newBase))
@@ -31,7 +36,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ShashaApp(host = actions, onExit = ::finish) }
+        watchNext.value = WatchNextLink.from(intent)
+        setContent { ShashaApp(host = actions, onExit = ::finish, watchNext = watchNext.value, onWatchNextHandled = { watchNext.value = null }) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        WatchNextLink.from(intent)?.let { watchNext.value = it }
     }
 
     /** Free the decoder and the stream connection in the background; screens start playback again on return. */

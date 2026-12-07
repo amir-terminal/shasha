@@ -12,7 +12,7 @@ Claude Code updates this file after each milestone.
 | 6 Guide & catch-up | done (2026-11-30) | Both flavors build, lint clean, 142 core + 17 app unit tests. Checked on the emulator in English and Arabic with a local XMLTV guide and archive. See below. |
 | 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in checked in a second pass (2026-12-03). |
 | Home redesign & live sports | done (2026-12-05) | Profile-driven Home, real games from API-Sports through the Shasha sports proxy, game panel, score bug, crests, league channel list, line-ups, paused-scores note, six sports. Both flavors build, 210 core + 17 app unit tests, 20 proxy tests; lint: 6 old UnusedResources warnings, no errors. See *Home redesign* below. |
-| 8 Search & My list | not started | |
+| 8 Search & My list | done (2026-12-07) | Search with keyboard, voice and addon search; My list with 5 tabs, named favourite lists and reordering; Watch Next on the TV home. Both flavors build, 226 core + 17 app unit tests; lint: 6 old UnusedResources warnings, no errors. Checked on the emulator in English. See below. |
 | 9 Sports | started | Feed (football, basketball, ice hockey, baseball, rugby, handball, volleyball), proxy and Home's sports chapter done (above). Not started: Sports screen, Match day rules, Match centre screen, goal alert toast. |
 | 10 Power tools | not started | |
 | 11 Player extras | not started | |
@@ -453,6 +453,60 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Not checked: a league list from the provider (football answered only "too many requests per minute" for over an hour after 00:00 UTC on 2026-12-07, even with the TV app stopped; basketball searches worked), the Saudi-first ranking (emulator is set to the US), the setup step itself on the TV (only reachable by resetting the app), Arabic layout.
 - Midnight recheck (00:05 UTC 2026-12-07): basketball 88 games and baseball 11 games, so their refusals were the daily allowance; American football refused per minute, still unknown.
 
+## Milestone 8 · Search & My list (2026-12-07)
+
+**Search (03-05)**
+- On-screen keyboard (6 × 6, Space / Delete / Clear), voice, recent searches, and results for channels, *On TV now & later*, movies & series and Stremio addons (one status chip per addon: searching, N results, didn't answer).
+- Matching: every word typed must start a word of the name. Case, accents and Arabic letter variants are folded (core `SearchIndex`, unit-tested). Ranking: whole name, then names starting with the query, then the rest.
+- Voice: the system `SpeechRecognizer` in the app's language. The microphone permission is asked at first use. Only error codes are logged, never what was said.
+- Remote: OK types or opens, Back deletes while the keyboard has focus, Blue = Space, mic = Voice, CH + / CH − jump to results / back to the keyboard. Each is also in Hold OK.
+- OK on a show that is on now plays its channel; on a later show it sets or removes a reminder.
+- **Deviation:** results come from SQL over Room (a `searchKey` column on channels, VOD and programmes, Room 8 → 9) instead of an in-memory index, to keep memory down on 1–2 GB boxes.
+
+**My list (03-06)**
+- Tabs: Continue watching, Watchlist (titles and programmes saved from Catch-up), Favorite channels, Reminders, History. ◀ ▶ on the tab row or L1 / R1 switch tabs. Blue removes the focused item. Yellow clears the tab after a confirmation. Both are in Hold OK.
+- Favorite channels: named lists ("+ New list", Hold OK › Add to / Remove from a list, Hold OK on a list chip › Delete list). Reorder with Hold OK › Move, then the D-pad, then OK or Back to drop. **Live TV's Favorites group now follows this order.**
+- History: live channels, VOD and Stremio (with % watched or "finished") and catch-up, newest first. OK opens each again.
+- Clear all on Continue watching keeps finished titles as watched. Clear all on History also clears Continue watching, the last channel and Most watched.
+- Deleting a profile also deletes its lists, watchlist, history and recent searches.
+
+**Watch Next (TV home)**
+- `WatchNextPublisher` mirrors the active profile's Continue watching (at most 10) into the TV home's Watch Next row.
+- It uses the platform `TvContract` (Android 8+), so no new library. **New permission:** `com.android.providers.tv.permission.WRITE_EPG_DATA` (normal level), not in the CLAUDE.md list, because the provider refuses writes without it.
+- A row opens the app and plays the title once its profile is picked (after Who's watching and the PIN, if any). Picking another profile drops it.
+- A PIN-protected profile publishes nothing and clears the row, since everyone at the TV sees it. Artwork whose address carries credentials is never handed to the launcher.
+- Fire TV has no such row; the calls fail quietly there.
+
+**Deviations from the design (please confirm)**
+- Back on Search deletes a letter while the keyboard has focus (the design's hint bar). This differs from "Back always goes back"; with nothing typed, or from the results, Back leaves.
+- Search starts on the "a" key; the screenshot draws the ring on "n".
+- The keyboard is Latin only. Should Arabic get its own layout? Voice and the system keyboard already handle Arabic.
+- "Synced with Stremio · per profile" reads "Per profile": nothing syncs with a Stremio account's library yet.
+- Watchlist has no NEW EP badge, because new episodes aren't tracked yet.
+- Every reminder shows "Notify only": "Switch automatically" belongs to Match day (M9).
+- The design says "Hold OK to pick up a channel"; Hold OK already opens the options menu, so it's Hold OK › Move.
+
+**Checked on the emulator (English)**
+- Search: layout, "bein" across channels, guide shows, Xtream and Cinemeta titles; Back, CH +, recent searches, and focus returning to a result.
+- My list: every tab and its empty state, the Move flow and its saved order, and the Favorites order in Live TV.
+- Watch Next: publishing ("2 rows" written).
+
+**Not checked**
+- Arabic layout of Search and My list.
+- Voice on a real remote.
+- The New list dialog on the TV.
+- Opening a Watch Next row: this emulator's Google TV home shows no Continue watching row without a Google account, and the intent was not sent by hand.
+- What Google TV vs Android TV launchers show (VERIFY).
+
+**Found while testing (not fixed, needs its own look)**
+- The app hits an ANR (no answer to a key for 5 s) right after a profile is picked while the launch sync runs: 73–167 % CPU and a "Long db operation" in the log. The earlier "emulator stalls" this week were this ANR. The trace can't be read on this emulator image (no root).
+
+**Football leagues recheck (2026-12-07)**
+- `TeamDirectory.REGIONS` league ids were checked against real fixtures. 14 confirmed: 307, 301, 305, 200, 39, 140, 78, 135, 61, 88, 94, 203, 253, 128.
+- 144 (Belgium) and 71 (Brazil) are very likely, but had no games on the days checked.
+- 233 (Egypt): no evidence yet.
+- A league list (`/teams?league=307&season=2025`) answered with 18 Saudi clubs using the 2024 season, so the proxy's season fallback works.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
@@ -461,6 +515,7 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
 - M6: ◀▶ group/day selector in the header / day strip; Blue = Remind only (no recording); Add to My list saved now, listed in M8; core library desugaring (`desugar_jdk_libs`) approved
+- M8: search over Room (`searchKey` columns) instead of an in-memory index; Watch Next through the platform TvContract with the `WRITE_EPG_DATA` permission, not `androidx.tvprovider`
 - M7: Up next in the last 30 s; trailer in an in-app YouTube embed; Home Live now without scores; Stremio first pages cached; manual addon sync; no Rate episode; Stremio sign-in from Discover, Sources and a Settings stub
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only

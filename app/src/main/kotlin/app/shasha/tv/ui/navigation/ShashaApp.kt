@@ -68,6 +68,7 @@ import app.shasha.tv.ui.components.RemoteActionHost
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.screens.placeholder.PlaceholderScreen
 import app.shasha.tv.ui.screens.search.SearchScreen
+import app.shasha.tv.ui.screens.mylist.MyListScreen
 import app.shasha.tv.ui.screens.vod.BrowseScreen
 import app.shasha.tv.ui.screens.vod.DetailsScreen
 import app.shasha.tv.ui.screens.vod.DiscoverScreen
@@ -104,7 +105,12 @@ import app.shasha.tv.ui.theme.Tokens
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun ShashaApp(host: RemoteActionHost, onExit: () -> Unit) {
+fun ShashaApp(
+    host: RemoteActionHost,
+    onExit: () -> Unit,
+    watchNext: app.shasha.tv.platform.WatchNextLink? = null,
+    onWatchNextHandled: () -> Unit = {},
+) {
     var forceRtl by rememberSaveable { mutableStateOf(false) }
     var reduceMotion by rememberSaveable { mutableStateOf(false) }
     var confirmExit by rememberSaveable { mutableStateOf(false) }
@@ -143,6 +149,7 @@ fun ShashaApp(host: RemoteActionHost, onExit: () -> Unit) {
                         onStartScreenBack = { pageFocus.saveFocusedChild(); confirmExit = true },
                         forceRtl = forceRtl, onForceRtl = { forceRtl = it },
                         reduceMotion = reduceMotion, onReduceMotion = { reduceMotion = it },
+                        watchNext = watchNext, onWatchNextHandled = onWatchNextHandled,
                     )
                 }
                 host.menu?.let { options ->
@@ -176,6 +183,8 @@ private fun AppNavHost(
     onForceRtl: (Boolean) -> Unit,
     reduceMotion: Boolean,
     onReduceMotion: (Boolean) -> Unit,
+    watchNext: app.shasha.tv.platform.WatchNextLink?,
+    onWatchNextHandled: () -> Unit,
 ) {
     val goTo: (RailDest) -> Unit = { dest ->
         // Home is the bottom of the stack: just go back down to it. Navigating to it with saveState/restoreState
@@ -199,6 +208,15 @@ private fun AppNavHost(
     val start by startVm.start.collectAsStateWithLifecycle()
     val active by startVm.activeProfile.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
+    // A Watch Next row opened from the TV home plays once its profile is the one watching (after Who's watching
+    // and its PIN, if any); another profile picked drops it.
+    LaunchedEffect(watchNext, active?.id) {
+        val link = watchNext ?: return@LaunchedEffect
+        val id = active?.id ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(400)
+        if (id == link.profileId) playVod(link.ref, link.season, link.episode)
+        onWatchNextHandled()
+    }
     val scope = rememberCoroutineScope()
 
     /** After Who's watching: the profile's language, then its start screen one level above Home. */
@@ -311,7 +329,14 @@ private fun AppNavHost(
                         onSearch = openSearch,
                     )
                 }
-                RailDest.MyList -> composable<MyListRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.MyList -> composable<MyListRoute> {
+                    MyListScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                        onPlay = playVod, onDetails = openDetails,
+                        onReplay = { key, start -> nav.navigate(PlayerRoute(key, start)) { launchSingleTop = true } },
+                    )
+                }
                 RailDest.Sources -> composable<SourcesRoute> { SourcesScreen(hiltViewModel(), goTo, profiles, onNotReady, onStremioAccount = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } }) }
                 RailDest.Settings -> composable<SettingsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady, onStremioAccount = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } }) }
                 RailDest.Home -> Unit
