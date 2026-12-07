@@ -122,9 +122,9 @@ private data class Ambient(val key: String, val image: String?, val title: Boole
 private val PivotSpec = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val pivot = containerSize * 0.3f
-        // Fully visible and starting in the upper half (the hero's buttons, the first row): stay put, so the
-        // page never jumps on first focus. Anything lower, or cut off, moves up to the pivot.
-        return if (offset >= 0f && offset <= containerSize * 0.5f && offset + size <= containerSize) 0f else offset - pivot
+        // Fully visible and starting above the first row (the hero's buttons sit low in the tall hero): stay put,
+        // so the page never jumps on first focus. Anything lower, or cut off, moves up to the pivot.
+        return if (offset >= 0f && offset <= containerSize * 0.7f && offset + size <= containerSize) 0f else offset - pivot
     }
 }
 
@@ -292,7 +292,7 @@ fun HomeScreen(
                             val heroHeight = when {
                                 // Every game slide is as tall, so the rows below don't move when the carousel turns.
                                 heroKind == HeroKind.GAME && shownGame != null -> GAME_HERO_HEIGHT
-                                else -> 338.dp
+                                else -> TITLE_HERO_HEIGHT
                             }
                             Box(Modifier.fillMaxWidth().height(heroHeight).onFocusChanged {
                                 val was = heroFocused
@@ -305,6 +305,9 @@ fun HomeScreen(
                                     SlideTabs(slides, gameIndex % slides.size, time, CAROUSEL_MS, running = atTop && !reduceMotion && !tabsFocused && slides.size > 1,
                                         onPick = { gameIndex = it }, onFocused = { tabsFocused = it }, modifier = Modifier.padding(top = 22.dp))
                                 } else Greeting(state, Modifier.padding(top = 29.dp))
+                                // The hero holds the screen down to the first row: its content moves down with it (tabs stay on top).
+                                val shift = if (heroKind == HeroKind.GAME && shownGame != null) GAME_HERO_SHIFT else TITLE_HERO_SHIFT
+                                Box(Modifier.fillMaxSize().padding(top = shift)) {
                                 when {
                                     matchNight && shownSlide != null -> MatchNightHero(shownSlide, time, heroButton,
                                         onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
@@ -330,6 +333,7 @@ fun HomeScreen(
                                                 Modifier.align(Alignment.TopEnd).padding(top = 250.dp, end = 48.dp))
                                         }
                                     }
+                                }
                                 }
                             }
                         }
@@ -384,6 +388,14 @@ fun HomeScreen(
 }
 
 private const val HERO_RETURN = "hero"
+
+/**
+ * Home's hero holds the screen down to the first row; the second row starts below the screen's edge (owner's
+ * call, 2026-12-07: the boards showed a second row). Heights put the first row's cards just above the hint bar.
+ */
+private val TITLE_HERO_HEIGHT = 372.dp
+private val TITLE_HERO_SHIFT = 26.dp
+private val GAME_HERO_SHIFT = 40.dp
 
 /** Room one goal label needs on the timeline, in dp. */
 private const val LABEL_GAP = 62f

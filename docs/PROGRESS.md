@@ -559,6 +559,8 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 
 - Fixes after review (2026-12-07): the hero's buttons sit at the same height on every slide (264 dp; Match night keeps a fixed room for the title and the chips line, the score hero lines its details up above the buttons), and the game hero is one height for every slide so the rows below don't move. Game cards: the scores now end at the card's edge, one under the other, with even-width digits (they used to sit right after each team name). Checked on the TV with a scheduled, a two-line and a live test slide (test copies not committed).
 
+- Owner's change (2026-12-07): Home's hero holds the screen down to the first row; the second row starts below the screen's edge (the boards showed part of a second row). Game hero 384 dp with its content 40 dp lower, title hero 372 dp with its content 26 dp lower. Focus that starts in the top 70 % of the screen no longer scrolls the page (was 50 %), so arriving on the lower hero buttons keeps the tabs in view. Checked on the TV: title hero and game hero, first row only, page not scrolled on arrival. Not checked: Down to the first row and back on the game hero (the app froze with the known ANR after a profile pick, twice; the ANR fix is on its own branch, not merged here).
+
 **Next**: the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided

@@ -89,7 +89,7 @@ import kotlinx.coroutines.delay
 internal val HERO_BUTTONS_TOP = 264.dp
 
 /** The game hero's height on every slide: the first row stays put too. */
-internal val GAME_HERO_HEIGHT = 320.dp
+internal val GAME_HERO_HEIGHT = 384.dp
 
 /** The colour of a slide's tab and kicker: gold for football, blue for a clash, orange for a fight. */
 fun HeroSlide.tint(): Color = when {
