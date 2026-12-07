@@ -94,9 +94,10 @@ class ApiFootballFeedTest {
         val g = feed(http()).game("af:1001")!!
         assertEquals("90+3′", g.clock)
         assertEquals(
-            listOf(EventKind.GOAL, EventKind.YELLOW_CARD, EventKind.SUBSTITUTION, EventKind.RED_CARD),
+            listOf(EventKind.GOAL, EventKind.YELLOW_CARD, EventKind.SUBSTITUTION, EventKind.RED_CARD, EventKind.GOAL),
             g.events.map { it.kind }, // missed penalty and VAR left out; a second yellow is a red
         )
+        assertEquals(listOf(false, true), g.events.filter { it.kind == EventKind.GOAL }.map { it.penalty })
         assertEquals("Player One", g.events.first().player)
         assertEquals("af:40", g.events.first().teamId)
         val stats = g.stats.associateBy { it.kind }

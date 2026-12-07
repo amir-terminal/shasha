@@ -38,6 +38,8 @@ data class AppSettings(
     val sports: Set<String> = emptySet(),
     val goalAlerts: Boolean = true,
     val matchDayAutoSwitch: Boolean = false,
+    /** Match day's "Switch when" ([app.shasha.core.sports.SwitchTrigger] names); null = the board's defaults. */
+    val matchDayTriggers: Set<String>? = null,
     val autoPlayNext: Boolean = true,
     val instantSwitching: Boolean = true,
     val matchFrameRate: Boolean = true,
@@ -57,6 +59,14 @@ data class AppSettings(
     /** Turn subtitles on by themselves in the profile's language when the audio is another language. */
     val subtitlesAuto: Boolean = true,
 ) {
+    /** Match day's settings for the rules. */
+    val matchDay: app.shasha.core.sports.MatchDaySettings
+        get() = app.shasha.core.sports.MatchDaySettings(
+            autoSwitch = matchDayAutoSwitch,
+            triggers = matchDayTriggers?.mapNotNullTo(HashSet()) { n -> app.shasha.core.sports.SwitchTrigger.entries.firstOrNull { it.name == n } }
+                ?: app.shasha.core.sports.MatchDaySettings.DEFAULT_TRIGGERS,
+        )
+
     val cleanup: CleanupChoices
         get() = CleanupChoices(hideAdult, hideLoops, hideOtherLanguages, contentLanguages)
 }
@@ -87,6 +97,7 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         sports = p[K.sports] ?: emptySet(),
         goalAlerts = p[K.goalAlerts] ?: true,
         matchDayAutoSwitch = p[K.matchDay] ?: false,
+        matchDayTriggers = p[K.matchDayTriggers],
         autoPlayNext = p[K.autoPlay] ?: true,
         instantSwitching = p[K.instant] ?: true,
         matchFrameRate = p[K.frameRate] ?: true,
@@ -116,6 +127,7 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         p[K.sports] = s.sports
         p[K.goalAlerts] = s.goalAlerts
         p[K.matchDay] = s.matchDayAutoSwitch
+        s.matchDayTriggers?.let { p[K.matchDayTriggers] = it } ?: p.remove(K.matchDayTriggers)
         p[K.autoPlay] = s.autoPlayNext
         p[K.instant] = s.instantSwitching
         p[K.frameRate] = s.matchFrameRate
@@ -145,6 +157,7 @@ class SettingsRepo @Inject constructor(@ApplicationContext context: Context) {
         val sports = stringSetPreferencesKey("sports")
         val goalAlerts = booleanPreferencesKey("goal_alerts")
         val matchDay = booleanPreferencesKey("match_day_auto_switch")
+        val matchDayTriggers = stringSetPreferencesKey("match_day_triggers")
         val autoPlay = booleanPreferencesKey("auto_play_next")
         val instant = booleanPreferencesKey("instant_switching")
         val frameRate = booleanPreferencesKey("match_frame_rate")

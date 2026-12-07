@@ -337,6 +337,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         // Top-start: the score of the game chosen on Home (below the top bar while it shows), then "Starting…".
         val bug = game?.takeIf { replay == null && !listOpen }
         val starting = !showOsd && !failed && playback.status == PlayStatus.LOADING
+        val mdBanner by vm.matchDayBanner.collectAsStateWithLifecycle()
+        app.shasha.tv.ui.screens.matchday.MatchDayBannerView(mdBanner.takeIf { replay == null && !listOpen }, Modifier.align(Alignment.TopCenter).padding(top = if (showOsd) 78.dp else 27.dp))
         if (bug != null || starting) {
             Column(
                 Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = if (showOsd) 78.dp else 27.dp),

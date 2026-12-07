@@ -257,6 +257,19 @@ object ShashaColors {
     val SportsNote = Color(0xFF93A0AE)
     val SportsChannel = Color(0xFFAEB9C4)
     val SportsVs = Color(0xFF6F7C89)
+
+    // 6.14 Match day.
+    val MatchDayGreen = Color(0xFF7FD49B)
+    val MatchDayGreenSoft = Color(0x297FD49B)
+    val MatchDayGreenLine = Color(0x737FD49B)
+    val MatchDayRed = Color(0xFFFF7A6E)
+    val MatchDayTrackOff = Color(0xFF3A4654)
+    val MatchDayPanel = Color(0xD1080B10)
+    val MatchDayRow = Color(0x0FFFFFFF)
+    val MatchDayLine = Color(0x14FFFFFF)
+    val MatchDayScrim0 = Color(0xEB05070A)
+    val MatchDayScrim1 = Color(0xC705070A)
+    val MatchDayScrim2 = Color(0xB305070A)
 }
 
 object ShashaFocus {

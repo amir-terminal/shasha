@@ -63,7 +63,11 @@ class PlayerViewModel @Inject constructor(
     settings: SettingsRepo,
     private val replays: ReplayRepository,
     private val gameWatch: app.shasha.tv.playback.GameWatch,
+    matchDay: app.shasha.tv.playback.MatchDayEngine,
 ) : ViewModel() {
+    /** Match day (6.14): switches and alerts while a channel plays full screen. */
+    val matchDayBanner: StateFlow<app.shasha.tv.playback.MatchDayBanner?> = matchDay.banner.also { matchDay.start() }
+
     /** The game chosen on Home; its score stays on screen whatever channel plays. */
     val game: StateFlow<app.shasha.core.sports.Game?> = gameWatch.game
 

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.14 Match day -->
+    <string name="md_kicker">SPORTS · MATCH DAY</string>
+    <string name="md_title">Never miss a goal</string>
+    <string name="md_sub">Follow several games. When something big happens, the TV jumps to it, then back.</string>
+    <string name="md_auto_on">Auto-switch on</string>
+    <string name="md_auto_off">Auto-switch off</string>
+    <string name="md_auto_sub_on">Watching %1$d · following %2$d</string>
+    <string name="md_auto_sub_off">Alerts only, no switching</string>
+    <string name="md_games_label">FOLLOWED GAMES · ORDER = PRIORITY</string>
+    <string name="md_games_empty">None of your teams or leagues play today. Games show here on the day.</string>
+    <string name="md_games_loading">Looking for your games…</string>
+    <plurals name="md_more_games">
+        <item quantity="one">%d more followed game</item>
+        <item quantity="other">%d more followed games</item>
+    </plurals>
+    <string name="md_tag_watching">WATCHING</string>
+    <string name="md_tag_alerts">ALERTS</string>
+    <string name="md_tag_starts">STARTS %1$s</string>
+    <string name="md_tag_score_only">SCORE ONLY</string>
+    <string name="md_switch_when">SWITCH WHEN</string>
+    <string name="md_trigger_goal">Goal</string>
+    <string name="md_trigger_red">Red card</string>
+    <string name="md_trigger_penalty">Penalty</string>
+    <string name="md_trigger_kickoff">Kick-off</string>
+    <string name="md_trigger_close">Final minutes of a close game</string>
+    <string name="md_go_back">Go back after: %1$s</string>
+    <string name="md_go_back_value">the replay (≈ 40 s)</string>
+    <string name="md_never">Never switch away in the %1$s</string>
+    <string name="md_never_value">last 5 min of a close game</string>
+    <string name="md_now_watching">NOW WATCHING</string>
+    <string name="md_nothing_watching">No followed game on screen</string>
+    <string name="md_what_happened">WHAT HAPPENED</string>
+    <string name="md_log_empty">Nothing yet. Goals, cards and kick-offs in your games show here.</string>
+    <string name="md_ev_goal">GOAL · %1$s</string>
+    <string name="md_ev_penalty">Penalty goal · %1$s</string>
+    <string name="md_ev_red">Red card · %1$s</string>
+    <string name="md_ev_kickoff">Kick-off · %1$s vs %2$s</string>
+    <string name="md_ev_close">Final minutes · %1$s %2$d – %3$d %4$s</string>
+    <string name="md_out_switched">Switched to %1$s</string>
+    <string name="md_out_switched_back">Switched to %1$s for %2$d s, then back</string>
+    <string name="md_out_watching">Already watching</string>
+    <string name="md_out_alert">Alert only</string>
+    <string name="md_out_no_channel">Alert only · no channel shows it</string>
+    <string name="md_out_close">Stayed: final minutes of your game</string>
+    <string name="md_out_too_soon">Alert only · just switched</string>
+    <string name="md_out_too_late">Seen too late to switch: the scores came in after it</string>
+    <string name="md_banner_back_in">Match day · back to %1$s in %2$d s</string>
+    <string name="md_banner_back">Back to %1$s</string>
+    <string name="md_hint_watch">Watch this game</string>
+    <string name="md_not_today">Not today</string>
+    <string name="md_move_up">Move up</string>
+    <string name="md_move_down">Move down</string>
+    <string name="md_toggle">Auto-switch on/off</string>
+    <string name="md_reorder">Reorder</string>
+    <string name="md_pill_on">Match day on</string>
+    <string name="md_pill_off">Match day</string>
+    <string name="md_no_channel">No channel found for this game</string>
+</resources>

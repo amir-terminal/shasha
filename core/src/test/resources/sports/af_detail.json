@@ -10,7 +10,8 @@
   {"time":{"elapsed":44,"extra":null},"team":{"id":41},"player":{"id":3,"name":"Player Three"},"type":"Goal","detail":"Missed Penalty"},
   {"time":{"elapsed":60},"team":{"id":41},"player":{"name":"Player Four"},"type":"subst","detail":"Substitution 1"},
   {"time":{"elapsed":62},"team":{"id":40},"player":{"name":"Player Five"},"type":"Var","detail":"Goal cancelled"},
-  {"time":{"elapsed":70},"team":{"id":41},"player":{"name":"Player Two"},"type":"Card","detail":"Second Yellow card"}
+  {"time":{"elapsed":70},"team":{"id":41},"player":{"name":"Player Two"},"type":"Card","detail":"Second Yellow card"},
+  {"time":{"elapsed":81},"team":{"id":40},"player":{"name":"Player Six"},"type":"Goal","detail":"Penalty"}
  ],
  "statistics":[
   {"team":{"id":40,"name":"Riverside Town"},"statistics":[{"type":"Shots on Goal","value":5},{"type":"Total Shots","value":11},{"type":"Fouls","value":9},{"type":"Corner Kicks","value":6},{"type":"Ball Possession","value":"58%"},{"type":"Yellow Cards","value":null}]},

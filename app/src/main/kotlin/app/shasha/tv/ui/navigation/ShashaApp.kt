@@ -311,6 +311,7 @@ private fun AppNavHost(
                         onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
                         onSearch = openSearch,
                         onEditProfile = { id -> nav.navigate(ProfileEditRoute(id)) },
+                        onMatchDay = { nav.navigate(MatchDayRoute) { launchSingleTop = true } },
                     )
                 }
                 RailDest.Guide -> composable<GuideRoute> {
@@ -353,7 +354,7 @@ private fun AppNavHost(
             // Back returns to the page that opened the player (Live TV, the guide, Catch-up, Home, Search, My list), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
@@ -398,6 +399,12 @@ private fun AppNavHost(
                 onAdd = { nav.navigate(ProfileEditRoute(0)) },
                 onSettings = onNotReady,
                 onBack = { nav.popBackStack() },
+            )
+        }
+        composable<MatchDayRoute> {
+            app.shasha.tv.ui.screens.matchday.MatchDayScreen(
+                hiltViewModel(), goTo, profiles,
+                onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
             )
         }
         composable<ProfileEditRoute> {

@@ -112,6 +112,8 @@ fun SportsScreen(
     onSearch: () -> Unit,
     /** Edit profile for this profile id (its My sports section holds the follows). */
     onEditProfile: (Long) -> Unit,
+    /** Match day (6.14). */
+    onMatchDay: () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
@@ -167,7 +169,7 @@ fun SportsScreen(
         },
     ) {
         Box(Modifier.fillMaxSize().onFocusChanged { contentFocused = it.hasFocus }) {
-            Header(state, firstFocus.takeIf { state.live.isEmpty() && state.groups.isEmpty() }, vm::selectTab, vm::selectDay)
+            Header(state, firstFocus.takeIf { state.live.isEmpty() && state.groups.isEmpty() }, vm::selectTab, vm::selectDay, settings?.matchDayAutoSwitch == true, onMatchDay)
             if (state.kids) {
                 Text(stringResource(R.string.sp_kids), color = ShashaColors.TextSecondary, style = body(9.sp), modifier = Modifier.padding(top = 70.dp))
                 return@Box
@@ -196,7 +198,7 @@ fun SportsScreen(
 }
 
 @Composable
-private fun Header(state: SportsUiState, tabFocus: FocusRequester?, onTab: (SportsTab) -> Unit, onDay: (Int) -> Unit) {
+private fun Header(state: SportsUiState, tabFocus: FocusRequester?, onTab: (SportsTab) -> Unit, onDay: (Int) -> Unit, matchDayOn: Boolean, onMatchDay: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 20.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(RailDest.Sports.label), color = ShashaColors.TextPrimary, modifier = Modifier.semantics { heading() },
             style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.02).em))
@@ -206,6 +208,7 @@ private fun Header(state: SportsUiState, tabFocus: FocusRequester?, onTab: (Spor
             }
         }
         Spacer(Modifier.weight(1f))
+        if (!state.kids) HomeChip(stringResource(if (matchDayOn) R.string.md_pill_on else R.string.md_pill_off), false, onMatchDay, live = matchDayOn)
         if (!state.kids) Row(
             Modifier.clip(RoundedCornerShape(999.dp)).background(ShashaColors.SportsPill).border(0.5.dp, ShashaColors.White12, RoundedCornerShape(999.dp)).padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),

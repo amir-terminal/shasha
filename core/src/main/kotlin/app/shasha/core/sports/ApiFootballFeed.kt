@@ -220,7 +220,8 @@ class ApiFootballFeed(
                     e.type.equals("subst", true) -> EventKind.SUBSTITUTION
                     else -> null
                 } ?: return@mapNotNull null
-                GameEvent(e.time.elapsed ?: 0, ID_PREFIX + e.team.id, e.player.name.orEmpty(), kind)
+                GameEvent(e.time.elapsed ?: 0, ID_PREFIX + e.team.id, e.player.name.orEmpty(), kind,
+                    penalty = kind == EventKind.GOAL && e.detail.orEmpty().equals("Penalty", true))
             }
             val country = f.league.country?.takeIf { it.isNotBlank() && !it.equals("World", true) }?.replace('-', ' ') // "Saudi-Arabia"
             return Game(

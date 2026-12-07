@@ -18,7 +18,8 @@ data class Team(val id: String, val name: String, val short: String, val color: 
 
 enum class EventKind { GOAL, YELLOW_CARD, RED_CARD, SUBSTITUTION }
 
-data class GameEvent(val minute: Int, val teamId: String, val player: String, val kind: EventKind = EventKind.GOAL)
+/** [penalty]: a goal scored from the penalty spot. */
+data class GameEvent(val minute: Int, val teamId: String, val player: String, val kind: EventKind = EventKind.GOAL, val penalty: Boolean = false)
 
 /** Match statistics the panel draws as paired bars; the app names them in the viewer's language. */
 enum class StatKind { POSSESSION, SHOTS, ON_TARGET, CORNERS, FOULS, YELLOW_CARDS }
