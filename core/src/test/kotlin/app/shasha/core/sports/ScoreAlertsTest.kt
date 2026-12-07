@@ -83,4 +83,25 @@ class ScoreAlertsTest {
         val both = AlertFollows(teams = mapOf("riverside" to AlertLevel.FULL_TIME), competitions = mapOf("pl" to FollowMode.MY_TEAMS))
         assertEquals(AlertLevel.FULL_TIME, ScoreAlerts.level(after, both))
     }
+
+    @Test
+    fun `takeover goals are the followed team's only`() {
+        assertEquals(listOf("riverside"), ScoreAlerts.teamGoals(before, after, setOf("riverside")).map { it.teamId })
+        assertTrue(ScoreAlerts.teamGoals(before, after, setOf("northgate")).isEmpty())
+        assertTrue(ScoreAlerts.teamGoals(null, after, setOf("riverside")).isEmpty())
+        // Full time is not a takeover.
+        assertTrue(ScoreAlerts.teamGoals(after, after.copy(status = GameStatus.FINISHED), setOf("riverside")).isEmpty())
+    }
+
+    @Test
+    fun `the replay starts before the goal and never in the last minute`() {
+        val min = 60_000L
+        val g = after.copy(kickoffMs = 0L)
+        // 34th minute: 34 min after kick-off; second half adds the 15-minute break.
+        assertEquals(34 * min - 30_000L, ScoreAlerts.replayWindow(g, 34, 90 * min).first)
+        assertEquals(86 * min - 30_000L, ScoreAlerts.replayWindow(g, 71, 120 * min).first)
+        assertEquals(3 * min, ScoreAlerts.replayWindow(g, 34, 90 * min).let { it.last - it.first })
+        // The feed says 71′ but the clock is only at 80 minutes since kick-off: start a minute ago.
+        assertEquals(79 * min, ScoreAlerts.replayWindow(g, 71, 80 * min).first)
+    }
 }

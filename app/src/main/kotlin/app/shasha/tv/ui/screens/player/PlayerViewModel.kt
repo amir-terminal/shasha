@@ -50,6 +50,16 @@ sealed interface PlayerEvent {
 /** The quick-zap strip (05-04): which channel of the list is highlighted while browsing with ◀▶. */
 data class StripState(val visible: Boolean = false, val index: Int = 0)
 
+/** The GOAL takeover (10.6): [scorer] scored [alert] in [game]; [meanwhile] is another followed game on now. */
+data class GoalTakeoverState(
+    val id: Long,
+    val game: app.shasha.core.sports.Game,
+    val alert: app.shasha.core.sports.ScoreAlert,
+    val scorer: app.shasha.core.sports.Team,
+    val meanwhile: app.shasha.core.sports.Game?,
+    val canReplay: Boolean,
+)
+
 /** 05-01 Player, with 05-04 Quick zap and 06-03 Stream error on top. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -58,12 +68,13 @@ class PlayerViewModel @Inject constructor(
     private val live: LiveRepository,
     private val liveSession: LiveSession,
     profiles: ProfileRepository,
-    profileSession: ProfileSession,
+    private val profileSession: ProfileSession,
     val player: PlayerController,
     settings: SettingsRepo,
     private val replays: ReplayRepository,
     private val gameWatch: app.shasha.tv.playback.GameWatch,
-    matchDay: app.shasha.tv.playback.MatchDayEngine,
+    private val matchDay: app.shasha.tv.playback.MatchDayEngine,
+    private val db: app.shasha.tv.data.db.ShashaDatabase,
 ) : ViewModel() {
     /** Match day (6.14): switches and alerts while a channel plays full screen. */
     val matchDayBanner: StateFlow<app.shasha.tv.playback.MatchDayBanner?> = matchDay.banner.also { matchDay.start() }
@@ -72,6 +83,42 @@ class PlayerViewModel @Inject constructor(
     val game: StateFlow<app.shasha.core.sports.Game?> = gameWatch.game
 
     fun hideScore() = gameWatch.stop()
+
+    private val _takeover = MutableStateFlow<GoalTakeoverState?>(null)
+    /** The GOAL takeover (10.6): a followed team scored in the game whose score is on screen. */
+    val takeover: StateFlow<GoalTakeoverState?> = _takeover.asStateFlow()
+    private var takeoverIds = 0L
+
+    fun closeTakeover() { _takeover.value = null }
+
+    /** Replay goal: the channel's catch-up from just before the goal (only offered when the channel has catch-up). */
+    fun replayGoal(t: GoalTakeoverState) {
+        _takeover.value = null
+        val c = player.state.value.channel ?: return
+        if (c.catchupDays <= 0) return
+        val w = app.shasha.core.sports.ScoreAlerts.replayWindow(t.game, t.alert.minute ?: return, System.currentTimeMillis())
+        player.playReplay(c, app.shasha.tv.playback.Replay(w.first, w.last, t.scorer.name))
+    }
+
+    /** Watches the score bug's game: a goal by a followed team (alerts not off), while live on the Player page, takes over. */
+    private fun watchGoals() = viewModelScope.launch {
+        var previous: app.shasha.core.sports.Game? = null
+        gameWatch.game.collect { g ->
+            val before = previous?.takeIf { it.id == g?.id }
+            previous = g
+            if (g == null || before == null) return@collect
+            val pid = profileSession.activeId.value ?: return@collect
+            val teams = runCatching { db.teams().observe(pid).first() }.getOrDefault(emptyList())
+                .filter { it.alertLevel != app.shasha.core.sports.AlertLevel.OFF.name }.mapTo(HashSet()) { it.teamId }
+            val goal = app.shasha.core.sports.ScoreAlerts.teamGoals(before, g, teams).lastOrNull() ?: return@collect
+            val s = player.state.value
+            if (!player.pageShown || s.replay != null || s.channel == null) return@collect
+            val scorer = if (goal.teamId == g.home.id) g.home else g.away
+            val meanwhile = matchDay.games.value.map { it.game }
+                .firstOrNull { it.id != g.id && it.status == app.shasha.core.sports.GameStatus.LIVE }
+            _takeover.value = GoalTakeoverState(++takeoverIds, g, goal, scorer, meanwhile, canReplay = s.channel.catchupDays > 0 && goal.minute != null)
+        }
+    }
     /** The Player page came in or left: Match day and score alerts treat the game as watched only while it shows. */
     fun pageShown(shown: Boolean) = if (shown) player.pageEntered() else player.pageLeft()
 
@@ -113,6 +160,7 @@ class PlayerViewModel @Inject constructor(
     private var stripJob: Job? = null
 
     init {
+        watchGoals()
         viewModelScope.launch {
             val current = player.state.value.channel
             val channel = current?.takeIf { it.key == startKey } ?: live.channel(startKey)

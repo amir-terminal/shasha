@@ -263,6 +263,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         }
     }
 
+    val takeover by vm.takeover.collectAsStateWithLifecycle()
+
     // Back: number entry → channel list → strip → controls → leave.
     BackHandler {
         when {
@@ -280,6 +282,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             .background(ShashaColors.VideoBg)
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                // The GOAL takeover has the keys while it shows.
+                if (takeover != null) return@onPreviewKeyEvent false
                 touch()
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {
@@ -351,6 +355,14 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
                     modifier = Modifier.background(ShashaColors.VideoChip, RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
+        }
+        // GOAL takeover (10.6): over everything for 3 s; focus comes back to the player after it.
+        takeover?.let { t ->
+            GoalTakeover(
+                t,
+                onReplay = { vm.replayGoal(t); runCatching { root.requestFocus() } },
+                onClose = { vm.closeTakeover(); osd = false; runCatching { root.requestFocus() } },
+            )
         }
     }
 }

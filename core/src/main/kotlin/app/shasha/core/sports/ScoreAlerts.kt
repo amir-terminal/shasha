@@ -89,4 +89,25 @@ object ScoreAlerts {
         }
         return out
     }
+
+    /** Goals scored by one of [teams] in [after] since [before]: the GOAL takeover (10.6) in the game on screen. */
+    fun teamGoals(before: Game?, after: Game, teams: Set<String>): List<ScoreAlert> =
+        alerts(before, after, AlertFollows(teams = teams.associateWith { AlertLevel.GOALS }))
+            .filter { it.kind == ScoreAlertKind.GOAL && it.teamId in teams }
+
+    /**
+     * The catch-up window for "Replay goal": from [LEAD_MS] before the goal's estimated time (kick-off plus the
+     * minute, with 15 minutes of half-time after the 45th) to [REPLAY_MS] later. The feed can be ahead of the
+     * stream, so it never starts later than [LAG_MS] before now.
+     */
+    fun replayWindow(g: Game, minute: Int, nowMs: Long): LongRange {
+        val wall = g.kickoffMs + (if (minute <= 45) minute else minute + 15) * MIN
+        val start = minOf(wall - LEAD_MS, nowMs - LAG_MS)
+        return start..(start + REPLAY_MS)
+    }
+
+    private const val MIN = 60_000L
+    const val LEAD_MS = 30_000L
+    const val LAG_MS = 60_000L
+    const val REPLAY_MS = 3 * MIN
 }

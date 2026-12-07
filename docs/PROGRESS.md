@@ -700,7 +700,7 @@ Board 05-04 (*Quick zap + score alert*, `QuickZap.dc.html`): the GOAL toast for 
   - **Full-time toast**: the same toast with a white outline and FULL TIME badge, "Home 2 – 1 Away", "Home win" / "Draw", Dismiss only.
   - Switch is left out when no channel shows the game; the sub line then says "no channel shows it".
   - The board doesn't give how long the toast stays: 15 s here.
-  - The GOAL takeover board (10.6) is separate and not built.
+  - The GOAL takeover (10.6) is the in-player counterpart, see below.
 - **Checked on the TV** (with a temporary test hook that added goals to the real live Al-Hilal v Al Ain game, then removed): the GOAL toast on Sports with "31′ · Test Scorer · on 7696 Bein Sports 2 English"; Switch → player on that channel with the score bug; no toast for that game while its player is shown; Back → the next goal's toast; Dismiss → focus back on the hero card; the FULL TIME toast with "Draw". A made-up game with no matching channel showed Dismiss only.
   - Not checked: Arabic / RTL, TalkBack, a league follow with alerts, a real goal from the feed, two alerts queued at once.
 
@@ -711,7 +711,23 @@ Board 05-04 (*Quick zap + score alert*, `QuickZap.dc.html`): the GOAL toast for 
 - **Checked on the TV** (a temporary hook gave Al Sadd a goal every refresh and followed its league, then removed): on the Team page for over a minute, no switch and nothing in What happened; from Match day › Watch, Al-Hilal in the player switched to Al Sadd ("Match day · back to Al-Hilal Saudi FC – Al Ain in 35 s"); Back → Match day, Back → Sports.
 - **Not found**: what opened the player in the original sighting (no key was pressed then, and no code path navigates to the player on a switch). It hasn't happened again; with switches now only on the Player page, an off-page switch can no longer be behind it.
 
-**Next**: a paid sports plan, or the GOAL takeover (10.6).
+### GOAL takeover (10.6)
+Board `GoalTakeover.dc.html`. Decided with the owner (2026-12-07): only for **a followed team's goal in the game on the Player page** (goals elsewhere keep the toast); shown **as soon as the feed reports it** (it can be ahead of the stream); **Replay goal through catch-up**, no Other angles; **OK uses the button, arrows stop the countdown, Back or any other key returns**.
+- **When**: the score bug's game (`GameWatch`) gets a goal by a followed team whose alerts aren't off, while the Player page shows it live (not a replay). Core `ScoreAlerts.teamGoals` (tests).
+- **Screen** (`ui/screens/player/GoalTakeover.kt`, over the player, 3 s):
+  - The team's colour from the feed across the left with a lighter stripe and its dark shade fading into the video; dark or light ink by the colour's brightness. The board's white/gold/navy is Real Madrid's; here it comes from the one colour the feed gives.
+  - "YOUR TEAM SCORES · 34′", **GOAL!**, the scorer with the crest (team name, "Penalty").
+  - The score card with both crests; the scoring side's number in gold.
+  - **MEANWHILE**: another followed game on now (from Match day's list), when there is one.
+  - **Replay goal** (first focus) only when the channel has catch-up: plays the archive from 30 s before the goal's estimated time (kick-off + minute, + 15 min after the 45th; never later than a minute ago), 3 minutes long (`ScoreAlerts.replayWindow`, tests). Without catch-up there is no button and OK returns.
+  - The countdown pill: "Back to the game in 2 s · any key now"; after an arrow, "Any key: back to the game".
+- **Motion** (asked for by the owner): the wash sweeps in from the side (420 ms), GOAL! punches in from 135 % with a spring, the card slides in and the scoring number pops, the scorer and the rest rise in, the GOAL watermark drifts; it fades out in 200 ms. Reduce motion: no movement, it shows and hides at once. A second goal while it shows starts it again.
+- **Not drawn from data**: the board's "Assist · 9th this season" and "now 5 points clear at the top" (the feed has no assists; season and table need a paid plan). The board's corner label "Goal takeover · 3 s · team colours" is a note, not UI.
+- **Fix found on the way**: the player's own key handler saw keys first, so an arrow on the takeover opened the controls; it now leaves keys to the takeover while it shows.
+- **Checked on the TV** (temporary hooks: a goal for Al-Hilal on every score refresh, the takeover kept 15 s and the button forced on, then removed): the takeover over Bein Sports 2 English; the entry recorded at 10 fps (wash, punch, card, pop, rise within 0.6 s); an arrow paused it with focus on Replay goal; Back returned to the game in the player; without catch-up no button.
+  - Not checked: a real catch-up replay (no channel here has catch-up), Reduce motion on the device, Arabic / RTL, TalkBack, the Meanwhile box (no second followed game was live).
+
+**Next**: a paid sports plan, or the live match strip (10.7).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

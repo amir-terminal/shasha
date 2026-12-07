@@ -323,6 +323,19 @@ object ShashaColors {
     val ScoreToastFullTime = Color(0xFFE8EDF2)
     val ScoreToastBadgeText = Color(0xFF0B0F14)
     val ScoreToastShadow = Color(0x99000000)
+    // GOAL takeover (10.6): the team's colour comes from the feed; these are the fixed parts of the board.
+    val TakeoverInkDark = Color(0xFF0E1838)
+    val TakeoverInkLight = Color(0xFFF2F5F8)
+    val TakeoverShade = Color(0xFF05070A)
+    val TakeoverCard = Color(0xD105070A)
+    val TakeoverCardLine = Color(0x29FFFFFF)
+    val TakeoverCardShadow = Color(0x73000000)
+    val TakeoverLead = Color(0xFFF2C14E)
+    val TakeoverDash = Color(0xFF8FA3BF)
+    val TakeoverPill = Color(0xB305070A)
+    val TakeoverTrack = Color(0x33FFFFFF)
+    val TakeoverMeanwhileBar = Color(0xFF5B8CFF)
+    val TakeoverMeanwhileLine = Color(0x1FFFFFFF)
 }
 
 object ShashaFocus {
