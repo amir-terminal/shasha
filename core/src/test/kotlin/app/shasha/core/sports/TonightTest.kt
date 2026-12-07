@@ -127,4 +127,18 @@ class TonightTest {
         assertEquals(HeroReason.BigGame, EventImportance.reason(clasico, Follows()))
         assertEquals(null, EventImportance.reason(arsenal, Follows()))
     }
+
+    @Test
+    fun `row chips offer live, your teams and the row's leagues, followed first`() {
+        val f = Follows(teams = setOf("rma"), competitions = mapOf("l1" to FollowMode.ALL))
+        val row = EventImportance.rows(all, f, listOf(SportKind.FOOTBALL), now).single()
+        val chips = RowFilters.options(row, f)
+        assertEquals(listOf(RowFilter.All, RowFilter.Live, RowFilter.MyTeams, RowFilter.League("l1")), chips.take(4))
+        assertEquals(setOf("l1", "ll", "spl", "pl"), chips.filterIsInstance<RowFilter.League>().map { it.competitionId }.toSet())
+        assertEquals(listOf("nassr", "ars"), RowFilters.apply(row.games, RowFilter.Live, f).map { it.id })
+        assertEquals(listOf("clasico"), RowFilters.apply(row.games, RowFilter.MyTeams, f).map { it.id })
+        assertEquals(listOf("ars", "city"), RowFilters.apply(row.games, RowFilter.League("pl"), f).map { it.id })
+        val quiet = SportRow(SportKind.FOOTBALL, RowRule.ALWAYS, listOf(psg))
+        assertEquals(listOf(RowFilter.All, RowFilter.League("l1")), RowFilters.options(quiet, Follows()))
+    }
 }

@@ -247,8 +247,6 @@
         <item quantity="one">%1$d more channel</item>
         <item quantity="other">%1$d more channels</item>
     </plurals>
-    <string name="home_row_your_games">Your games</string>
-    <string name="home_row_games_today">Games today</string>
     <string name="home_row_new_movies">New movies</string>
     <string name="home_row_top10">Top 10 movies</string>
     <string name="home_row_new_series">New series</string>
@@ -270,7 +268,6 @@
     <string name="home_greet_afternoon">Good afternoon</string>
     <string name="home_greet_evening">Good evening</string>
     <string name="home_score_desc">%1$s %2$s, %3$s %4$s</string>
-    <string name="home_why_games">· your teams first, then the rest of today on your channels</string>
     <string name="home_why_live">· your favourite channels, then the ones you watched last</string>
     <string name="home_why_movies">· new on your sources</string>
     <string name="home_why_series">· new and returning</string>
@@ -281,7 +278,6 @@
     </plurals>
     <string name="home_view_all">View all ›</string>
     <string name="home_view_all_tile">View all</string>
-    <string name="home_all_sports_link">All sports ›</string>
     <string name="home_next_up">NEXT UP IN THE CAROUSEL</string>
     <string name="home_carousel_count">%1$d / %2$d</string>
     <string name="home_more_info">More info</string>
@@ -389,4 +385,10 @@
     <string name="mn_countdown">%1$s MIN</string>
     <string name="mn_watch_on">Watch on %1$s</string>
     <string name="mn_watch_partner">Watch %1$s</string>
+    <!-- 10.1 sport rows -->
+    <string name="sr_all">All</string>
+    <string name="sr_live">Live</string>
+    <string name="sr_my_teams">My teams</string>
+    <string name="sr_no_channel">No channel found yet</string>
+    <string name="sr_none">No games for this choice right now.</string>
 </resources>

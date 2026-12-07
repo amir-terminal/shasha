@@ -57,4 +57,12 @@ class FollowCatalogTest {
         assertEquals(null, FollowCatalog.matchday("Regular Season - x"))
         assertEquals(null, FollowCatalog.matchday(null))
     }
+
+    @Test
+    fun `provider ids tell their sport`() {
+        assertEquals(SportKind.FOOTBALL, FollowCatalog.sportOfId("af:541"))
+        assertEquals(SportKind.ICE_HOCKEY, FollowCatalog.sportOfId("as-hockey:57"))
+        assertEquals(SportKind.BASKETBALL, FollowCatalog.sportOfId("as-basketball:12"))
+        assertEquals(null, FollowCatalog.sportOfId("riverside"))
+    }
 }

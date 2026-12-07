@@ -76,6 +76,8 @@ import app.shasha.core.sports.Game
 import app.shasha.core.sports.GameStatus
 import app.shasha.core.sports.EventImportance
 import app.shasha.core.sports.EventSkin
+import app.shasha.core.sports.RowFilter
+import app.shasha.core.sports.RowFilters
 import app.shasha.tv.R
 import app.shasha.tv.data.ContinueItem
 import app.shasha.tv.data.LibraryItem
@@ -186,6 +188,7 @@ fun HomeScreen(
     var ambient by remember { mutableStateOf<Ambient?>(null) }
     var tonightDay by rememberSaveable { mutableStateOf(TonightDay.ALL) }
     val focusedRow = remember { mutableStateOf<String?>(null) }
+    val rowFilters = remember { androidx.compose.runtime.mutableStateMapOf<app.shasha.core.sports.SportKind, RowFilter>() }
     val heroButton = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     // Game panel (04-04): open over Home; Back returns focus to the card (or hero button) that opened it.
@@ -240,7 +243,7 @@ fun HomeScreen(
             Hint(HintKey.Back, stringResource(R.string.hint_back)),
         ) + listOfNotNull(
             // My list only applies to titles: no Blue hint on channels, games or a game hero.
-            Hint(HintKey.Colour(ColorKey.Blue), addLabel).takeIf { if (heroFocused || !pageFocused) heroKind == HeroKind.TITLE else ambient?.title != false },
+            Hint(HintKey.Colour(ColorKey.Blue), addLabel).takeIf { if (heroFocused || !pageFocused) heroKind == HeroKind.TITLE else ambient?.title == true },
         ) + listOf(
             Hint(HintKey.Mic, searchLabel),
             Hint(HintKey.Pill(if (ltr) "◀" else "▶"), stringResource(R.string.hint_menu)),
@@ -338,7 +341,7 @@ fun HomeScreen(
                             }
                         }
                         val strip = Strip()
-                        val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList, { onPlay(it, -1, -1) }, focusedRow)
+                        val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList, { onPlay(it, -1, -1) }, focusedRow, rowFilters)
                         state.chapters.forEach { ch ->
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras,
@@ -560,6 +563,8 @@ private class HomeExtras(
     val playTitle: (TitleRef) -> Unit,
     /** The row that holds focus; the others dim a little so the eye lands on it. Null while the hero has focus. */
     val focusedRow: MutableState<String?>,
+    /** The chip picked on each sport row (All when none). */
+    val filters: MutableMap<app.shasha.core.sports.SportKind, RowFilter>,
 )
 
 /** Rows other than the focused one sit back a little (1 → 0.7). */
@@ -651,15 +656,17 @@ private fun LazyListScope.chapter(
                     Modifier.remoteOptions(options(c.ref, c.progress.poster)))
             }
         }
-        HomeChapter.SPORTS -> {
-            // Games only: each card opens its panel with every channel showing it, so a row of sports channels would repeat it.
-            if (s.games.isNotEmpty()) row("games", {
-                RowHeader(stringResource(if (s.games.any { it.followed }) R.string.home_row_your_games else R.string.home_row_games_today), stringResource(R.string.home_why_games), stringResource(R.string.home_all_sports_link))
-            }) {
-                items(s.games, key = { it.game.id }) { g ->
-                    GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
+        // 10.1: one row per followed sport, each with its chips; a card opens its panel with every channel showing it.
+        HomeChapter.SPORTS -> s.sportRows.forEach { r ->
+            val selected = x.filters[r.sport]?.takeIf { it in r.filters } ?: RowFilter.All
+            val ids = RowFilters.apply(r.games.map { it.game }, selected, s.follows).mapTo(HashSet()) { it.id }
+            val shown = r.games.filter { it.game.id in ids }
+            row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
+                if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
+                items(shown, key = { it.game.id }) { g ->
+                    SportGameCard(g, time, s.nowMs, onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
                 }
-                item(key = "all") { ViewAllTile(120.dp, 103.dp) { onNav(RailDest.Sports) } }
+                item(key = "all") { ViewAllTile(80.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
             }
         }
         HomeChapter.LIVE -> {

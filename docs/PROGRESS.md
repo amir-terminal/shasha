@@ -567,7 +567,16 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 
 - ANR fix merged (2026-12-07, owner's go-ahead): `claude/wizardly-hamilton-82436d` (Home's load off the main thread, channel keys prepared once for all games). After the merge, three profile picks in a row on the emulator with no freeze (before it, two of three froze), and Down from the game hero to the first row and back Up works with the taller hero. 243 core tests pass.
 
-**Next**: the Football row with filters, then the 04-04 Sports screen.
+**10.1 Football row with filters (2026-12-07)**
+- Home's Sports chapter is now one row per sport the profile follows (main sport always; the others only while one of their followed games is on), instead of one mixed *Your games* row. Without follows: one row for the sport with the most games today.
+- Header: sport icon and name, then chips: All, Live (when something is live), My teams (when a game of yours is in the row), then up to 5 leagues with games in the row, followed leagues first. OK picks a chip; the cards follow it.
+- Cards as designed (268 px): the league's colour down the edge, league name and status on top (LIVE 67′ in orange, kick-off time, "Sun 18:30" for another day, FT), both teams with their scores in one column, the channel showing it. OK opens the game panel. View all leads to Sports.
+- Core: `RowFilter` / `RowFilters` (the chips and what each shows), `FollowCatalog.sportOfId`, a light `accent` colour per league (the design's six, chosen for the rest). 2 more tests; 245 core tests pass.
+- Deviations: crests instead of the design's colour dots (the feed has them, and crests are allowed). The old 200 dp game card and its strings are removed. The MMA row of the design waits for an MMA source.
+- Fixed in passing: the hint bar offered "Add to My list" on rows where nothing had been focused yet (the chips).
+- Checked on the TV with test copies of real La Liga games (not committed): the row under the hero with nothing of the next row showing, chips, OK on La Liga, Down to the cards, the channel line. Not checked: Arabic, the My teams chip (this profile follows leagues only), a second sport's row, the hint fix and the day name after the last edits (build and lint only).
+
+**Next**: the 04-04 Sports screen.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

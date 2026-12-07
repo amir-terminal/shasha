@@ -14,6 +14,9 @@ import app.shasha.core.sports.Follows
 import app.shasha.core.sports.TonightSlide
 import app.shasha.core.sports.EventSkin
 import app.shasha.core.sports.HeroReason
+import app.shasha.core.sports.FollowCatalog
+import app.shasha.core.sports.RowFilter
+import app.shasha.core.sports.RowFilters
 import app.shasha.core.service.HomeChapter
 import app.shasha.core.service.HomeContext
 import app.shasha.core.service.HomeOrderer
@@ -113,6 +116,9 @@ data class HeroSlide(val item: GameItem, val skin: EventSkin, val reason: HeroRe
     val id get() = item.game.id
 }
 
+/** One sport's row on Home (10.1): its games in the row's order and the chips over it. */
+data class SportRowUi(val sport: app.shasha.core.sports.SportKind, val games: List<GameItem>, val filters: List<RowFilter>)
+
 /** What Home shows (03-01), in chapters ordered for the profile by [HomeOrderer]. */
 data class HomeUiState(
     val loading: Boolean = true,
@@ -128,6 +134,10 @@ data class HomeUiState(
     val heroGame: GameItem? = null,
     /** Slides the hero turns through: the importance score's slides, then live games when Sports leads. */
     val heroSlides: List<HeroSlide> = emptyList(),
+    /** The Sports chapter: one row per followed sport, the main one first (10.1). */
+    val sportRows: List<SportRowUi> = emptyList(),
+    /** The profile's follows, for the rows' "My teams" chip. */
+    val follows: Follows = Follows(),
     /**
      * Most watched channels: only the ones the profile keeps coming back to ([app.shasha.core.service.ChannelHabits]);
      * empty until at least three qualify. One per channel (HD / 4K / RAW copies merged).
@@ -253,6 +263,7 @@ class HomeViewModel @Inject constructor(
         } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE }.map { HeroSlide(it, EventImportance.skin(it.game), EventImportance.reason(it.game, follows)) })
             .distinctBy { it.id }.let { all -> val partners = all.mapNotNullTo(HashSet<String>()) { it.partner?.game?.id }; all.filter { it.id !in partners } }.take(4)
         val heroGame = heroSlides.firstOrNull()?.item
+        val sportRows = sportRows(games, follows, now)
         val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null) else _state.value.heroKind
@@ -261,6 +272,7 @@ class HomeViewModel @Inject constructor(
                 loading = false, hasSources = hasSources, chapters = chapters, heroKind = heroKind,
                 games = games, heroGame = if (full) heroGame else games.firstOrNull { g -> g.game.id == it.heroGame?.game?.id } ?: it.heroGame, // same game, new score
                 heroSlides = if (full || heroKind != HeroKind.GAME) heroSlides else heroSlides.ifEmpty { it.heroSlides },
+                sportRows = sportRows, follows = follows,
                 live = liveRow.await(), nowMs = now,
                 tonight = tonight.await(), midnightMs = midnight(now),
             )
@@ -291,6 +303,21 @@ class HomeViewModel @Inject constructor(
                 watchAgain = watchAgain, becauseOf = lastMovie?.title?.takeIf { because.size >= 3 }, because = if (because.size >= 3) because else emptyList(),
                 rated = rated, spotlight = spotlight,
             )
+        }
+    }
+
+    /**
+     * One row per sport the profile follows (main sport always, the others while something of theirs is on);
+     * without follows, one row for the sport with the most games.
+     */
+    private fun sportRows(games: List<GameItem>, follows: Follows, now: Long): List<SportRowUi> {
+        if (games.isEmpty()) return emptyList()
+        val followed = FollowCatalog.sports(follows.teams.mapNotNull(FollowCatalog::sportOfId), follows.competitions.keys)
+        val sports = followed.ifEmpty { games.groupingBy { it.game.sport }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.take(1) }
+        val byId = games.associateBy { it.game.id }
+        return EventImportance.rows(games.map { it.game }, follows, sports, now).mapNotNull { r ->
+            val items = r.games.mapNotNull { byId[it.id] }
+            if (items.isEmpty()) null else SportRowUi(r.sport, items, RowFilters.options(r, follows))
         }
     }
 

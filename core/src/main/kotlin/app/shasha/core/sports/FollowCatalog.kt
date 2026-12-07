@@ -19,6 +19,8 @@ data class CompetitionChoice(
     val ink: Long,
     /** What a new follow starts as: club nights of continental cups are "Big games only". */
     val defaultMode: FollowMode = FollowMode.ALL,
+    /** A light colour for text and the card's edge on dark (10.1 game cards: Premier League lilac, La Liga gold). */
+    val accent: Long = 0xFF4CC2FF,
 )
 
 /**
@@ -29,39 +31,39 @@ object FollowCatalog {
     private const val W = 0xFFFFFFFF
     private const val K = 0xFF05070A
 
-    private fun football(id: Int, name: String, country: String, short: String, color: Long, ink: Long = W, mode: FollowMode = FollowMode.ALL, tab: FollowTab = FollowTab.FOOTBALL) =
-        CompetitionChoice("af:$id", name, country, short, tab, SportKind.FOOTBALL, color, ink, mode)
+    private fun football(id: Int, name: String, country: String, short: String, color: Long, ink: Long = W, mode: FollowMode = FollowMode.ALL, tab: FollowTab = FollowTab.FOOTBALL, accent: Long = 0xFF4CC2FF) =
+        CompetitionChoice("af:$id", name, country, short, tab, SportKind.FOOTBALL, color, ink, mode, accent)
 
-    private fun basketball(id: Int, name: String, where: String, short: String, color: Long, ink: Long = W) =
-        CompetitionChoice("as-basketball:$id", name, where, short, FollowTab.BASKETBALL, SportKind.BASKETBALL, color, ink)
+    private fun basketball(id: Int, name: String, where: String, short: String, color: Long, ink: Long = W, accent: Long = 0xFF4CC2FF) =
+        CompetitionChoice("as-basketball:$id", name, where, short, FollowTab.BASKETBALL, SportKind.BASKETBALL, color, ink, accent = accent)
 
     /** Football leagues in the design's order, then a few more people in the app's regions follow. */
     val FOOTBALL = listOf(
-        football(39, "Premier League", "England", "PL", 0xFF3D195B),
-        football(140, "La Liga", "Spain", "LL", 0xFFE8B425, K),
-        football(78, "Bundesliga", "Germany", "BL", 0xFFD20515),
-        football(61, "Ligue 1", "France", "L1", 0xFF1E3B8A),
-        football(135, "Serie A", "Italy", "SA", 0xFF0A7A5A),
-        football(2, "Champions League", "Europe", "CL", 0xFF0B1F5C, 0xFFC9D7FF, FollowMode.BIG_ONLY),
-        football(307, "Saudi Pro League", "Saudi Arabia", "SPL", 0xFF0E8A4F),
-        football(305, "Qatar Stars League", "Qatar", "QSL", 0xFF7A1E3A),
-        football(301, "UAE Pro League", "United Arab Emirates", "UAE", 0xFF1D5C3A),
-        football(233, "Egyptian Premier League", "Egypt", "EPL", 0xFF8A1C1C),
-        football(200, "Botola Pro", "Morocco", "BP", 0xFF0F5C2E),
-        football(17, "AFC Champions League", "Asia", "ACL", 0xFF0F2E5A, W, FollowMode.BIG_ONLY),
+        football(39, "Premier League", "England", "PL", 0xFF3D195B, accent = 0xFFB78CFF),
+        football(140, "La Liga", "Spain", "LL", 0xFFE8B425, K, accent = 0xFFF2C14E),
+        football(78, "Bundesliga", "Germany", "BL", 0xFFD20515, accent = 0xFFFF5A5A),
+        football(61, "Ligue 1", "France", "L1", 0xFF1E3B8A, accent = 0xFF5B8CFF),
+        football(135, "Serie A", "Italy", "SA", 0xFF0A7A5A, accent = 0xFF4FD1C5),
+        football(2, "Champions League", "Europe", "CL", 0xFF0B1F5C, 0xFFC9D7FF, FollowMode.BIG_ONLY, accent = 0xFF8FB4FF),
+        football(307, "Saudi Pro League", "Saudi Arabia", "SPL", 0xFF0E8A4F, accent = 0xFF3DD68C),
+        football(305, "Qatar Stars League", "Qatar", "QSL", 0xFF7A1E3A, accent = 0xFFC77DFF),
+        football(301, "UAE Pro League", "United Arab Emirates", "UAE", 0xFF1D5C3A, accent = 0xFF6FD3B0),
+        football(233, "Egyptian Premier League", "Egypt", "EPL", 0xFF8A1C1C, accent = 0xFFFF7A7A),
+        football(200, "Botola Pro", "Morocco", "BP", 0xFF0F5C2E, accent = 0xFF5FD38A),
+        football(17, "AFC Champions League", "Asia", "ACL", 0xFF0F2E5A, W, FollowMode.BIG_ONLY, accent = 0xFF7FB2FF),
     )
 
     val BASKETBALL = listOf(
-        basketball(12, "NBA", "USA", "NBA", 0xFF1D428A),
-        basketball(120, "EuroLeague", "Europe", "EL", 0xFFE35205),
+        basketball(12, "NBA", "USA", "NBA", 0xFF1D428A, accent = 0xFF6F9BFF),
+        basketball(120, "EuroLeague", "Europe", "EL", 0xFFE35205, accent = 0xFFFF9F43),
     )
 
     /** Tournaments: every game while they're on (Festival skin in phase 5). */
     val EVENTS = listOf(
-        football(1, "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS),
-        football(7, "Asian Cup", "Every match", "AC", 0xFF0F2E5A, tab = FollowTab.EVENTS),
-        football(4, "Euros", "Every match", "EU", 0xFF0B1F5C, 0xFFC9D7FF, tab = FollowTab.EVENTS),
-        football(6, "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS),
+        football(1, "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS, accent = 0xFFF2C14E),
+        football(7, "Asian Cup", "Every match", "AC", 0xFF0F2E5A, tab = FollowTab.EVENTS, accent = 0xFF7FB2FF),
+        football(4, "Euros", "Every match", "EU", 0xFF0B1F5C, 0xFFC9D7FF, tab = FollowTab.EVENTS, accent = 0xFF8FB4FF),
+        football(6, "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS, accent = 0xFF7FD49B),
     )
 
     val ALL = FOOTBALL + BASKETBALL + EVENTS
@@ -98,9 +100,10 @@ object FollowCatalog {
             kinds.filter { it != SportKind.FOOTBALL && it != SportKind.FIGHT && it != SportKind.BASKETBALL }.sortedBy { it.ordinal }
     }
 
-    private fun sportOfId(id: String): SportKind? = when {
-        id.startsWith("af:") -> SportKind.FOOTBALL
-        id.startsWith("as-basketball:") -> SportKind.BASKETBALL
+    /** The sport of a provider id, team or competition ("af:541", "as-hockey:57"); null when unknown. */
+    fun sportOfId(id: String): SportKind? = when {
+        id.startsWith(ApiFootballFeed.ID_PREFIX) -> SportKind.FOOTBALL
+        id.startsWith("as-") -> id.removePrefix("as-").substringBefore(':').let { path -> ApiSportsGamesFeed.Sport.ALL.firstOrNull { it.path == path }?.kind }
         else -> null
     }
 

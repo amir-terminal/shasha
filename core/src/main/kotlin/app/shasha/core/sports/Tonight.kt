@@ -193,6 +193,40 @@ object EventImportance {
     }
 }
 
+/** A chip over a sport row (10.1): all games, live ones, your teams', or one league's. */
+sealed interface RowFilter {
+    data object All : RowFilter
+    data object Live : RowFilter
+    data object MyTeams : RowFilter
+    data class League(val competitionId: String) : RowFilter
+}
+
+object RowFilters {
+    const val LEAGUES = 5
+
+    /**
+     * The chips a row offers: All, then Live and My teams when they'd show something, then up to [LEAGUES]
+     * leagues with games in the row, followed leagues first, then by how many games they have.
+     */
+    fun options(row: SportRow, f: Follows): List<RowFilter> {
+        val leagues = row.games.mapNotNull { it.competitionId }.groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.key in f.competitions }.thenByDescending { it.value })
+            .take(LEAGUES).map { RowFilter.League(it.key) }
+        return listOf(RowFilter.All) +
+            listOfNotNull(
+                RowFilter.Live.takeIf { row.games.any { it.status == GameStatus.LIVE } },
+                RowFilter.MyTeams.takeIf { row.games.any { EventImportance.mine(it, f) } },
+            ) + leagues
+    }
+
+    fun apply(games: List<Game>, filter: RowFilter, f: Follows): List<Game> = when (filter) {
+        RowFilter.All -> games
+        RowFilter.Live -> games.filter { it.status == GameStatus.LIVE }
+        RowFilter.MyTeams -> games.filter { EventImportance.mine(it, f) }
+        is RowFilter.League -> games.filter { it.competitionId == filter.competitionId }
+    }
+}
+
 /**
  * Spoiler shield (10.8): the score of a game of your teams stays hidden when it started while you weren't
  * watching it. It ends when you watch the game or 3 days after kick-off.

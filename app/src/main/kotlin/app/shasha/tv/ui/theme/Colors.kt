@@ -244,6 +244,9 @@ object ShashaColors {
     val MatchStar = Color(0xFFDFEFFF)
     val SlideTabOn = Color(0xA605070A)
     val SlideTabOff = Color(0x5905070A)
+    val SportCardBg = Color(0xE60C1018)
+    val SportCardLine = Color(0x17FFFFFF)
+    val SportStatusText = Color(0xFFD5DDE5)
 }
 
 object ShashaFocus {

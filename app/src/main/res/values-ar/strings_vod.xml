@@ -265,8 +265,6 @@
         <item quantity="many">%1$d قناة أخرى</item>
         <item quantity="other">%1$d قناة أخرى</item>
     </plurals>
-    <string name="home_row_your_games">مبارياتك</string>
-    <string name="home_row_games_today">مباريات اليوم</string>
     <string name="home_row_new_movies">أفلام جديدة</string>
     <string name="home_row_top10">أفضل 10 أفلام</string>
     <string name="home_row_new_series">مسلسلات جديدة</string>
@@ -288,7 +286,6 @@
     <string name="home_greet_afternoon">مساء الخير</string>
     <string name="home_greet_evening">مساء الخير</string>
     <string name="home_score_desc">%1$s %2$s، %3$s %4$s</string>
-    <string name="home_why_games">· فرقك أولاً، ثم بقية مباريات اليوم على قنواتك</string>
     <string name="home_why_live">· قنواتك المفضلة، ثم آخر ما شاهدته</string>
     <string name="home_why_movies">· جديد مصادرك</string>
     <string name="home_why_series">· جديدة وعائدة</string>
@@ -303,7 +300,6 @@
     </plurals>
     <string name="home_view_all">عرض الكل ‹</string>
     <string name="home_view_all_tile">عرض الكل</string>
-    <string name="home_all_sports_link">كل الرياضة ‹</string>
     <string name="home_next_up">التالي في العرض</string>
     <string name="home_carousel_count">%1$d / %2$d</string>
     <string name="home_more_info">المزيد</string>
@@ -423,4 +419,10 @@
     <string name="mn_countdown">%1$s دقيقة</string>
     <string name="mn_watch_on">شاهد على %1$s</string>
     <string name="mn_watch_partner">شاهد %1$s</string>
+    <!-- 10.1 sport rows -->
+    <string name="sr_all">الكل</string>
+    <string name="sr_live">مباشر</string>
+    <string name="sr_my_teams">فرقي</string>
+    <string name="sr_no_channel">لم نجد قناة بعد</string>
+    <string name="sr_none">لا مباريات لهذا الاختيار الآن.</string>
 </resources>
