@@ -565,6 +565,8 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 
 - Owner's change (2026-12-07): Home's hero holds the screen down to the first row; the second row starts below the screen's edge (the boards showed part of a second row). Game hero 384 dp with its content 40 dp lower, title hero 372 dp with its content 26 dp lower. Focus that starts in the top 70 % of the screen no longer scrolls the page (was 50 %), so arriving on the lower hero buttons keeps the tabs in view. Checked on the TV: title hero and game hero, first row only, page not scrolled on arrival. Not checked: Down to the first row and back on the game hero (the app froze with the known ANR after a profile pick, twice; the ANR fix is on its own branch, not merged here).
 
+- ANR fix merged (2026-12-07, owner's go-ahead): `claude/wizardly-hamilton-82436d` (Home's load off the main thread, channel keys prepared once for all games). After the merge, three profile picks in a row on the emulator with no freeze (before it, two of three froze), and Down from the game hero to the first row and back Up works with the taller hero. 243 core tests pass.
+
 **Next**: the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided
