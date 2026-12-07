@@ -85,6 +85,12 @@ import kotlinx.coroutines.delay
  * crests facing each other with a countdown), on a night stadium. Live games keep the score hero (GameHero).
  */
 
+/** Where every game slide puts its buttons, so they don't move when the carousel turns (528 px). */
+internal val HERO_BUTTONS_TOP = 264.dp
+
+/** The game hero's height on every slide: the first row stays put too. */
+internal val GAME_HERO_HEIGHT = 320.dp
+
 /** The colour of a slide's tab and kicker: gold for football, blue for a clash, orange for a fight. */
 fun HeroSlide.tint(): Color = when {
     reason == HeroReason.Clash -> ShashaColors.Accent
@@ -183,6 +189,8 @@ fun MatchNightHero(
             }
             val vs = stringResource(R.string.game_vs)
             val long = g.home.name.length + g.away.name.length > 18
+            // A fixed box: a one-line and a two-line title take the same room, so nothing under them moves.
+            Box(Modifier.height(96.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 buildAnnotatedString {
                     append(g.home.name); append(" ")
@@ -192,6 +200,7 @@ fun MatchNightHero(
                 color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (long) 38.sp else 52.sp, lineHeight = if (long) 38.sp else 50.sp, letterSpacing = (-0.03).em),
             )
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(time(g.kickoffMs), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp))
@@ -200,14 +209,15 @@ fun MatchNightHero(
                 g.venue?.let { Text(it, color = ShashaColors.MatchSub, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp)) }
             }
             val facts = facts(g)
-            if (facts.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            // The chips' line keeps its height when a game has none.
+            Row(Modifier.height(17.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 facts.forEach { f ->
                     Text(f, color = ShashaColors.TextPrimary, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp),
                         modifier = Modifier.background(ShashaColors.MatchFact, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 3.5.dp))
                 }
             }
-            Buttons(slide, mainButton, onWatch, onMore, onPartner, onNext)
         }
+        Box(Modifier.padding(top = HERO_BUTTONS_TOP)) { Buttons(slide, mainButton, onWatch, onMore, onPartner, onNext) }
         FaceOff(g, toGo, Modifier.padding(start = 472.dp, top = 85.dp).width(350.dp))
     }
 }
@@ -221,7 +231,7 @@ private fun Buttons(slide: HeroSlide, mainButton: FocusRequester, onWatch: () ->
     var lastFocused by remember { mutableStateOf(false) }
     val forward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) Key.DirectionRight else Key.DirectionLeft
     Row(
-        Modifier.padding(top = 4.dp).onPreviewKeyEvent { e ->
+        Modifier.onPreviewKeyEvent { e ->
             if (onNext != null && lastFocused && e.type == KeyEventType.KeyDown && e.key == forward) { onNext(); true } else false
         },
         horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically,

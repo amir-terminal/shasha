@@ -557,6 +557,8 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 - Checked on the TV with a test copy of a real La Liga game moved to 14 minutes from now (not committed; the real feed had only finished games at 03:30): layout, crests, countdown, tabs with ◀ ▶, Down, ▶ past the last button, focus kept.
 - Not checked: Arabic, a clash slide on the TV (unit tests only), Watch from the hero (same call as the game cards).
 
+- Fixes after review (2026-12-07): the hero's buttons sit at the same height on every slide (264 dp; Match night keeps a fixed room for the title and the chips line, the score hero lines its details up above the buttons), and the game hero is one height for every slide so the rows below don't move. Game cards: the scores now end at the card's edge, one under the other, with even-width digits (they used to sit right after each team name). Checked on the TV with a scheduled, a two-line and a live test slide (test copies not committed).
+
 **Next**: the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided

@@ -290,10 +290,9 @@ fun HomeScreen(
                             // Heights put the first row header where each board has it (318 / 356 dp); a live game's
                             // timeline adds 44 dp, or its buttons would sit under the first row.
                             val heroHeight = when {
-                                matchNight -> 320.dp // first row header at 676 px
-                                heroKind != HeroKind.GAME || shownGame == null -> 338.dp
-                                shownGame.game.status == GameStatus.LIVE && shownGame.game.minute != null -> 344.dp
-                                else -> 300.dp
+                                // Every game slide is as tall, so the rows below don't move when the carousel turns.
+                                heroKind == HeroKind.GAME && shownGame != null -> GAME_HERO_HEIGHT
+                                else -> 338.dp
                             }
                             Box(Modifier.fillMaxWidth().height(heroHeight).onFocusChanged {
                                 val was = heroFocused
@@ -413,7 +412,9 @@ private fun Greeting(state: HomeUiState, modifier: Modifier) {
 @Composable
 private fun GameHero(item: GameItem, kickoff: String, paused: String?, mainButton: FocusRequester, count: Int, index: Int, onWatch: () -> Unit, onCentre: () -> Unit, onAll: () -> Unit) {
     val g = item.game
-    Column(Modifier.padding(top = 66.dp)) {
+    Box {
+    // Score, timeline and channel sit on the buttons, which stay where every slide has them.
+    Column(Modifier.padding(top = 66.dp).height(HERO_BUTTONS_TOP - 79.dp), verticalArrangement = Arrangement.Bottom) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (item.followed) Text(stringResource(R.string.home_you_follow), color = ShashaColors.Warning,
                 style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp, letterSpacing = 0.08.em),
@@ -442,7 +443,8 @@ private fun GameHero(item: GameItem, kickoff: String, paused: String?, mainButto
             // On the channel line, so the hero keeps its height: a frozen score must not pass for a live one.
             if (paused != null && g.status != GameStatus.FINISHED) ScoresPaused(stringResource(R.string.game_scores_paused_short, paused), Modifier.padding(start = 6.dp))
         }
-        Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        }
+        Row(Modifier.padding(top = HERO_BUTTONS_TOP), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             HomePlay(stringResource(R.string.home_watch_live), onWatch, Modifier.focusRequester(mainButton))
             HomeSecondary(stringResource(R.string.home_match_centre), onCentre)
             HomeSecondary(stringResource(R.string.home_all_sports), onAll)
