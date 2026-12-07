@@ -67,6 +67,7 @@ import app.shasha.tv.ui.components.RailDest
 import app.shasha.tv.ui.components.RemoteActionHost
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.screens.placeholder.PlaceholderScreen
+import app.shasha.tv.ui.screens.search.SearchScreen
 import app.shasha.tv.ui.screens.vod.BrowseScreen
 import app.shasha.tv.ui.screens.vod.DetailsScreen
 import app.shasha.tv.ui.screens.vod.DiscoverScreen
@@ -190,6 +191,7 @@ private fun AppNavHost(
     }
     // Single top: a second request (start effect, Launch auto-continue, a key press) never stacks Who's watching twice.
     val profiles = { nav.navigate(ProfilesRoute) { launchSingleTop = true } }
+    val openSearch = { goTo(RailDest.Search) }
     val styleGuide = { nav.navigate(StyleGuideRoute) }
     val playVod: (TitleRef, Int, Int) -> Unit = { ref, season, episode -> nav.navigate(VodPlayerRoute(ref.encode(), season, episode)) }
     val openDetails: (TitleRef) -> Unit = { ref -> nav.navigate(DetailsRoute(ref.encode())) }
@@ -262,13 +264,19 @@ private fun AppNavHost(
                 hiltViewModel(), goTo, profiles,
                 onPlay = playVod, onDetails = openDetails,
                 onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
-                onSearch = onNotReady,
+                onSearch = openSearch,
             )
             BackHandler(onBack = onStartScreenBack)
         }
         RailDest.entries.filter { it != RailDest.Home }.forEach { dest ->
             when (dest) {
-                RailDest.Search -> composable<SearchRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Search -> composable<SearchRoute> {
+                    SearchScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                        onDetails = openDetails,
+                    )
+                }
                 RailDest.Live -> composable<LiveRoute> {
                     LiveScreen(
                         hiltViewModel(), goTo, profiles,
@@ -290,17 +298,17 @@ private fun AppNavHost(
                     )
                 }
                 RailDest.Movies -> composable<MoviesRoute> {
-                    BrowseScreen(hiltViewModel(), VodType.MOVIE, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = onNotReady)
+                    BrowseScreen(hiltViewModel(), VodType.MOVIE, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = openSearch)
                 }
                 RailDest.Series -> composable<SeriesRoute> {
-                    BrowseScreen(hiltViewModel(), VodType.SERIES, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = onNotReady)
+                    BrowseScreen(hiltViewModel(), VodType.SERIES, goTo, profiles, onPlay = { playVod(it, -1, -1) }, onDetails = openDetails, onSearch = openSearch)
                 }
                 RailDest.Discover -> composable<DiscoverRoute> {
                     DiscoverScreen(
                         hiltViewModel(), goTo, profiles,
                         onPlay = { playVod(it, -1, -1) }, onDetails = openDetails,
                         onGetAddons = { nav.navigate(StremioLoginRoute) { launchSingleTop = true } },
-                        onSearch = onNotReady,
+                        onSearch = openSearch,
                     )
                 }
                 RailDest.MyList -> composable<MyListRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
@@ -310,10 +318,10 @@ private fun AppNavHost(
             }
         }
         composable<PlayerRoute> {
-            // Back returns to the page that opened the player (Live TV, the guide, Catch-up), else Live TV.
+            // Back returns to the page that opened the player (Live TV, the guide, Catch-up, Home, Search, My list), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)

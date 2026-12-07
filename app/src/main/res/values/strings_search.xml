@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Search</string>
+    <string name="search_placeholder">Channels, shows, movies…</string>
+    <string name="search_space">Space</string>
+    <string name="search_delete">Delete</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_voice_hint">Press the mic button and speak, or type on your phone</string>
+    <string name="search_recent">RECENT</string>
+    <string name="search_start">Start typing to search</string>
+    <string name="search_results">Results for “%1$s”</string>
+    <plurals name="search_scope">
+        <item quantity="one">Searching all sources and %1$d addon</item>
+        <item quantity="other">Searching all sources and %1$d addons</item>
+    </plurals>
+    <string name="search_scope_sources">Searching all sources</string>
+    <string name="search_channels">Channels · %1$d</string>
+    <string name="search_no_channels">No channels match.</string>
+    <string name="search_shows">On TV now &amp; later · %1$d</string>
+    <string name="search_now">NOW</string>
+    <string name="search_titles">Movies &amp; series</string>
+    <string name="search_live">%1$s · Live</string>
+    <string name="search_xtream">Xtream VOD</string>
+    <string name="search_m3u">M3U VOD</string>
+    <string name="search_stremio">Stremio · %1$s</string>
+    <plurals name="search_addon_results">
+        <item quantity="one">%1$s · %2$d result</item>
+        <item quantity="other">%1$s · %2$d results</item>
+    </plurals>
+    <string name="search_addon_searching">%1$s · searching…</string>
+    <string name="search_addon_failed">%1$s · didn\'t answer</string>
+    <string name="search_nothing">Nothing found for “%1$s”</string>
+    <string name="search_nothing_body">Try another spelling, fewer words, or the channel number.</string>
+    <string name="search_no_sources">Add a source to search</string>
+    <string name="search_no_sources_body">Search looks through your playlists, Xtream servers and Stremio addons.</string>
+    <string name="search_add_source">Add a source</string>
+    <string name="search_hint_type">Type / open</string>
+    <string name="search_hint_voice">Voice</string>
+    <string name="search_hint_jump">Jump to results</string>
+    <string name="search_to_keyboard">Back to the keyboard</string>
+    <string name="search_reminder">Reminder set</string>
+    <string name="search_voice_listening">Listening… say a channel, show or movie</string>
+    <string name="search_voice_unavailable">Voice search isn\'t available on this TV. Type, or use your phone.</string>
+    <string name="search_voice_denied">Shasha needs the microphone for voice search. Allow it in the system settings, or type instead.</string>
+    <string name="search_voice_not_heard">Didn\'t catch that. Press the mic button and try again.</string>
+    <string name="search_voice_stop">Stop listening</string>
+</resources>

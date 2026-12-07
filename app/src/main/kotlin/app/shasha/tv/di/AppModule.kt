@@ -11,6 +11,7 @@ import app.shasha.tv.data.db.MIGRATION_4_5
 import app.shasha.tv.data.db.MIGRATION_5_6
 import app.shasha.tv.data.db.MIGRATION_6_7
 import app.shasha.tv.data.db.MIGRATION_7_8
+import app.shasha.tv.data.db.MIGRATION_8_9
 import app.shasha.tv.data.db.ShashaDatabase
 import dagger.Module
 import dagger.Provides
@@ -26,7 +27,7 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): ShashaDatabase =
-        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
+        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build()
 
     /** Shared client. No logging interceptor: request URLs can contain credentials. */
     @Provides @Singleton

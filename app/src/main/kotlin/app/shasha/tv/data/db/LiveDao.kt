@@ -26,6 +26,12 @@ data class LiveChannelRow(
     val epgId: String?,
 )
 
+/** A channel found by Search: the list row plus its search key for ranking. */
+data class FoundChannelRow(
+    @androidx.room.Embedded val row: LiveChannelRow,
+    val searchKey: String,
+)
+
 /** One source's copy of a channel, in source order: its sealed streams feed the fallback. */
 data class ChannelMemberRow(val sourceId: String, val name: String, val streams: String)
 
@@ -51,6 +57,9 @@ data class GuideChannelRow(val channelId: String, val names: String)
 data class NowRow(val channelId: String, val title: String, val startMs: Long, val stopMs: Long)
 
 data class NextStart(val channelId: String, val startMs: Long)
+
+/** A guide show found by Search, with its search key for ranking. */
+data class FoundProgramme(val channelId: String, val title: String, val startMs: Long, val stopMs: Long, val searchKey: String)
 
 /*
  * Every list query hides what the cleanup choices hide (`HIDDEN`), the same rule as ChannelDao.countHidden.
@@ -86,6 +95,24 @@ interface LiveDao {
            AND (name LIKE '%' || :word || '%' OR groupName LIKE '%' || :word || '%') ORDER BY displayNumber LIMIT :limit""",
     )
     suspend fun named(word: String, limit: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
+
+    /** Search (03-05): channels with a name word starting like [pattern] (core SearchIndex.likePattern). */
+    @Query(
+        """SELECT $COLS, searchKey FROM channels WHERE staged = 0 AND isPrimary = 1 AND NOT $HIDDEN
+           AND (' ' || searchKey) LIKE :pattern ESCAPE '\' ORDER BY displayNumber LIMIT :limit""",
+    )
+    suspend fun search(pattern: String, limit: Int, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<FoundChannelRow>
+
+    /** Search: guide shows between [fromMs] and [toMs] (on now and later) whose title matches [pattern]. */
+    @Query(
+        """SELECT channelId, title, startMs, stopMs, searchKey FROM programmes WHERE staged = 0 AND stopMs > :fromMs AND startMs < :toMs
+           AND (' ' || searchKey) LIKE :pattern ESCAPE '\' ORDER BY startMs LIMIT :limit""",
+    )
+    suspend fun searchProgrammes(pattern: String, fromMs: Long, toMs: Long, limit: Int): List<FoundProgramme>
+
+    /** Channels matched to these guide ids (Search's "On TV now & later"). */
+    @Query("SELECT $COLS FROM channels WHERE staged = 0 AND isPrimary = 1 AND epgId IN (:epgIds) AND NOT $HIDDEN ORDER BY displayNumber")
+    suspend fun byEpgIds(epgIds: List<String>, adult: Boolean, loops: Boolean, other: Boolean, keep: List<String>): List<LiveChannelRow>
 
     /** Every channel name, for the community logo index. */
     @Query("SELECT DISTINCT name FROM channels WHERE staged = 0")

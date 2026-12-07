@@ -1,6 +1,7 @@
 package app.shasha.tv.data
 
 import app.shasha.core.service.QualityParser
+import app.shasha.core.service.SearchIndex
 import app.shasha.core.service.TitleKeys
 
 import app.shasha.core.model.Channel
@@ -88,6 +89,7 @@ class RoomSyncSink(
                     language = flags.language,
                     mergeKey = LiveIndex.mergeKey(c.tvgId, c.name, c.group),
                     displayNumber = 0,
+                    searchKey = SearchIndex.key(c.name),
                 )
             },
         )
@@ -121,6 +123,7 @@ class RoomSyncSink(
                     addedAt = v.addedAtMs,
                     quality = maxOf(QualityParser.parse(v.title).rank, v.streams.maxOfOrNull { it.quality.rank } ?: 0),
                     mergeKey = TitleKeys.mergeKey(v.type, v.imdbId, v.tmdbId, v.title, year),
+                    searchKey = SearchIndex.key(v.title),
                 )
             },
         )
@@ -140,6 +143,7 @@ class RoomSyncSink(
                     startMs = p.startMs, stopMs = p.stopMs, title = p.title, subTitle = p.subTitle,
                     description = p.description, categories = p.categories.joinToString("|"),
                     season = p.episode?.season, episode = p.episode?.episode, icon = p.icon, hasArchive = p.hasArchive,
+                    searchKey = SearchIndex.key(p.title),
                 )
             },
         )

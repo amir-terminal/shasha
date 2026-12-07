@@ -15,6 +15,7 @@ import app.shasha.core.service.FallbackPlan
 import app.shasha.core.service.GuideGrid
 import app.shasha.core.service.KidsPolicy
 import app.shasha.core.service.LiveIndex
+import app.shasha.core.service.SearchIndex
 import app.shasha.core.service.StreamHistory
 import app.shasha.core.service.StreamRanker
 import app.shasha.tv.data.db.FavouriteEntity
@@ -100,6 +101,11 @@ data class LiveChannel(
     val epgId: String? = null,
 )
 
+/** A guide show found by Search (03-05), on the channel that shows it. */
+data class FoundShow(val channel: LiveChannel, val title: String, val startMs: Long, val stopMs: Long) {
+    fun onAt(nowMs: Long) = startMs <= nowMs && nowMs < stopMs
+}
+
 /** What is on now; [progress] is 0..1. */
 data class OnNow(val title: String, val startMs: Long, val stopMs: Long) {
     fun progress(nowMs: Long): Float = ((nowMs - startMs).toFloat() / (stopMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -170,6 +176,37 @@ class LiveRepository @Inject constructor(
         if (word.length < 3) return emptyList()
         val f = filters(profile)
         return db.live().named(word, limit, f.adult, f.loops, f.other, f.keep).filter { allowed(profile, it.groupName) }.map { it.toChannel() }
+    }
+
+    /**
+     * Search (03-05): channels whose name words start like the query, best match first; typed digits
+     * also find channel numbers (first). Hidden and (for kids) disallowed channels never show.
+     */
+    suspend fun search(q: SearchIndex.Query, profile: ProfileEntity?, limit: Int = 20): List<LiveChannel> {
+        indexer.ensure()
+        val f = filters(profile)
+        val byNumber = q.text.takeIf { t -> t.isNotEmpty() && t.all(Char::isDigit) }?.let { byNumber(it, profile, limit) }.orEmpty()
+        val rows = db.live().search(SearchIndex.likePattern(q), SEARCH_ROWS, f.adult, f.loops, f.other, f.keep)
+            .filter { allowed(profile, it.row.groupName) }
+        val named = SearchIndex.rank(rows, q) { it.searchKey }.map { it.row.toChannel() }
+        return (byNumber + named).distinctBy { it.key }.take(limit)
+    }
+
+    /** Search: guide shows on now or in the next 24 h whose title matches, on now first, then by start. */
+    suspend fun searchGuide(q: SearchIndex.Query, profile: ProfileEntity?, nowMs: Long, limit: Int = 20): List<FoundShow> {
+        val shows = db.live().searchProgrammes(SearchIndex.likePattern(q), nowMs, nowMs + GUIDE_AHEAD_MS, SEARCH_ROWS)
+            .filter { SearchIndex.matches(it.searchKey, q) }
+        if (shows.isEmpty()) return emptyList()
+        val f = filters(profile)
+        val channels = HashMap<String, LiveChannel>()
+        shows.map { it.channelId }.distinct().chunked(500).forEach { ids ->
+            db.live().byEpgIds(ids, f.adult, f.loops, f.other, f.keep).filter { allowed(profile, it.groupName) }
+                .forEach { row -> row.epgId?.let { id -> channels.putIfAbsent(id, row.toChannel()) } }
+        }
+        return shows.mapNotNull { s -> channels[s.channelId]?.let { FoundShow(it, s.title, s.startMs, s.stopMs) } }
+            .distinctBy { it.channel.key to it.startMs }
+            .sortedWith(compareBy({ if (it.onAt(nowMs)) 0 else 1 }, { it.startMs }))
+            .take(limit)
     }
 
     /** What's on now for each channel matched to the guide. */
@@ -342,6 +379,9 @@ class LiveRepository @Inject constructor(
     private companion object {
         /** Rows read for now/next/later: enough to resolve a few overlaps. */
         const val UPCOMING_LOOKAHEAD = 12
+        /** Rows the database hands Search before ranking (the longest word already narrows them). */
+        const val SEARCH_ROWS = 300
+        const val GUIDE_AHEAD_MS = 24 * 3_600_000L
 
         fun hash(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

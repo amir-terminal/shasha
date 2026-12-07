@@ -18,6 +18,8 @@ import app.shasha.core.service.KidsPolicy
 import app.shasha.core.service.LibraryCategory
 import app.shasha.core.service.LibraryFilter
 import app.shasha.core.service.LibraryQuery
+import app.shasha.core.service.LibrarySort
+import app.shasha.core.service.SearchIndex
 import app.shasha.core.service.QualityParser
 import app.shasha.core.service.StreamRanker
 import app.shasha.core.service.TitleKeys
@@ -191,6 +193,17 @@ class VodRepository @Inject constructor(
     suspend fun page(f: LibraryFilter, offset: Int, limit: Int): List<LibraryItem> {
         ensureIndexed()
         return db.library().page(sql(LibraryQuery.page(f, System.currentTimeMillis(), limit, offset))).map { it.toItem() }
+    }
+
+    /** Search (03-05): movies and series whose title words start like the query, best match first. */
+    suspend fun search(q: SearchIndex.Query, profile: ProfileEntity?, limit: Int = 30): List<LibraryItem> {
+        ensureIndexed()
+        val pattern = SearchIndex.likePattern(q)
+        val rows = VodType.entries.flatMap { type ->
+            val f = limited(LibraryFilter(type, sort = LibrarySort.TITLE, search = pattern), profile)
+            db.library().page(sql(LibraryQuery.page(f, System.currentTimeMillis(), SEARCH_ROWS, 0)))
+        }
+        return SearchIndex.rank(rows, q) { SearchIndex.key(it.title) }.take(limit).map { it.toItem() }
     }
 
     suspend fun count(f: LibraryFilter): Int = db.library().count(sql(LibraryQuery.count(f, System.currentTimeMillis())))
@@ -382,6 +395,7 @@ class VodRepository @Inject constructor(
         const val TAG = "VodRepository"
         const val TIMEOUT_MS = 15_000L
         const val MAX_XTREAM_SOURCES = 3
+        const val SEARCH_ROWS = 200
     }
 }
 

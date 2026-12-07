@@ -24,9 +24,12 @@ class ReplayRepository @Inject constructor(private val db: ShashaDatabase) {
             ?: flowOf(emptySet())
 
     /** Turns the reminder on or off; returns true when it is now on. */
-    suspend fun toggleReminder(profileId: Long, channel: LiveChannel, p: ProgrammeEntity, on: Boolean): Boolean {
-        if (on) db.replay().putReminder(ReminderEntity(profileId, channel.key, p.startMs, p.stopMs, p.title, channel.name))
-        else db.replay().removeReminder(profileId, channel.key, p.startMs)
+    suspend fun toggleReminder(profileId: Long, channel: LiveChannel, p: ProgrammeEntity, on: Boolean): Boolean =
+        remind(profileId, channel, p.title, p.startMs, p.stopMs, on)
+
+    suspend fun remind(profileId: Long, channel: LiveChannel, title: String, startMs: Long, stopMs: Long, on: Boolean): Boolean {
+        if (on) db.replay().putReminder(ReminderEntity(profileId, channel.key, startMs, stopMs, title, channel.name))
+        else db.replay().removeReminder(profileId, channel.key, startMs)
         return on
     }
 

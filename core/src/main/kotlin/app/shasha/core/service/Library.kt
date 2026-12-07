@@ -68,6 +68,8 @@ data class LibraryFilter(
     val keepLanguages: List<String>? = null,
     /** Kids profiles: only these groups. */
     val onlyGroups: List<String>? = null,
+    /** Search (03-05): core SearchIndex.likePattern over the `searchKey` column. */
+    val search: String? = null,
 )
 
 /** A query for Room's @RawQuery: SQL with `?` and its arguments in order. */
@@ -93,6 +95,7 @@ object LibraryQuery {
             is LibraryCategory.Group -> { parts += "groupName = ?"; args += c.name }
         }
         f.sourceId?.let { parts += "sourceId = ?"; args += it }
+        f.search?.let { parts += "(' ' || searchKey) LIKE ? ESCAPE '${SearchIndex.LIKE_ESCAPE}'"; args += it }
         f.genre?.let { parts += "('|' || genres || '|') LIKE ?"; args += "%|$it|%" }
         f.year.from?.let { parts += "year >= ?"; args += it }
         f.year.to?.let { parts += "year <= ?"; args += it }
@@ -145,6 +148,12 @@ object CatalogPaging {
 
     /** Shown on Discover when nothing but `genre`/`skip` is required (search catalogs need a query). */
     fun discoverable(catalog: StremioCatalog): Boolean = (catalog.requiredExtras() - setOf("skip")).isEmpty()
+
+    /** Used by Search: the catalog takes `search` and needs nothing Search can't send. */
+    fun searchable(catalog: StremioCatalog): Boolean =
+        catalog.supportsExtra("search") && (catalog.requiredExtras() - setOf("search", "skip")).isEmpty()
+
+    fun searchExtra(text: String): Map<String, String> = mapOf("search" to text.trim())
 
     fun extra(catalog: StremioCatalog, skip: Int, genre: String? = null): Map<String, String> = buildMap {
         if (genre != null && catalog.supportsExtra("genre")) put("genre", genre)

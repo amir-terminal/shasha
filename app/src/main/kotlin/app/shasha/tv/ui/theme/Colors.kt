@@ -84,6 +84,15 @@ object ShashaColors {
     val Glass66 = Color(0xA8080B10)
     val Glass72 = Color(0xB8080B10)
     val KeyCap = Color(0xFF26313D)
+    // Search and My list (Search.dc.html, Library.dc.html).
+    val White9 = Color(0x17FFFFFF)
+    val KeyFocused = Color(0x2E4CC2FF)
+    val MicBadge = Color(0xFFC99A1C)
+    val MicGlyph = Color(0xFF1A1405)
+    val NewEpisode = Color(0xFFC3A8FF)
+    val TabSelected = Color(0xFFE8EDF2)
+    val ListChipSelected = Color(0xFFF2F5F8)
+    val DashedBorder = Color(0x4DFFFFFF)
     // Launch & sync (Splash.dc.html): flat 55 % scrim and the faint decorative rings.
     val LaunchScrim = Color(0x8C05070A)
     val LaunchRing = Color(0xFF17212C)

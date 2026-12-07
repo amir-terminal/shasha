@@ -87,6 +87,8 @@ data class ChannelEntity(
     val epgId: String? = null,
     /** Days of replay for the merged channel (largest supported archive of its rows); set by the indexer. */
     @ColumnInfo(defaultValue = "0") val archiveDays: Int = 0,
+    /** core SearchIndex.key of [name] (Search, 03-05). */
+    @ColumnInfo(defaultValue = "") val searchKey: String = "",
 )
 
 @Entity(
@@ -125,6 +127,8 @@ data class VodEntity(
     @ColumnInfo(defaultValue = "") val mergeKey: String = "",
     /** The row that stands for its merge key in grids (one per type and key). */
     @ColumnInfo(defaultValue = "1") val isPrimary: Boolean = true,
+    /** core SearchIndex.key of [title] (Search, 03-05). */
+    @ColumnInfo(defaultValue = "") val searchKey: String = "",
 )
 
 @Entity(tableName = "guide_channels", indices = [Index("guideId", "channelId"), Index("sourceId", "staged")])
@@ -159,6 +163,8 @@ data class ProgrammeEntity(
     val episode: Int?,
     val icon: String?,
     val hasArchive: Boolean?,
+    /** core SearchIndex.key of [title] (Search, 03-05). */
+    @ColumnInfo(defaultValue = "") val searchKey: String = "",
 )
 
 /** The manifest summary of an installed Stremio addon (source kind STREMIO_ADDON). */
@@ -226,6 +232,33 @@ data class FavouriteEntity(
     val profileId: Long,
     val channelKey: String,
     val addedAtMs: Long,
+    /** Order chosen in My list › Favourite channels (Hold OK › Move); new favourites go last. */
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
+)
+
+/** A named list of favourite channels (My list: Football, News, Kids…), per profile. */
+@Entity(tableName = "favourite_lists", indices = [Index("profileId")])
+data class FavouriteListEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val profileId: Long,
+    val name: String,
+    val position: Int,
+)
+
+/** A channel in a [FavouriteListEntity], by merge key like favourites. */
+@Entity(tableName = "favourite_list_items", primaryKeys = ["listId", "channelKey"])
+data class FavouriteListItemEntity(
+    val listId: Long,
+    val channelKey: String,
+    val position: Int,
+)
+
+/** Recent searches of a profile (Search › Recent), newest first. */
+@Entity(tableName = "recent_searches", primaryKeys = ["profileId", "text"], indices = [Index("profileId", "searchedAtMs")])
+data class RecentSearchEntity(
+    val profileId: Long,
+    val text: String,
+    val searchedAtMs: Long,
 )
 
 /** Live channels a profile watched; the newest is the last channel, the one before it the previous. */

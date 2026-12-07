@@ -10,8 +10,9 @@ import androidx.room.RoomDatabase
         FavouriteEntity::class, ChannelHistoryEntity::class, StreamStatsEntity::class,
         ReminderEntity::class, ReplayProgressEntity::class, SavedProgrammeEntity::class,
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
+        FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -27,6 +28,7 @@ abstract class ShashaDatabase : RoomDatabase() {
     abstract fun library(): VodLibraryDao
     abstract fun watch(): WatchDao
     abstract fun catalogs(): CatalogDao
+    abstract fun search(): SearchDao
 }
 
 /** 1 → 2 (milestone 4): profile owner, language, channel group, age limit, last used. Keeps all data. */
@@ -105,6 +107,28 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_watchlist_profileId_addedAtMs` ON `watchlist` (`profileId`, `addedAtMs`)")
         db.execSQL("CREATE TABLE IF NOT EXISTS `stremio_catalog` (`sourceId` TEXT NOT NULL, `type` TEXT NOT NULL, `catalogId` TEXT NOT NULL, `metaId` TEXT NOT NULL, `position` INTEGER NOT NULL, `name` TEXT NOT NULL, `poster` TEXT, `background` TEXT, `description` TEXT, `releaseInfo` TEXT, `imdbRating` TEXT, `genres` TEXT NOT NULL, `fetchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`sourceId`, `type`, `catalogId`, `metaId`))")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_stremio_catalog_sourceId_type_catalogId_position` ON `stremio_catalog` (`sourceId`, `type`, `catalogId`, `position`)")
+    }
+}
+
+/**
+ * 8 → 9 (milestone 8): search keys (filled with lower() until the next sync writes the folded key),
+ * favourite order, favourite lists and recent searches.
+ */
+val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE channels ADD COLUMN searchKey TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE vod ADD COLUMN searchKey TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE programmes ADD COLUMN searchKey TEXT NOT NULL DEFAULT ''")
+        db.execSQL("UPDATE channels SET searchKey = lower(name)")
+        db.execSQL("UPDATE vod SET searchKey = lower(title)")
+        db.execSQL("UPDATE programmes SET searchKey = lower(title)")
+        db.execSQL("ALTER TABLE favourites ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE favourites SET position = (SELECT COUNT(*) FROM favourites f WHERE f.profileId = favourites.profileId AND f.addedAtMs < favourites.addedAtMs)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `favourite_lists` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `profileId` INTEGER NOT NULL, `name` TEXT NOT NULL, `position` INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_favourite_lists_profileId` ON `favourite_lists` (`profileId`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `favourite_list_items` (`listId` INTEGER NOT NULL, `channelKey` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`listId`, `channelKey`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `recent_searches` (`profileId` INTEGER NOT NULL, `text` TEXT NOT NULL, `searchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `text`))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_recent_searches_profileId_searchedAtMs` ON `recent_searches` (`profileId`, `searchedAtMs`)")
     }
 }
 

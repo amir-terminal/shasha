@@ -1,6 +1,7 @@
 package app.shasha.tv.data
 
 import android.util.Log
+import app.shasha.core.service.SearchIndex
 import androidx.room.withTransaction
 import app.shasha.core.client.IStremioAccountClient
 import app.shasha.core.client.StremioAccountAddon
@@ -108,6 +109,16 @@ class StremioRepository @Inject constructor(
         a.addon.manifest.catalogs.filter { vodTypeOf(it.type) != null && CatalogPaging.discoverable(it) }.map { CatalogRef(a, it) }
     }
 
+    /** Search (03-05): catalogs of movies and series that take a search text, grouped by addon. */
+    suspend fun searchCatalogs(): Map<InstalledAddon, List<CatalogRef>> = addons().associateWith { a ->
+        a.addon.manifest.catalogs.filter { vodTypeOf(it.type) != null && CatalogPaging.searchable(it) }.map { CatalogRef(a, it) }
+    }
+
+    /** One catalog's answers for [text]; null when the addon failed or took too long. */
+    suspend fun search(ref: CatalogRef, text: String): List<StremioMetaPreview>? = runCatching {
+        withTimeoutOrNull(TIMEOUT_MS) { client.catalog(ref.addon.addon, ref.catalog.type, ref.catalog.id, CatalogPaging.searchExtra(text)) }
+    }.getOrNull()
+
     suspend fun cachedPage(ref: CatalogRef): List<StremioMetaPreview> =
         db.catalogs().items(ref.addon.sourceId, ref.catalog.type, ref.catalog.id).map { it.toPreview() }
 
@@ -154,7 +165,7 @@ class StremioRepository @Inject constructor(
             poster = poster, backdrop = background, genres = genres.joinToString("|"), plot = description,
             rating = imdbRating, imdbId = imdb, tmdbId = null, groupName = ref.catalog.name, streams = "",
             adult = false, language = null, addedAt = null, quality = 0,
-            mergeKey = TitleKeys.mergeKey(type, imdb, null, name, year),
+            mergeKey = TitleKeys.mergeKey(type, imdb, null, name, year), searchKey = SearchIndex.key(name),
         )
     }
 
