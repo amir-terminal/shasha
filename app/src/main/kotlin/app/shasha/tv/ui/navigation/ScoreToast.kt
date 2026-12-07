@@ -53,7 +53,6 @@ class ScoreAlertViewModel @Inject constructor(private val engine: ScoreAlertEngi
     fun shown() = engine.shown()
     fun hidden() = engine.hidden()
     fun dismiss() = engine.dismiss()
-    fun playerOnScreen(on: Boolean) { engine.playerOnScreen = on }
     suspend fun switchTo(t: ScoreToast): String? = engine.switchTo(t)
 }
 

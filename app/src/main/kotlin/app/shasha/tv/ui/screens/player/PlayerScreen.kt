@@ -167,7 +167,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     val view = LocalView.current
     DisposableEffect(Unit) {
         view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
+        vm.pageShown(true)
+        onDispose { view.keepScreenOn = false; vm.pageShown(false) }
     }
 
     val replay = playback.replay

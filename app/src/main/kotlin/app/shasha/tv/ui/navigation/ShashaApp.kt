@@ -135,7 +135,6 @@ fun ShashaApp(
         onStopOrDispose { scoreAlerts.hidden() }
     }
     val backStack by nav.currentBackStackEntryAsState()
-    LaunchedEffect(backStack?.destination) { scoreAlerts.playerOnScreen(backStack?.destination?.hasRoute<PlayerRoute>() == true) }
     // In the app proper: a profile in use, past Welcome, onboarding, the tour and Who's watching.
     fun inApp(d: androidx.navigation.NavDestination?) = d != null && reminders.hasProfile && !d.hasRoute<WelcomeRoute>() && !d.hasRoute<LaunchRoute>() &&
         !d.hasRoute<TourRoute>() && !d.hasRoute<ProfilesRoute>() && !d.hasRoute<ProfileEditRoute>() &&

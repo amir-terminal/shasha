@@ -110,7 +110,10 @@ class MatchDayEngine @Inject constructor(
     private var loop: Job? = null
     private val screens = AtomicInteger(0)
 
-    /** The followed game on screen: the one the player keeps the score of, while a channel plays full screen. */
+    /**
+     * The followed game the player plays full screen and keeps the score of (the Match day screen's Now watching).
+     * Switching decisions use it only while the Player page is shown ([PlayerController.pageShown]).
+     */
     fun watchingId(): String? {
         val s = player.state.value
         if (s.channel == null || s.mode != PlayMode.FULL || s.replay != null) return null
@@ -123,7 +126,7 @@ class MatchDayEngine @Inject constructor(
         loop = scope.launch {
             while (true) {
                 val s = player.state.value
-                if (screens.get() > 0 || (s.channel != null && s.mode == PlayMode.FULL)) runCatching { poll() }
+                if (screens.get() > 0 || (player.pageShown && s.channel != null && s.mode == PlayMode.FULL)) runCatching { poll() }
                 delay(POLL_MS)
             }
         }
@@ -185,7 +188,10 @@ class MatchDayEngine @Inject constructor(
         if (moments.isEmpty()) return
         val byId = followed.associateBy { it.id }
         val settings = settingsRepo.current().matchDay
-        val decided = MatchDayRules.decide(moments, byId, items.map { it.game.id }, watchingId(), settings, now, lastSwitchMs)
+        // Only on the Player page: elsewhere the channel plays on unseen (mini player, Match day screen), so a switch
+        // would change what the viewer isn't looking at and Back would no longer lead where they came from.
+        val onScreen = if (player.pageShown) watchingId() else null
+        val decided = MatchDayRules.decide(moments, byId, items.map { it.game.id }, onScreen, settings, now, lastSwitchMs)
         for ((m, outcome) in decided) {
             val g = byId[m.gameId] ?: continue
             val switchTo = if (outcome == MomentOutcome.SWITCH && m.gameId !in notToday.value) items.firstOrNull { it.game.id == m.gameId } else null

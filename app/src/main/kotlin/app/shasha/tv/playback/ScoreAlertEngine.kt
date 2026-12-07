@@ -66,8 +66,6 @@ class ScoreAlertEngine @Inject constructor(
     private var loop: Job? = null
     @Volatile private var visible = false
     @Volatile private var alertsOn = false
-    /** The Player page is on screen (the player keeps playing in the mini player when it isn't). */
-    @Volatile var playerOnScreen = false
 
     /** The app is on screen (started): poll. */
     fun shown() {
@@ -155,7 +153,7 @@ class ScoreAlertEngine @Inject constructor(
     /** The game on screen: the Player page shows a channel that it keeps this game's score for. */
     private fun watchingId(): String? {
         val s = player.state.value
-        if (!playerOnScreen || s.channel == null || s.mode != PlayMode.FULL || s.replay != null) return null
+        if (!player.pageShown || s.channel == null || s.mode != PlayMode.FULL || s.replay != null) return null
         return gameWatch.game.value?.id
     }
 

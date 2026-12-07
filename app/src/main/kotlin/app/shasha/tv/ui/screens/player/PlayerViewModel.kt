@@ -72,6 +72,8 @@ class PlayerViewModel @Inject constructor(
     val game: StateFlow<app.shasha.core.sports.Game?> = gameWatch.game
 
     fun hideScore() = gameWatch.stop()
+    /** The Player page came in or left: Match day and score alerts treat the game as watched only while it shows. */
+    fun pageShown(shown: Boolean) = if (shown) player.pageEntered() else player.pageLeft()
 
     private val route = handle.toRoute<PlayerRoute>()
     private val startKey = route.channelKey

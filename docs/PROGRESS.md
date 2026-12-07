@@ -682,7 +682,7 @@ Canvas board **Team page** (`TeamPage.dc.html`).
   - With the real feed (Al-Hilal live vs Al Ain): from Yours, the live card, the header, the pill cycle, the Hold OK menu, Pin (kicker → PINNED) and Unpin, alerts set back. Playing the game → YOU WATCHED 1 game. Back returns to the tile.
   - With the sample season (a temporary build): coming up, five results, form, goals.
   - Not checked: Arabic / RTL, TalkBack, a kids profile, Remind me on a coming-up game (none on the free plan), the full page with real data (needs a paid plan).
-- **Seen in passing (existing behaviour, not changed)**: while the Team page was open, Match day (on for this profile) switched to the Al-Hilal game; Back from that player went to Home, not to the Team page.
+- **Seen in passing**: while the Team page was open, Match day switched channels. Fixed afterwards, see *Match day only on the Player page* below.
 
 ### Score-alert toast (05-04)
 Board 05-04 (*Quick zap + score alert*, `QuickZap.dc.html`): the GOAL toast for followed teams.
@@ -704,7 +704,14 @@ Board 05-04 (*Quick zap + score alert*, `QuickZap.dc.html`): the GOAL toast for 
 - **Checked on the TV** (with a temporary test hook that added goals to the real live Al-Hilal v Al Ain game, then removed): the GOAL toast on Sports with "31′ · Test Scorer · on 7696 Bein Sports 2 English"; Switch → player on that channel with the score bug; no toast for that game while its player is shown; Back → the next goal's toast; Dismiss → focus back on the hero card; the FULL TIME toast with "Draw". A made-up game with no matching channel showed Dismiss only.
   - Not checked: Arabic / RTL, TalkBack, a league follow with alerts, a real goal from the feed, two alerts queued at once.
 
-**Next**: a paid sports plan, Back from a Match day switch returning to the screen it left, or the GOAL takeover (10.6).
+### Match day only on the Player page (fix)
+- **Problem**: leaving the player keeps its channel playing in full-screen mode (for coming back), so Match day still counted the viewer as watching. It kept polling and **switched channels while you browsed** (seen on the Team page: "Switched to Bein Sports 2 English for 40 s, then back" in What happened, with the player not on screen). A later Back from the player then didn't follow the way the viewer came.
+- **Fix**: `PlayerController.pageShown`, counted by the Player page as it comes in and leaves. Match day polls for switches and decides them only while it is true; the Match day screen still polls its list and still shows *Now watching* for the playing game. The score toast uses the same signal.
+- Inside the player nothing changes: a switch keeps you in the player and goes back after the replay; Back leaves to the page that opened the player.
+- **Checked on the TV** (a temporary hook gave Al Sadd a goal every refresh and followed its league, then removed): on the Team page for over a minute, no switch and nothing in What happened; from Match day › Watch, Al-Hilal in the player switched to Al Sadd ("Match day · back to Al-Hilal Saudi FC – Al Ain in 35 s"); Back → Match day, Back → Sports.
+- **Not found**: what opened the player in the original sighting (no key was pressed then, and no code path navigates to the player on a switch). It hasn't happened again; with switches now only on the Player page, an off-page switch can no longer be behind it.
+
+**Next**: a paid sports plan, or the GOAL takeover (10.6).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

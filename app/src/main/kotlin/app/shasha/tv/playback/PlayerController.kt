@@ -117,6 +117,16 @@ class PlayerController @Inject constructor(
     private val _state = MutableStateFlow(PlaybackState())
     val state: StateFlow<PlaybackState> = _state.asStateFlow()
 
+    /**
+     * The Player page is on screen. Leaving it keeps the channel playing in [PlayMode.FULL] (for the mini player
+     * and coming back), so the mode alone doesn't say the viewer is watching. Counted, as a Player page that
+     * replaces another comes in before the old one leaves.
+     */
+    val pageShown: Boolean get() = pages.get() > 0
+    private val pages = java.util.concurrent.atomic.AtomicInteger(0)
+    fun pageEntered() { pages.incrementAndGet() }
+    fun pageLeft() { pages.updateAndGet { (it - 1).coerceAtLeast(0) } }
+
     private val mediaSources = ShashaMediaSourceFactory(http)
     private val preloader = ZapPreloader(context, mediaSources)
     val lowRam: Boolean = (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { it.isLowRamDevice || it.memoryClass < 192 }
