@@ -11,6 +11,10 @@
  *   GET /teams?search=name                             teams by name (3 to 30 letters or digits), for any sport
  *   GET /<sport>/teams?search=name                     under its own path, like games
  *   GET /teams?league=39&season=2025                   a league's teams (the app's "popular in your region")
+ *   GET /standings?league=140&season=2025              football: a league's table (League page)
+ *   GET /fixtures/rounds?league=140&season=2025        football: the season's rounds; &current=true for this one
+ *   GET /fixtures?league=140&season=2025&round=…       football: one round's games
+ *   GET /players/topscorers?league=140&season=2025     football: the league's top scorers
  * Anything else is refused. Other sports have no live list: while one of their games is on, the day list itself
  * is refreshed every LIVE_TTL. Answers are cached (Cache API) and shared by every install, so the number of
  * requests to the provider depends on time, not on how many people watch. Before the provider's daily
@@ -63,6 +67,8 @@ export async function handle(request, env, deps) {
   const p = url.searchParams;
   try {
     if (src.endpoint === 'teams') return answer(await teams(src, p, cfg, deps));
+    if (src.league || (src.endpoint === 'fixtures' && p.has('league'))) return answer(await league(src, p, cfg, deps));
+    if (p.has('league')) return bad('league questions are football only');
     if (p.has('live')) {
       if (!src.live) return bad('no live list for this sport');
       if (p.get('live') !== 'all') return bad('live must be all');
@@ -97,6 +103,10 @@ function source(pathname, cfg) {
   const path = pathname.replace(/\/+$/, '');
   if (path === '/fixtures') return { sport: 'football', upstream: cfg.upstream, endpoint: 'fixtures', live: true, prefix: '' };
   if (path === '/teams') return { sport: 'football', upstream: cfg.upstream, endpoint: 'teams', live: false, prefix: '' };
+  // The League page's questions: football only, always by league and season.
+  if (path === '/standings') return { sport: 'football', upstream: cfg.upstream, endpoint: 'standings', live: false, prefix: '', league: 'standings' };
+  if (path === '/fixtures/rounds') return { sport: 'football', upstream: cfg.upstream, endpoint: 'fixtures/rounds', live: false, prefix: '', league: 'rounds' };
+  if (path === '/players/topscorers') return { sport: 'football', upstream: cfg.upstream, endpoint: 'players/topscorers', live: false, prefix: '', league: 'scorers' };
   const m = /^\/([a-z-]{3,20})\/(games|teams)$/.exec(path);
   if (!m || !OTHER_SPORTS.includes(m[1])) return null;
   return { sport: m[1], upstream: `https://v1.${m[1]}.api-sports.io`, endpoint: m[2], live: false, prefix: `${m[1]}/` };
@@ -132,6 +142,37 @@ async function teams(src, p, cfg, deps) {
     return got;
   }
   return { errorStatus: 400, data: { errors: { request: 'search or league needed' }, response: [] } };
+}
+
+/**
+ * A league's table, rounds, one round's games or top scorers (League page). Never a fallback to an older season:
+ * a table from last season would pass for this one, so the plan's refusal goes to the app, which says so.
+ * Tables, rounds and scorers change after games: kept DAY_TTL. A round with a game on is kept LIVE_TTL.
+ */
+async function league(src, p, cfg, deps) {
+  const lg = p.get('league') || '';
+  const season = p.get('season') || '';
+  if (!/^\d{1,6}$/.test(lg)) return { errorStatus: 400, data: { errors: { request: 'league must be a number' }, response: [] } };
+  if (!/^\d{4}$/.test(season)) return { errorStatus: 400, data: { errors: { request: 'season must be YYYY' }, response: [] } };
+  const base = `league=${lg}&season=${season}`;
+  switch (src.league) {
+    case 'standings': return cached(src, `standings/${lg}/${season}`, base, cfg.dayTtl, cfg, deps);
+    case 'scorers': return cached(src, `scorers/${lg}/${season}`, base, cfg.dayTtl, cfg, deps);
+    case 'rounds': {
+      if (p.has('current')) {
+        if (p.get('current') !== 'true') return { errorStatus: 400, data: { errors: { request: 'current must be true' }, response: [] } };
+        return cached(src, `rounds/${lg}/${season}/current`, `${base}&current=true`, cfg.dayTtl, cfg, deps);
+      }
+      return cached(src, `rounds/${lg}/${season}/all`, base, cfg.teamsTtl, cfg, deps);
+    }
+    default: {
+      // /fixtures?league=…&season=…&round=…: one round (a whole season is too big to pass on).
+      const round = String(p.get('round') || '').normalize('NFC');
+      if (!/^[\p{L}\p{N} ._\-\/]{1,50}$/u.test(round)) return { errorStatus: 400, data: { errors: { request: 'round needed' }, response: [] } };
+      const ttl = (body) => ((body.response || []).some(playing) ? cfg.liveTtl : cfg.dayTtl);
+      return cached(src, `round/${lg}/${season}/${encodeURIComponent(round)}`, `${base}&round=${encodeURIComponent(round)}`, ttl, cfg, deps);
+    }
+  }
 }
 
 const gameId = (f) => f?.fixture?.id ?? f?.id;

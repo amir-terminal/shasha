@@ -313,6 +313,7 @@ private fun AppNavHost(
                         onEditProfile = { id -> nav.navigate(ProfileEditRoute(id)) },
                         onMatchDay = { nav.navigate(MatchDayRoute) { launchSingleTop = true } },
                         onWeek = { nav.navigate(SportsWeekRoute) { launchSingleTop = true } },
+                        onLeague = { id -> nav.navigate(LeaguePageRoute(id)) { launchSingleTop = true } },
                     )
                 }
                 RailDest.Guide -> composable<GuideRoute> {
@@ -355,7 +356,7 @@ private fun AppNavHost(
             // Back returns to the page that opened the player (Live TV, the guide, Catch-up, Home, Search, My list), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>() || previous.hasRoute<SportsWeekRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>() || previous.hasRoute<SportsWeekRoute>() || previous.hasRoute<LeaguePageRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
@@ -408,6 +409,13 @@ private fun AppNavHost(
                 onBack = { nav.popBackStack() },
                 onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
                 onEditProfile = { id -> nav.navigate(ProfileEditRoute(id)) },
+            )
+        }
+        composable<LeaguePageRoute> {
+            app.shasha.tv.ui.screens.league.LeaguePageScreen(
+                hiltViewModel(), goTo, profiles,
+                onBack = { nav.popBackStack() },
+                onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
             )
         }
         composable<MatchDayRoute> {

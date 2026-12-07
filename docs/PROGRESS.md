@@ -606,7 +606,41 @@ Canvas board **6.2 Your week in sport** (`SportsWeek.dc.html`), opened from a ne
 - **Deviations**: the board's *Plan Multiview* button is left out (Multiview is M11); the clash bar is information only. *Add to calendar* (Menu) is left out: there is no calendar on a TV. Fighters and Events in the legend are left out (no fight or event follows yet). The week starts today, not on Monday (the board's first column is today). The plan window is learnt each time the app starts, so right after a start, days the provider hasn't refused yet read "Nothing you follow" until it does.
 - Checked on the TV with the real proxy: the board, first focus, OK → panel → Back to the card, Blue on and off with its message, tomorrow fetched (15 games, none followed), Wednesday onwards marked as not in the plan. Not checked: Arabic, a clash (none this week in the free window), a kids profile, a profile with no follows.
 
-**Next**: League page or Team page from the Sports boards, or a paid sports plan (Match day in time, full week).
+### League page
+Canvas board **League page** (`LeaguePage.dc.html`). It opens from a football league's header in the Sports day list ("LA LIGA Matchday 15 ›"). That header can now take focus and spans the list's width, so ▲▼ stop on it between games. Back returns to the same header.
+- **Screen** (`ui/screens/league/`):
+  - Top: ‹ Sports, the league tile (initials on its colour), the name, and "Spain · 2026/27 · Matchday 17 of 38".
+  - Follow pill: "Follow" when the league isn't followed. When it is, "Following · all games / big games only / my teams only". OK cycles the mode; Hold OK sets a mode directly or **Stop following**. The matchday list follows the mode, as on the board.
+  - Table: #, team with crest, P W D L GD PTS, and the last five results as squares. The rank colour shows the zone; your teams get a gold row and a YOURS tag. The zone legend and "Showing 1–16 of 20 · ▼ for more" sit underneath. Grouped tables (cups) get a heading per group.
+  - Right side: MATCHDAY n with "◀ 16 · 18 ▶" and the round's games (time / LIVE in orange / FT with the score, best channel; gold for big games and your teams), then TOP SCORERS (4).
+- **Remote**:
+  - First focus is the table's first row (as drawn); with no table, the first game.
+  - OK on a game, or on a team's row (that team's game this matchday), opens the 04-04 game panel. Back returns to what opened it. A team without a game says so under the table.
+  - **CH ±** changes the matchday; Hold OK has Previous / Next matchday.
+- **Data**:
+  - Core: `LeagueFeed` / `ApiFootballLeague` (table, rounds, current round, a round's games, scorers), cached in memory.
+  - A season the plan doesn't have comes back as **Not in plan**, with the seasons it does have, and isn't asked again for a day.
+  - `Seasons` picks the season under way: July start, or the calendar year for MLS, Brazil, Argentina, Japan, Korea, China and the Nordic leagues (VERIFY those ids).
+  - `Game.season` comes from the fixtures.
+  - Questions go one at a time and are retried a minute later (the free plan allows a few a minute). After a refusal for the season, nothing more is asked.
+  - Live games on the page are asked again every 90 s.
+  - Debug builds without a proxy use `FakeLeagueFeed`, an invented 20-club league.
+- **Proxy**:
+  - New routes `/standings`, `/fixtures/rounds`, `/fixtures?league=&season=&round=`, `/players/topscorers`, football only, with validated parameters.
+  - Cache: a day for tables, scorers and the current round; longer for the round list; 2 min while a round has a live game.
+  - Tests: 29 pass.
+  - **Not deployed yet**: until it is, the page says "Couldn't get the table just now" and shows the league's games from yesterday to tomorrow.
+- **The free sports plan has no current season** ("try from 2022 to 2024"). Once the proxy is deployed, on the free plan, the page says the table, matchdays and scorers aren't in the plan yet (with the seasons it has) and lists the league's games from yesterday to tomorrow. A paid plan shows the real table with no app change. The page never shows an older season in place of the current one.
+- **Deviations**:
+  - Rows go to the game this matchday, not to a Team page (not built yet).
+  - Zone colours for the Conference League (green) and promotion (lilac) aren't on the board.
+  - The board's "Sample data" footnote is left out.
+- **Checked on the TV**:
+  - With the real feed: the entry from Sports, the header, the follow pill (cycle, Hold OK menu, the list filtering), a game panel and back, the "couldn't get" state (proxy not deployed), and Back to the header.
+  - With the sample league (a temporary build): the table, zones, form, YOURS, matchday games with LIVE, scorers, CH ± to matchday 18 and back, and OK on a row opening its game.
+  - Not checked: Arabic / RTL, TalkBack, a kids profile, the real table (needs the deploy and a paid plan).
+
+**Next**: deploy the proxy's league routes (needs your go-ahead), then the Team page, or a paid sports plan (Match day in time, full week, current tables).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

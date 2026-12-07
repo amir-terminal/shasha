@@ -116,6 +116,8 @@ fun SportsScreen(
     onMatchDay: () -> Unit = {},
     /** This week (6.2). */
     onWeek: () -> Unit = {},
+    /** League page, for a football league's header in the day list. */
+    onLeague: (String) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
@@ -178,7 +180,7 @@ fun SportsScreen(
             }
             LiveNow(state, time, firstFocus.takeIf { state.live.isNotEmpty() }, ::returnMod) { watch(it, "live:" + it.game.id) }
             Row(Modifier.padding(top = if (state.live.isEmpty()) LIST_TOP_NO_LIVE else LIST_TOP, end = 48.dp).fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween) {
-                DayList(state, time, firstFocus.takeIf { state.live.isEmpty() }, ::returnMod) { open(it, "row:" + it.game.id) }
+                DayList(state, time, firstFocus.takeIf { state.live.isEmpty() }, ::returnMod, { id -> returnKey = "league:$id"; onLeague(id) }) { open(it, "row:" + it.game.id) }
                 Yours(state, time, ::returnMod, onMySports) { open(it, "team:" + it.game.id) }
             }
         }
@@ -195,6 +197,8 @@ fun SportsScreen(
     LaunchedEffect(state.loading) {
         if (state.loading || contentFocused) return@LaunchedEffect
         kotlinx.coroutines.delay(48)
+        // Back from the League page: its header again, when it's still on the list.
+        if (returnKey?.startsWith("league:") == true && runCatching { returnFocus.requestFocus() }.isSuccess) return@LaunchedEffect
         runCatching { firstFocus.requestFocus() }
     }
 }
@@ -336,7 +340,7 @@ private fun whyLabel(g: Game, f: Follows): String? = when (EventImportance.reaso
 }
 
 @Composable
-private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRequester?, returnMod: (String) -> Modifier, onClick: (GameItem) -> Unit) {
+private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRequester?, returnMod: (String) -> Modifier, onLeague: (String) -> Unit, onClick: (GameItem) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val date = state.today.plusDays(state.day.toLong())
     val full = date.format(DateTimeFormatter.ofPattern("EEE d MMM", locale))
@@ -362,7 +366,7 @@ private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRe
         val firstId = state.groups.first().games.firstOrNull()?.game?.id
         LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
             state.groups.forEach { gu ->
-                item(key = "h:" + (gu.group.competitionId ?: gu.group.competition)) { GroupHeader(gu) }
+                item(key = "h:" + (gu.group.competitionId ?: gu.group.competition)) { GroupHeader(gu, returnMod, onLeague) }
                 items(gu.games, key = { "r:" + it.game.id }) { item ->
                     val key = "row:" + item.game.id
                     GameRow(item, state.follows, time, Modifier.then(if (item.game.id == firstId && first != null) Modifier.focusRequester(first) else Modifier).then(returnMod(key))) { onClick(item) }
@@ -373,17 +377,27 @@ private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRe
     }
 }
 
-/** "LA LIGA  Matchday 17" in the league's colour. */
+/** "LA LIGA  Matchday 17 ›" in the league's colour; a football league's header opens its League page. */
 @Composable
-private fun GroupHeader(gu: GroupUi) {
+private fun GroupHeader(gu: GroupUi, returnMod: (String) -> Modifier, onLeague: (String) -> Unit) {
     val g = gu.games.firstOrNull()?.game
     val accent = g?.let { leagueAccent(it) } ?: ShashaColors.Accent
     val round = gu.group.round?.let { r -> FollowCatalog.matchday(r)?.let { stringResource(R.string.mn_matchday, it) } ?: r }
-    Row(Modifier.padding(top = 5.dp, bottom = 1.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    val id = gu.group.competitionId?.takeIf { g?.sport == app.shasha.core.sports.SportKind.FOOTBALL }
+    val interaction = remember { MutableInteractionSource() }
+    val name = leagueName(gu.group.competitionId, g)
+    val openLabel = stringResource(R.string.lg_open, name)
+    val link = if (id == null) Modifier.semantics(mergeDescendants = true) { heading() }
+    // Full width, so ▲▼ stop on it between the games like on a row.
+    else returnMod("league:$id").fillMaxWidth().focusRing(interaction, 4.dp, scale = 1.01f).clip(RoundedCornerShape(4.dp))
+        .clickable(interaction, indication = null, role = Role.Button) { onLeague(id) }
+        .semantics(mergeDescendants = true) { heading(); contentDescription = openLabel }.padding(horizontal = 3.dp, vertical = 2.dp)
+    Row(Modifier.padding(top = 5.dp, bottom = 1.dp).then(link), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(2.dp, 7.dp).background(accent, RoundedCornerShape(1.dp)))
         Text(leagueName(gu.group.competitionId, g).uppercase(), color = accent, maxLines = 1,
             style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, letterSpacing = 0.1.em))
         if (round != null) Text(round, color = ShashaColors.SportsVs, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 6.5.sp))
+        if (id != null) Text("›", color = accent, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.sp))
     }
 }
 

@@ -73,6 +73,8 @@ data class Game(
     val tableGap: Int? = null,
     /** The provider's round name ("Regular Season - 17", "Quarter-finals"), for the hero's matchday line. */
     val round: String? = null,
+    /** The provider's season (start year: 2025 for 2025/26), when it says. */
+    val season: Int? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }

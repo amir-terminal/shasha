@@ -298,3 +298,35 @@ test('a season the plan does not have falls back to the newest one it has', asyn
   await get('/teams?league=307&season=2025', w);
   assert.equal(w.calls.length, 2);
 });
+
+test('league page: table, rounds, one round and scorers, each asked once with its league and season', async () => {
+  const w = world();
+  for (const path of ['/standings?league=140&season=2025', '/fixtures/rounds?league=140&season=2025&current=true', '/fixtures/rounds?league=140&season=2025',
+    '/fixtures?league=140&season=2025&round=Regular%20Season%20-%2017', '/players/topscorers?league=140&season=2025']) {
+    assert.equal((await get(path, w)).status, 200, path);
+    assert.equal((await get(path, w)).status, 200, path);
+  }
+  assert.deepEqual(w.calls.map((c) => new URL(c.url).pathname + new URL(c.url).search), [
+    '/standings?league=140&season=2025', '/fixtures/rounds?league=140&season=2025&current=true', '/fixtures/rounds?league=140&season=2025',
+    '/fixtures?league=140&season=2025&round=Regular%20Season%20-%2017', '/players/topscorers?league=140&season=2025',
+  ]);
+});
+
+test('league page questions need a league number, a YYYY season and a sensible round', async () => {
+  const w = world();
+  for (const path of ['/standings?league=x&season=2025', '/standings?league=140', '/standings?league=140&season=2025-2026',
+    '/fixtures?league=140&season=2025', '/fixtures?league=140&season=2025&round=%3Cscript%3E', '/fixtures/rounds?league=140&season=2025&current=1']) {
+    assert.equal((await get(path, w)).status, 400, path);
+  }
+  assert.equal((await get('/standings/x?league=140&season=2025', w)).status, 404);
+  assert.equal((await get('/basketball/games?league=12&season=2025&round=1', w)).status, 400);
+  assert.equal(w.calls.length, 0);
+});
+
+test('a season the plan does not have is refused to the app, never swapped for an older table', async () => {
+  const w = world({ errors: { plan: 'Free plans do not have access to this season, try from 2022 to 2024.' } });
+  const res = await get('/standings?league=140&season=2025', w);
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).errors.detail, /try from 2022 to 2024/);
+  assert.equal(w.calls.length, 1);
+});

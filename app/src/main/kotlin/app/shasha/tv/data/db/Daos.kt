@@ -218,6 +218,9 @@ interface TeamDao {
     @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
     fun observeCompetitions(profileId: Long): Flow<List<FollowedCompetitionEntity>>
 
+    @Query("DELETE FROM followed_competitions WHERE profileId = :profileId AND competitionId = :competitionId")
+    suspend fun removeCompetition(profileId: Long, competitionId: String)
+
     @Query("SELECT * FROM followed_competitions WHERE profileId = :profileId ORDER BY addedAtMs")
     suspend fun competitionsOf(profileId: Long): List<FollowedCompetitionEntity>
 

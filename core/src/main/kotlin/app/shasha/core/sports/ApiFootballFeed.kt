@@ -262,6 +262,7 @@ class ApiFootballFeed(
                 stats = stats(f, home.id, away.id),
                 tags = FollowCatalog.tagsOfRound(f.league.round),
                 round = f.league.round,
+                season = f.league.season,
             )
         }
 
@@ -331,7 +332,7 @@ class ApiFootballFeed(
 @Serializable internal data class FixtureInfo(val id: Long, val timestamp: Long, val status: Status, val venue: Venue? = null)
 @Serializable internal data class Status(val short: String, val elapsed: Int? = null, val extra: Int? = null)
 @Serializable internal data class Venue(val name: String? = null)
-@Serializable internal data class League(val id: Int, val name: String, val country: String? = null, val round: String? = null)
+@Serializable internal data class League(val id: Int, val name: String, val country: String? = null, val round: String? = null, val season: Int? = null)
 @Serializable internal data class Teams(val home: TeamRef, val away: TeamRef)
 @Serializable internal data class TeamRef(val id: Int, val name: String, val logo: String? = null)
 @Serializable internal data class Goals(val home: Int? = null, val away: Int? = null)

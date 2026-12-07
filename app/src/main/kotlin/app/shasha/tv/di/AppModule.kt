@@ -72,6 +72,20 @@ object ClientModule {
         return app.shasha.core.sports.CombinedSportsFeed(listOf(football) + others)
     }
 
+    /** League page (table, matchdays, scorers) through the same proxy, with its own runaway guard; none without a proxy. */
+    @Provides @Singleton
+    fun leagueFeed(http: OkHttpClient, @ApplicationContext context: Context): app.shasha.core.sports.LeagueFeed {
+        val url = BuildConfig.SPORTS_PROXY_URL
+        if (url.isBlank()) return if (BuildConfig.DEBUG) app.shasha.core.sports.FakeLeagueFeed() else app.shasha.core.sports.LeagueFeed.None
+        val prefs = context.getSharedPreferences("sports_budget", Context.MODE_PRIVATE)
+        val store = object : app.shasha.core.sports.BudgetStore {
+            override fun load(): Pair<String, Int>? = prefs.getString("league_day", null)?.let { it to prefs.getInt("league_used", 0) }
+            override fun save(day: String, used: Int) { prefs.edit { putString("league_day", day).putInt("league_used", used) } }
+        }
+        val budget = app.shasha.core.sports.RequestBudget(store, limit = 500, reserve = 20)
+        return app.shasha.core.sports.ApiFootballLeague.viaProxy(http, url, BuildConfig.SPORTS_APP_TOKEN, budget)
+    }
+
     /** Teams to follow, through the same proxy; without one, searches find nothing and popular teams come from the games. */
     @Provides @Singleton
     fun teamDirectory(http: OkHttpClient): app.shasha.core.sports.TeamDirectory =
