@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
 import androidx.navigation.NavBackStackEntry
@@ -126,13 +127,22 @@ fun ShashaApp(
     val reminders: ReminderViewModel = hiltViewModel()
     val reminder by reminders.current.collectAsStateWithLifecycle()
     val appScope = rememberCoroutineScope()
+    val scoreAlerts: ScoreAlertViewModel = hiltViewModel()
+    val scoreToast by scoreAlerts.current.collectAsStateWithLifecycle()
+    // Score alerts poll while the app is on screen; leaving it forgets the scores so nothing missed replays.
+    androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
+        scoreAlerts.shown()
+        onStopOrDispose { scoreAlerts.hidden() }
+    }
+    val backStack by nav.currentBackStackEntryAsState()
+    LaunchedEffect(backStack?.destination) { scoreAlerts.playerOnScreen(backStack?.destination?.hasRoute<PlayerRoute>() == true) }
+    // In the app proper: a profile in use, past Welcome, onboarding, the tour and Who's watching.
+    fun inApp(d: androidx.navigation.NavDestination?) = d != null && reminders.hasProfile && !d.hasRoute<WelcomeRoute>() && !d.hasRoute<LaunchRoute>() &&
+        !d.hasRoute<TourRoute>() && !d.hasRoute<ProfilesRoute>() && !d.hasRoute<ProfileEditRoute>() &&
+        d.parent?.hasRoute<OnboardingGraph>() != true
     // GUIDE key: the TV guide from any page once a profile is in use.
     host.onUnhandled = { action ->
-        val d = nav.currentDestination
-        val inApp = d != null && reminders.hasProfile && !d.hasRoute<WelcomeRoute>() && !d.hasRoute<LaunchRoute>() &&
-            !d.hasRoute<TourRoute>() && !d.hasRoute<ProfilesRoute>() && !d.hasRoute<ProfileEditRoute>() &&
-            d.parent?.hasRoute<OnboardingGraph>() != true
-        if (action == app.shasha.tv.platform.RemoteAction.Guide && inApp) {
+        if (action == app.shasha.tv.platform.RemoteAction.Guide && inApp(nav.currentDestination)) {
             nav.navigate(GuideRoute) { popUpTo(HomeRoute) { saveState = true }; launchSingleTop = true; restoreState = true }
             true
         } else false
@@ -167,6 +177,19 @@ fun ShashaApp(
                             }
                         },
                         onDismiss = { reminders.dismiss(); restorePage() },
+                    )
+                }
+                scoreToast?.takeIf { host.menu == null && !confirmExit && reminder == null && inApp(backStack?.destination) }?.let { t ->
+                    ScoreToastCard(
+                        t,
+                        onOpening = { pageFocus.saveFocusedChild() },
+                        onSwitch = {
+                            appScope.launch {
+                                val key = scoreAlerts.switchTo(t)
+                                if (key != null) nav.navigate(PlayerRoute(key)) { launchSingleTop = true } else restorePage()
+                            }
+                        },
+                        onDismiss = { scoreAlerts.dismiss(); restorePage() },
                     )
                 }
             }

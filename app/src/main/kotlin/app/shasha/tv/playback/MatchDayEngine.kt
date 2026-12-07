@@ -80,6 +80,7 @@ class MatchDayEngine @Inject constructor(
     private val profileSession: ProfileSession,
     private val profiles: ProfileRepository,
     private val db: ShashaDatabase,
+    private val scoreAlerts: ScoreAlertEngine,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -192,7 +193,8 @@ class MatchDayEngine @Inject constructor(
             else MatchDayLog(m, g, outcome, now, channel = switchTo?.best?.channel?.name)
             _log.update { (listOf(entry) + it).take(LOG_MAX) }
             if (entry.outcome == MomentOutcome.SWITCH && switchTo != null) switchTo(switchTo, entry, settings.returnAfterMs)
-            else if (entry.outcome != MomentOutcome.WATCHING) _banner.value = MatchDayBanner(entry)
+            // A goal the score toast already alerts (the team's goal alerts are on) needs no banner too.
+            else if (entry.outcome != MomentOutcome.WATCHING && !(m.trigger in GOALS && scoreAlerts.alertsGoals(g))) _banner.value = MatchDayBanner(entry)
         }
     }
 
@@ -240,5 +242,6 @@ class MatchDayEngine @Inject constructor(
         const val CHANNELS_MS = 10 * 60_000L
         const val HOUR = 60 * 60_000L
         const val LOG_MAX = 20
+        val GOALS = setOf(app.shasha.core.sports.SwitchTrigger.GOAL, app.shasha.core.sports.SwitchTrigger.PENALTY)
     }
 }

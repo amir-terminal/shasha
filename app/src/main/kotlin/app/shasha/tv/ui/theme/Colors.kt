@@ -316,6 +316,13 @@ object ShashaColors {
     val MatchDayScrim0 = Color(0xEB05070A)
     val MatchDayScrim1 = Color(0xC705070A)
     val MatchDayScrim2 = Color(0xB305070A)
+
+    // Score toast (05-04): near-black glass with a green outline and GOAL badge; full time is drawn in white.
+    val ScoreToastBg = Color(0xF00B0F14)
+    val ScoreToastGoal = Color(0xFF7FD49B)
+    val ScoreToastFullTime = Color(0xFFE8EDF2)
+    val ScoreToastBadgeText = Color(0xFF0B0F14)
+    val ScoreToastShadow = Color(0x99000000)
 }
 
 object ShashaFocus {

@@ -675,7 +675,6 @@ Canvas board **Team page** (`TeamPage.dc.html`).
   - **On the free plan** the season is refused ("2022 to 2024"). The page then says so above the results, and only yesterday to tomorrow is known, so there is little form and no table position or scorer. A paid plan fills everything with no app change.
 - **Deviations**:
   - *Highlights · 4 min* on the result cards: there is no highlights source, so the card shows the competition instead.
-  - "Full time only" is stored, but alerts themselves are not delivered yet: the score-alert toast is still to come (M9).
   - The board's Alert settings goes to the profile's sports section; here it opens Edit profile.
   - The tile wash is computed from the team's colour (the board's is drawn for Real Madrid).
   - ▲ from the card and ▶ from Back go to the Following pill, which sits apart from them.
@@ -685,7 +684,27 @@ Canvas board **Team page** (`TeamPage.dc.html`).
   - Not checked: Arabic / RTL, TalkBack, a kids profile, Remind me on a coming-up game (none on the free plan), the full page with real data (needs a paid plan).
 - **Seen in passing (existing behaviour, not changed)**: while the Team page was open, Match day (on for this profile) switched to the Al-Hilal game; Back from that player went to Home, not to the Team page.
 
-**Next**: the score-alert toast (goal / full-time alerts), a paid sports plan, or Back from a Match day switch returning to the screen it left.
+### Score-alert toast (05-04)
+Board 05-04 (*Quick zap + score alert*, `QuickZap.dc.html`): the GOAL toast for followed teams.
+- **Where**: top centre over any page of the app proper, the player included. Not on Welcome, onboarding, the tour or Who's watching (alerts wait until a profile is in). Hosted in the app root next to the reminder card; the options menu, the exit confirm and a reminder go first.
+- **Toast**: GOAL badge, "Home 3 – 1 Away", "71′ · scorer · on 201 channel". A penalty reads "scorer (pen.)". **Switch** (first focus) plays the game's best channel full screen with its score kept on screen; **Dismiss** or Back closes it and focus goes back where it was. It closes by itself after 15 s. Several alerts at once queue (four at most).
+- **Who gets alerts** (core `ScoreAlerts`, tests):
+  - Each followed team's level from the Team page pill / 1.6: **Goal alerts** = every goal in its games (both sides) and the result at full time; **Full-time result only** = the result; **No alerts** = nothing. In a game of two followed teams, the higher level wins.
+  - A followed league with alerts on gives goal alerts for the games its mode keeps (All: every game; Big games only: tagged games; My teams only: nothing beyond the teams).
+  - Settings › Goal alerts off, or a kids profile: none.
+  - Nothing on first sight, so opening the app doesn't replay goals already scored; a goal taken back is not an alert; a feed without goal events still alerts from the score going up (no scorer then).
+  - No alert for the game on the Player page: it already shows that score.
+- **Polling** (`ScoreAlertEngine`, app-wide): while the app is on screen, every 30 s while one of the profile's games is live or starts within 15 min, every 5 min otherwise (DATA_SOURCES › sports). It looks again at once when a profile comes in. Leaving the app stops it and forgets the scores.
+- **Match day**: its banner leaves out goals that the toast already alerts (that team's goal alerts are on), so the player doesn't show both. Switches, cards, kick-offs and the final minutes still use the banner.
+- **Deviations / not on the board**:
+  - **Full-time toast**: the same toast with a white outline and FULL TIME badge, "Home 2 – 1 Away", "Home win" / "Draw", Dismiss only.
+  - Switch is left out when no channel shows the game; the sub line then says "no channel shows it".
+  - The board doesn't give how long the toast stays: 15 s here.
+  - The GOAL takeover board (10.6) is separate and not built.
+- **Checked on the TV** (with a temporary test hook that added goals to the real live Al-Hilal v Al Ain game, then removed): the GOAL toast on Sports with "31′ · Test Scorer · on 7696 Bein Sports 2 English"; Switch → player on that channel with the score bug; no toast for that game while its player is shown; Back → the next goal's toast; Dismiss → focus back on the hero card; the FULL TIME toast with "Draw". A made-up game with no matching channel showed Dismiss only.
+  - Not checked: Arabic / RTL, TalkBack, a league follow with alerts, a real goal from the feed, two alerts queued at once.
+
+**Next**: a paid sports plan, Back from a Match day switch returning to the screen it left, or the GOAL takeover (10.6).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

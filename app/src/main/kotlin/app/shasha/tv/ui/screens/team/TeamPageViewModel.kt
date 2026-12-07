@@ -1,5 +1,6 @@
 package app.shasha.tv.ui.screens.team
 
+import app.shasha.core.sports.AlertLevel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -57,9 +58,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
-
-/** Team page alerts, as the pill cycles them. */
-enum class AlertLevel { GOALS, FULL_TIME, OFF }
 
 data class TeamUiState(
     val team: Team,
