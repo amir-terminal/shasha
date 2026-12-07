@@ -671,7 +671,7 @@ Canvas board **Team page** (`TeamPage.dc.html`).
   - Saving follows (Edit profile, onboarding) now keeps each team's pin and alert level. Before, a save would have dropped a pin, although nothing set pins until now.
 - **Proxy**:
   - New `/fixtures?team=…&season=…` route, football only, those two parameters only. Tests: 30 pass.
-  - **Not deployed yet.** Until it is, the page shows yesterday to tomorrow, saying "The rest of the season comes in a minute".
+  - **Deployed** (2026-12-07). Checked on the TV: for Al-Hilal on the free plan, the page says "This season isn't in your sports plan yet (it has seasons 2022 to 2024)" and Top scorer says the same. The first ask right after the app starts can be turned away by the per-minute limit; the page then says "comes in a minute" and asks again a minute later.
   - **On the free plan** the season is refused ("2022 to 2024"). The page then says so above the results, and only yesterday to tomorrow is known, so there is little form and no table position or scorer. A paid plan fills everything with no app change.
 - **Deviations**:
   - *Highlights · 4 min* on the result cards: there is no highlights source, so the card shows the competition instead.
@@ -682,9 +682,10 @@ Canvas board **Team page** (`TeamPage.dc.html`).
 - **Checked on the TV**:
   - With the real feed (Al-Hilal live vs Al Ain): from Yours, the live card, the header, the pill cycle, the Hold OK menu, Pin (kicker → PINNED) and Unpin, alerts set back. Playing the game → YOU WATCHED 1 game. Back returns to the tile.
   - With the sample season (a temporary build): coming up, five results, form, goals.
-  - Not checked: Arabic / RTL, TalkBack, a kids profile, Remind me on a coming-up game (none on the free plan), the free-plan refusal (needs the deploy).
+  - Not checked: Arabic / RTL, TalkBack, a kids profile, Remind me on a coming-up game (none on the free plan), the full page with real data (needs a paid plan).
+- **Seen in passing (existing behaviour, not changed)**: while the Team page was open, Match day (on for this profile) switched to the Al-Hilal game; Back from that player went to Home, not to the Team page.
 
-**Next**: deploy the proxy's team route (needs your go-ahead), then a paid sports plan, or the score-alert toast (goal / full-time alerts).
+**Next**: the score-alert toast (goal / full-time alerts), a paid sports plan, or Back from a Match day switch returning to the screen it left.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
