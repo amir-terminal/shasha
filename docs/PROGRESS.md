@@ -498,8 +498,12 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - Opening a Watch Next row: this emulator's Google TV home shows no Continue watching row without a Google account, and the intent was not sent by hand.
 - What Google TV vs Android TV launchers show (VERIFY).
 
-**Found while testing (not fixed, needs its own look)**
-- The app hits an ANR (no answer to a key for 5 s) right after a profile is picked while the launch sync runs: 73–167 % CPU and a "Long db operation" in the log. The earlier "emulator stalls" this week were this ANR. The trace can't be read on this emulator image (no root).
+**ANR after picking a profile (fixed 2026-12-07)**
+- Symptom: no answer to a key for 5 s right after a profile was picked on Who's watching, worst while the launch sync ran. The earlier "emulator stalls" this week were this ANR.
+- Cause: picking a profile makes Home (still under the start screen) rebuild. Its `load()` ran on the main thread. Room queries left it, but the CPU work didn't: `GameChannelRanker` ranked every game of the day against up to ~1,200 sports channels and re-normalised every channel name with regexes once per game. That took 1.4 s in one block on an idle emulator, and the sync's CPU and GC load stretched it past 5 s.
+- Fix: Home's load runs on `Dispatchers.Default`, and `GameChannelRanker.prepare()` works out each channel's search keys once for all games (unit-tested against the old path).
+- Found with a temporary debug watchdog that logged the main thread's stack when it stalled (/data/anr can't be read on this image). It was removed afterwards. Before: up to 2.5 s stalls in `NameNormalizer.searchKey` and `HomeViewModel.games`. After: none in app code. 5 launches and picks in a row on emulator-5554 gave no ANR and no slow key.
+- Still there: 1–2 s of first-composition work at cold start in debug builds, before Who's watching appears. That isn't an ANR, but it's worth checking in a release build.
 
 **Football leagues recheck (2026-12-07)**
 - `TeamDirectory.REGIONS` league ids were checked against real fixtures. 14 confirmed: 307, 301, 305, 200, 39, 140, 78, 135, 61, 88, 94, 203, 253, 128.

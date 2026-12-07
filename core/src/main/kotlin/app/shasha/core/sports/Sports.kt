@@ -134,6 +134,11 @@ data class ChannelForGame(val key: String, val name: String, val group: String?,
 
 data class RankedChannel(val key: String, val confidence: ChannelConfidence)
 
+/** Channels with their search keys worked out, from [GameChannelRanker.prepare]. */
+class PreparedChannels internal constructor(internal val list: List<PreparedChannel>)
+
+internal class PreparedChannel(val channel: ChannelForGame, val nameKeys: List<String>, val slotKeys: List<String>)
+
 /**
  * Ranks the user's channels for a game, most confident first:
  * - IN_GUIDE: a guide entry within ±30 min of kick-off names both teams.
@@ -144,16 +149,34 @@ data class RankedChannel(val key: String, val confidence: ChannelConfidence)
 object GameChannelRanker {
     private const val WINDOW_MS = 30 * 60_000L
 
-    fun rank(game: Game, channels: List<ChannelForGame>): List<RankedChannel> {
+    fun rank(game: Game, channels: List<ChannelForGame>): List<RankedChannel> = rank(game, prepare(channels))
+
+    /**
+     * Search keys for [channels], worked out once: Home ranks every game of the day against the same
+     * channels, and redoing the text work per game cost seconds on a TV box.
+     */
+    fun prepare(channels: List<ChannelForGame>): PreparedChannels {
+        val titles = HashMap<String, String>()
+        return PreparedChannels(channels.map { c ->
+            PreparedChannel(
+                c,
+                listOf(c.name, c.group.orEmpty()).map(Broadcasters::key),
+                c.slots.map { titles.getOrPut(it.title) { NameNormalizer.searchKey(it.title) } },
+            )
+        })
+    }
+
+    fun rank(game: Game, channels: PreparedChannels): List<RankedChannel> {
         val home = names(game.home)
         val away = names(game.away)
         val hints = game.broadcasterHints.map(NameNormalizer::searchKey).filter { it.isNotEmpty() }
-        return channels.mapNotNull { c ->
-            val near = c.slots.filter { it.stopMs >= game.kickoffMs - WINDOW_MS && it.startMs <= game.kickoffMs + WINDOW_MS }
-                .map { NameNormalizer.searchKey(it.title) }
+        return channels.list.mapNotNull { p ->
+            val c = p.channel
+            val near = c.slots.indices.filter { i -> c.slots[i].let { it.stopMs >= game.kickoffMs - WINDOW_MS && it.startMs <= game.kickoffMs + WINDOW_MS } }
+                .map { p.slotKeys[it] }
             val conf = when {
                 near.any { t -> home.any { Broadcasters.matches(it, t) } && away.any { Broadcasters.matches(it, t) } } -> ChannelConfidence.IN_GUIDE
-                hints.isNotEmpty() && listOf(c.name, c.group.orEmpty()).map(Broadcasters::key).let { ns -> hints.any { h -> ns.any { Broadcasters.matches(h, it) } } } -> ChannelConfidence.LIKELY
+                hints.isNotEmpty() && hints.any { h -> p.nameKeys.any { Broadcasters.matches(h, it) } } -> ChannelConfidence.LIKELY
                 near.any { t -> (home + away).any { Broadcasters.matches(it, t) } } -> ChannelConfidence.MIGHT
                 else -> null
             }
