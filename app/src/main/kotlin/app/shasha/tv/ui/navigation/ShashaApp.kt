@@ -305,7 +305,14 @@ private fun AppNavHost(
                         onNotReady = onNotReady,
                     )
                 }
-                RailDest.Sports -> composable<SportsRoute> { PlaceholderScreen(dest, goTo, profiles, styleGuide, onNotReady) }
+                RailDest.Sports -> composable<SportsRoute> {
+                    app.shasha.tv.ui.screens.sports.SportsScreen(
+                        hiltViewModel(), goTo, profiles,
+                        onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
+                        onSearch = openSearch,
+                        onEditProfile = { id -> nav.navigate(ProfileEditRoute(id)) },
+                    )
+                }
                 RailDest.Guide -> composable<GuideRoute> {
                     GuideScreen(
                         hiltViewModel(), goTo, profiles,
@@ -346,7 +353,7 @@ private fun AppNavHost(
             // Back returns to the page that opened the player (Live TV, the guide, Catch-up, Home, Search, My list), else Live TV.
             val leave: () -> Unit = {
                 val previous = nav.previousBackStackEntry?.destination
-                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>())) nav.popBackStack()
+                if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
             PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)

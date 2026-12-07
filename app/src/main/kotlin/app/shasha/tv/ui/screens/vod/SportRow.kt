@@ -87,11 +87,11 @@ private fun filterLabel(f: RowFilter, row: SportRowUi): String = when (f) {
 }
 
 /** "La Liga" from the catalog, else the provider's name without its country ("Spain · La Liga" → "La Liga"). */
-private fun leagueName(id: String?, g: Game?): String =
+internal fun leagueName(id: String?, g: Game?): String =
     id?.let { FollowCatalog.byId(it)?.name } ?: g?.competition?.substringAfterLast(" · ").orEmpty()
 
 /** The league's colour on dark: the catalog's accent, else the app's accent. */
-private fun leagueAccent(g: Game): Color = g.competitionId?.let { FollowCatalog.byId(it) }?.let { Color(it.accent.toInt()) } ?: ShashaColors.Accent
+internal fun leagueAccent(g: Game): Color = g.competitionId?.let { FollowCatalog.byId(it) }?.let { Color(it.accent.toInt()) } ?: ShashaColors.Accent
 
 /**
  * A sport row's game card (268 px): league colour down the edge, league name and status on top, the two teams

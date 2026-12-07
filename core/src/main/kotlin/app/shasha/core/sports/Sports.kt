@@ -1,6 +1,8 @@
 package app.shasha.core.sports
 
 import app.shasha.core.service.NameNormalizer
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Sports with their own drawn scene behind the hero. */
 enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING, BASEBALL, HANDBALL, VOLLEYBALL, RUGBY, AMERICAN_FOOTBALL }
@@ -84,6 +86,15 @@ interface SportsFeed {
     /** The same for one sport: each sport's API has its own daily allowance. */
     fun resumeAtFor(kind: SportKind): Long? = resumeAtMs
 
+    /**
+     * The games of these sports that kick off on [date] in [zone] (the Sports screen's day picker). Feeds ask for
+     * another day only when it is picked; today is the list [games] already keeps.
+     */
+    suspend fun day(date: LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> {
+        val (start, end) = dayBounds(date, zone)
+        return games(start, end).filter { it.sport in kinds && it.kickoffMs in start until end }
+    }
+
     /** One game with its events and stats (the list may leave them out). Null when unknown or out of requests. */
     suspend fun game(id: String): Game? {
         val now = System.currentTimeMillis()
@@ -92,6 +103,10 @@ interface SportsFeed {
 }
 
 private const val HOUR_MS = 60 * 60_000L
+
+/** 00:00 on [date] and on the next day in [zone], in epoch ms. */
+fun dayBounds(date: LocalDate, zone: ZoneId): Pair<Long, Long> =
+    date.atStartOfDay(zone).toInstant().toEpochMilli() to date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
 /** Sample games around "now": two live, one tonight, one finished. Team ids match the onboarding teams. */
 class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : SportsFeed {

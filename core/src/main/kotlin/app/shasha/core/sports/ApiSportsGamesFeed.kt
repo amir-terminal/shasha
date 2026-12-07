@@ -71,6 +71,26 @@ class ApiSportsGamesFeed(
         return list.filter { it.kickoffMs + it.lengthMin * 2 * 60_000L >= fromMs && it.kickoffMs <= toMs }
     }
 
+    private val otherDays = java.util.concurrent.ConcurrentHashMap<String, Timed<List<Game>>>()
+
+    /** Another day's games: asked when the day is picked, then kept ([listTtlMs] ahead, for good once past). */
+    override suspend fun day(date: java.time.LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> {
+        if (sport.kind !in kinds) return emptyList()
+        val t = now()
+        val today = Instant.ofEpochMilli(t).atZone(zone()).toLocalDate()
+        if (date == today) return super.day(date, zone, kinds)
+        val key = date.toString()
+        val cached = otherDays[key]
+        val fresh = cached != null && (date < today && cached.value.isNotEmpty() || t - cached.atMs < budget.stretch(listTtlMs))
+        if (fresh) return cached.value
+        val got = fetch("${sport.path}/games?date=$key&timezone=${zone().id}")?.let { r -> pick(r.mapNotNull { toGame(it, sport) }) }
+        if (got != null) {
+            otherDays[key] = Timed(got, t)
+            if (otherDays.size > 6) otherDays.keys.maxByOrNull { kotlin.math.abs(java.time.LocalDate.parse(it).toEpochDay() - today.toEpochDay()) }?.let(otherDays::remove)
+        }
+        return got ?: cached?.value ?: emptyList()
+    }
+
     /** A game from today's list (these APIs' day list already has the score); asks only if the list is old. */
     override suspend fun game(id: String): Game? {
         if (!id.startsWith(prefix(sport))) return null
@@ -171,6 +191,10 @@ class ApiSportsGamesFeed(
 class CombinedSportsFeed(private val feeds: List<SportsFeed>) : SportsFeed {
     override suspend fun games(fromMs: Long, toMs: Long): List<Game> = kotlinx.coroutines.coroutineScope {
         feeds.map { f -> async { runCatching { f.games(fromMs, toMs) }.getOrDefault(emptyList()) } }.flatMap { it.await() }
+    }
+
+    override suspend fun day(date: java.time.LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> = kotlinx.coroutines.coroutineScope {
+        feeds.map { f -> async { runCatching { f.day(date, zone, kinds) }.getOrDefault(emptyList()) } }.flatMap { it.await() }
     }
 
     override suspend fun game(id: String): Game? = feeds.firstNotNullOfOrNull { f -> runCatching { f.game(id) }.getOrNull() }

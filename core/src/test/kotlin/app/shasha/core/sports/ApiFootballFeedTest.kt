@@ -225,4 +225,24 @@ class ApiFootballFeedTest {
         assertNull(f.resumeAtMs)
         assertTrue(budget.remaining > 0)
     }
+
+    @Test
+    fun `another day is asked only when picked, then kept, a past day for good`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.route("date=2026-12-03", "sports/af_day.json"), FakeHttp.route("date=2026-12-05", "sports/af_day.json"), FakeHttp.route("date=2026-12-04", "sports/af_day.json"), FakeHttp.route("live=all", "sports/af_live.json")))
+        val f = feed(h)
+        val football = setOf(SportKind.FOOTBALL)
+        assertTrue(f.day(java.time.LocalDate.of(2026, 12, 5), ZoneOffset.UTC, setOf(SportKind.BASKETBALL)).isEmpty())
+        assertTrue(h.requested.isEmpty())
+        assertEquals(2, f.day(java.time.LocalDate.of(2026, 12, 3), ZoneOffset.UTC, football).size)
+        f.day(java.time.LocalDate.of(2026, 12, 5), ZoneOffset.UTC, football)
+        assertEquals(2, h.requested.size)
+        assertTrue(h.requested[0].contains("date=2026-12-03"))
+        now += 2 * day / 24 // two hours on: tomorrow is asked again, yesterday is not
+        f.day(java.time.LocalDate.of(2026, 12, 3), ZoneOffset.UTC, football)
+        f.day(java.time.LocalDate.of(2026, 12, 5), ZoneOffset.UTC, football)
+        assertEquals(3, h.requested.size)
+        assertTrue(h.requested.last().contains("date=2026-12-05"))
+        // Today is the list games() keeps, cut to the day's kick-offs.
+        assertTrue(f.day(java.time.LocalDate.of(2026, 12, 4), ZoneOffset.UTC, football).all { it.kickoffMs in 1_796_342_400_000L until 1_796_428_800_000L })
+    }
 }

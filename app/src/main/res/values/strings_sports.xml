@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.1 Sports screen -->
+    <string name="sp_for_you">For you</string>
+    <string name="sp_yesterday">Yesterday</string>
+    <string name="sp_today">Today</string>
+    <string name="sp_tomorrow">Tomorrow</string>
+    <string name="sp_live_title">Live now for you</string>
+    <string name="sp_live_note">Your teams first, then leagues you follow</string>
+    <string name="sp_live_title_sport">Live now</string>
+    <string name="sp_live_note_sport">Your teams and leagues first</string>
+    <string name="sp_live_none">Nothing live for you right now</string>
+    <string name="sp_live_none_note">Games you follow show here when they start</string>
+    <string name="sp_list_title">%1$s · %2$s</string>
+    <string name="sp_list_note">Only what you follow · sorted by kick-off</string>
+    <string name="sp_list_note_sport">Sorted by kick-off</string>
+    <string name="sp_list_empty">Nothing on this day</string>
+    <string name="sp_list_empty_follow">Nothing you follow on this day. The sport tabs show every game.</string>
+    <string name="sp_list_loading">Loading the day…</string>
+    <string name="sp_your_team">YOUR TEAM</string>
+    <string name="sp_act_watch">Watch</string>
+    <string name="sp_act_details">Details</string>
+    <string name="sp_why_team">Your team</string>
+    <string name="sp_why_league">League you follow</string>
+    <string name="sp_why_big">Big game</string>
+    <plurals name="sp_more_channels">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
+    <string name="sp_yours">Yours</string>
+    <string name="sp_yours_empty">Follow teams in your profile to see their next games here.</string>
+    <string name="sp_my_sports">My sports</string>
+    <string name="sp_row_vs">vs</string>
+    <string name="sp_vs">vs %1$s</string>
+    <string name="sp_at">at %1$s</string>
+    <string name="sp_team_live">%1$s · %2$s %3$s</string>
+    <string name="sp_team_today">Today %1$s · %2$s</string>
+    <string name="sp_team_tomorrow">Tomorrow %1$s · %2$s</string>
+    <string name="sp_team_ft">FT %1$s · %2$s</string>
+    <string name="sp_team_none">No game today or tomorrow</string>
+    <string name="sp_kids">Sports aren\'t shown on kids profiles.</string>
+    <string name="sp_no_games">No games yet. Scores and fixtures come from the sports feed.</string>
+</resources>

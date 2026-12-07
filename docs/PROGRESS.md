@@ -576,7 +576,18 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 - Fixed in passing: the hint bar offered "Add to My list" on rows where nothing had been focused yet (the chips).
 - Checked on the TV with test copies of real La Liga games (not committed): the row under the hero with nothing of the next row showing, chips, OK on La Liga, Down to the cards, the channel line. Not checked: Arabic, the My teams chip (this profile follows leagues only), a second sport's row, the hint fix and the day name after the last edits (build and lint only).
 
-**Next**: the 04-04 Sports screen.
+### Sports screen (6.1)
+The owner picked the canvas board **6.1 Sports** (`Sports.dc.html` on the design canvas) over the repo's `04-04` (2026-12-07). The link they sent pointed at a canvas page id the canvas no longer has; 6.1 is its only Sports board.
+- **Screen** (`ui/screens/sports/`): title, tabs (For you, then followed sports, then other sports with games today, 5 at most) and a day picker (Yesterday, Today, Tomorrow, two more days) on one line. *Live now for you*: up to three live cards (league, LIVE clock, crests and scores, best channel with "+N more", why it's yours). The picked day's games by league with the matchday ("LA LIGA · Matchday 17"); your team's rows get a gold edge and a YOUR TEAM tag. Yours: followed teams (pinned first, 6 at most) with their live, next (today or tomorrow) or last game.
+- **Remote**: first focus on the first live card (as on the board), else the first game, else the tabs. OK on a live card plays its best channel (the panel when no channel is found); OK on a row or a team opens the 04-04 game panel from Home; Back closes it and focus returns to what opened it. Mic / Yellow = Search; Hold OK = My sports (Edit profile), Search. Back from the player returns to Sports.
+- **Core**: `SportsBoard` (tabs, tab filter, live cards, league groups, a team's game) with tests. `SportsFeed.day(date, zone, sports)`: today is the list Home already keeps; another day is asked from the proxy only when picked (`date=` was already allowed, no proxy change), kept for the feed's day TTL when ahead and for good once past, six days at most. Football and the other API-Sports feeds both do it. Tests for the per-day cache.
+- **Shared**: Home's game ↔ channel matching moved into `data/GameChannels` (same code), used by Home and Sports. `GamePanel` takes no "All sports" button on Sports (it closes the panel instead).
+- **Left out until their screens exist**: This week (6.2), Match day on (6.14), the Fight night, Tables and Highlights cards (6.7, 6.5, 6.13). MMA and The Games tabs come with a source for them. The live cards' momentum bar needs a statistics request per game: left out.
+- **Deviations**: the backdrop is the Match night scene from Home (the board's stadium night). Row actions say what OK does (Watch / Details) instead of the board's Remind / Preview / Highlights: game reminders and highlights don't exist yet. With nothing live the day list moves up under the "Nothing live" line instead of leaving the cards' space empty. Content starts at 76 dp (152 px on the board) rather than the shell's 88 dp.
+- **Requests**: picking another day costs the proxy one or two provider requests per sport the first time any TV asks (cached for everyone for DAY_TTL). For you on another day asks only the followed sports.
+- Checked on the TV with test copies of two real La Liga games set live (not committed): live cards, rows, Matchday line, OK → panel → Back to the row, Right to Yours, Up to the tabs, Tomorrow (real fixtures from the proxy, your team's game first with its tag), the Football tab. Not checked: Arabic, a kids profile, a profile without follows, the long-press menu.
+
+**Next**: Match day rules (6.14), or This week (6.2).
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

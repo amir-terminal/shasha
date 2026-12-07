@@ -68,7 +68,7 @@ import app.shasha.tv.ui.theme.ShashaColors
  * plays it; the player keeps the score on screen. Back closes the panel and focus returns to the card.
  */
 @Composable
-fun BoxScope.GamePanel(item: GameItem, kickoff: String, paused: String?, onWatch: (GameChannel) -> Unit, onAllSports: () -> Unit, onClose: () -> Unit) {
+fun BoxScope.GamePanel(item: GameItem, kickoff: String, paused: String?, onWatch: (GameChannel) -> Unit, onAllSports: (() -> Unit)?, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val g = item.game
     val first = remember { FocusRequester() }
@@ -85,7 +85,7 @@ fun BoxScope.GamePanel(item: GameItem, kickoff: String, paused: String?, onWatch
             style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
         Scoreline(g, kickoff)
         if (paused != null && g.status != GameStatus.FINISHED) ScoresPaused(stringResource(R.string.game_scores_paused, paused), Modifier.fillMaxWidth())
-        WatchOn(item, first, onWatch, onAllSports)
+        WatchOn(item, first, onWatch, onAllSports, onClose)
         if (g.events.isNotEmpty()) Section(stringResource(R.string.game_key_events)) {
             g.events.sortedBy { it.minute }.forEach { e ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -193,12 +193,13 @@ private fun TeamBlock(team: Team, modifier: Modifier) {
 }
 
 @Composable
-private fun WatchOn(item: GameItem, first: FocusRequester, onWatch: (GameChannel) -> Unit, onAllSports: () -> Unit) {
+private fun WatchOn(item: GameItem, first: FocusRequester, onWatch: (GameChannel) -> Unit, onAllSports: (() -> Unit)?, onClose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Kicker(stringResource(R.string.game_watch_on))
         if (item.channels.isEmpty()) {
             Text(stringResource(R.string.game_no_channels), color = ShashaColors.TextSecondary, style = body(8.sp))
-            PanelButton(stringResource(R.string.game_all_sports), Modifier.focusRequester(first), onAllSports)
+            // Home sends the viewer to Sports; on Sports itself the button closes the panel (focus needs a place here).
+            PanelButton(stringResource(if (onAllSports != null) R.string.game_all_sports else R.string.hint_back), Modifier.focusRequester(first), onAllSports ?: onClose)
             return@Column
         }
         // A broad broadcaster hint can match dozens of copies: six first, so events and stats stay close.

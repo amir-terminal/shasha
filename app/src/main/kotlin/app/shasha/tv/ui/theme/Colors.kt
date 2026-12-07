@@ -247,6 +247,16 @@ object ShashaColors {
     val SportCardBg = Color(0xE60C1018)
     val SportCardLine = Color(0x17FFFFFF)
     val SportStatusText = Color(0xFFD5DDE5)
+
+    // 6.1 Sports screen.
+    val SportsLiveCard = Color(0xD10A0E16)
+    val SportsRow = Color(0xC70A0E16)
+    val SportsRowMine = Color(0x59F2C14E)
+    val SportsRowLine = Color(0x14FFFFFF)
+    val SportsPill = Color(0x8C05070A)
+    val SportsNote = Color(0xFF93A0AE)
+    val SportsChannel = Color(0xFFAEB9C4)
+    val SportsVs = Color(0xFF6F7C89)
 }
 
 object ShashaFocus {

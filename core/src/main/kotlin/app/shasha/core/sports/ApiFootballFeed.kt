@@ -78,6 +78,25 @@ class ApiFootballFeed(
             .filter { it.kickoffMs + it.lengthMin * 2 * 60_000L >= fromMs && it.kickoffMs <= toMs }
     }
 
+    /** Another day's fixtures: asked when the day is picked, then kept ([Ttl.dayMs] ahead, for good once past). */
+    private val otherDays = java.util.concurrent.ConcurrentHashMap<LocalDate, Timed<List<Game>>>()
+
+    override suspend fun day(date: LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> {
+        if (SportKind.FOOTBALL !in kinds) return emptyList()
+        val t = now()
+        val today = Instant.ofEpochMilli(t).atZone(zone()).toLocalDate()
+        if (date == today) return super.day(date, zone, kinds)
+        val cached = otherDays[date]
+        val fresh = cached != null && (date < today && cached.value.isNotEmpty() || t - cached.atMs < budget.stretch(ttl.dayMs))
+        if (fresh) return cached.value
+        val got = fetch("fixtures?date=$date&timezone=${zone().id}", RequestBudget.Kind.LIST)?.let { r -> pick(r.mapNotNull(::toGame)) }
+        if (got != null) {
+            otherDays[date] = Timed(got, t)
+            if (otherDays.size > MAX_OTHER_DAYS) otherDays.keys.maxByOrNull { kotlin.math.abs(it.toEpochDay() - today.toEpochDay()) }?.let(otherDays::remove)
+        }
+        return got ?: cached?.value ?: emptyList()
+    }
+
     override suspend fun game(id: String): Game? {
         val t = now()
         val cached = details[id]
@@ -157,6 +176,8 @@ class ApiFootballFeed(
             ApiFootballFeed(http, url.trimEnd('/'), if (appToken.isBlank()) emptyMap() else mapOf(APP_HEADER to appToken), budget, Ttl.PROXY, zone, now)
         private const val MAX_GAMES = 40
         private const val MAX_EXTRA_LIVE = 10
+        /** Days other than today kept at once (the day picker offers five). */
+        private const val MAX_OTHER_DAYS = 6
 
         /**
          * League ids people in the app's audience watch most, in order (VERIFY against the provider's /leagues):

@@ -3,9 +3,7 @@ package app.shasha.tv.ui.screens.vod
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.shasha.core.model.VodType
-import app.shasha.core.service.ChannelGenre
 import app.shasha.core.service.ChannelHabits
-import app.shasha.core.service.ChannelGenres
 import app.shasha.core.service.DisplayNames
 import app.shasha.core.service.NameNormalizer
 import app.shasha.core.service.HeroKind
@@ -24,11 +22,8 @@ import app.shasha.core.service.Interest
 import app.shasha.core.service.LibraryFilter
 import app.shasha.core.service.LibrarySort
 import app.shasha.core.sports.ChannelConfidence
-import app.shasha.core.sports.ChannelForGame
 import app.shasha.core.sports.Game
-import app.shasha.core.sports.GameChannelRanker
 import app.shasha.core.sports.GameStatus
-import app.shasha.core.sports.GuideSlot
 import app.shasha.core.sports.SportsFeed
 import app.shasha.tv.data.ChannelIndexer
 import app.shasha.tv.data.ContinueItem
@@ -36,7 +31,6 @@ import app.shasha.tv.data.LibraryItem
 import app.shasha.tv.data.LiveChannel
 import app.shasha.tv.data.LiveGroup
 import app.shasha.tv.data.LiveRepository
-import app.shasha.tv.data.LiveSort
 import app.shasha.tv.data.OnNow
 import app.shasha.tv.data.ProfileRepository
 import app.shasha.tv.data.ProfileSession
@@ -169,6 +163,7 @@ class HomeViewModel @Inject constructor(
     private val indexer: ChannelIndexer,
     private val liveSession: app.shasha.tv.data.LiveSession,
     private val gameWatch: app.shasha.tv.playback.GameWatch,
+    private val gameChannels: app.shasha.tv.data.GameChannels,
     val player: PlayerController,
     profiles: ProfileRepository,
     profileSession: ProfileSession,
@@ -239,8 +234,7 @@ class HomeViewModel @Inject constructor(
     private suspend fun load(i: Inputs, full: Boolean) = coroutineScope {
         val (p, _, follows) = i
         val now = System.currentTimeMillis()
-        val genres = runCatching { channelsByGenre(p, i.version) }.getOrDefault(emptyMap())
-        val gamesJob = async { runCatching { games(p, follows, genres, now) }.getOrDefault(emptyList()) }
+        val gamesJob = async { runCatching { games(p, follows, now) }.getOrDefault(emptyList()) }
         val mine = runCatching { mostWatched(p) }.getOrDefault(emptyList())
         val liveRow = async { runCatching { withNow(mine, now) }.getOrDefault(emptyList()) }
         val hasSources = if (full) live.sourceCount() > 0 else _state.value.hasSources
@@ -325,33 +319,11 @@ class HomeViewModel @Inject constructor(
     private fun soon(g: Game, now: Long) = g.status == GameStatus.LIVE || (g.status == GameStatus.SCHEDULED && g.kickoffMs - now in 0..30 * 60_000L)
 
     /** Today's games: followed live first, then live, upcoming, finished; each with its ranked channels. */
-    private suspend fun games(p: ProfileEntity?, follows: Follows, genres: Map<ChannelGenre, List<LiveChannel>>, now: Long): List<GameItem> {
+    private suspend fun games(p: ProfileEntity?, follows: Follows, now: Long): List<GameItem> {
         if (p?.kids == true) return emptyList()
         val games = feed.games(now - 12 * HOUR, now + 18 * HOUR)
         _scoresPausedUntil.value = pausedBySport()
-        if (games.isEmpty()) return emptyList()
-        // Channels from sports groups (their guide may name the game), plus every channel named after a broadcaster
-        // of today's leagues, wherever it is filed ("AR| THMANYAH ⚽" is not called a sports group).
-        val fromGroups = genres[ChannelGenre.SPORTS].orEmpty().take(80)
-        val words = games.flatMap { it.broadcasterHints }.map { it.substringBefore(' ') }.distinct().take(30)
-        val byBroadcaster = words.flatMap { w -> runCatching { live.named(w, p) }.getOrDefault(emptyList()) }
-            .filterNot { it.name.trimStart().startsWith("#") } // "##### THMANYAH #####" separator rows
-        val sports = (fromGroups + byBroadcaster).distinctBy { it.key }
-        val from = games.minOf { it.kickoffMs } - HOUR
-        val to = games.maxOf { it.kickoffMs } + HOUR
-        val guide = live.programmes(fromGroups.mapNotNull { it.epgId }, from, to)
-        val candidates = sports.map { c ->
-            ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs) })
-        }
-        val sourceNames = runCatching { db.sources().all().associate { it.id to it.name } }.getOrDefault(emptyMap())
-        val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> DisplayNames.channel(c.name).let { n -> c.copy(name = n.text) to n.tags } }
-        val prepared = GameChannelRanker.prepare(candidates)
-        return games.map { g ->
-            val channels = GameChannelRanker.rank(g, prepared).mapNotNull { r ->
-                byKey[r.key]?.let { (c, tags) -> GameChannel(c, r.confidence, tags, sourceNames[c.sourceId]) }
-            }
-            GameItem(g, channels, EventImportance.followed(g, follows), setOf(g.home.id, g.away.id).intersect(follows.teams))
-        }.sortedWith(
+        return gameChannels.items(p, follows, games).sortedWith(
             compareBy<GameItem>(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },
                 // Games the viewer can tune to before ones none of their channels shows ("on your channels").
@@ -361,20 +333,6 @@ class HomeViewModel @Inject constructor(
                 // Then the feed's own order (the leagues people watch most first): the sort is stable.
             ),
         ).take(10)
-    }
-
-    @Volatile private var genreCache: Triple<Long?, Int, Map<ChannelGenre, List<LiveChannel>>>? = null
-
-    /** Sports channels (and the other genres), from groups whose names say so; games are matched to them. Rebuilt after a sync. */
-    private suspend fun channelsByGenre(p: ProfileEntity?, version: Int): Map<ChannelGenre, List<LiveChannel>> {
-        genreCache?.takeIf { it.first == p?.id && it.second == version }?.let { return it.third }
-        val out = HashMap<ChannelGenre, MutableList<LiveChannel>>()
-        live.groups(p).mapNotNull { (it.group as? LiveGroup.Named)?.name }.forEach { name ->
-            val g = ChannelGenres.of(name, "") ?: return@forEach
-            val list = out.getOrPut(g) { ArrayList() }
-            if (list.size < 120) list += live.channels(LiveGroup.Named(name), p, LiveSort.NUMBER).take(120 - list.size)
-        }
-        return out.also { genreCache = Triple(p?.id, version, it) }
     }
 
     private suspend fun withNow(channels: List<LiveChannel>, now: Long, next: Boolean = false): List<ChannelNow> = coroutineScope {
