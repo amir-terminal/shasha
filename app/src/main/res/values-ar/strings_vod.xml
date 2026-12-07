@@ -385,4 +385,42 @@
         <item quantity="many">عرض %d قناة أخرى</item>
         <item quantity="other">عرض %d قناة أخرى</item>
     </plurals>
+    <!-- 10.1 Home · Tonight for you (Match night hero) -->
+    <string name="mn_switch_hint">◀ ▶ على البطاقة للتبديل</string>
+    <string name="mn_tonight">الليلة لك</string>
+    <string name="mn_why_both">فريقاك كلاهما</string>
+    <string name="mn_why_follow">تتابع %1$s</string>
+    <string name="mn_why_big">مباراة كبيرة</string>
+    <string name="mn_kicker_clash">تزامن · فريقان من فرقك في %1$s</string>
+    <string name="mn_tab_clash">تزامن · %1$s</string>
+    <string name="mn_matchday">الجولة %1$d</string>
+    <string name="mn_kickoff">الانطلاق · %1$s</string>
+    <string name="mn_now">الآن</string>
+    <plurals name="mn_in_min">
+        <item quantity="zero">بعد %1$d دقيقة</item>
+        <item quantity="one">بعد دقيقة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %1$d دقائق</item>
+        <item quantity="many">بعد %1$d دقيقة</item>
+        <item quantity="other">بعد %1$d دقيقة</item>
+    </plurals>
+    <string name="mn_in_hours">بعد %1$d س %2$d د</string>
+    <string name="mn_tag_final">نهائي</string>
+    <string name="mn_tag_knockout">خروج المغلوب</string>
+    <string name="mn_tag_derby">ديربي</string>
+    <string name="mn_tag_title">نزال على اللقب</string>
+    <string name="mn_level">متساويان في النقاط</string>
+    <plurals name="mn_points_apart">
+        <item quantity="zero">الفارق %1$d نقطة</item>
+        <item quantity="one">الفارق نقطة واحدة</item>
+        <item quantity="two">الفارق نقطتان</item>
+        <item quantity="few">الفارق %1$d نقاط</item>
+        <item quantity="many">الفارق %1$d نقطة</item>
+        <item quantity="other">الفارق %1$d نقطة</item>
+    </plurals>
+    <string name="mn_lineups_out">التشكيلات معلنة</string>
+    <string name="mn_vs">ضد</string>
+    <string name="mn_countdown">%1$s دقيقة</string>
+    <string name="mn_watch_on">شاهد على %1$s</string>
+    <string name="mn_watch_partner">شاهد %1$s</string>
 </resources>

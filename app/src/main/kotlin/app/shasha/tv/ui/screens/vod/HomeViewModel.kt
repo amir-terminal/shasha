@@ -12,6 +12,8 @@ import app.shasha.core.service.HeroKind
 import app.shasha.core.sports.EventImportance
 import app.shasha.core.sports.Follows
 import app.shasha.core.sports.TonightSlide
+import app.shasha.core.sports.EventSkin
+import app.shasha.core.sports.HeroReason
 import app.shasha.core.service.HomeChapter
 import app.shasha.core.service.HomeContext
 import app.shasha.core.service.HomeOrderer
@@ -102,6 +104,14 @@ data class WatchedItem(val ref: TitleRef, val title: String, val image: String?,
 /** The Spotlight banner: a title worth a whole slot, with its synopsis. */
 data class Spotlight(val item: LibraryItem, val plot: String?, val runtimeMin: Int?)
 
+/**
+ * One hero slide (10.1): a game with its skin and why it leads; a clash (10.3) carries the other game as [partner].
+ * [reason] is null for a live game shown only because Sports leads.
+ */
+data class HeroSlide(val item: GameItem, val skin: EventSkin, val reason: HeroReason?, val partner: GameItem? = null) {
+    val id get() = item.game.id
+}
+
 /** What Home shows (03-01), in chapters ordered for the profile by [HomeOrderer]. */
 data class HomeUiState(
     val loading: Boolean = true,
@@ -115,8 +125,8 @@ data class HomeUiState(
     val series: List<LibraryItem> = emptyList(),
     val games: List<GameItem> = emptyList(),
     val heroGame: GameItem? = null,
-    /** Games the hero turns through (followed and live or soon first, then live ones when Sports leads). */
-    val heroGames: List<GameItem> = emptyList(),
+    /** Slides the hero turns through: the importance score's slides, then live games when Sports leads. */
+    val heroSlides: List<HeroSlide> = emptyList(),
     /**
      * Most watched channels: only the ones the profile keeps coming back to ([app.shasha.core.service.ChannelHabits]);
      * empty until at least three qualify. One per channel (HD / 4K / RAW copies merged).
@@ -231,18 +241,17 @@ class HomeViewModel @Inject constructor(
             HomeOrderer.chapters(ctx)
         } else _state.value.chapters
         val sportsFirst = chapters.firstOrNull() == HomeChapter.SPORTS
-        // Importance score (sports doc › system 2): the hero is the top slide, a clash shows both games.
+        // Importance score (sports doc › system 2): the hero is the top slide, a clash is one slide with both games.
         val byId = games.associateBy { it.game.id }
         val slides = EventImportance.slides(games.map { it.game }, follows, now, java.time.ZoneId.systemDefault())
-        val ranked = slides.flatMap { s ->
+        val heroSlides = (slides.mapNotNull { s ->
             when (s) {
-                is TonightSlide.Single -> listOf(s.game)
-                is TonightSlide.Clash -> listOf(s.first, s.second)
+                is TonightSlide.Single -> byId[s.game.id]?.let { HeroSlide(it, s.skin, EventImportance.reason(s.game, follows)) }
+                is TonightSlide.Clash -> byId[s.first.id]?.let { HeroSlide(it, EventSkin.MATCH_NIGHT, HeroReason.Clash, byId[s.second.id]) }
             }
-        }.mapNotNull { byId[it.id] }
-        val heroGames = (ranked + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
-            .distinctBy { it.game.id }.take(4)
-        val heroGame = heroGames.firstOrNull()
+        } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE }.map { HeroSlide(it, EventImportance.skin(it.game), EventImportance.reason(it.game, follows)) })
+            .distinctBy { it.id }.let { all -> val partners = all.mapNotNullTo(HashSet<String>()) { it.partner?.game?.id }; all.filter { it.id !in partners } }.take(4)
+        val heroGame = heroSlides.firstOrNull()?.item
         val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         val heroKind = if (full) HomeOrderer.hero(chapters, hasGame = heroGame != null) else _state.value.heroKind
@@ -250,7 +259,7 @@ class HomeViewModel @Inject constructor(
             it.copy(
                 loading = false, hasSources = hasSources, chapters = chapters, heroKind = heroKind,
                 games = games, heroGame = if (full) heroGame else games.firstOrNull { g -> g.game.id == it.heroGame?.game?.id } ?: it.heroGame, // same game, new score
-                heroGames = if (full || heroKind != HeroKind.GAME) heroGames else heroGames.ifEmpty { it.heroGames },
+                heroSlides = if (full || heroKind != HeroKind.GAME) heroSlides else heroSlides.ifEmpty { it.heroSlides },
                 live = liveRow.await(), nowMs = now,
                 tonight = tonight.await(), midnightMs = midnight(now),
             )

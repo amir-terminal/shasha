@@ -117,4 +117,14 @@ class TonightTest {
         assertFalse(SpoilerShield.hides(cityFinished, f, emptySet(), now + 3 * 24 * 60 * min))
         assertFalse(SpoilerShield.hides(clasico.copy(homeScore = null), Follows(teams = setOf("rma")), emptySet(), now))
     }
+
+    @Test
+    fun `the hero says why the game is yours`() {
+        assertEquals(HeroReason.BothTeams, EventImportance.reason(clasico, Follows(teams = setOf("rma", "bar"))))
+        assertEquals(HeroReason.YourTeam(clasico.away), EventImportance.reason(clasico, Follows(teams = setOf("bar"))))
+        assertEquals(HeroReason.YourTeam(clasico.away), EventImportance.reason(clasico, Follows(pinnedTeam = "bar")))
+        assertEquals(HeroReason.League("ll"), EventImportance.reason(game("x2", "psg", "om", 14), Follows(competitions = mapOf("ll" to FollowMode.ALL))))
+        assertEquals(HeroReason.BigGame, EventImportance.reason(clasico, Follows()))
+        assertEquals(null, EventImportance.reason(arsenal, Follows()))
+    }
 }

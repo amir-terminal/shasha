@@ -359,4 +359,34 @@
         <item quantity="one">Show %d more channel</item>
         <item quantity="other">Show %d more channels</item>
     </plurals>
+    <!-- 10.1 Home · Tonight for you (Match night hero) -->
+    <string name="mn_switch_hint">◀ ▶ on the hero to switch</string>
+    <string name="mn_tonight">Tonight for you</string>
+    <string name="mn_why_both">Both your teams</string>
+    <string name="mn_why_follow">You follow %1$s</string>
+    <string name="mn_why_big">Big game</string>
+    <string name="mn_kicker_clash">Clash · two of your teams at %1$s</string>
+    <string name="mn_tab_clash">CLASH · %1$s</string>
+    <string name="mn_matchday">Matchday %1$d</string>
+    <string name="mn_kickoff">kick-off · %1$s</string>
+    <string name="mn_now">now</string>
+    <plurals name="mn_in_min">
+        <item quantity="one">in %1$d min</item>
+        <item quantity="other">in %1$d min</item>
+    </plurals>
+    <string name="mn_in_hours">in %1$d h %2$d min</string>
+    <string name="mn_tag_final">Final</string>
+    <string name="mn_tag_knockout">Knockout</string>
+    <string name="mn_tag_derby">Derby</string>
+    <string name="mn_tag_title">Title fight</string>
+    <string name="mn_level">Level on points</string>
+    <plurals name="mn_points_apart">
+        <item quantity="one">%1$d pt apart</item>
+        <item quantity="other">%1$d pts apart</item>
+    </plurals>
+    <string name="mn_lineups_out">Line-ups out</string>
+    <string name="mn_vs">VS</string>
+    <string name="mn_countdown">%1$s MIN</string>
+    <string name="mn_watch_on">Watch on %1$s</string>
+    <string name="mn_watch_partner">Watch %1$s</string>
 </resources>

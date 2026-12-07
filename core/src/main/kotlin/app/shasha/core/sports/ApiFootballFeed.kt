@@ -218,6 +218,7 @@ class ApiFootballFeed(
                 lineups = lineups(f),
                 stats = stats(f, home.id, away.id),
                 tags = FollowCatalog.tagsOfRound(f.league.round),
+                round = f.league.round,
             )
         }
 

@@ -224,6 +224,26 @@ object ShashaColors {
     val FollowHeroC = Color(0xFF3A0F14)
     val FollowHeroSub = Color(0xFFC6D3E6)
     val Gold = Color(0xFFF2C14E)
+
+    // 10.1 Match night hero
+    val GoldSoft = Color(0x29F2C14E)
+    val GoldLine = Color(0x80F2C14E)
+    val ClashSoft = Color(0x294CC2FF)
+    val ClashLine = Color(0x8C4CC2FF)
+    val FightSoft = Color(0x29FF503C)
+    val FightLine = Color(0x8CFF503C)
+    val MatchSub = Color(0xFFC6D3E6)
+    val MatchVs = Color(0xFF8FA3BF)
+    val MatchFact = Color(0x14FFFFFF)
+    val MatchNight0 = Color(0x8C040A22)
+    val MatchNight1 = Color(0xB804091E)
+    val MatchNight2 = Color(0xF7040710)
+    val MatchBeam = Color(0x52A0CDFF)
+    val MatchGlow = Color(0x474678FF)
+    val MatchGoldGlow = Color(0x47F2C14E)
+    val MatchStar = Color(0xFFDFEFFF)
+    val SlideTabOn = Color(0xA605070A)
+    val SlideTabOff = Color(0x5905070A)
 }
 
 object ShashaFocus {

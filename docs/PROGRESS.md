@@ -547,7 +547,17 @@ Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Sha
 - Not checked: the setup step itself (reaching it needs the app's data cleared), Arabic layout, the Home hero with league follows on the TV (unit tests only).
 - Merge note: the ANR session's uncommitted work changes `HomeViewModel.kt` and `Sports.kt` too.
 
-**Next**: the Match night hero of 10.1, the Football row with filters, then the 04-04 Sports screen.
+**10.1 Match night hero (2026-12-07)**
+- When Sports leads Home and a followed game hasn't started, the hero is the Match night layout of `HomeTonight.dc.html`: slide tabs at the top (kicker, title, a line that fills over one carousel turn), "◀ ▶ on the hero to switch" beside the clock, a kicker saying why the game is yours (*Tonight for you · Both your teams / You follow Real Madrid / You follow La Liga / Big game*), league and matchday, the title, kick-off with "in 14 min" and the venue, fact chips, *Watch on <best channel>*, *N more channels* (opens the game panel), and the two crests facing each other with a countdown in the last hour. Backdrop: the placeholder stadium darkened under a night-blue fade with stars, two floodlight beams and a glow (gold for a final).
+- Live and finished games keep the score hero (timeline, Match centre); they get the slide tabs too.
+- Slides come from the importance score; a clash is one slide (blue tab, *Clash · two of your teams at 21:00*) with a *Watch <other game>* button.
+- Remote: Up from the buttons reaches the tabs, ◀ ▶ there switches the slide (the carousel stops while the tabs have focus), Down returns to the buttons, ▶ on the last button goes to the next slide. A slide change keeps focus on the hero's buttons.
+- Core: `EventImportance.reason` (`HeroReason`), `Game.round` from the provider, `FollowCatalog.matchday` ("Regular Season - 17" → 17). 2 more tests; 242 core tests pass.
+- Deviations: the title is "Home vs Away" (smaller on two lines for long names): the provider has no match names like "El Clásico". No form (W W D W W), head-to-head or "1st vs 2nd": the feed doesn't give them; *N pts apart*, *Derby / Final / Knockout* and *Line-ups out* are shown when known. *Multiview with PSG* is *Watch PSG vs Marseille* until Multiview (M11). The Fight night (10.2) and Olympics (10.4) slides are phases 3 and 5: a fight that hasn't started uses the Match night layout on its sport scene for now. The *X Remind me* and *Menu Edit Home* hints wait for the game reminder and Edit Home (10.5).
+- Checked on the TV with a test copy of a real La Liga game moved to 14 minutes from now (not committed; the real feed had only finished games at 03:30): layout, crests, countdown, tabs with ◀ ▶, Down, ▶ past the last button, focus kept.
+- Not checked: Arabic, a clash slide on the TV (unit tests only), Watch from the hero (same call as the game cards).
+
+**Next**: the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

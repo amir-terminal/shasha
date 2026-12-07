@@ -74,6 +74,8 @@ import app.shasha.core.service.HeroKind
 import app.shasha.core.service.HomeChapter
 import app.shasha.core.sports.Game
 import app.shasha.core.sports.GameStatus
+import app.shasha.core.sports.EventImportance
+import app.shasha.core.sports.EventSkin
 import app.shasha.tv.R
 import app.shasha.tv.data.ContinueItem
 import app.shasha.tv.data.LibraryItem
@@ -162,16 +164,21 @@ fun HomeScreen(
     val heroKind = state.heroKind
     // Game hero: turns through the games that may lead, like the title carousel.
     var gameIndex by rememberSaveable { mutableIntStateOf(0) }
-    val heroGames = state.heroGames.ifEmpty { listOfNotNull(state.heroGame) }
-    val shownGame = heroGames.getOrNull(gameIndex % heroGames.size.coerceAtLeast(1))
+    val slides = state.heroSlides
+    val shownSlide = slides.getOrNull(gameIndex % slides.size.coerceAtLeast(1))
+    val shownGame = shownSlide?.item ?: state.heroGame
+    // 10.1: a game that hasn't started gets the Match night hero; its own night stadium replaces the sport scene.
+    val matchNight = heroKind == HeroKind.GAME && shownSlide?.matchNight() == true
+    var tabsFocused by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 120 } }
     // The carousel only turns while the hero is on screen and nothing is being pressed.
-    LaunchedEffect(heroes.size, heroGames.size, keyTick, reduceMotion, atTop, heroKind) {
+    LaunchedEffect(heroes.size, slides.size, keyTick, reduceMotion, atTop, heroKind, tabsFocused, gameIndex) {
         if (reduceMotion || !atTop) return@LaunchedEffect
         when (heroKind) {
             HeroKind.TITLE -> if (heroes.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); heroIndex = (heroIndex + 1) % heroes.size }
-            HeroKind.GAME -> if (heroGames.size > 1) while (true) { kotlinx.coroutines.delay(CAROUSEL_MS); gameIndex = (gameIndex + 1) % heroGames.size }
+            // Still while the slide tabs have focus: the viewer is choosing.
+            HeroKind.GAME -> if (slides.size > 1 && !tabsFocused) { kotlinx.coroutines.delay(CAROUSEL_MS); gameIndex = (gameIndex + 1) % slides.size }
         }
     }
     var heroFocused by remember { mutableStateOf(false) }
@@ -191,7 +198,7 @@ fun HomeScreen(
     val paused: (Game) -> String? = { g -> pausedUntil[g.sport]?.let(clockTime) }
     LaunchedEffect(panelGameId) { panelGameId?.let(vm::loadGame) }
     // The panel shows the card's game with the events and stats the detail request brought.
-    val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: heroGames.firstOrNull { it.game.id == id } }
+    val panelGame = panelGameId?.let { id -> state.games.firstOrNull { it.game.id == id } ?: slides.flatMap { listOfNotNull(it.item, it.partner) }.firstOrNull { it.game.id == id } }
         ?.let { item -> gameDetail[item.game.id]?.let { d -> item.copy(game = item.game.copy(events = d.events.ifEmpty { item.game.events }, stats = d.stats.ifEmpty { item.game.stats }, lineups = d.lineups.ifEmpty { item.game.lineups }, clock = d.clock ?: item.game.clock)) } ?: item }
     fun watchGame(item: GameItem, c: GameChannel) { vm.watchGame(item, c); onChannel(c.channel.key) }
     fun openGame(item: GameItem, from: String) { returnTo = from; panelGameId = item.game.id }
@@ -246,8 +253,10 @@ fun HomeScreen(
                 Box(Modifier.fillMaxSize()) {
                     when {
                         top && heroKind == HeroKind.GAME && shownGame != null -> Crossfade(shownGame.game.id, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "scene") { id ->
-                            val g = heroGames.firstOrNull { it.game.id == id } ?: shownGame
-                            SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
+                            val s = slides.firstOrNull { it.id == id }
+                            val g = s?.item ?: shownGame
+                            if (s != null && s.matchNight() && s.skin == EventSkin.MATCH_NIGHT) MatchNightScene(EventImportance.mood(g.game, java.time.ZoneId.systemDefault()), Modifier.fillMaxSize())
+                            else SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
                         }
                         top -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
                             val h = heroes.firstOrNull { it.ref.key == key }
@@ -258,7 +267,7 @@ fun HomeScreen(
                             VodArt(a?.image, a?.key ?: "home", poster = false, 32.dp, 18.dp, Modifier.fillMaxSize().blur(48.dp))
                         }
                     }
-                    if (top) HeroScrims() else Box(Modifier.fillMaxSize().background(ShashaColors.Bg.copy(alpha = .62f)))
+                    if (top && !(matchNight && shownSlide?.skin == EventSkin.MATCH_NIGHT)) HeroScrims() else if (!top) Box(Modifier.fillMaxSize().background(ShashaColors.Bg.copy(alpha = .62f)))
                 }
             }
         },
@@ -281,6 +290,7 @@ fun HomeScreen(
                             // Heights put the first row header where each board has it (318 / 356 dp); a live game's
                             // timeline adds 44 dp, or its buttons would sit under the first row.
                             val heroHeight = when {
+                                matchNight -> 320.dp // first row header at 676 px
                                 heroKind != HeroKind.GAME || shownGame == null -> 338.dp
                                 shownGame.game.status == GameStatus.LIVE && shownGame.game.minute != null -> 344.dp
                                 else -> 300.dp
@@ -292,9 +302,17 @@ fun HomeScreen(
                                 // Coming back up from a row: show all of the hero again (not on moves between its buttons).
                                 if (it.hasFocus && !was && (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0)) scope.launch { listState.animateScrollToItem(0) }
                             }) {
-                                Greeting(state, Modifier.padding(top = 29.dp))
+                                if (heroKind == HeroKind.GAME && slides.isNotEmpty()) {
+                                    SlideTabs(slides, gameIndex % slides.size, time, CAROUSEL_MS, running = atTop && !reduceMotion && !tabsFocused && slides.size > 1,
+                                        onPick = { gameIndex = it }, onFocused = { tabsFocused = it }, modifier = Modifier.padding(top = 22.dp))
+                                } else Greeting(state, Modifier.padding(top = 29.dp))
                                 when {
-                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), paused(shownGame.game), heroButton, heroGames.size, gameIndex % heroGames.size.coerceAtLeast(1),
+                                    matchNight && shownSlide != null -> MatchNightHero(shownSlide, time, heroButton,
+                                        onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
+                                        onMore = { openGame(shownSlide.item, HERO_RETURN) },
+                                        onPartner = { shownSlide.partner?.let { p -> p.best?.let { watchGame(p, it) } ?: openGame(p, HERO_RETURN) } },
+                                        onNext = if (slides.size > 1) ({ gameIndex = (gameIndex + 1) % slides.size }) else null)
+                                    heroKind == HeroKind.GAME && shownGame != null -> GameHero(shownGame, time(shownGame.game.kickoffMs), paused(shownGame.game), heroButton, slides.size, gameIndex % slides.size.coerceAtLeast(1),
                                         onWatch = { shownGame.best?.let { watchGame(shownGame, it) } ?: openGame(shownGame, HERO_RETURN) },
                                         onCentre = { openGame(shownGame, HERO_RETURN) }, onAll = { onNavigate(RailDest.Sports) })
                                     hero == null && state.newestLoading -> Text(
@@ -336,6 +354,7 @@ fun HomeScreen(
                 Modifier.padding(top = 25.dp, end = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (heroKind == HeroKind.GAME && slides.size > 1) Text(stringResource(R.string.mn_switch_hint), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
                 ClockText(settings?.clock ?: ClockFormat.AUTO)
                 profile?.let { p -> val (tone, ink) = profileColors(p.colorIndex); ProfileDot(profileInitial(p.name), tone, ink) }
             }
@@ -350,6 +369,12 @@ fun HomeScreen(
                     }
                 })
         }
+    }
+    // A new slide may bring other buttons: keep focus on the hero's main button (not when choosing on the tabs).
+    LaunchedEffect(gameIndex) {
+        if (!heroFocused || tabsFocused) return@LaunchedEffect
+        kotlinx.coroutines.delay(32)
+        runCatching { heroButton.requestFocus() }
     }
     // First focus: the hero's main button.
     LaunchedEffect(state.loading, heroKind, hero != null) {
@@ -444,7 +469,7 @@ private fun HeroStatusPill(g: Game, kickoff: String) {
     }
 }
 
-private fun sportName(kind: app.shasha.core.sports.SportKind): Int = when (kind) {
+internal fun sportName(kind: app.shasha.core.sports.SportKind): Int = when (kind) {
     app.shasha.core.sports.SportKind.FOOTBALL -> R.string.sport_football
     app.shasha.core.sports.SportKind.BASKETBALL -> R.string.sport_basketball
     app.shasha.core.sports.SportKind.MOTORSPORT -> R.string.sport_motorsport

@@ -114,5 +114,12 @@ object FollowCatalog {
         }
     }
 
+    /** "Regular Season - 17" → 17: the matchday of a league round; null for cup rounds and unknown names. */
+    fun matchday(round: String?): Int? {
+        val r = round?.trim() ?: return null
+        if (!r.startsWith("Regular Season", ignoreCase = true)) return null
+        return r.substringAfterLast('-').trim().toIntOrNull()?.takeIf { it > 0 }
+    }
+
     private val KNOCKOUT_WORDS = listOf("semi-final", "semi final", "quarter-final", "quarter final", "round of 16", "round of 32", "8th finals", "play-off", "playoff", "knockout")
 }

@@ -49,4 +49,12 @@ class FollowCatalogTest {
         assertTrue(FollowCatalog.tagsOfRound("Group A").isEmpty())
         assertTrue(FollowCatalog.tagsOfRound(null).isEmpty())
     }
+
+    @Test
+    fun `league rounds give the matchday, cup rounds don't`() {
+        assertEquals(17, FollowCatalog.matchday("Regular Season - 17"))
+        assertEquals(null, FollowCatalog.matchday("Quarter-finals"))
+        assertEquals(null, FollowCatalog.matchday("Regular Season - x"))
+        assertEquals(null, FollowCatalog.matchday(null))
+    }
 }

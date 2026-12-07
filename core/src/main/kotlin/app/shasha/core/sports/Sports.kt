@@ -68,6 +68,8 @@ data class Game(
     val tags: Set<GameTag> = emptySet(),
     /** Points between the two teams in the table, when both are near the top; null when unknown. */
     val tableGap: Int? = null,
+    /** The provider's round name ("Regular Season - 17", "Quarter-finals"), for the hero's matchday line. */
+    val round: String? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
@@ -120,6 +122,7 @@ class FakeSportsFeed(private val now: () -> Long = System::currentTimeMillis) : 
             Game(
                 "g3", SportKind.FOOTBALL, "Euro Cup · QF", Team("lakeside", "Lakeside", "LAK", 0xFF6E56CF), Team("oldtown", "Old Town", "OT", 0xFFE0E4EA),
                 GameStatus.SCHEDULED, t + 140 * min, venue = "Lakeside Stadium", broadcasterHints = listOf("sports extra"),
+                tags = setOf(GameTag.KNOCKOUT), round = "Quarter-finals",
             ),
             Game(
                 "g4", SportKind.FOOTBALL, "Premier Division", Team("westfield", "Westfield", "WES", 0xFF2F6FD6), Team("southbank", "Southbank", "SOU", 0xFFE07B39),

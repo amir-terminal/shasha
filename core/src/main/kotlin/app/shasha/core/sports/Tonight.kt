@@ -32,6 +32,24 @@ sealed interface TonightSlide {
     data class Clash(val first: Game, val second: Game, override val score: Int) : TonightSlide
 }
 
+/** Why a game leads Home, for the hero's kicker ("Tonight for you · both your teams"). */
+sealed interface HeroReason {
+    /** Both teams are followed. */
+    data object BothTeams : HeroReason
+
+    /** One followed team (the pinned one when there is one). */
+    data class YourTeam(val team: Team) : HeroReason
+
+    /** A followed league or tournament ([competitionId]). */
+    data class League(val competitionId: String) : HeroReason
+
+    /** Not followed, but a final, derby, knockout or title fight. */
+    data object BigGame : HeroReason
+
+    /** Two of your teams start together (10.3). */
+    data object Clash : HeroReason
+}
+
 /** When a sport's row is on Home (10.5 modes; the main sport is always on). */
 enum class RowRule { ALWAYS, WHEN_ON }
 
@@ -72,6 +90,20 @@ object EventImportance {
         FollowMode.ALL -> FOLLOWED_LEAGUE
         FollowMode.BIG_ONLY -> if (isBig(g)) FOLLOWED_LEAGUE else 0
         FollowMode.MY_TEAMS, null -> 0
+    }
+
+    /** Why [g] is on the hero for these follows; null when nothing about it is the viewer's (a live game when Sports leads). */
+    fun reason(g: Game, f: Follows): HeroReason? {
+        val teams = f.teams + listOfNotNull(f.pinnedTeam)
+        val home = g.home.id in teams
+        val away = g.away.id in teams
+        return when {
+            home && away -> HeroReason.BothTeams
+            home || away -> HeroReason.YourTeam(if (f.pinnedTeam == g.away.id || !home) g.away else g.home)
+            leaguePoints(g, f) > 0 -> HeroReason.League(g.competitionId!!)
+            isBig(g) -> HeroReason.BigGame
+            else -> null
+        }
     }
 
     fun score(g: Game, f: Follows, nowMs: Long): Int {
