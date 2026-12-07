@@ -9,6 +9,9 @@ import app.shasha.core.service.ChannelGenres
 import app.shasha.core.service.DisplayNames
 import app.shasha.core.service.NameNormalizer
 import app.shasha.core.service.HeroKind
+import app.shasha.core.sports.EventImportance
+import app.shasha.core.sports.Follows
+import app.shasha.core.sports.TonightSlide
 import app.shasha.core.service.HomeChapter
 import app.shasha.core.service.HomeContext
 import app.shasha.core.service.HomeOrderer
@@ -218,7 +221,17 @@ class HomeViewModel @Inject constructor(
             HomeOrderer.chapters(ctx)
         } else _state.value.chapters
         val sportsFirst = chapters.firstOrNull() == HomeChapter.SPORTS
-        val heroGames = (games.filter { it.followed && soon(it.game, now) } + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
+        // Importance score (sports doc › system 2): the hero is the top slide, a clash shows both games.
+        val follows = Follows(teams = teamIds)
+        val byId = games.associateBy { it.game.id }
+        val slides = EventImportance.slides(games.map { it.game }, follows, now, java.time.ZoneId.systemDefault())
+        val ranked = slides.flatMap { s ->
+            when (s) {
+                is TonightSlide.Single -> listOf(s.game)
+                is TonightSlide.Clash -> listOf(s.first, s.second)
+            }
+        }.mapNotNull { byId[it.id] }
+        val heroGames = (ranked + games.filter { sportsFirst && it.game.status == GameStatus.LIVE })
             .distinctBy { it.game.id }.take(4)
         val heroGame = heroGames.firstOrNull()
         val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }

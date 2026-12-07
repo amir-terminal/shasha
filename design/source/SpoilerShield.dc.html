@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Spoiler shield</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:saturate(.5) brightness(.7) blur(2px)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(4,10,34,.6) 0%, rgba(4,9,30,.75) 45%, rgba(4,7,16,.97) 62%, #05070A 100%)"></div>
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="home" hint-size="96px,1080px"></dc-import></div>
+<section aria-label="Watch later, spoiler-free" style="position:absolute;left:176px;top:120px;width:900px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<span style="display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(195,168,255,.16);border:1px solid rgba(195,168,255,.55);color:#C3A8FF;font-size:14px;font-weight:700;letter-spacing:.12em;align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C3A8FF" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg>SPOILER SHIELD ON · YOU MISSED THIS ONE</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:96px;font-weight:700;line-height:.95;letter-spacing:-.03em">El Clásico</h1>
+<span style="font-size:22px;color:#D5DDE5">Real Madrid vs Barcelona · last night · <b style="color:#fff">full match ready</b>. We've hidden the score everywhere until you watch.</span>
+<span style="display:flex;gap:10px"><span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Full match · 1 h 52 min</span><span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Timeline without goal marks</span></span>
+<span style="display:flex;gap:14px;margin-top:8px">
+<button style="display:flex;align-items:center;gap:12px;padding:18px 30px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Watch from kick-off</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Extended highlights · 12 min</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Hold OK · reveal score</button>
+</span>
+</section>
+<aside style="position:absolute;right:96px;top:120px;width:520px;display:flex;flex-direction:column;gap:12px;padding:24px 26px;border-radius:22px;background:rgba(8,11,17,.82);border:1px solid rgba(255,255,255,.12);z-index:1">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#C3A8FF">HIDDEN UNTIL YOU WATCH</span>
+<sc-for list="{{places}}" as="p" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:12px;font-size:17px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7FD49B" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span style="flex:1">{{p.t}}</span><span style="font-size:14px;color:#93A0AE">{{p.s}}</span></span></sc-for>
+<span style="height:1px;background:rgba(255,255,255,.08)"></span>
+<span style="font-size:15px;line-height:1.5;color:#AEB9C4">Turns on by itself when a game you follow starts and you're not watching. Ends when you finish the match, or after 3 days.</span>
+</aside>
+<section aria-label="Football" style="position:absolute;left:176px;right:0;top:676px;display:flex;flex-direction:column;gap:14px;z-index:1">
+<span style="display:flex;align-items:center;gap:14px;font-size:24px;font-weight:700">Football <span style="font-size:15px;font-weight:600;color:#C3A8FF;padding:5px 12px;border-radius:999px;background:rgba(195,168,255,.14)">2 games shielded</span></span>
+<span style="display:flex;gap:16px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="6">
+<span style="width:268px;flex:none;border-radius:16px;background:rgba(12,16,24,.9);border:1px solid {{g.bd}};padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden">
+<span style="position:absolute;left:0;top:0;bottom:0;width:4px;background:{{g.lc}}"></span>
+<span style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:700;letter-spacing:.06em;color:{{g.lc}}">{{g.l}}</span><span style="{{g.stStyle}}">{{g.st}}</span></span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:24px;height:24px;border-radius:50%;background:{{g.c1}};flex:none"></span><span style="font-size:17px;font-weight:600;flex:1">{{g.h}}</span><span style="{{g.scStyle}}">{{g.hs}}</span></span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:24px;height:24px;border-radius:50%;background:{{g.c2}};flex:none"></span><span style="font-size:17px;font-weight:600;flex:1">{{g.a}}</span><span style="{{g.scStyle}}">{{g.as}}</span></span>
+<span style="font-size:13px;color:{{g.nc}}">{{g.n}}</span>
+</span>
+</sc-for>
+</span>
+</section>
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sc = on => on ? 'font-family:Space Grotesk;font-size:20px;font-weight:700;filter:blur(7px);opacity:.7' : 'font-family:Space Grotesk;font-size:20px;font-weight:700';
+    const st = (t) => 'white-space:nowrap;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;' + (t === 'UNWATCHED' ? 'background:#C3A8FF;color:#05070A' : 'background:rgba(255,255,255,.1);color:#D5DDE5');
+    const G = [
+      { l: 'LA LIGA', lc: '#F2C14E', h: 'Real Madrid', a: 'Barcelona', hs: '2', as: '1', st: 'UNWATCHED', shield: true, c1: '#F7F7F2', c2: '#A50044', n: 'Score hidden · watch from the start' },
+      { l: 'LIGUE 1', lc: '#5B8CFF', h: 'PSG', a: 'Marseille', hs: '0', as: '0', st: 'UNWATCHED', shield: true, c1: '#004170', c2: '#2FAEE0', n: 'Score hidden · highlights ready' },
+      { l: 'SAUDI PRO LEAGUE', lc: '#3DD68C', h: 'Al Nassr', a: 'Al Hilal', hs: '2', as: '0', st: 'FT', c1: '#FFD200', c2: '#1F4FD8', n: 'You watched this' },
+      { l: 'PREMIER LEAGUE', lc: '#B78CFF', h: 'Arsenal', a: 'Chelsea', hs: '2', as: '1', st: 'FT', c1: '#EF0107', c2: '#034694', n: 'Not shielded · not your team' },
+      { l: 'BUNDESLIGA', lc: '#FF5A5A', h: 'Dortmund', a: 'Leipzig', hs: '1', as: '1', st: 'FT', c1: '#FDE100', c2: '#DD0741', n: 'Not shielded · not your team' },
+      { l: 'QATAR STARS', lc: '#C77DFF', h: 'Al Sadd', a: 'Al Duhail', hs: '', as: '', st: 'Sun 18:30', c1: '#FFFFFF', c2: '#7A1E3A', n: 'Remind me' }
+    ];
+    return {
+      games: G.map(g => Object.assign({}, g, { scStyle: sc(g.shield), stStyle: st(g.st), bd: g.shield ? 'rgba(195,168,255,.45)' : 'rgba(255,255,255,.09)', nc: g.shield ? '#C3A8FF' : '#93A0AE' })),
+      places: [ { t: 'Home, rows and hero', s: 'scores blurred' }, { t: 'Goal alerts', s: 'paused' }, { t: 'Channel previews & guide', s: 'no live picture' }, { t: 'Table and stats', s: 'frozen at kick-off' }, { t: 'Phone remote', s: 'same rules' } ],
+      hints: [ { k: 'A', t: 'Watch' }, { k: 'Hold A', t: 'Reveal score' }, { k: 'X', t: 'Shield settings' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

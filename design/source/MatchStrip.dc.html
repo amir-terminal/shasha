@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player · Live match strip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:saturate(1.1) brightness(1.05)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(5,7,10,.35) 0%, rgba(5,7,10,0) 18%, rgba(5,7,10,0) 48%, rgba(5,7,10,.85) 66%, rgba(5,7,10,.96) 100%)"></div>
+<div style="position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:14px;background:rgba(5,7,10,.78);border:1px solid rgba(255,255,255,.12);z-index:2"><svg width="30" height="33" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#F7F7F2" stroke="#D4AF37" stroke-width="2.5"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#1B2A5C">RMA</text></svg><span style="font-size:20px;font-weight:700">RMA</span><span style="font-family:'Space Grotesk';font-size:30px;font-weight:700;padding:0 6px">1–0</span><span style="font-size:20px;font-weight:700">BAR</span><svg width="30" height="33" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#A50044" stroke="#004D98" stroke-width="3"></path><path d="M20 6v52M38 6v52" stroke="#004D98" stroke-width="5" opacity=".9"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#FFD23F">BAR</text></svg><span style="width:1px;height:28px;background:rgba(255,255,255,.2)"></span><span style="font-family:'Space Grotesk';font-size:22px;font-weight:600;color:#C6D3E6">58:40</span><span style="font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:#FF8A3D;color:#05070A">LIVE</span></div>
+
+<span style="position:absolute;right:64px;top:60px;font-size:15px;color:#E6EDF5;padding:9px 14px;border-radius:10px;background:rgba(5,7,10,.6);z-index:2">Sport 1 HD · 1080p · best of 3 sources</span>
+<section aria-label="Live match" style="position:absolute;left:64px;right:64px;bottom:96px;height:380px;border-radius:26px;background:rgba(8,11,17,.84);border:1px solid rgba(255,255,255,.12);padding:22px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;z-index:2">
+<span style="display:flex;align-items:center;justify-content:space-between">
+<span style="display:flex;gap:8px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button onClick="{{t.go}}" style="{{t.style}}">{{t.t}}</button></sc-for></span>
+<span style="font-size:15px;color:#93A0AE">▼ opened this · ▲ hides it · the video keeps playing</span>
+</span>
+<sc-if value="{{isStats}}" hint-placeholder-val="{{true}}">
+<span style="display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:30px;flex:1;min-height:0">
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">MOMENTUM</span>
+<svg width="100%" height="200" viewBox="0 0 700 200" preserveAspectRatio="none" aria-label="Momentum: Real Madrid on top since the goal"><line x1="0" y1="100" x2="700" y2="100" stroke="rgba(255,255,255,.18)"></line><path d="M0 100 L0 86 40 70 80 92 120 112 160 128 200 104 240 80 280 60 320 44 360 74 400 96 440 118 480 106 520 78 560 58 600 50 640 66 680 72 700 76 700 100Z" fill="rgba(242,193,78,.35)"></path><path d="M0 86 40 70 80 92 120 112 160 128 200 104 240 80 280 60 320 44 360 74 400 96 440 118 480 106 520 78 560 58 600 50 640 66 680 72 700 76" fill="none" stroke="#F2C14E" stroke-width="3"></path><g font-family="Inter" font-size="13" fill="#C6D3E6"><circle cx="397" cy="100" r="7" fill="#F2C14E"></circle><text x="378" y="190">34' GOAL</text><rect x="160" y="96" width="8" height="12" fill="#F2C14E"></rect><text x="140" y="190">12' card</text><rect x="520" y="96" width="8" height="12" fill="#F2C14E"></rect><text x="505" y="190">51'</text></g></svg>
+<span style="display:flex;justify-content:space-between;font-size:14px;color:#93A0AE"><span>Kick-off</span><span>Half-time</span><span>58'</span></span>
+</span>
+<span style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">STATS · RMA vs BAR</span>
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="5">
+<span style="display:flex;flex-direction:column;gap:5px"><span style="display:flex;justify-content:space-between;font-size:16px"><b>{{s.a}}</b><span style="color:#AEB9C4">{{s.l}}</span><b>{{s.b}}</b></span><span style="display:flex;gap:4px;height:6px"><span style="border-radius:3px;background:#F2C14E;width:{{s.pa}}"></span><span style="border-radius:3px;background:#A50044;flex:1"></span></span></span>
+</sc-for>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">YOUR OTHER GAMES</span>
+<sc-for list="{{others}}" as="o" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)"><span style="width:5px;height:30px;border-radius:3px;background:{{o.c}}"></span><span style="flex:1;font-size:16px;font-weight:600">{{o.t}}</span><span style="font-size:13px;color:#AEB9C4">{{o.m}}</span></span></sc-for>
+</span>
+</span>
+</sc-if>
+<sc-if value="{{isLineups}}" hint-placeholder-val="{{false}}">
+<span style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1">
+<sc-for list="{{lineups}}" as="l" hint-placeholder-count="2"><span style="display:flex;flex-direction:column;gap:10px"><span style="font-size:16px;font-weight:700;color:{{l.c}}">{{l.t}}</span><span style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{l.p}}" as="p" hint-placeholder-count="11"><span style="font-size:15px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)">{{p}}</span></sc-for></span></span></sc-for>
+</span>
+</sc-if>
+<sc-if value="{{isTimeline}}" hint-placeholder-val="{{false}}">
+<span style="display:flex;flex-direction:column;gap:10px;flex:1">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05)"><span style="font-family:'Space Grotesk';font-size:20px;font-weight:700;width:56px">{{e.m}}</span><span style="font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:{{e.c}};color:#05070A">{{e.k}}</span><span style="font-size:17px;flex:1">{{e.t}}</span><span style="font-size:14px;color:#4CC2FF">Jump to it</span></span></sc-for>
+</span>
+</sc-if>
+</section>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{true}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Live stats' }; }
+  renderVals() {
+    const t = this.state.tab;
+    const tabs = ['Live stats', 'Line-ups', 'Key moments', 'Table'].map(x => ({ t: x, go: () => this.setState({ tab: x }),
+      style: 'font-size:17px;font-weight:600;padding:9px 16px;border-radius:999px;' + (x === t ? 'background:#F2F5F8;color:#05070A' : 'background:rgba(255,255,255,.1);color:#D5DDE5') }));
+    const L = (pre) => ['GK', 'RB', 'CB', 'CB', 'LB', 'CM', 'CM', 'CM', 'RW', 'ST', 'LW'].map((p, i) => p + ' ' + pre + (i + 1));
+    return {
+      tabs, isStats: t === 'Live stats' || t === 'Table', isLineups: t === 'Line-ups', isTimeline: t === 'Key moments',
+      stats: [ { l: 'Possession', a: '46%', b: '54%', pa: '46%' }, { l: 'Shots', a: '9', b: '5', pa: '64%' }, { l: 'On target', a: '4', b: '2', pa: '66%' }, { l: 'Expected goals', a: '1.4', b: '0.6', pa: '70%' }, { l: 'Corners', a: '3', b: '4', pa: '43%' } ],
+      others: [ { t: 'PSG 0–0 Marseille', m: "58'", c: '#5B8CFF' }, { t: 'Al Nassr 2–0 Al Hilal', m: 'FT', c: '#3DD68C' }, { t: 'Arsenal 2–1 Chelsea', m: 'FT', c: '#B78CFF' }, { t: 'Fight Night 312', m: '03:00', c: '#FF7A5C' } ],
+      lineups: [ { t: 'Real Madrid · 4-3-3', c: '#F2C14E', p: L('Player ') }, { t: 'Barcelona · 4-3-3', c: '#FF5A8A', p: L('Player ') } ],
+      events: [ { m: "51'", k: 'CARD', c: '#F2C14E', t: 'Yellow card · Barcelona no. 6' }, { m: "34'", k: 'GOAL', c: '#7FD49B', t: 'M. Reyes · Real Madrid 1–0' }, { m: "27'", k: 'SAVE', c: '#4CC2FF', t: 'Big save from the Barcelona keeper' }, { m: "12'", k: 'CARD', c: '#F2C14E', t: 'Yellow card · Real Madrid no. 4' }, { m: "0'", k: 'KO', c: '#AEB9C4', t: 'Kick-off · Santiago Bernabéu' } ],
+      hints: [ { k: 'A', t: 'Play / pause' }, { k: 'B', t: 'Close strip' }, { k: 'X', t: 'Multiview' }, { k: 'Menu', t: 'Audio & quality' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

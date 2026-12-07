@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:blur(18px) saturate(.6) brightness(.45);transform:scale(1.05)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:rgba(5,7,10,.78)"></div>
+
+<header style="position:absolute;left:160px;right:160px;top:64px;display:flex;align-items:flex-end;justify-content:space-between">
+<span style="display:flex;flex-direction:column;gap:10px"><span style="font-size:15px;font-weight:700;letter-spacing:.16em;color:#4CC2FF">YOUR PROFILE</span><h1 style="margin:0;font-family:'Space Grotesk';font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1">Edit Home</h1><span style="font-size:19px;color:#C9D2DB">One row per sport. Move rows, choose when they show, and decide what takes the hero.</span></span>
+<span style="display:flex;gap:12px"><button style="padding:16px 24px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:18px;font-weight:600">Reset</button><button style="padding:16px 30px;border-radius:14px;background:#F2F5F8;color:#05070A;font-size:19px;font-weight:700">Done</button></span>
+</header>
+
+<section aria-label="Home rows" style="position:absolute;left:160px;top:260px;width:1000px;display:flex;flex-direction:column;gap:10px">
+<span style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:linear-gradient(110deg,rgba(11,26,68,.9),rgba(58,15,20,.85));border:1px solid rgba(255,255,255,.14)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+<span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:19px;font-weight:700">Hero · Tonight for you</span><span style="font-size:14px;color:#C6D3E6">Always on top · big nights from any sport you follow</span></span>
+<span style="font-size:13px;font-weight:700;letter-spacing:.1em;color:#F2C14E">FIXED</span>
+</span>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<span onClick="{{r.pick}}" style="{{r.style}}">
+<span style="display:flex;flex-direction:column;gap:2px;width:28px;align-items:center;color:#8A96A3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+<span style="width:8px;height:40px;border-radius:4px;background:{{r.c}};flex:none"></span>
+<span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:19px;font-weight:700;opacity:{{r.op}}">{{r.t}}</span><span style="font-size:14px;color:#93A0AE">{{r.s}}</span></span>
+<sc-if value="{{r.main}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:700;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:rgba(76,194,255,.18);color:#4CC2FF">MAIN SPORT</span></sc-if>
+<button onClick="{{r.cycle}}" style="{{r.modeStyle}}">{{r.mode}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</span>
+</sc-for>
+</section>
+
+<aside style="position:absolute;right:160px;top:260px;width:560px;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">THE HERO</span>
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.go}}" style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">
+<span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-size:18px;font-weight:700">{{t.t}}</span><span style="font-size:14px;color:#93A0AE;line-height:1.4">{{t.s}}</span></span>
+<span style="{{t.track}}"><span style="{{t.knob}}"></span></span>
+</button>
+</sc-for>
+<span style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)"><span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-size:18px;font-weight:700">Pinned team</span><span style="font-size:14px;color:#93A0AE">Wins the hero when your games clash</span></span><span style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:16px;font-weight:600"><span style="width:14px;height:14px;border-radius:50%;background:#F7F7F2;border:2px solid #D4AF37"></span>Real Madrid</span></span>
+</aside>
+
+<span style="position:absolute;left:160px;bottom:52px;font-size:16px;color:#AEB9C4">Hold OK on a row, then ▲ ▼ to move it · OK on the right chip changes when it shows · Menu › My sports to add follows</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { focus: 1, on: { auto: true, intro: true, tint: true, spoil: false },
+      rows: [
+        { id: 'foot', t: 'Football', s: 'Premier League, La Liga, Bundesliga + 4 teams · all games', c: '#4CC2FF', mode: 0, main: true },
+        { id: 'mma', t: 'MMA', s: 'Karim Haddad, Silva Duarte · their cards only', c: '#FF7A5C', mode: 1 },
+        { id: 'games', t: 'The Games', s: 'Qatar · 6 sports', c: '#7FD49B', mode: 2 },
+        { id: 'cw', t: 'Continue watching', s: 'Films, series and catch-up', c: '#C3A8FF', mode: 0 },
+        { id: 'ch', t: 'Your channels', s: 'Favourites with live previews', c: '#FF8A3D', mode: 0 },
+        { id: 'films', t: 'Films for you', s: 'From your sources and addons', c: '#6FD6E0', mode: 0 },
+        { id: 'bball', t: 'Basketball', s: 'No follows yet', c: '#FF9F43', mode: 3 }
+      ] };
+  }
+  renderVals() {
+    const s = this.state;
+    const MODES = ['Always', 'When something’s on', 'During the event', 'Hidden'];
+    const rows = s.rows.map((r, k) => ({
+      t: r.t, s: r.s, c: r.c, main: !!r.main, mode: MODES[r.mode], op: r.mode === 3 ? '.45' : '1',
+      pick: () => this.setState({ focus: k }),
+      cycle: () => { const rs = s.rows.map(x => Object.assign({}, x)); rs[k].mode = (rs[k].mode + 1) % 4; this.setState({ rows: rs, focus: k }); },
+      style: 'display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;cursor:pointer;' + (k === s.focus ? 'background:rgba(76,194,255,.14);outline:4px solid #4CC2FF;outline-offset:3px;transform:translateX(12px)' : 'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)'),
+      modeStyle: 'display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:15px;font-weight:600;' + (r.mode === 3 ? 'background:rgba(255,255,255,.06);color:#8A96A3' : r.mode === 0 ? 'background:#F2F5F8;color:#05070A' : 'background:rgba(255,255,255,.12);color:#F2F5F8')
+    }));
+    const T = [
+      ['auto', 'Switch automatically on big nights', 'The hero changes to the biggest event for you, in its own style'],
+      ['intro', 'Event intro', 'A 2-second light sweep the first time you open the app on a big night'],
+      ['tint', 'Team colours on matchday', 'Focus and buttons take your team’s colours'],
+      ['spoil', 'Hide scores', 'For games you’ll watch later · results stay hidden until you watch']
+    ];
+    const toggles = T.map(([id, t, sub]) => ({ t, s: sub,
+      go: () => this.setState({ on: Object.assign({}, s.on, { [id]: !s.on[id] }) }),
+      track: 'width:56px;height:32px;border-radius:16px;flex:none;position:relative;background:' + (s.on[id] ? '#4CC2FF' : 'rgba(255,255,255,.18)'),
+      knob: 'position:absolute;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;left:' + (s.on[id] ? '28px' : '4px') }));
+    return { rows, toggles };
+  }
+}
+</script>
+</body>
+</html>

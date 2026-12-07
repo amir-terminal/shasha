@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup · What gets you excited?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Cairo:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:saturate(.5) brightness(.55)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(4,8,22,.8) 0%, rgba(5,7,10,.93) 40%, #05070A 100%)"></div>
+
+<header style="position:absolute;left:120px;right:120px;top:52px;display:flex;align-items:center;justify-content:space-between">
+<span style="display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:15px;background:#4CC2FF;display:flex;align-items:center;justify-content:center"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="10" width="76" height="52" rx="14" fill="#05070A" fill-opacity=".3"></rect><rect x="22" y="24" width="80" height="56" rx="15" fill="#05070A" fill-opacity=".6"></rect><rect x="8" y="40" width="86" height="62" rx="17" fill="#05070A"></rect><path d="M42 56v30l26-15z" fill="#4CC2FF"></path><circle cx="102" cy="18" r="9" fill="#FF8A3D" stroke="#05070A" stroke-width="5"></circle></svg></span><span style="font-family:'Space Grotesk';font-size:24px;font-weight:700;letter-spacing:-.03em">shasha <span style="color:#8A96A3;font-weight:500">· Setup</span></span></span>
+<span style="font-size:15px;color:#AEB9C4">Step 5 · optional · change it any time in Settings › My sports</span>
+</header>
+
+<div style="position:absolute;left:120px;top:112px"><dc-import name="ObSteps" step="{{stepN}}" hint-size="1600px,56px"></dc-import></div>
+<section style="position:absolute;left:120px;top:196px;width:1160px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.16em;color:#FF8A3D">MAKE HOME YOURS</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:60px;font-weight:700;line-height:1;letter-spacing:-.02em">What gets you excited?</h1>
+<p style="margin:0;font-size:20px;line-height:1.5;color:#C9D2DB">Follow leagues, teams, fighters or events. Each sport gets one row on Home; big nights take over the top.</p>
+</section>
+
+<section style="position:absolute;left:120px;top:372px;width:1160px;display:flex;flex-direction:column;gap:16px">
+<span style="display:flex;align-items:center;gap:14px;height:64px;padding:0 22px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#AEB9C4" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="flex:1;font-size:19px;color:#8A96A3">Search a team, league, fighter or event…</span><span style="display:flex;align-items:center;gap:8px;font-size:15px;color:#AEB9C4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Hold mic to say it</span></span>
+<span style="display:flex;gap:10px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button onClick="{{t.go}}" style="{{t.style}}">{{t.t}}<span style="{{t.bStyle}}">{{t.n}}</span></button></sc-for>
+</span>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<span style="display:flex;flex-direction:column;gap:12px">
+<span style="display:flex;align-items:baseline;gap:12px"><span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">{{g.h}}</span><span style="font-size:14px;color:#6F7C89">{{g.s}}</span></span>
+<span style="display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:12px">
+<sc-for list="{{g.items}}" as="i" hint-placeholder-count="8">
+<button onClick="{{i.go}}" style="{{i.style}}">
+<span style="width:40px;height:40px;border-radius:{{i.r}};background:{{i.c}};flex:none;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:13px;font-weight:700;color:{{i.tc}}">{{i.i}}</span>
+<span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{i.n}}</span><span style="font-size:13px;color:{{i.subc}}">{{i.sub}}</span></span>
+<span style="{{i.ck}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#05070A" stroke-width="3.4" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+</button>
+</sc-for>
+</span>
+</span>
+</sc-for>
+</section>
+
+<aside style="position:absolute;right:120px;top:196px;width:480px;bottom:142px;border-radius:26px;background:rgba(10,13,19,.9);border:1px solid rgba(255,255,255,.1);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<span style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#4CC2FF">YOUR MIX</span><span style="font-size:15px;color:#AEB9C4">{{count}} follows</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="9"><span style="display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;font-weight:600"><span style="width:12px;height:12px;border-radius:50%;background:{{c.c}}"></span>{{c.n}}</span></sc-for>
+</span>
+<span style="height:1px;background:rgba(255,255,255,.08)"></span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">YOUR HOME WILL LOOK LIKE</span>
+<span style="height:96px;border-radius:14px;background:linear-gradient(120deg,#0B1A44 0%,#14234F 55%,#3A0F14 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 18px;gap:4px"><span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#F2C14E">HERO · TONIGHT FOR YOU</span><span style="font-size:17px;font-weight:700">Your biggest event, in its own style</span><span style="font-size:13px;color:#C6D3E6">Big nights from any sport you follow</span></span>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05)"><span style="width:6px;height:30px;border-radius:3px;background:{{r.c}}"></span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:16px;font-weight:700">{{r.t}}</span><span style="font-size:13px;color:#93A0AE">{{r.s}}</span></span><span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:{{r.c}}">{{r.b}}</span></span></sc-for>
+</span>
+<span style="margin-top:auto;font-size:14px;line-height:1.5;color:#93A0AE">Hold OK on a follow to set it to <b style="color:#D5DDE5">All games</b>, <b style="color:#D5DDE5">Big games only</b> or <b style="color:#D5DDE5">My teams only</b>, and choose its alerts.</span>
+</aside>
+
+<footer style="position:absolute;left:120px;right:120px;bottom:56px;display:flex;align-items:center;justify-content:space-between">
+<span style="display:flex;gap:14px">
+<a href="ObTaste.dc.html" style="padding:16px 24px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:18px;font-weight:600">Skip — I’m here for films &amp; series</a>
+</span>
+<span style="display:flex;align-items:center;gap:16px">
+<a href="ObProfiles.dc.html" style="padding:16px 24px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:18px;font-weight:600">Back</a>
+<a href="ObTaste.dc.html" style="display:flex;align-items:center;gap:12px;padding:18px 34px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:21px;font-weight:700">Continue · {{count}} follows<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Football', on: { pl: 1, ll: 1, bl: 1, rma: 1, bar: 1, psg: 1, nas: 1, had: 1, dua: 1, oly: 1 } }; }
+  renderVals() {
+    const s = this.state;
+    const D = {
+      Football: { color: '#4CC2FF', groups: [
+        { h: 'LEAGUES', s: 'every game, or just the big ones', items: [
+          ['pl', 'Premier League', 'England', 'PL', '#3D195B', '#fff'], ['ll', 'La Liga', 'Spain', 'LL', '#E8B425', '#05070A'], ['bl', 'Bundesliga', 'Germany', 'BL', '#D20515', '#fff'], ['l1', 'Ligue 1', 'France', 'L1', '#1E3B8A', '#fff'],
+          ['sa', 'Serie A', 'Italy', 'SA', '#0A7A5A', '#fff'], ['cl', 'Champions League', 'Europe · club nights', 'CL', '#0B1F5C', '#C9D7FF'], ['spl', 'Saudi Pro League', 'Saudi Arabia', 'SPL', '#0E8A4F', '#fff'], ['qsl', 'Qatar Stars League', 'Qatar', 'QSL', '#7A1E3A', '#fff'] ] },
+        { h: 'TEAMS', s: 'all their games, in any competition', items: [
+          ['rma', 'Real Madrid', 'La Liga', 'RMA', '#F7F7F2', '#1B2A5C'], ['bar', 'Barcelona', 'La Liga', 'BAR', '#A50044', '#FFD23F'], ['psg', 'PSG', 'Ligue 1', 'PSG', '#004170', '#fff'], ['nas', 'Al Nassr', 'Saudi Pro League', 'NAS', '#FFD200', '#1F2A6B'],
+          ['sad', 'Al Sadd', 'Qatar Stars League', 'SAD', '#FFFFFF', '#05070A'], ['liv', 'Liverpool', 'Premier League', 'LIV', '#C8102E', '#fff'], ['bay', 'Bayern', 'Bundesliga', 'FCB', '#DC052D', '#fff'], ['hil', 'Al Hilal', 'Saudi Pro League', 'HIL', '#1F4FD8', '#fff'] ] } ] },
+      MMA: { color: '#FF7A5C', groups: [
+        { h: 'FIGHTERS', s: 'their fights and the full card', items: [
+          ['had', 'Karim Haddad', 'Lightweight · champion', 'KH', '#5A1E16', '#FFB4A3'], ['dua', 'Silva Duarte', 'Featherweight', 'SD', '#16285A', '#B4CCFF'], ['mor', 'Dax Morrow', 'Lightweight', 'DM', '#2A2A2A', '#fff'], ['ort', 'Lena Ortiz', 'Flyweight', 'LO', '#3B1E4A', '#F0C8FF'] ] },
+        { h: 'EVENTS', s: 'big cards only', items: [
+          ['num', 'Numbered events', 'Title fights', 'PPV', '#1A0E0E', '#FF7A5C'], ['fn', 'Fight Nights', 'Weekly cards', 'FN', '#1A0E0E', '#E8C27A'] ] } ] },
+      Basketball: { color: '#FF9F43', groups: [
+        { h: 'LEAGUES', s: '', items: [ ['nba', 'NBA', 'USA', 'NBA', '#1D428A', '#fff'], ['eur', 'EuroLeague', 'Europe', 'EL', '#E35205', '#fff'] ] },
+        { h: 'TEAMS', s: '', items: [ ['lal', 'LA Lakers', 'NBA', 'LAL', '#552583', '#FDB927'], ['bos', 'Boston', 'NBA', 'BOS', '#007A33', '#fff'], ['rmb', 'Real Madrid Basket', 'EuroLeague', 'RMB', '#F7F7F2', '#1B2A5C'] ] } ] },
+      'Special events': { color: '#7FD49B', groups: [
+        { h: 'TAKE OVER HOME WHILE THEY’RE ON', s: 'your country and sports only', items: [
+          ['oly', 'Olympics', 'Your country · 6 sports', 'OG', '#0B3D2E', '#7FD49B'], ['wc', 'World Cup', 'Every match', 'WC', '#5A0F1E', '#F2C14E'], ['asc', 'Asian Cup', 'Every match', 'AC', '#0F2E5A', '#fff'], ['euro', 'Euros', 'Big games', 'EU', '#0B1F5C', '#C9D7FF'] ] } ] }
+    };
+    const tabs = Object.keys(D).map(t => {
+      const n = D[t].groups.reduce((a, g) => a + g.items.filter(i => s.on[i[0]]).length, 0);
+      return { t, n: n ? String(n) : '', go: () => this.setState({ tab: t }),
+        style: 'display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;padding:11px 18px;border-radius:999px;' + (t === s.tab ? 'background:#F2F5F8;color:#05070A' : 'background:rgba(255,255,255,.1);color:#D5DDE5'),
+        bStyle: n ? 'font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + D[t].color + ';color:#05070A' : 'display:none' };
+    });
+    const toggle = id => { const on = Object.assign({}, s.on); if (on[id]) delete on[id]; else on[id] = 1; this.setState({ on }); };
+    const groups = D[s.tab].groups.map(g => ({ h: g.h, s: g.s, items: g.items.map(([id, n, sub, i, c, tc]) => {
+      const sel = !!s.on[id];
+      return { n, i, c, tc, r: g.h === 'FIGHTERS' ? '50%' : '11px', go: () => toggle(id),
+        sub: sel && g.h === 'LEAGUES' ? (id === 'cl' ? 'Big games only' : 'All games') : sub,
+        subc: sel ? D[s.tab].color : '#8A96A3',
+        style: 'display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;min-width:0;' + (sel ? 'background:rgba(76,194,255,.12);box-shadow:inset 0 0 0 2px ' + D[s.tab].color : 'background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)'),
+        ck: sel ? 'width:24px;height:24px;border-radius:50%;background:' + D[s.tab].color + ';display:flex;align-items:center;justify-content:center;flex:none' : 'display:none' };
+    }) }));
+    const chips = [];
+    Object.keys(D).forEach(t => D[t].groups.forEach(g => g.items.forEach(i => { if (s.on[i[0]]) chips.push({ n: i[1], c: D[t].color }); })));
+    const cnt = t => D[t].groups.reduce((a, g) => a + g.items.filter(i => s.on[i[0]]).length, 0);
+    const rows = [];
+    if (cnt('Football')) rows.push({ t: 'Football', s: 'All your leagues and teams in one row', b: 'MAIN SPORT', c: '#4CC2FF' });
+    if (cnt('MMA')) rows.push({ t: 'MMA', s: 'Only in weeks your fighters fight', b: 'WHEN ON', c: '#FF7A5C' });
+    if (cnt('Basketball')) rows.push({ t: 'Basketball', s: 'Only when your teams play', b: 'WHEN ON', c: '#FF9F43' });
+    if (cnt('Special events')) rows.push({ t: 'Olympics & events', s: 'Only while the event is on', b: 'EVENT', c: '#7FD49B' });
+    rows.push({ t: 'Continue watching · films & series', s: 'Always there, below your sports', b: '', c: '#8A96A3' });
+    return { stepN: 5, tabs, groups, chips, rows: rows.slice(0, 4), count: String(chips.length) };
+  }
+}
+</script>
+</body>
+</html>

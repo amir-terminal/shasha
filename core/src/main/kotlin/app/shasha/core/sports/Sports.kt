@@ -7,6 +7,9 @@ enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RA
 
 enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 
+/** Why a game is bigger than usual (sports doc › importance score). */
+enum class GameTag { DERBY, FINAL, TITLE_FIGHT, KNOCKOUT }
+
 /** [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. */
 /** [crestUrl]: the club badge from the sports provider (https only); the app draws a shield with [short] until it loads or without one. */
 data class Team(val id: String, val name: String, val short: String, val color: Long, val crestUrl: String? = null)
@@ -61,6 +64,10 @@ data class Game(
     val competitionId: String? = null,
     /** Team sheets, usually published about an hour before kick-off (detail requests only). */
     val lineups: List<Lineup> = emptyList(),
+    /** What makes it a big game (derby, final, title fight, knockout), from the provider or the fake feed. */
+    val tags: Set<GameTag> = emptySet(),
+    /** Points between the two teams in the table, when both are near the top; null when unknown. */
+    val tableGap: Int? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }

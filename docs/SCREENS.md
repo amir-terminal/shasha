@@ -41,7 +41,7 @@ Shared layout for steps 1–8 (`01-02`…`01-09`): header (logo, "Shasha · Setu
 | 01-03 | **First source** | Radio cards: Xtream login · Playlist link · Only Stremio addons · Playlist file (USB). The form below changes with the choice; Test connection. "Type it on your phone" QR. Primary = "Add & continue". Skippable. |
 | 01-04 | **Stremio account** | QR + link code, "Waiting for approval…", link to email sign-in (`02-05`). After approval: addons found with "Will install" / "Not playable here". Skippable. |
 | 01-05 | **Profiles** | Up to 5 cards in a row (You, names, Kids with KIDS badge, Add). Selected profile: start-screen chips (Home, Last channel, Sports, Kids channels, Discover) + PIN toggle. |
-| 01-06 | **Teams to follow** | Sport chips, team search, "Popular in your region" grid (12) with ✓ state, toggles for goal alerts and Match day auto-switch. Skippable. |
+| 01-06 | **What gets you excited?** (`ObFollow`, canvas 1.6 — replaces *Teams to follow*, no screenshot yet) | Search (teams, leagues, fighters, events, mic), sport tabs with counts (Football, MMA, Basketball, Special events), groups of follow tiles with ✓, right panel *Your mix* chips and *Your Home will look like* preview rows. Hold OK on a follow: All games / Big games only / My teams only + alerts. Skip, Back, Continue · N follows. |
 | 01-07 | **Interests & cleanup** | Genre tiles on artwork, channel languages to keep, toggles: hide adult groups (also PIN-locks them), hide 24/7 loops, hide other languages. Nothing is deleted. |
 | 01-08 | **Preferences** | 8 toggles in two columns: auto-play next, instant switching, match frame rate, casting, ask before playing a cast, ambient mode, nightly dead-channel check, crash reports. Primary = "Finish setup". |
 | 01-09 | **Building your TV** | Progress ring + job list (live channels, movies & series, guide, addons, your choices, sports, dead-channel check) with counts. "Continue" is enabled immediately; remaining jobs keep running in the background. |
@@ -145,3 +145,19 @@ Player → Quick menu | Tracks | Multiview | Quick zap | Match centre | Stream e
 Sources → Source health · Settings → Cast hub · Stremio sign-in · Edit profile
 Any time: Incoming cast toast; Ambient after idle
 ```
+
+## Section 10 · Personal Home & big nights (canvas only, no screenshots yet)
+
+Sources in `design/source/`; the Home rail item stays active.
+
+| Board | File | What |
+|---|---|---|
+| 10.1 | `HomeTonight` | Hero *Tonight for you* in the event's skin (Match night: teams, kick-off countdown, form, Watch on …, more channels, Multiview), slide tabs on top (◀ ▶ on the hero), a Football row with filter chips and score cards, an MMA row shown only in fight weeks. |
+| 10.2 | `HomeFightNight` | Same page, Fight night slide: tale of the tape, main event time, alert at walkouts. |
+| 10.3 | `HomeClash` | Two followed games at the same time: Watch both in Multiview, only one, Pin a team. |
+| 10.4 | `HomeOlympics` | Festival takeover: medal table, your country's schedule, The Games row. |
+| 10.5 | `EditHome` | Rows per sport and per chapter with Always / When something's on / During the event / Hidden, hero rules, pinned team. |
+| 10.6 | `GoalTakeover` | 3 s goal screen in team colours over the player. |
+| 10.7 | `MatchStrip` | Bottom strip in the player: stats, line-ups, key moments, table. |
+| 10.8 | `SpoilerShield` | Hidden scores for followed games you haven't watched. |
+

@@ -13,7 +13,7 @@ Claude Code updates this file after each milestone.
 | 7 VOD & Stremio | done (2026-12-01) | Both flavors build, lint clean, 159 core + 17 app unit tests. Checked on the emulator in English and Arabic with the owner's Xtream library and a local Stremio fixture addon; Up next, Trailer and Stremio sign-in checked in a second pass (2026-12-03). |
 | Home redesign & live sports | done (2026-12-05) | Profile-driven Home, real games from API-Sports through the Shasha sports proxy, game panel, score bug, crests, league channel list, line-ups, paused-scores note, six sports. Both flavors build, 210 core + 17 app unit tests, 20 proxy tests; lint: 6 old UnusedResources warnings, no errors. See *Home redesign* below. |
 | 8 Search & My list | done (2026-12-07) | Search with keyboard, voice and addon search; My list with 5 tabs, named favourite lists and reordering; Watch Next on the TV home. Both flavors build, 226 core + 17 app unit tests; lint: 6 old UnusedResources warnings, no errors. Checked on the emulator in English. See below. |
-| 9 Sports | started | Feed (football, basketball, ice hockey, baseball, rugby, handball, volleyball), proxy and Home's sports chapter done (above). Not started: Sports screen, Match day rules, Match centre screen, goal alert toast. |
+| 9 Sports | in progress | Plan below (*Milestone 9 · Sports — plan*). Feed (football, basketball, ice hockey, baseball, rugby, handball, volleyball), proxy and Home's sports chapter done (above). Not started: Sports screen, Match day rules, Match centre screen, goal alert toast. |
 | 10 Power tools | not started | |
 | 11 Player extras | not started | |
 | 12 Casting | not started | |
@@ -506,6 +506,35 @@ Asked by the owner after M7; drawn on the Home concepts canvas (boards Profile-I
 - 144 (Belgium) and 71 (Brazil) are very likely, but had no games on the days checked.
 - 233 (Egypt): no evidence yet.
 - A league list (`/teams?league=307&season=2025`) answered with 18 Saudi clubs using the 2024 season, so the proxy's season fallback works.
+
+## Milestone 9 · Sports — plan (2026-12-07)
+Sources: the owner's sports doc ("6 systems", five phases) and the design canvas: section 10 (10.1–10.8, new) and step 1.6 *What gets you excited?* (`ObFollow`, replaces `ObSports` / `01-06`). Their `.dc.html` files are now in `design/source/`; there are no screenshots for them yet (they can't be rendered here), so the source files are the reference.
+
+Section 10 is read as the next step of the profile-driven Home above, not a new Home: the Sports chapter becomes one row per followed sport, and a big night takes over the hero.
+
+| Phase (doc) | Ships | Screens | Status |
+|---|---|---|---|
+| 1 · Core | Live TV, guide, VOD, sources | M1–M8 | done |
+| 2 · My sports | Follows setup (leagues, teams, fighters, events; per-follow mode All / Big games only / My teams only), one Football row with filters, **importance score**, Match night hero, automatic game ↔ channel matching with "remember my correction" | 1.6, 10.1 (football slide), 04-04 Sports | in progress |
+| 3 · Big nights | Fight night hero, hero slides (◀ ▶), clash warning → Multiview, **spoiler shield**, Edit Home (rows and hero rules) | 10.2, 10.3, 10.5, 10.8, 04-05 Match day | |
+| 4 · In-game | Goal takeover, live match strip, goal alert toast, Match centre | 10.6, 10.7, 05-05 | |
+| 5 · Festival | Olympics / World Cup takeover, remote-config skins | 10.4 | |
+
+Core pieces (unit-tested, no Android):
+- `EventImportance`: your team or fighter +100, followed league +60, derby / final / title fight / knockout +40, close in the table +30, live or within 3 h +20; a pinned team always wins. Highest = hero, next two = extra slides. Clash (two followed games starting together) and conditional rows ("only when your fighters fight") come from the same function.
+- `EventSkin`: Match night, Fight night, Race weekend, Festival, chosen from the data; mood night / standard / final gold.
+- `SpoilerShield`: hides the score of a followed game that started while you weren't watching it; ends when you watch it or after 3 days.
+- Channel corrections: the viewer's pick for a game is remembered per competition and team (sharing between users needs a server: later).
+
+Provider: the doc lists Sportradar, API-Sports or TheSportsDB behind a small Shasha server; that is the API-Sports proxy already built, polling every 30–60 s for live games. MMA and Olympics data are not on the current plan: their rows use the fake feed until a source is picked.
+
+**Done so far (2026-12-07)**
+- Core `EventImportance`, `EventSkin` / `EventMood`, `SpoilerShield`, `Follows` with `FollowMode` (`core/sports/Tonight.kt`), and `Game.tags` (derby, final, title fight, knockout) and `Game.tableGap`. 9 tests on the 10.1 / 10.3 Saturday (Clásico and PSG at 21:00, a fight at 03:00): points add up, league modes, hero and slides, clash, pinned team, no hero without follows, moods and skins, conditional rows, spoiler shield. 235 core tests pass.
+- Home's game hero now uses the score: it turns through the top slides (a clash shows both games) instead of "followed and within 30 min". Follows are still teams only, so league points and tags apply once 1.6 and the provider's round names feed them.
+- Both flavors build; lint has 6 old UnusedResources warnings (two unused search strings removed).
+- Not checked on the TV: the ANR session was using the same emulator and reinstalled its own build, so the new hero order is only covered by the unit tests.
+
+**Next**: 1.6 follows (leagues, fighters, events, modes; Room table), the Match night hero of 10.1, the Football row with filters, then the 04-04 Sports screen.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
