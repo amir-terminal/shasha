@@ -28,6 +28,19 @@ class SportsTest {
     }
 
     @Test
+    fun `channels prepared once rank every game the same as before`() {
+        val channels = listOf(
+            ch("c", "Sports One", "Sports", "Football" to now),
+            ch("d", "Sports Two", "Sports", "LIVE Riverside FC v Northgate United" to now - 15 * min),
+            ch("e", "Movie Max", null, "Riverside v Northgate" to now + 3 * 60 * min),
+        )
+        val later = game.copy(id = "later", kickoffMs = now + 3 * 60 * min, broadcasterHints = emptyList())
+        val prepared = GameChannelRanker.prepare(channels)
+        for (g in listOf(game, later)) assertEquals(GameChannelRanker.rank(g, channels), GameChannelRanker.rank(g, prepared))
+        assertEquals(listOf("e" to ChannelConfidence.IN_GUIDE), GameChannelRanker.rank(later, prepared).map { it.key to it.confidence })
+    }
+
+    @Test
     fun `short team names in the guide count`() {
         val r = GameChannelRanker.rank(game.copy(broadcasterHints = emptyList()), listOf(ch("x", "SP", null, "Riverside vs Northgate" to now)))
         assertEquals(ChannelConfidence.IN_GUIDE, r.single().confidence)

@@ -48,6 +48,7 @@ import app.shasha.tv.platform.SettingsRepo
 import app.shasha.tv.playback.PlayerController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -207,7 +208,7 @@ class HomeViewModel @Inject constructor(
             }.distinctUntilChanged().collect { i ->
                 inputs = i
                 loadJob?.cancel()
-                loadJob = launch { load(i, full = true) }
+                loadJob = launch(Dispatchers.Default) { load(i, full = true) }
             }
         }
         // Clocks, scores and what's on move on: refresh the live parts every minute, only while Home is shown.
@@ -216,7 +217,7 @@ class HomeViewModel @Inject constructor(
                 delay(60_000)
                 val i = inputs ?: continue
                 if (_state.subscriptionCount.value == 0 || loadJob?.isActive == true) continue
-                loadJob = launch { load(i, full = false) }
+                loadJob = launch(Dispatchers.Default) { load(i, full = false) }
             }
         }
     }
@@ -317,8 +318,9 @@ class HomeViewModel @Inject constructor(
         }
         val sourceNames = runCatching { db.sources().all().associate { it.id to it.name } }.getOrDefault(emptyMap())
         val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> DisplayNames.channel(c.name).let { n -> c.copy(name = n.text) to n.tags } }
+        val prepared = GameChannelRanker.prepare(candidates)
         return games.map { g ->
-            val channels = GameChannelRanker.rank(g, candidates).mapNotNull { r ->
+            val channels = GameChannelRanker.rank(g, prepared).mapNotNull { r ->
                 byKey[r.key]?.let { (c, tags) -> GameChannel(c, r.confidence, tags, sourceNames[c.sourceId]) }
             }
             GameItem(g, channels, EventImportance.followed(g, follows), setOf(g.home.id, g.away.id).intersect(follows.teams))
@@ -334,7 +336,7 @@ class HomeViewModel @Inject constructor(
         ).take(10)
     }
 
-    private var genreCache: Triple<Long?, Int, Map<ChannelGenre, List<LiveChannel>>>? = null
+    @Volatile private var genreCache: Triple<Long?, Int, Map<ChannelGenre, List<LiveChannel>>>? = null
 
     /** Sports channels (and the other genres), from groups whose names say so; games are matched to them. Rebuilt after a sync. */
     private suspend fun channelsByGenre(p: ProfileEntity?, version: Int): Map<ChannelGenre, List<LiveChannel>> {
