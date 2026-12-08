@@ -1,5 +1,8 @@
 package app.shasha.tv.ui.screens.player
 
+import app.shasha.tv.ui.screens.player.match.CentrePanelWidth
+import app.shasha.tv.ui.screens.player.match.MatchCentre
+import app.shasha.tv.ui.screens.player.match.MatchStrip
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -140,6 +144,9 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     val clock by vm.clock.collectAsStateWithLifecycle()
     val digits by vm.zap.digits.collectAsStateWithLifecycle()
     val matches by vm.zap.matches.collectAsStateWithLifecycle()
+    val matchView by vm.matchView.collectAsStateWithLifecycle()
+    val matchTable by vm.table.collectAsStateWithLifecycle()
+    val otherGames by vm.otherGames.collectAsStateWithLifecycle()
     val time = rememberTimeFormat(clock)
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -173,7 +180,10 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
 
     val replay = playback.replay
     val failed = playback.mode == PlayMode.FULL && (playback.status == PlayStatus.FAILED || playback.status == PlayStatus.NO_STREAMS)
-    val showOsd = osd && !failed && !strip.visible && !listOpen
+    // The live match strip (10.7) or Match centre (05-05), only over a live game.
+    val matchGame = game?.takeIf { replay == null && !failed }
+    val matchOpen = matchView != MatchView.NONE && matchGame != null
+    val showOsd = osd && !failed && !strip.visible && !listOpen && !matchOpen
 
     // The options menu (Hold OK) sits above the player: keep the controls while it is open, and put
     // focus back on the player's own control when it closes.
@@ -185,9 +195,9 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         osd = false
     }
     // Focus: the play button while the controls show, the video itself otherwise.
-    LaunchedEffect(showOsd, failed, listOpen, menuOpen) {
+    LaunchedEffect(showOsd, failed, listOpen, menuOpen, matchOpen) {
         delay(16)
-        if (failed || listOpen || menuOpen) return@LaunchedEffect
+        if (failed || listOpen || menuOpen || matchOpen) return@LaunchedEffect
         runCatching { if (showOsd) playButton.requestFocus() else root.requestFocus() }
     }
     LaunchedEffect(exo, showOsd) {
@@ -221,6 +231,11 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         listOpen = false
         vm.zapBy(delta)
     }
+    // ▼ opens the match strip while the player shows a game's score; otherwise it zaps.
+    val canOpenMatch = matchGame != null && digits.isEmpty() && !listOpen && !strip.visible
+    fun openMatch(v: MatchView) { osd = false; listOpen = false; if (strip.visible) vm.hideStrip(); vm.showMatch(v) }
+    fun closeMatch() { vm.showMatch(MatchView.NONE); runCatching { root.requestFocus() } }
+    fun down() { if (canOpenMatch) openMatch(MatchView.STRIP) else zap(-1) }
 
     val favourite = playback.channel?.key in favourites
     val replayOptions = listOf(
@@ -239,9 +254,28 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_full_guide)) { onGuide() },
         RemoteOption(stringResource(R.string.player_multiview)) { onNotReady() },
+        matchGame?.let { RemoteOption(stringResource(R.string.ms_open_strip)) { openMatch(MatchView.STRIP) } },
+        matchGame?.let { RemoteOption(stringResource(R.string.ms_open_centre)) { openMatch(MatchView.CENTRE) } },
         game?.let { RemoteOption(stringResource(R.string.game_hide_score)) { vm.hideScore() } },
     )
-    RemoteActions(options = if (replay != null) replayOptions else liveOptions) { action ->
+    val stripOptions = listOf(
+        RemoteOption(stringResource(R.string.ms_open_centre)) { vm.showMatch(MatchView.CENTRE) },
+        RemoteOption(stringResource(R.string.ms_hint_multiview), colorKey = ColorKey.Blue) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_audio_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_hint_close)) { closeMatch() },
+    )
+    val centreOptions = listOf(
+        RemoteOption(stringResource(R.string.ms_open_strip)) { vm.showMatch(MatchView.STRIP) },
+        RemoteOption(stringResource(R.string.ms_audio_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_hint_close)) { closeMatch() },
+    )
+    val options = when {
+        replay != null -> replayOptions
+        matchOpen && matchView == MatchView.STRIP -> stripOptions
+        matchOpen -> centreOptions
+        else -> liveOptions
+    }
+    RemoteActions(options = options) { action ->
         touch()
         when (action) {
             is RemoteAction.Channel -> { zap(action.delta); true }
@@ -265,9 +299,10 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
 
     val takeover by vm.takeover.collectAsStateWithLifecycle()
 
-    // Back: number entry → channel list → strip → controls → leave.
+    // Back: match strip / centre → number entry → channel list → strip → controls → leave.
     BackHandler {
         when {
+            matchOpen -> closeMatch()
             digits.isNotEmpty() -> vm.zap.cancel()
             listOpen -> listOpen = false
             strip.visible -> vm.hideStrip()
@@ -282,8 +317,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             .background(ShashaColors.VideoBg)
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                // The GOAL takeover has the keys while it shows.
-                if (takeover != null) return@onPreviewKeyEvent false
+                // The GOAL takeover and the match strip / centre have the keys while they show.
+                if (takeover != null || matchOpen) return@onPreviewKeyEvent false
                 touch()
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {
@@ -298,21 +333,26 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
                     }
                     !showOsd -> when (e.key) {
                         Key.DirectionUp -> { zap(1); true }
-                        Key.DirectionDown -> { zap(-1); true }
+                        Key.DirectionDown -> { down(); true }
                         Key.DirectionLeft -> { seek(-right * SEEK_MS); true }
                         Key.DirectionRight -> { seek(right * SEEK_MS); true }
                         else -> if (ok) { osd = true; true } else false
                     }
                     else -> when (e.key) {
                         Key.DirectionUp -> { zap(1); true }
-                        Key.DirectionDown -> { zap(-1); true }
+                        Key.DirectionDown -> { down(); true }
                         else -> false
                     }
                 }
             },
     ) {
         Box(Modifier.fillMaxSize().focusRequester(root).focusable().semantics { contentDescription = playback.channel?.name.orEmpty() })
-        Video(vm.player, playback)
+        // Match centre: the video shrinks into the space beside the panel, 16:9 and centred. One node either
+        // way, so the video surface is kept and only resized.
+        val centre = matchOpen && matchView == MatchView.CENTRE
+        Box(Modifier.fillMaxSize().padding(end = if (centre) CentrePanelWidth else 0.dp), contentAlignment = Alignment.Center) {
+            Box(if (centre) Modifier.fillMaxWidth().aspectRatio(16f / 9f) else Modifier.fillMaxSize()) { Video(vm.player, playback) }
+        }
 
         val channel = playback.channel
         if (failed && channel != null) {
@@ -340,7 +380,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         }
         if (digits.isNotEmpty()) ZapDigits(digits, matches, Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp))
         // Top-start: the score of the game chosen on Home (below the top bar while it shows), then "Starting…".
-        val bug = game?.takeIf { replay == null && !listOpen }
+        val bug = game?.takeIf { replay == null && !listOpen && !matchOpen }
         val starting = !showOsd && !failed && playback.status == PlayStatus.LOADING
         val mdBanner by vm.matchDayBanner.collectAsStateWithLifecycle()
         app.shasha.tv.ui.screens.matchday.MatchDayBannerView(mdBanner.takeIf { replay == null && !listOpen }, Modifier.align(Alignment.TopCenter).padding(top = if (showOsd) 78.dp else 27.dp))
@@ -354,6 +394,18 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
                     stringResource(R.string.live_starting), color = ShashaColors.TextRail, style = body(9.sp),
                     modifier = Modifier.background(ShashaColors.VideoChip, RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                 )
+            }
+        }
+        if (matchOpen && matchGame != null && channel != null) {
+            val quality = playback.info?.let { qualityChip(it) }
+            val line = listOfNotNull("${channel.number}", channel.name, quality).joinToString(" · ")
+            if (matchView == MatchView.STRIP) {
+                MatchStrip(
+                    matchGame, otherGames.filter { it.id != matchGame.id }, matchTable, line, vm.canJump, time,
+                    onTable = vm::loadTable, onJump = vm::jumpTo, onPlayPause = ::togglePlay, onClose = ::closeMatch,
+                )
+            } else {
+                MatchCentre(matchGame, line, vm.canJump, onJump = vm::jumpTo, onClose = ::closeMatch)
             }
         }
         // GOAL takeover (10.6): over everything for 3 s; focus comes back to the player after it.

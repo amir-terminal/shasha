@@ -60,6 +60,18 @@ data class GoalTakeoverState(
     val canReplay: Boolean,
 )
 
+/** Which in-player match view is open: none, the live match strip (10.7) or Match centre (05-05). */
+enum class MatchView { NONE, STRIP, CENTRE }
+
+/** The Table tab: rows around the two teams, or why there are none. */
+sealed interface MatchTable {
+    data object Loading : MatchTable
+    data class Rows(val rows: List<app.shasha.core.sports.TableRow>) : MatchTable
+    data class NotInPlan(val from: Int?, val to: Int?) : MatchTable
+    data object Unavailable : MatchTable
+    data object None : MatchTable
+}
+
 /** 05-01 Player, with 05-04 Quick zap and 06-03 Stream error on top. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -75,6 +87,7 @@ class PlayerViewModel @Inject constructor(
     private val gameWatch: app.shasha.tv.playback.GameWatch,
     private val matchDay: app.shasha.tv.playback.MatchDayEngine,
     private val db: app.shasha.tv.data.db.ShashaDatabase,
+    private val leagueFeed: app.shasha.core.sports.LeagueFeed,
 ) : ViewModel() {
     /** Match day (6.14): switches and alerts while a channel plays full screen. */
     val matchDayBanner: StateFlow<app.shasha.tv.playback.MatchDayBanner?> = matchDay.banner.also { matchDay.start() }
@@ -90,6 +103,54 @@ class PlayerViewModel @Inject constructor(
     private var takeoverIds = 0L
 
     fun closeTakeover() { _takeover.value = null }
+
+    // ---- In-player match views: the live match strip (10.7) and Match centre (05-05)
+
+    private val _matchView = MutableStateFlow(MatchView.NONE)
+    val matchView: StateFlow<MatchView> = _matchView.asStateFlow()
+    fun showMatch(v: MatchView) { _matchView.value = if (gameWatch.game.value == null) MatchView.NONE else v }
+
+    /** The profile's other followed games today (Match day's list), for "Your other games". */
+    val otherGames: StateFlow<List<app.shasha.core.sports.Game>> = matchDay.games
+        .map { list -> list.map { it.game } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _table = MutableStateFlow<MatchTable>(MatchTable.Loading)
+    val table: StateFlow<MatchTable> = _table.asStateFlow()
+    private var tableFor: String? = null
+
+    /** The game's league table, asked once per game (the Table tab). */
+    fun loadTable() {
+        val g = gameWatch.game.value ?: return
+        if (tableFor == g.id) return
+        tableFor = g.id
+        val id = g.competitionId
+        if (id == null) { _table.value = MatchTable.None; return }
+        _table.value = MatchTable.Loading
+        viewModelScope.launch {
+            val season = app.shasha.core.sports.Seasons.current(id, java.time.LocalDate.now(), g.season)
+            _table.value = when (val a = runCatching { leagueFeed.table(id, season) }.getOrDefault(app.shasha.core.sports.LeagueAnswer.Unavailable)) {
+                is app.shasha.core.sports.LeagueAnswer.Ok ->
+                    if (a.value.isEmpty()) MatchTable.None
+                    else MatchTable.Rows(app.shasha.core.sports.MatchSheet.tableAround(a.value, listOf(g.home.id, g.away.id)))
+                is app.shasha.core.sports.LeagueAnswer.NotInPlan -> MatchTable.NotInPlan(a.fromSeason, a.toSeason)
+                else -> { tableFor = null; MatchTable.Unavailable }
+            }
+        }
+    }
+
+    /** Key moments can be jumped to only on a channel with catch-up, live (not already in a replay). */
+    val canJump: Boolean get() = player.state.value.let { (it.channel?.catchupDays ?: 0) > 0 && it.replay == null }
+
+    /** Jump to it / Watch moment: the channel's catch-up from just before [e]. */
+    fun jumpTo(e: app.shasha.core.sports.GameEvent) {
+        val g = gameWatch.game.value ?: return
+        val c = player.state.value.channel ?: return
+        if (c.catchupDays <= 0) return
+        val w = app.shasha.core.sports.ScoreAlerts.replayWindow(g, e.minute, System.currentTimeMillis())
+        _matchView.value = MatchView.NONE
+        player.playReplay(c, app.shasha.tv.playback.Replay(w.first, w.last, "${e.minute}′ ${e.player}".trim()))
+    }
 
     /** Replay goal: the channel's catch-up from just before the goal (only offered when the channel has catch-up). */
     fun replayGoal(t: GoalTakeoverState) {
@@ -116,6 +177,7 @@ class PlayerViewModel @Inject constructor(
             val scorer = if (goal.teamId == g.home.id) g.home else g.away
             val meanwhile = matchDay.games.value.map { it.game }
                 .firstOrNull { it.id != g.id && it.status == app.shasha.core.sports.GameStatus.LIVE }
+            _matchView.value = MatchView.NONE
             _takeover.value = GoalTakeoverState(++takeoverIds, g, goal, scorer, meanwhile, canReplay = s.channel.catchupDays > 0 && goal.minute != null)
         }
     }

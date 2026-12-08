@@ -727,7 +727,26 @@ Board `GoalTakeover.dc.html`. Decided with the owner (2026-12-07): only for **a 
 - **Checked on the TV** (temporary hooks: a goal for Al-Hilal on every score refresh, the takeover kept 15 s and the button forced on, then removed): the takeover over Bein Sports 2 English; the entry recorded at 10 fps (wash, punch, card, pop, rise within 0.6 s); an arrow paused it with focus on Replay goal; Back returned to the game in the player; without catch-up no button.
   - Not checked: a real catch-up replay (no channel here has catch-up), Reduce motion on the device, Arabic / RTL, TalkBack, the Meanwhile box (no second followed game was live).
 
-**Next**: a paid sports plan, or the live match strip (10.7).
+### Live match strip (10.7) and Match centre (05-05)
+Boards `MatchStrip.dc.html` (10.7) and `MatchCentre.dc.html` (05-05). Decided with the owner (2026-12-07): **build both**; **▼ opens the strip while the player shows a game's score** (▲ or Back hide it; channels stay on CH± and ▲; without a game ▲▼ zap as before; Hold OK › Match strip / Match centre too); what the feed can't give is **substituted or hidden**.
+- **Core** `MatchSheet` (tests): the line from kick-off to now with goals and cards on it, half-time mark, key moments newest first, the table rows around both teams, and `samePlayer` (line-ups say "R. Vargas", events "Rubén Vargas": same surname among the later names and same first letter, accents ignored).
+- **Strip** (`ui/screens/player/match/MatchStrip.kt`, over the video): score pill top left (crests, score, clock, LIVE), "number · channel · quality" top right, and the panel with four tabs — focus picks the tab, OK plays / pauses:
+  - **Live stats**: *The game so far* (replaces the board's momentum graph: kick-off to now, gold fill, goal dots in team colour, card bars, half-time tick), the feed's stats, *Your other games* (Match day's list without this game).
+  - **Line-ups**: both elevens as chips with position and the formation.
+  - **Key moments**: goals, cards and subs newest first, kick-off last. With catch-up on the channel each row is focusable and **Jump to it** plays the archive from just before it (`ScoreAlerts.replayWindow`); ▼ from the tabs goes into the rows.
+  - **Table**: rows around both teams when the plan has the season, otherwise why ("isn't in your sports plan yet (it has seasons 2022 to 2024)", "comes in a minute", none for cups). Asked once per game.
+  - Left out: the board's xG and saves (not in the feed).
+  - Hold OK in the strip: Match centre, Multiview (Blue, not built yet), Audio & quality (not built yet), Close strip.
+- **Match centre** (`MatchCentre.kt`): a 330 dp panel at the end with crests, names, the score, "67′ · 2nd half" (just "HT" at half-time), Stats / Line-ups / Timeline, and the footer note. The video shrinks to 16:9 in the rest of the screen with "number · channel · quality" and "Video keeps playing · ▶ hide panel · Back to return" under it.
+  - Line-ups as lists with number, name and the player's goals / cards in this game; Timeline with the score after each goal, Second half and Kick-off markers, **Watch moment** on goals and cards when the channel has catch-up.
+  - Keys: ◀▶ change tab; **▶ past the last tab hides the panel** (◀ in Arabic, the panel mirrors), Back too.
+  - Deviations: the board's panel is 310 dp with 20 dp padding; here 330 dp with the content kept inside the 48 dp overscan margin. "Watch moment" is not offered on substitutions.
+- Both close when a GOAL takeover starts; both open only over a live game (not a replay); opening one closes Quick zap and the channel list. The score bug hides while the strip shows its own pill. The video keeps one node and is only resized, so the stream isn't restarted.
+- **Checked on the TV** (Sevilla 2–1 / 3–1 Malaga, La Liga, on Bein Sports 2 English): ▼ opens the strip; all four tabs with real stats, line-ups, moments and the "not in your plan" table; ▲ and Back hide it, a second Back leaves the player; Hold OK lists Match strip / Match centre (live) and the strip's own options; the Match centre's three tabs, ▶ past Timeline hides it, the video returns to full size; the score refreshed to 3–1 59′ while open.
+  - Not checked: Jump to it / Watch moment with a real catch-up channel (none here has catch-up), Arabic / RTL, TalkBack, Reduce motion on the device.
+  - Seen once and not reproduced: after a test run with Quick zap left open under the strip, the channel had changed to DAZN 1; opening a match view now closes Quick zap first.
+
+**Next**: a paid sports plan, Multiview, or Audio & quality.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
