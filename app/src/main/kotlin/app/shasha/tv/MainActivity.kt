@@ -24,6 +24,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var player: PlayerController
+    @Inject lateinit var multiview: app.shasha.tv.playback.MultiviewController
 
     private val keyRouter = KeyRouter()
     private val actions = RemoteActionHost()
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         player.release()
+        multiview.pause()
     }
 
     /**

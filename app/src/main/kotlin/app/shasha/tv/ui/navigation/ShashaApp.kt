@@ -59,6 +59,7 @@ import app.shasha.tv.ui.screens.sync.LaunchScreen
 import app.shasha.tv.ui.screens.sources.SourcesScreen
 import app.shasha.tv.ui.screens.live.LiveScreen
 import app.shasha.tv.ui.screens.player.PlayerScreen
+import app.shasha.tv.ui.screens.multiview.MultiviewScreen
 import app.shasha.tv.R
 import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.GlassPanel
@@ -383,7 +384,17 @@ private fun AppNavHost(
                 if (previous != null && (previous.hasRoute<LiveRoute>() || previous.hasRoute<GuideRoute>() || previous.hasRoute<CatchupRoute>() || previous.hasRoute<HomeRoute>() || previous.hasRoute<SearchRoute>() || previous.hasRoute<MyListRoute>() || previous.hasRoute<SportsRoute>() || previous.hasRoute<MatchDayRoute>() || previous.hasRoute<SportsWeekRoute>() || previous.hasRoute<LeaguePageRoute>() || previous.hasRoute<TeamPageRoute>())) nav.popBackStack()
                 else nav.navigate(LiveRoute) { popUpTo(HomeRoute); launchSingleTop = true }
             }
-            PlayerScreen(hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady)
+            PlayerScreen(
+                hiltViewModel(), onBack = leave, onGuide = { goTo(RailDest.Guide) }, onNotReady = onNotReady,
+                // Multiview replaces the player: Back there plays a tile full screen, then Back leaves as before.
+                onMultiview = { key -> nav.navigate(MultiviewRoute(key)) { popUpTo<PlayerRoute> { inclusive = true }; launchSingleTop = true } },
+            )
+        }
+        composable<MultiviewRoute> {
+            MultiviewScreen(hiltViewModel()) { key ->
+                if (key != null) nav.navigate(PlayerRoute(key)) { popUpTo<MultiviewRoute> { inclusive = true } }
+                else nav.popBackStack()
+            }
         }
         composable<DetailsRoute> {
             DetailsScreen(

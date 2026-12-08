@@ -132,7 +132,7 @@ private data class LivePosition(
 
 /** 05-01 Player, 05-04 Quick zap strip, the mini channel list and 06-03 Stream error. */
 @Composable
-fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, onNotReady: () -> Unit) {
+fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, onNotReady: () -> Unit, onMultiview: (String) -> Unit = { onNotReady() }) {
     val playback by vm.playback.collectAsStateWithLifecycle()
     val exo by vm.player.player.collectAsStateWithLifecycle()
     val game by vm.game.collectAsStateWithLifecycle()
@@ -234,6 +234,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     // ▼ opens the match strip while the player shows a game's score; otherwise it zaps.
     val canOpenMatch = matchGame != null && digits.isEmpty() && !listOpen && !strip.visible
     fun openMatch(v: MatchView) { osd = false; listOpen = false; if (strip.visible) vm.hideStrip(); vm.showMatch(v) }
+    fun multiview() { playback.channel?.key?.let(onMultiview) ?: onNotReady() }
     fun closeMatch() { vm.showMatch(MatchView.NONE); runCatching { root.requestFocus() } }
     fun down() { if (canOpenMatch) openMatch(MatchView.STRIP) else zap(-1) }
 
@@ -253,14 +254,14 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_full_guide)) { onGuide() },
-        RemoteOption(stringResource(R.string.player_multiview)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_multiview)) { multiview() },
         matchGame?.let { RemoteOption(stringResource(R.string.ms_open_strip)) { openMatch(MatchView.STRIP) } },
         matchGame?.let { RemoteOption(stringResource(R.string.ms_open_centre)) { openMatch(MatchView.CENTRE) } },
         game?.let { RemoteOption(stringResource(R.string.game_hide_score)) { vm.hideScore() } },
     )
     val stripOptions = listOf(
         RemoteOption(stringResource(R.string.ms_open_centre)) { vm.showMatch(MatchView.CENTRE) },
-        RemoteOption(stringResource(R.string.ms_hint_multiview), colorKey = ColorKey.Blue) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_hint_multiview), colorKey = ColorKey.Blue) { multiview() },
         RemoteOption(stringResource(R.string.ms_audio_quality)) { onNotReady() },
         RemoteOption(stringResource(R.string.ms_hint_close)) { closeMatch() },
     )
@@ -363,7 +364,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             BottomPanel(
                 position, onNow[channel.key], upcoming, now, time, playButton, replay,
                 onZap = ::zap, onSeek = ::seek, onTogglePlay = ::togglePlay, onGoLive = ::goLive,
-                onChannels = { listOpen = true }, onWatchLive = vm::watchLive, onNotReady = onNotReady,
+                onChannels = { listOpen = true }, onWatchLive = vm::watchLive, onNotReady = onNotReady, onMultiview = ::multiview,
             )
         }
         if (listOpen) {
@@ -518,6 +519,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
     onChannels: () -> Unit,
     onWatchLive: () -> Unit,
     onNotReady: () -> Unit,
+    onMultiview: () -> Unit,
 ) {
     Column(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(150.dp).background(ShashaColors.OsdBottom)
@@ -570,7 +572,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
             PanelButton(stringResource(R.string.player_tracks), onNotReady)
             PanelButton(stringResource(R.string.player_quality), onNotReady)
             PanelButton(stringResource(R.string.player_more), onNotReady)
-            PanelButton(stringResource(R.string.player_multiview), onNotReady)
+            PanelButton(stringResource(R.string.player_multiview), onMultiview)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val next = upcoming.firstOrNull { it.startMs > now }.takeIf { replay == null }
@@ -647,7 +649,7 @@ internal fun PanelButton(text: String, onClick: () -> Unit) {
 // ---- channel list
 
 @Composable
-private fun MiniList(
+internal fun MiniList(
     title: String,
     list: List<LiveChannel>,
     current: String?,

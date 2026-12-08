@@ -13,6 +13,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object TourRoute
 /** 05-01 full-screen player on a channel (merge key); [replayStartMs] > 0 replays that programme from its archive. */
 @Serializable data class PlayerRoute(val channelKey: String, val replayStartMs: Long = 0L)
+/** Multiview (05-06), opened from the player on [channelKey]. */
+@Serializable data class MultiviewRoute(val channelKey: String? = null)
 /** 04-03 Catch-up, opened on a channel (merge key) or the last focused one. */
 @Serializable data class CatchupRoute(val channelKey: String? = null)
 /** 03-04 Details of a movie or series ([ref] = encoded TitleRef). */

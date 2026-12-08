@@ -369,6 +369,24 @@ object ShashaColors {
     val CentreStatus = Color(0xFFF28C38)
     val CentreFoot = Color(0xFF7D8590)
     val CentreMomentFill = Color(0x297FD49B)
+
+    // Multiview (05-06)
+    val MvBg = Color(0xFF05080B)
+    val MvTile = Color(0xFF101820)
+    val MvChip = Color(0xFF0B0F14)
+    val MvChipSoft = Color(0xD10B0F14)
+    val MvMuted = Color(0xFF93A1B0)
+    val MvSub = Color(0xFFB6C2CE)
+    val MvText = Color(0xFFE8EDF2)
+    val MvClock = Color(0xFFFF8A3D)
+    val MvRing = Color(0xFF4CC2FF)
+    val MvAudioText = Color(0xFF0B0F14)
+    val MvBar = Color(0xEB0B0F14)
+    val MvButton = Color(0xFF1F2A37)
+    val MvButtonOn = Color(0xFFE8EDF2)
+    val MvButtonOnText = Color(0xFF0B0F14)
+    val MvDivider = Color(0xFF26313D)
+    val MvScrim = Color(0xCC05080B)
 }
 
 object ShashaFocus {
