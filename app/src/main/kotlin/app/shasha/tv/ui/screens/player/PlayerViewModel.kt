@@ -82,13 +82,13 @@ class PlayerViewModel @Inject constructor(
     profiles: ProfileRepository,
     private val profileSession: ProfileSession,
     val player: PlayerController,
-    settings: SettingsRepo,
+    private val settingsRepo: SettingsRepo,
     private val replays: ReplayRepository,
     private val gameWatch: app.shasha.tv.playback.GameWatch,
     private val matchDay: app.shasha.tv.playback.MatchDayEngine,
     private val db: app.shasha.tv.data.db.ShashaDatabase,
     private val leagueFeed: app.shasha.core.sports.LeagueFeed,
-) : ViewModel() {
+) : ViewModel(), app.shasha.tv.ui.screens.vodplayer.TracksHost {
     /** Match day (6.14): switches and alerts while a channel plays full screen. */
     val matchDayBanner: StateFlow<app.shasha.tv.playback.MatchDayBanner?> = matchDay.banner.also { matchDay.start() }
 
@@ -196,7 +196,7 @@ class PlayerViewModel @Inject constructor(
         .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    val clock: StateFlow<ClockFormat> = settings.settings.map { it.clock }.stateIn(viewModelScope, SharingStarted.Eagerly, ClockFormat.AUTO)
+    val clock: StateFlow<ClockFormat> = settingsRepo.settings.map { it.clock }.stateIn(viewModelScope, SharingStarted.Eagerly, ClockFormat.AUTO)
 
     val playback = player.state
 
@@ -408,6 +408,105 @@ class PlayerViewModel @Inject constructor(
     /** Loads what's on for the channel list panel as it scrolls. */
     fun loadOnNow(channels: List<LiveChannel>) {
         viewModelScope.launch { _onNow.value = _onNow.value + runCatching { live.onNow(channels, System.currentTimeMillis()) }.getOrDefault(emptyMap()) }
+    }
+
+    // ---- Playback options (05-03): audio, subtitles from the stream, quality
+
+    val settings: StateFlow<app.shasha.tv.platform.AppSettings?> = settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _subs = MutableStateFlow(app.shasha.tv.ui.screens.vodplayer.SubState())
+    /** The stream's own subtitles (live has no addon files); [SubState.selected] follows what the player shows. */
+    val subs: StateFlow<app.shasha.tv.ui.screens.vodplayer.SubState> = _subs.asStateFlow()
+    override val maxHeight: StateFlow<Int?> = player.maxHeight
+    override val rememberNote get() = app.shasha.tv.R.string.player_remember_channel
+    override val qualityNote get() = app.shasha.tv.R.string.player_quality_all
+    private var prefs: app.shasha.tv.data.db.PlaybackPrefsEntity? = null
+    private var prefsFor: String? = null
+    private var appliedFor: String? = null
+
+    init { watchTracks() }
+
+    private fun prefsKey(channelKey: String) = "live:$channelKey"
+
+    private fun watchTracks() {
+        // A new channel: read its remembered choice.
+        viewModelScope.launch {
+            player.state.map { it.channel?.key }.distinctUntilChanged().collectLatest { key ->
+                prefs = null; prefsFor = key; appliedFor = null
+                val pid = profile.value?.id ?: profile.filterNotNull().first().id
+                if (key != null) prefs = runCatching { db.watch().prefs(pid, prefsKey(key)) }.getOrNull()
+                applyPrefs()
+            }
+        }
+        viewModelScope.launch { player.tracks.collect { refreshSubs(); applyPrefs() } }
+    }
+
+    private fun refreshSubs() {
+        val text = player.textTracks()
+        val options = text.mapIndexed { i, t ->
+            app.shasha.core.service.SubtitleOption(
+                id = "e$i", language = t.language,
+                label = t.format.label ?: languageName(t.language) ?: "#${i + 1}",
+                origin = app.shasha.core.service.SubtitleOrigin.EMBEDDED,
+            )
+        }
+        val selected = text.indexOfFirst { it.selected }.takeIf { it >= 0 }?.let { "e$it" }
+        _subs.value = _subs.value.copy(options = options, selected = selected)
+    }
+
+    /** Puts back the channel's remembered audio and subtitle language once its tracks are known. */
+    private fun applyPrefs() {
+        val key = prefsFor ?: return
+        if (appliedFor == key) return
+        val audio = player.audioTracks()
+        if (audio.isEmpty() && player.textTracks().isEmpty()) return
+        appliedFor = key
+        val p = prefs ?: return
+        p.audioLang?.let { lang ->
+            audio.firstOrNull { !it.selected && same(it.language, lang) }?.let { player.selectTrack(androidx.media3.common.C.TRACK_TYPE_AUDIO, it) }
+        }
+        when {
+            p.subOff -> if (_subs.value.selected != null) player.disableText()
+            p.subLang != null -> _subs.value.options.firstOrNull { same(it.language, p.subLang) }?.let { selectSubtitle(it.id, remember = false) }
+        }
+    }
+
+    private fun same(a: String?, b: String?) =
+        app.shasha.core.service.Languages.normalize(a)?.let { it == app.shasha.core.service.Languages.normalize(b) } == true
+
+    override fun audioTracks() = player.audioTracks()
+    override fun videoHeights(): List<Int> = player.videoTracks().mapNotNull { it.format.height.takeIf { h -> h > 0 } }.distinct().sortedDescending()
+
+    override fun selectAudio(t: app.shasha.tv.playback.TrackChoice) {
+        player.selectTrack(androidx.media3.common.C.TRACK_TYPE_AUDIO, t)
+        savePrefs { it.copy(audioLang = t.language) }
+    }
+
+    override fun setQuality(height: Int?) = player.setMaxHeight(height)
+
+    override fun selectSubtitle(id: String?, remember: Boolean) {
+        val opt = _subs.value.options.firstOrNull { it.id == id }
+        player.disableText()
+        if (opt != null) player.textTracks().getOrNull(opt.id.drop(1).toInt())?.let { player.selectTrack(androidx.media3.common.C.TRACK_TYPE_TEXT, it) }
+        _subs.value = _subs.value.copy(selected = opt?.id)
+        if (remember) savePrefs { it.copy(subLang = opt?.language, subOff = opt == null) }
+    }
+
+    override fun setSubtitleSize(i: Int) { viewModelScope.launch { settingsRepo.update { it.copy(subtitleSize = i) } } }
+    override fun setSubtitleStyle(i: Int) { viewModelScope.launch { settingsRepo.update { it.copy(subtitleStyle = i) } } }
+
+    private fun savePrefs(change: (app.shasha.tv.data.db.PlaybackPrefsEntity) -> app.shasha.tv.data.db.PlaybackPrefsEntity) {
+        val pid = profile.value?.id ?: return
+        val key = prefsFor ?: return
+        val next = change(prefs ?: app.shasha.tv.data.db.PlaybackPrefsEntity(pid, prefsKey(key), null, null, false, 0))
+        prefs = next
+        viewModelScope.launch { runCatching { db.watch().savePrefs(next) } }
+    }
+
+    private fun languageName(code: String?): String? {
+        val c = app.shasha.core.service.Languages.normalize(code) ?: return null
+        val l = java.util.Locale.forLanguageTag(c)
+        return l.getDisplayLanguage(l).takeIf { it.isNotBlank() && it != c }?.replaceFirstChar { it.titlecase(l) }
     }
 
     private fun preload() {

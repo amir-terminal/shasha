@@ -55,11 +55,32 @@ import java.util.Locale
 
 enum class TracksTab { Audio, Subtitles, Quality }
 
+/** What the 05-03 Playback options sheet works on: the movie/series player or the live player. */
+interface TracksHost {
+    val maxHeight: kotlinx.coroutines.flow.StateFlow<Int?>
+    /** "Search more subtitles…" (subtitle addons; movies and series only). */
+    val canSearchSubtitles: Boolean get() = false
+    /** Manual sync (addon subtitle files; movies and series only). */
+    val canSyncSubtitles: Boolean get() = false
+    /** The note under Audio and Subtitles, and under Quality. */
+    val rememberNote: Int
+    val qualityNote: Int
+    fun audioTracks(): List<TrackChoice>
+    fun selectAudio(t: TrackChoice)
+    fun videoHeights(): List<Int>
+    fun setQuality(height: Int?)
+    fun selectSubtitle(id: String?, remember: Boolean = true)
+    fun searchSubtitles() {}
+    fun nudgeSync(deltaMs: Long) {}
+    fun setSubtitleSize(i: Int)
+    fun setSubtitleStyle(i: Int)
+}
+
 private data class Radio(val title: String, val detail: String, val on: Boolean, val onPick: () -> Unit)
 
 /** 05-03 Playback options: Audio, Subtitles (with size, style, manual sync) and Quality. */
 @Composable
-fun BoxScope.TracksPanel(vm: VodPlayerViewModel, tab: TracksTab, subs: SubState, settings: AppSettings?, onTab: (TracksTab) -> Unit, onClose: () -> Unit) {
+fun BoxScope.TracksPanel(vm: TracksHost, tab: TracksTab, subs: SubState, settings: AppSettings?, onTab: (TracksTab) -> Unit, onClose: () -> Unit) {
     val firstOn = remember { FocusRequester() }
     BackHandler(onBack = onClose)
     val maxHeight by vm.maxHeight.collectAsStateWithLifecycle()
@@ -72,12 +93,12 @@ fun BoxScope.TracksPanel(vm: VodPlayerViewModel, tab: TracksTab, subs: SubState,
                 val origin = if (o.origin == SubtitleOrigin.EMBEDDED) stringResource(R.string.vod_subs_embedded) else stringResource(R.string.vod_subs_addon)
                 Radio(o.label, origin, o.id == subs.selected) { vm.selectSubtitle(o.id) }
             }
-            val search = Radio(
+            val search = if (!vm.canSearchSubtitles) null else Radio(
                 stringResource(if (subs.searching) R.string.vod_subs_searching else R.string.vod_subs_search),
                 stringResource(if (subs.searched) R.string.vod_subs_search_done else R.string.vod_subs_search_d),
                 false,
             ) { vm.searchSubtitles() }
-            listOf(off) + list + search
+            listOf(off) + list + listOfNotNull(search)
         }
         TracksTab.Quality -> {
             val heights = vm.videoHeights()
@@ -111,7 +132,7 @@ fun BoxScope.TracksPanel(vm: VodPlayerViewModel, tab: TracksTab, subs: SubState,
             Box(Modifier.fillMaxWidth().height(0.5.dp).background(ShashaColors.TrackDivider))
             ChipLine(stringResource(R.string.vod_subs_size), listOf(R.string.vod_size_small, R.string.vod_size_medium, R.string.vod_size_large), settings?.subtitleSize ?: 1, vm::setSubtitleSize)
             ChipLine(stringResource(R.string.vod_subs_style), listOf(R.string.vod_style_outline, R.string.vod_style_box, R.string.vod_style_yellow), settings?.subtitleStyle ?: 0, vm::setSubtitleStyle)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (vm.canSyncSubtitles) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.vod_subs_sync), color = ShashaColors.TextPrimary, style = label(), modifier = Modifier.weight(1f))
                 SmallButton("−", stringResource(R.string.vod_sync_earlier)) { vm.nudgeSync(-100) }
                 Text(
@@ -124,7 +145,7 @@ fun BoxScope.TracksPanel(vm: VodPlayerViewModel, tab: TracksTab, subs: SubState,
         }
         Spacer(Modifier.weight(0.01f))
         Text(
-            stringResource(when { tab == TracksTab.Quality -> R.string.vod_remember_source; vm.titleRef.vodType == app.shasha.core.model.VodType.SERIES -> R.string.vod_remember_series; else -> R.string.vod_remember_movie }),
+            stringResource(if (tab == TracksTab.Quality) vm.qualityNote else vm.rememberNote),
             color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp, lineHeight = 11.sp),
         )
     }

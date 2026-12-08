@@ -114,4 +114,6 @@
     <string name="err_other_format">Some channels play better as %s</string>
     <string name="err_format_row">%1$s · %2$s format</string>
     <string name="err_source_row">%1$s · %2$s</string>
+    <string name="player_remember_channel">Audio and subtitles are remembered for this channel.</string>
+    <string name="player_quality_all">Quality applies to every channel.</string>
 </resources>

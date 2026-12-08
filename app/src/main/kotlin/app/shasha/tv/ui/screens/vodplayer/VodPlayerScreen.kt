@@ -275,7 +275,7 @@ private fun VodVideo(controller: PlayerController, modifier: Modifier, visible: 
 
 /** Subtitle lines in the chosen size and style (05-03): outline, box, yellow. */
 @Composable
-private fun BoxScope.SubtitleLines(lines: List<String>, size: Int, style: Int, raised: Boolean, panelOpen: Boolean) {
+internal fun BoxScope.SubtitleLines(lines: List<String>, size: Int, style: Int, raised: Boolean, panelOpen: Boolean) {
     val fontSize = when (size) { 0 -> 17.sp; 2 -> 28.sp; else -> 22.sp }
     val color = if (style == 2) ShashaColors.SubtitleYellow else ShashaColors.TextPrimary
     val shadow = if (style == 1) null else androidx.compose.ui.graphics.Shadow(ShashaColors.VideoBg, blurRadius = 6f)

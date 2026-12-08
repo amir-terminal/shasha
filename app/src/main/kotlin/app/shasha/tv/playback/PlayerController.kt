@@ -279,6 +279,7 @@ class PlayerController @Inject constructor(
         preloader.release()
         _player.value?.let { it.removeListener(listener); it.release() }
         _player.value = null
+        _maxHeight.value = null
         _state.update { it.copy(status = PlayStatus.IDLE, info = null) }
     }
 
@@ -307,9 +308,14 @@ class PlayerController @Inject constructor(
         _cues.value = emptyList()
     }
 
+    private val _maxHeight = MutableStateFlow<Int?>(null)
+    /** The quality cap in force on the player (null = Auto); it stays across channels until the player is released. */
+    val maxHeight: StateFlow<Int?> = _maxHeight.asStateFlow()
+
     /** Quality: null = Auto, else the highest picture height allowed. */
     fun setMaxHeight(height: Int?) {
         val p = _player.value ?: return
+        _maxHeight.value = height
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, height ?: Int.MAX_VALUE)

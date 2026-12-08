@@ -1,5 +1,8 @@
 package app.shasha.tv.ui.screens.player
 
+import app.shasha.tv.ui.screens.vodplayer.SubtitleLines
+import app.shasha.tv.ui.screens.vodplayer.TracksPanel
+import app.shasha.tv.ui.screens.vodplayer.TracksTab
 import app.shasha.tv.ui.screens.player.match.CentrePanelWidth
 import app.shasha.tv.ui.screens.player.match.MatchCentre
 import app.shasha.tv.ui.screens.player.match.MatchStrip
@@ -152,6 +155,11 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
 
     var osd by remember { mutableStateOf(true) }
     var listOpen by remember { mutableStateOf(false) }
+    // 05-03 Playback options sheet, open on this tab.
+    var tracks by remember { mutableStateOf<TracksTab?>(null) }
+    val subs by vm.subs.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val cues by vm.player.cues.collectAsStateWithLifecycle()
     var lastInput by remember { mutableLongStateOf(0L) }
     var position by remember { mutableStateOf(LivePosition()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -183,7 +191,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     // The live match strip (10.7) or Match centre (05-05), only over a live game.
     val matchGame = game?.takeIf { replay == null && !failed }
     val matchOpen = matchView != MatchView.NONE && matchGame != null
-    val showOsd = osd && !failed && !strip.visible && !listOpen && !matchOpen
+    val tracksOpen = tracks != null
+    val showOsd = osd && !failed && !strip.visible && !listOpen && !matchOpen && !tracksOpen
 
     // The options menu (Hold OK) sits above the player: keep the controls while it is open, and put
     // focus back on the player's own control when it closes.
@@ -195,9 +204,9 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         osd = false
     }
     // Focus: the play button while the controls show, the video itself otherwise.
-    LaunchedEffect(showOsd, failed, listOpen, menuOpen, matchOpen) {
+    LaunchedEffect(showOsd, failed, listOpen, menuOpen, matchOpen, tracksOpen) {
         delay(16)
-        if (failed || listOpen || menuOpen || matchOpen) return@LaunchedEffect
+        if (failed || listOpen || menuOpen || matchOpen || tracksOpen) return@LaunchedEffect
         runCatching { if (showOsd) playButton.requestFocus() else root.requestFocus() }
     }
     LaunchedEffect(exo, showOsd) {
@@ -236,13 +245,20 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     fun openMatch(v: MatchView) { osd = false; listOpen = false; if (strip.visible) vm.hideStrip(); vm.showMatch(v) }
     fun multiview() { playback.channel?.key?.let(onMultiview) ?: onNotReady() }
     fun closeMatch() { vm.showMatch(MatchView.NONE); runCatching { root.requestFocus() } }
+    fun openTracks(tab: TracksTab) {
+        osd = false; listOpen = false
+        if (strip.visible) vm.hideStrip()
+        if (matchView != MatchView.NONE) vm.showMatch(MatchView.NONE)
+        tracks = tab
+    }
+    fun closeTracks() { tracks = null; runCatching { root.requestFocus() } }
     fun down() { if (canOpenMatch) openMatch(MatchView.STRIP) else zap(-1) }
 
     val favourite = playback.channel?.key in favourites
     val replayOptions = listOf(
         RemoteOption(stringResource(R.string.player_watch_live)) { vm.watchLive() },
-        RemoteOption(stringResource(R.string.player_tracks)) { onNotReady() },
-        RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_tracks)) { openTracks(TracksTab.Audio) },
+        RemoteOption(stringResource(R.string.player_quality)) { openTracks(TracksTab.Quality) },
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
     )
     val liveOptions = listOfNotNull(
@@ -250,8 +266,8 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
         RemoteOption(stringResource(if (favourite) R.string.live_fav_remove else R.string.live_fav_add), colorKey = ColorKey.Blue) { vm.toggleFavourite() },
         RemoteOption(stringResource(R.string.player_channels)) { listOpen = true },
         RemoteOption(stringResource(R.string.player_go_live_option), enabled = position.behindMs > BEHIND_LIVE_MS) { goLive() },
-        RemoteOption(stringResource(R.string.player_tracks)) { onNotReady() },
-        RemoteOption(stringResource(R.string.player_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.player_tracks)) { openTracks(TracksTab.Audio) },
+        RemoteOption(stringResource(R.string.player_quality)) { openTracks(TracksTab.Quality) },
         RemoteOption(stringResource(R.string.player_more)) { onNotReady() },
         RemoteOption(stringResource(R.string.player_full_guide)) { onGuide() },
         RemoteOption(stringResource(R.string.player_multiview)) { multiview() },
@@ -262,12 +278,12 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     val stripOptions = listOf(
         RemoteOption(stringResource(R.string.ms_open_centre)) { vm.showMatch(MatchView.CENTRE) },
         RemoteOption(stringResource(R.string.ms_hint_multiview), colorKey = ColorKey.Blue) { multiview() },
-        RemoteOption(stringResource(R.string.ms_audio_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_audio_quality)) { openTracks(TracksTab.Audio) },
         RemoteOption(stringResource(R.string.ms_hint_close)) { closeMatch() },
     )
     val centreOptions = listOf(
         RemoteOption(stringResource(R.string.ms_open_strip)) { vm.showMatch(MatchView.STRIP) },
-        RemoteOption(stringResource(R.string.ms_audio_quality)) { onNotReady() },
+        RemoteOption(stringResource(R.string.ms_audio_quality)) { openTracks(TracksTab.Audio) },
         RemoteOption(stringResource(R.string.ms_hint_close)) { closeMatch() },
     )
     val options = when {
@@ -303,6 +319,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
     // Back: match strip / centre → number entry → channel list → strip → controls → leave.
     BackHandler {
         when {
+            tracksOpen -> closeTracks()
             matchOpen -> closeMatch()
             digits.isNotEmpty() -> vm.zap.cancel()
             listOpen -> listOpen = false
@@ -319,7 +336,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 // The GOAL takeover and the match strip / centre have the keys while they show.
-                if (takeover != null || matchOpen) return@onPreviewKeyEvent false
+                if (takeover != null || matchOpen || tracksOpen) return@onPreviewKeyEvent false
                 touch()
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {
@@ -365,6 +382,7 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
                 position, onNow[channel.key], upcoming, now, time, playButton, replay,
                 onZap = ::zap, onSeek = ::seek, onTogglePlay = ::togglePlay, onGoLive = ::goLive,
                 onChannels = { listOpen = true }, onWatchLive = vm::watchLive, onNotReady = onNotReady, onMultiview = ::multiview,
+                onTracks = { openTracks(TracksTab.Audio) }, onQuality = { openTracks(TracksTab.Quality) },
             )
         }
         if (listOpen) {
@@ -408,6 +426,13 @@ fun PlayerScreen(vm: PlayerViewModel, onBack: () -> Unit, onGuide: () -> Unit, o
             } else {
                 MatchCentre(matchGame, line, vm.canJump, onJump = vm::jumpTo, onClose = ::closeMatch)
             }
+        }
+        // The stream's own subtitles, in the chosen size and style.
+        if (cues.isNotEmpty() && subs.selected != null && !failed) {
+            SubtitleLines(cues, settings?.subtitleSize ?: 1, settings?.subtitleStyle ?: 0, raised = showOsd, panelOpen = tracksOpen)
+        }
+        tracks?.let { tab ->
+            TracksPanel(vm, tab, subs, settings, onTab = { tracks = it }, onClose = ::closeTracks)
         }
         // GOAL takeover (10.6): over everything for 3 s; focus comes back to the player after it.
         takeover?.let { t ->
@@ -519,6 +544,8 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
     onChannels: () -> Unit,
     onWatchLive: () -> Unit,
     onNotReady: () -> Unit,
+    onTracks: () -> Unit,
+    onQuality: () -> Unit,
     onMultiview: () -> Unit,
 ) {
     Column(
@@ -569,8 +596,8 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomPanel(
             if (replay != null) PanelButton(stringResource(R.string.player_watch_live), onWatchLive)
             if (replay == null && position.behindMs > BEHIND_LIVE_MS) PanelButton(stringResource(R.string.player_go_live_option), onGoLive)
             if (replay == null) PanelButton(stringResource(R.string.player_channels), onChannels)
-            PanelButton(stringResource(R.string.player_tracks), onNotReady)
-            PanelButton(stringResource(R.string.player_quality), onNotReady)
+            PanelButton(stringResource(R.string.player_tracks), onTracks)
+            PanelButton(stringResource(R.string.player_quality), onQuality)
             PanelButton(stringResource(R.string.player_more), onNotReady)
             PanelButton(stringResource(R.string.player_multiview), onMultiview)
         }

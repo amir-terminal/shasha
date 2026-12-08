@@ -107,7 +107,7 @@ class VodPlayerViewModel @Inject constructor(
     profileSession: ProfileSession,
     val player: PlayerController,
     private val http: OkHttpClient,
-) : ViewModel() {
+) : ViewModel(), TracksHost {
     private val route = handle.toRoute<VodPlayerRoute>()
     private val ref: TitleRef = TitleRef.decode(route.ref) ?: TitleRef("MOVIE", "", "")
 
@@ -126,7 +126,7 @@ class VodPlayerViewModel @Inject constructor(
 
     /** Quality cap chosen in 05-03 (null = Auto). */
     private val _maxHeight = MutableStateFlow<Int?>(null)
-    val maxHeight: StateFlow<Int?> = _maxHeight.asStateFlow()
+    override val maxHeight: StateFlow<Int?> = _maxHeight.asStateFlow()
 
     private val _events = Channel<VodEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -301,15 +301,15 @@ class VodPlayerViewModel @Inject constructor(
 
     // ---- tracks and subtitles (05-03)
 
-    fun audioTracks(): List<TrackChoice> = player.audioTracks()
-    fun videoHeights(): List<Int> = player.videoTracks().mapNotNull { it.format.height.takeIf { h -> h > 0 } }.distinct().sortedDescending()
+    override fun audioTracks(): List<TrackChoice> = player.audioTracks()
+    override fun videoHeights(): List<Int> = player.videoTracks().mapNotNull { it.format.height.takeIf { h -> h > 0 } }.distinct().sortedDescending()
 
-    fun selectAudio(t: TrackChoice) {
+    override fun selectAudio(t: TrackChoice) {
         player.selectTrack(C.TRACK_TYPE_AUDIO, t)
         savePrefs { it.copy(audioLang = t.language) }
     }
 
-    fun setQuality(height: Int?) {
+    override fun setQuality(height: Int?) {
         _maxHeight.value = height
         player.setMaxHeight(height)
     }
@@ -331,7 +331,11 @@ class VodPlayerViewModel @Inject constructor(
         listOfNotNull(profile.value?.language, Locale.getDefault().language) + settings.value?.contentLanguages.orEmpty()
 
     /** "Search more subtitles…": asks the subtitles addons. */
-    fun searchSubtitles() = viewModelScope.launch { loadAddonSubtitles(auto = false) }
+    override fun searchSubtitles() { viewModelScope.launch { loadAddonSubtitles(auto = false) } }
+    override val canSearchSubtitles get() = true
+    override val canSyncSubtitles get() = true
+    override val rememberNote get() = if (ref.vodType == VodType.SERIES) R.string.vod_remember_series else R.string.vod_remember_movie
+    override val qualityNote get() = R.string.vod_remember_source
 
     private suspend fun loadAddonSubtitles(auto: Boolean) {
         val s = _state.value
@@ -365,7 +369,7 @@ class VodPlayerViewModel @Inject constructor(
     }
 
     /** Picks a subtitle (null = Off). */
-    fun selectSubtitle(id: String?, remember: Boolean = true) {
+    override fun selectSubtitle(id: String?, remember: Boolean) {
         val opt = _subs.value.options.firstOrNull { it.id == id }
         _subs.update { it.copy(selected = opt?.id, cues = emptyList()) }
         when {
@@ -398,14 +402,14 @@ class VodPlayerViewModel @Inject constructor(
         }.onFailure { Log.w(TAG, "Subtitle download failed: ${it.javaClass.simpleName}") }.getOrNull()
     }
 
-    fun nudgeSync(deltaMs: Long) {
+    override fun nudgeSync(deltaMs: Long) {
         val v = (_subs.value.offsetMs + deltaMs).coerceIn(-MAX_OFFSET_MS, MAX_OFFSET_MS)
         _subs.update { it.copy(offsetMs = v) }
         savePrefs { it.copy(subOffsetMs = v) }
     }
 
-    fun setSubtitleSize(i: Int) = viewModelScope.launch { settingsRepo.update { it.copy(subtitleSize = i) } }
-    fun setSubtitleStyle(i: Int) = viewModelScope.launch { settingsRepo.update { it.copy(subtitleStyle = i) } }
+    override fun setSubtitleSize(i: Int) { viewModelScope.launch { settingsRepo.update { it.copy(subtitleSize = i) } } }
+    override fun setSubtitleStyle(i: Int) { viewModelScope.launch { settingsRepo.update { it.copy(subtitleStyle = i) } } }
 
     private fun savePrefs(change: (PlaybackPrefsEntity) -> PlaybackPrefsEntity) {
         val pid = profile.value?.id ?: return
