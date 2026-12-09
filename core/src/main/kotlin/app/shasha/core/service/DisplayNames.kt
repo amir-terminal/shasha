@@ -30,6 +30,11 @@ object DisplayNames {
     private val prefix = Regex("""^\s*([\p{Lu}\p{N}◉●]{1,8}(?:-[\p{Lu}\p{N}]{1,8}){0,3}|\p{Lu}{2}(?: \p{Lu}{2}){1,2})\s*[:|]\s*""")
     private val banner = Regex("""[#=*~_]{2,}|[◉●★☆►▶♦◆|]+""")
     private val shortNote = Regex("""\(\s*[\p{Lu}\p{N}]{1,4}\s*\)""")
+    /** iptv-org names: "(576i)", "(270p)" (720p and up become tags first) and "[Not 24/7]", "[Geo-blocked]". */
+    private val resolution = Regex("""(?i)\(\s*\d{3,4}[pi]\s*\)""")
+    private val iptvOrgNote = Regex("""(?i)\[\s*(?:not 24/7|geo-blocked)\s*]""")
+    /** Brackets a tag was taken out of: "beIN Sports 1 France (720p)" → "… ( )". */
+    private val emptyBrackets = Regex("""\(\s*\)|\[\s*]""")
     private val spaces = Regex("""\s+""")
     private val ballInWord = Regex("""(?<=\p{L})[⚽🏀⚾🎾](?=\p{L})""")
     /** Short words that are words, not acronyms: "THE RESIDENT" → "The Resident", "AL KASS" → "Al Kass". */
@@ -60,6 +65,9 @@ object DisplayNames {
         s = ballInWord.replace(s) { m -> if (s.getOrNull(m.range.first - 1)?.isUpperCase() == true) "O" else "o" }
         s = tagToken.replace(s) { m -> knownTags[m.groupValues[1].lowercase().replace(" ", "")]?.let(tags::add); " " }
         s = shortNote.replace(s, " ")
+        s = resolution.replace(s, " ")
+        s = iptvOrgNote.replace(s, " ")
+        s = emptyBrackets.replace(s, " ")
         s = banner.replace(s, " ")
         s = slashBetweenGaps.replace(s, " ")
         s = spaces.replace(s, " ")

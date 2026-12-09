@@ -17,8 +17,11 @@ import app.shasha.core.model.StremioMetaPreview
 object StremioChannels {
     val TYPES = setOf("tv", "channel")
 
-    /** Channels read from one addon at most (a 1–2 GB box keeps the whole list in Room). */
-    const val MAX_CHANNELS = 5_000
+    /**
+     * Channels read from one addon at most. Room holds them, not memory, and lists are virtualized: an Xtream
+     * source of 16,000+ channels already works on the TV, so this only guards against a runaway addon.
+     */
+    const val MAX_CHANNELS = 20_000
 
     /** Pages read from one catalog (or one genre of it) at most. */
     const val MAX_PAGES = 50

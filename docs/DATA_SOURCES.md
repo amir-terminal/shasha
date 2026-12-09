@@ -85,7 +85,7 @@ Only call an addon for a resource/type/id prefix it declares.
 
 IPTV addons list channels as catalogs of type `tv` or `channel`. They go to **Live TV**, as channels of their addon (one more source next to the playlists), not to Discover.
 
-- Read during the addon sync: every TV catalog that needs nothing, or only a `genre` from the manifest's options (read once per genre, the genre becoming the channel group). Catalogs that require `search` are skipped. Pages through `skip` until a page brings nothing new; each item once; at most 5,000 channels per addon.
+- Read during the addon sync: every TV catalog that needs nothing, or only a `genre` from the manifest's options (read once per genre, the genre becoming the channel group). Catalogs that require `search` are skipped. Pages through `skip` until a page brings nothing new; each item once; at most 20,000 channels per addon.
 - A channel = the item's name, `logo` (else `poster`), group (the genre read with, else the item's first genre, else the catalog name). The catalog lists no links: the channel keeps one placeholder stream (`LOOKUP`, never played) naming the addon item.
 - On play (and for the two zap neighbours and Multiview), `{base}/stream/{type}/{id}.json` is asked then; its `url` streams play with `proxyHeaders`, `infoHash` ones stay Not supported, as for movies.
 - Guide matching, numbers, favourites and merging with the same channel from a playlist work as for any channel. No catch-up.
