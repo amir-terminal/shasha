@@ -196,7 +196,8 @@ fun SpotlightBanner(s: Spotlight, meta: String, inList: Boolean, onPlay: () -> U
 /** End of Home: Keep exploring, with a chip per place to go and Back to top. */
 @Composable
 fun KeepExploring(onNav: (RailDest) -> Unit, onTop: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 20.dp, end = 48.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    // 32 dp on top: the Top 10 row's big outlined numbers reach below its posters.
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp, end = 48.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(stringResource(R.string.home_keep_exploring), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp))
         Text(stringResource(R.string.home_keep_exploring_line), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -819,3 +819,8 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - `SCREENS.md` says 49 screens + 4 boards; `design/screenshots/` has 47 screens + 5 boards
   - `DATA_SOURCES.md`: `Launcher.LaunchUriAsync` (Windows API) → Android `ACTION_VIEW` intent; "screen 21" → `06-03`
   - `CASTING.md`: mDNS type `_iptvconnect._tcp` — rename to `_shasha._tcp`?
+- Home's other states checked against their boards (2026-12-09). Title hero (03-01): kicker, title, meta, buttons, carousel dots and the "Next up" card where the board has them; left as is, with the owner's 7 December choices (title hero 372 dp, first row only). Rows further down (Spotlight, New on your sources, Rated 8+, New series, Top 10, Keep exploring) match. Two fixes:
+  - An Arabic title in the hero came out as "الق…": Space Grotesk has no Arabic, and its letter spacing pulled the joined letters apart. Arabic titles now use Noto Sans Arabic without letter spacing, and take a Latin title's height (Noto's line is about twice as tall), so the meta line and buttons stay where they are on the other slides.
+  - "Keep exploring" sat under the Top 10 row's big outlined numbers: 32 dp above it (was 20).
+  - Not checked on screen: the live-score hero after the 338 dp change (no live game on the emulator's feed while checking without playback).
+  - Incident while checking: a live channel opened once on the NEO4K account (it failed at once, "Not responding"; the app was stopped). The cause was not found; most likely my OK on the profile picker landed after the screen changed. Later checks ran with the emulator behind a dead HTTP proxy, removed afterwards.

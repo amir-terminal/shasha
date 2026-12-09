@@ -55,6 +55,10 @@ import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.components.VodArt
 import app.shasha.tv.ui.components.focusRing
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
+import app.shasha.tv.ui.theme.ArabicFamily
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
 import app.shasha.tv.ui.theme.ShashaColors
@@ -103,9 +107,23 @@ fun Kicker(text: String, color: Color, dot: Boolean = true) {
 
 @Composable
 fun HeroTitle(text: String, size: TextUnit = 46.sp, maxLines: Int = 1) {
+    // Arabic letters join: letter spacing pulls them apart and threw off the measuring ("القيد" came out as "الق…").
+    val arabic = text.any { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\uFB50'..'\uFDFF' || it in '\uFE70'..'\uFEFF' }
+    var lines = 1
+    // Noto Sans Arabic reports a line about twice as tall as Space Grotesk's: an Arabic title takes a Latin title's
+    // height (its glyphs drawn centred in it), so the meta line and buttons sit where they do on the other slides.
+    val fit = if (!arabic) Modifier else Modifier.layout { m, c ->
+        val p = m.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        val h = minOf(p.height, (size.toPx() * 1.1f * lines).roundToInt())
+        layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+    }
     Text(
-        text, color = ShashaColors.TextPrimary, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-        style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = size, lineHeight = size * 1.0f, letterSpacing = (-0.02).em(size)).merge(byContent()),
+        text, color = ShashaColors.TextPrimary, maxLines = maxLines, overflow = TextOverflow.Ellipsis, modifier = fit,
+        onTextLayout = { lines = it.lineCount },
+        style = TextStyle(
+            fontFamily = if (arabic) ArabicFamily else DisplayFamily, fontWeight = FontWeight.Bold, fontSize = size,
+            lineHeight = size * 1.0f, letterSpacing = if (arabic) 0.sp else (-0.02).em(size),
+        ).merge(byContent()),
     )
 }
 
