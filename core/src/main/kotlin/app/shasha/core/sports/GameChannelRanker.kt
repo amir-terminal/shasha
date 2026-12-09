@@ -10,8 +10,8 @@ enum class ChannelConfidence { IN_GUIDE, LIKELY, MIGHT }
 /** A guide entry on a channel; [description] is searched too (guides often title a match "Premier League"). */
 data class GuideSlot(val title: String, val startMs: Long, val stopMs: Long, val description: String? = null)
 
-/** A channel to rank for a game: its name, group and guide entries around kick-off. */
-data class ChannelForGame(val key: String, val name: String, val group: String?, val slots: List<GuideSlot>)
+/** A channel to rank for a game: its name, group, guide entries around kick-off and guide id ("beINSports1.qa"). */
+data class ChannelForGame(val key: String, val name: String, val group: String?, val slots: List<GuideSlot>, val guideId: String? = null)
 
 data class RankedChannel(val key: String, val confidence: ChannelConfidence)
 
@@ -36,13 +36,17 @@ internal class PreparedChannel(
     val slotKeys: List<String>,
     val language: String?,
     val quality: Int,
+    val guide: GuideId?,
 )
 
 /**
  * Ranks the user's channels for a game (ported from Aurora TV's match finder):
  * - IN_GUIDE: confirmed. A guide entry around kick-off names both teams in its title or description, or the
  *   channel itself is named after the game ("Arsenal vs Chelsea 20:00" event channels).
- * - LIKELY: a guess. The channel's name or group names one of the competition's usual broadcasters ([Broadcasters]).
+ * - LIKELY: a guess. The channel's guide id is a family that holds the competition's rights in that id's country
+ *   ([Rights]: beIN MENA for the Premier League, not beIN France), or, when the table doesn't cover that country or the
+ *   channel has no such id, its name or group names one of the competition's usual broadcasters ([Broadcasters]).
+ *   Rights-table guesses come before name-word guesses.
  * - MIGHT: a guide entry around kick-off names one of the teams.
  * Channels with none of these are left out. Order: the viewer's own pick for this game, then confidence; within a
  * level the channel they settled on for this competition before, then their languages (unknown before other
@@ -83,14 +87,16 @@ object GameChannelRanker {
     fun prepare(channels: List<ChannelForGame>): PreparedChannels {
         val texts = HashMap<String, String>()
         return PreparedChannels(channels.mapIndexed { i, c ->
+            val guide = GuideId.parse(c.guideId)
             PreparedChannel(
                 c, i, Broadcasters.key(c.name), Broadcasters.key(c.group.orEmpty()),
                 c.slots.map { s ->
                     val text = s.title + " " + s.description.orEmpty().take(DESCRIPTION_CHARS)
                     texts.getOrPut(text) { NameNormalizer.searchKey(text) }
                 },
-                ChannelLanguages.of(c.name, c.group),
+                ChannelLanguages.of(c.name, c.group) ?: guide?.let(GuideId::languageOf),
                 QualityParser.parse(c.name).rank,
+                guide,
             )
         })
     }
@@ -102,13 +108,17 @@ object GameChannelRanker {
         val picked = prefs.gamePicks[game.id]
         val leaguePick = prefs.leaguePicks[leagueKey(game)]
         fun names(text: String, team: List<String>) = team.any { Broadcasters.matches(it, text) }
+        val rights = HashMap<PreparedChannel, Rights.Verdict>()
         val found = channels.list.mapNotNull { p ->
             val c = p.channel
+            val verdict = Rights.verdict(game.competitionId, p.guide).also { rights[p] = it }
             val near = c.slots.indices.filter { i -> fits(c.slots[i], game.kickoffMs) }.map { p.slotKeys[it] }
             val conf = when {
                 near.any { t -> names(t, home) && names(t, away) } -> ChannelConfidence.IN_GUIDE
                 names(p.nameKey, home) && names(p.nameKey, away) -> ChannelConfidence.IN_GUIDE
-                hints.any { h -> Broadcasters.matches(h, p.nameKey) || Broadcasters.matches(h, p.groupKey) } -> ChannelConfidence.LIKELY
+                verdict == Rights.Verdict.YES -> ChannelConfidence.LIKELY
+                verdict == Rights.Verdict.UNKNOWN && hints.any { h -> Broadcasters.matches(h, p.nameKey) || Broadcasters.matches(h, p.groupKey) } ->
+                    ChannelConfidence.LIKELY
                 near.any { t -> names(t, home) || names(t, away) } -> ChannelConfidence.MIGHT
                 c.key == picked -> ChannelConfidence.MIGHT // the guide changed since they picked it
                 else -> null
@@ -120,6 +130,7 @@ object GameChannelRanker {
         return found.sortedWith(
             compareBy<Pair<PreparedChannel, ChannelConfidence>> { if (it.first.channel.key == picked) 0 else 1 }
                 .thenBy { it.second.ordinal }
+                .thenBy { if (rights[it.first] == Rights.Verdict.YES) 0 else 1 }
                 .thenBy { if (it.first.channel.key == leaguePick) 0 else 1 }
                 .thenBy { languageRank(it.first) }
                 .thenByDescending { it.first.quality }

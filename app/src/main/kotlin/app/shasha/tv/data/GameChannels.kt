@@ -71,7 +71,7 @@ class GameChannels @Inject constructor(
         val sports = (fromGuide + events + fromGroups + byBroadcaster).distinctBy { it.key }
         val guide = live.programmes(sports.mapNotNull { it.epgId }.distinct(), from - HOUR, to)
         val candidates = sports.map { c ->
-            ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs, it.description) })
+            ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs, it.description) }, c.epgId ?: c.tvgId)
         }
         val sourceNames = runCatching { db.sources().all().associate { it.id to it.name } }.getOrDefault(emptyMap())
         val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> DisplayNames.channel(c.name).let { n -> c.copy(name = n.text) to n.tags } }
