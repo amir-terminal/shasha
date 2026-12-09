@@ -318,17 +318,17 @@ class HomeViewModel @Inject constructor(
     /** Live now or kicking off within 30 minutes. */
     private fun soon(g: Game, now: Long) = g.status == GameStatus.LIVE || (g.status == GameStatus.SCHEDULED && g.kickoffMs - now in 0..30 * 60_000L)
 
-    /** Today's games: followed live first, then live, upcoming, finished; each with its ranked channels. */
+    /** Today's games still to watch: followed live first, then live, then upcoming; each with its ranked channels. Finished games are left out. */
     private suspend fun games(p: ProfileEntity?, follows: Follows, now: Long): List<GameItem> {
         if (p?.kids == true) return emptyList()
-        val games = feed.games(now - 12 * HOUR, now + 18 * HOUR)
+        val games = feed.games(now - 12 * HOUR, now + 18 * HOUR).filter { it.status != GameStatus.FINISHED }
         _scoresPausedUntil.value = pausedBySport()
         return gameChannels.items(p, follows, games).sortedWith(
             compareBy<GameItem>(
                 { !(it.followed && it.game.status == GameStatus.LIVE) },
                 // Games the viewer can tune to before ones none of their channels shows ("on your channels").
                 { it.channels.isEmpty() },
-                { when (it.game.status) { GameStatus.LIVE -> 0; GameStatus.SCHEDULED -> 1; GameStatus.FINISHED -> 2 } },
+                { it.game.status != GameStatus.LIVE },
                 { !it.followed },
                 // Then the feed's own order (the leagues people watch most first): the sort is stable.
             ),
