@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.vod
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.MutableState
 import androidx.compose.animation.Crossfade
@@ -172,6 +174,10 @@ fun HomeScreen(
     // 10.1: a game that hasn't started gets the Match night hero; its own night stadium replaces the sport scene.
     val matchNight = heroKind == HeroKind.GAME && shownSlide?.matchNight() == true
     var tabsFocused by remember { mutableStateOf(false) }
+    // Where the slide tabs start and the top-right group (switch hint, clock, profile) begins, in root pixels.
+    var tabsLeftPx by remember { mutableStateOf(0f) }
+    var topRightLeftPx by remember { mutableStateOf(0f) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 120 } }
     // The carousel only turns while the hero is on screen and nothing is being pressed.
@@ -306,7 +312,11 @@ fun HomeScreen(
                             }) {
                                 if (heroKind == HeroKind.GAME && slides.isNotEmpty()) {
                                     SlideTabs(slides, gameIndex % slides.size, time, CAROUSEL_MS, running = atTop && !reduceMotion && !tabsFocused && slides.size > 1,
-                                        onPick = { gameIndex = it }, onFocused = { tabsFocused = it }, modifier = Modifier.padding(top = 22.dp))
+                                        onPick = { gameIndex = it }, onFocused = { tabsFocused = it },
+                                        // One header row as on the board (10.1): the tabs end before the switch hint and clock.
+                                        modifier = Modifier.padding(top = 22.dp)
+                                            .onGloballyPositioned { tabsLeftPx = it.positionInRoot().x }
+                                            .then(if (topRightLeftPx > tabsLeftPx) Modifier.widthIn(max = with(density) { (topRightLeftPx - tabsLeftPx).toDp() } - 9.dp) else Modifier))
                                 } else Greeting(state, Modifier.padding(top = 29.dp))
                                 // The hero holds the screen down to the first row: its content moves down with it (tabs stay on top).
                                 val shift = if (heroKind == HeroKind.GAME && shownGame != null) GAME_HERO_SHIFT else TITLE_HERO_SHIFT
@@ -357,7 +367,7 @@ fun HomeScreen(
         // Search and clock belong to the hero; rows scrolled up under them would collide.
         androidx.compose.animation.AnimatedVisibility(atTop, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
             Row(
-                Modifier.padding(top = 25.dp, end = 48.dp),
+                Modifier.padding(top = 25.dp, end = 48.dp).onGloballyPositioned { topRightLeftPx = it.positionInRoot().x },
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (heroKind == HeroKind.GAME && slides.size > 1) Text(stringResource(R.string.mn_switch_hint), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))

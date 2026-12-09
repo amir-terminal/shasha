@@ -131,6 +131,7 @@ fun SlideTabs(slides: List<HeroSlide>, index: Int, time: (Long) -> String, turnM
             val title = s.partner?.let { p -> g.home.name + " + " + p.game.home.name } ?: (g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name)
             Box(
                 Modifier
+                    .weight(1f, fill = false) // more tabs than the header holds at full width: each one shrinks
                     .onFocusChanged { if (it.isFocused && !on) onPick(i) }
                     .focusRing(interaction, 7.dp)
                     .alpha(if (on) 1f else .75f)
