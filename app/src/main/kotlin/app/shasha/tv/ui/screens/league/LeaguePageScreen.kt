@@ -212,7 +212,7 @@ private fun Header(state: LeagueUiState, vm: LeaguePageViewModel) {
         when {
             matchday != null && total != null -> stringResource(R.string.lg_matchday_of, matchday, total)
             matchday != null -> stringResource(R.string.mn_matchday, matchday)
-            else -> state.currentRound
+            else -> state.currentRound?.let { roundLabel(it) }
         },
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -276,7 +276,7 @@ private fun Table(
         when (val t = state.table) {
             null -> Note(stringResource(R.string.lg_table_loading))
             is LeagueAnswer.NotInPlan -> PlanBox(t, state)
-            LeagueAnswer.Unavailable -> Note(stringResource(if (state.competitionId.startsWith(app.shasha.core.sports.ApiFootballFeed.ID_PREFIX)) R.string.lg_table_unavailable else R.string.lg_table_none))
+            LeagueAnswer.Unavailable -> Note(stringResource(if (state.competitionId.startsWith("soccer/")) R.string.lg_table_unavailable else R.string.lg_table_none))
             is LeagueAnswer.Ok -> if (t.value.isEmpty()) Note(stringResource(R.string.lg_table_empty)) else {
                 val cols = listOf("#", stringResource(R.string.lg_col_team), stringResource(R.string.lg_col_p), stringResource(R.string.lg_col_w),
                     stringResource(R.string.lg_col_d), stringResource(R.string.lg_col_l), stringResource(R.string.lg_col_gd), stringResource(R.string.lg_col_pts), stringResource(R.string.lg_col_form))
@@ -385,13 +385,13 @@ private fun Aside(
             val kicker = when {
                 state.recent || round == null -> stringResource(R.string.lg_recent_kicker)
                 md != null -> stringResource(R.string.lg_matchday_kicker, md)
-                else -> round.uppercase()
+                else -> roundLabel(round).uppercase()
             }
             Text(kicker, color = ShashaColors.LeagueKicker, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() },
                 style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, letterSpacing = 0.12.em))
             if (!state.recent && state.rounds.size > 1) {
-                val prev = state.rounds.getOrNull(state.roundIndex - 1)?.let { FollowCatalog.matchday(it)?.toString() ?: it }
-                val next = state.rounds.getOrNull(state.roundIndex + 1)?.let { FollowCatalog.matchday(it)?.toString() ?: it }
+                val prev = state.rounds.getOrNull(state.roundIndex - 1)?.let { FollowCatalog.matchday(it)?.toString() ?: roundLabel(it) }
+                val next = state.rounds.getOrNull(state.roundIndex + 1)?.let { FollowCatalog.matchday(it)?.toString() ?: roundLabel(it) }
                 Text(listOfNotNull(prev?.let { "◀ $it" }, next?.let { "$it ▶" }).joinToString(" · "), color = ShashaColors.WeekSub, maxLines = 1, style = body(7.sp))
             }
         }
@@ -485,5 +485,21 @@ private fun zoneLabel(z: TableZone) = stringResource(when (z) {
 
 @Composable
 private fun Note(text: String) = Text(text, color = ShashaColors.TextSecondary, style = body(8.sp), modifier = Modifier.padding(vertical = 4.dp))
+
+/**
+ * A round the proxy names by its dates ("20261212-20261214") as "12–14 Dec" or "30 Nov – 2 Dec", in the app's
+ * language; knockout names ("Quarter-finals") pass through.
+ */
+private fun roundLabel(round: String): String {
+    val (a, b) = FollowCatalog.roundDates(round) ?: return round
+    val locale = java.util.Locale.getDefault()
+    val day = java.time.format.DateTimeFormatter.ofPattern("d", locale)
+    val dayMonth = java.time.format.DateTimeFormatter.ofPattern("d MMM", locale)
+    return when {
+        a == b -> a.format(dayMonth)
+        a.month == b.month -> "${a.format(day)}–${b.format(dayMonth)}"
+        else -> "${a.format(dayMonth)} – ${b.format(dayMonth)}"
+    }
+}
 
 private fun body(size: TextUnit, weight: FontWeight = FontWeight.Normal) = TextStyle(fontFamily = BodyFamily, fontWeight = weight, fontSize = size)

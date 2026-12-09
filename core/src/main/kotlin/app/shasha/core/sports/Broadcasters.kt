@@ -13,68 +13,63 @@ import app.shasha.core.service.NameNormalizer
 object Broadcasters {
     private val UEFA = listOf("bein sports", "tnt sports", "cbs sports", "paramount", "canal", "dazn", "movistar", "sky sport", "amazon prime")
 
-    /** API-Football league id → hints. */
-    private val FOOTBALL: Map<Int, List<String>> = mapOf(
+    /** ESPN league ("soccer/eng.1") → hints. */
+    private val LEAGUES: Map<String, List<String>> = mapOf(
         // International
-        1 to listOf("bein sports", "fox sports", "telemundo", "tsn", "bbc", "itv"), // World Cup
-        4 to listOf("bein sports", "bbc", "itv", "fox sports", "rai", "tf1", "m6", "ard", "zdf"), // Euro
-        9 to listOf("bein sports", "fox sports", "tsn", "espn"), // Copa America
-        6 to listOf("bein sports", "supersport", "canal", "new world tv"), // Africa Cup of Nations
-        2 to UEFA, 3 to UEFA, 848 to UEFA,
-        17 to listOf("ssc", "bein sports", "shahid"), // AFC Champions League
-        12 to listOf("bein sports", "supersport", "on time sports", "on sport"), // CAF Champions League
+        "soccer/fifa.world" to listOf("bein sports", "fox sports", "telemundo", "tsn", "bbc", "itv"),
+        "soccer/uefa.euro" to listOf("bein sports", "bbc", "itv", "fox sports", "rai", "tf1", "m6", "ard", "zdf"),
+        "soccer/caf.nations" to listOf("bein sports", "supersport", "canal", "new world tv"),
+        "soccer/afc.asian.cup" to listOf("bein sports", "ssc", "shahid"),
+        "soccer/global.gulf_cup" to listOf("ssc", "alkass", "al kass", "dubai sports", "abu dhabi sports", "kuwait sport", "oman sport", "bahrain sport"),
+        "soccer/uefa.champions" to UEFA, "soccer/uefa.europa" to UEFA, "soccer/uefa.europa.conf" to UEFA, "soccer/uefa.nations" to UEFA,
+        "soccer/afc.champions" to listOf("ssc", "bein sports", "shahid"),
+        "soccer/caf.champions" to listOf("bein sports", "supersport", "on time sports", "on sport"),
+        "soccer/fifa.cwc" to listOf("dazn", "bein sports"),
         // Big five
-        39 to listOf("sky sports", "tnt sports", "bein sports", "nbc", "usa network", "peacock", "canal", "supersport", "fubo", "stan sport", "dazn"),
-        140 to listOf("movistar", "laliga", "dazn", "espn", "premier sports", "bein sports", "starzplay"),
-        135 to listOf("dazn", "sky sport", "cbs sports", "paramount", "bein sports", "starzplay"),
-        78 to listOf("sky sport", "dazn", "espn", "sport1", "bein sports"),
-        61 to listOf("ligue 1", "bein sports", "dazn"),
-        // Arab and North African leagues
-        307 to listOf("ssc", "thmanyah", "shahid"), // Saudi Pro League
-        233 to listOf("on time sports", "on sport", "ontime"), // Egypt
-        200 to listOf("arryadia", "al aoula"), // Morocco Botola
-        202 to listOf("watania", "el watania"), // Tunisia
-        186 to listOf("eptv", "canal algerie", "programme national"), // Algeria
+        "soccer/eng.1" to listOf("sky sports", "tnt sports", "bein sports", "nbc", "usa network", "peacock", "canal", "supersport", "fubo", "stan sport", "dazn"),
+        "soccer/esp.1" to listOf("movistar", "laliga", "dazn", "espn", "premier sports", "bein sports", "starzplay"),
+        "soccer/ita.1" to listOf("dazn", "sky sport", "cbs sports", "paramount", "bein sports", "starzplay"),
+        "soccer/ger.1" to listOf("sky sport", "dazn", "espn", "sport1", "bein sports"),
+        "soccer/fra.1" to listOf("ligue 1", "bein sports", "dazn"),
+        // Saudi
+        "soccer/ksa.1" to listOf("ssc", "thmanyah", "shahid"),
+        "soccer/ksa.kings.cup" to listOf("ssc", "thmanyah", "shahid"),
         // Cups
-        45 to listOf("tnt sports", "bbc", "espn", "bein sports"), // FA Cup
-        143 to listOf("movistar", "rtve", "bein sports"), // Copa del Rey
-        137 to listOf("mediaset", "italia 1", "canale 5"), // Coppa Italia
-        81 to listOf("sky sport", "ard", "zdf", "sport1"), // DFB-Pokal
-        66 to listOf("bein sports", "france tv", "france 2", "france 3"), // Coupe de France
+        "soccer/eng.fa" to listOf("tnt sports", "bbc", "espn", "bein sports"),
+        "soccer/eng.league_cup" to listOf("sky sports", "bein sports"),
+        "soccer/esp.copa_del_rey" to listOf("movistar", "rtve", "bein sports"),
+        "soccer/ita.coppa_italia" to listOf("mediaset", "italia 1", "canale 5"),
+        "soccer/ger.dfb_pokal" to listOf("sky sport", "ard", "zdf", "sport1"),
+        "soccer/fra.coupe_de_france" to listOf("bein sports", "france tv", "france 2", "france 3"),
         // Others
-        88 to listOf("espn"), // Eredivisie
-        94 to listOf("sport tv", "dazn"), // Primeira Liga
-        253 to listOf("mls", "apple tv", "fox sports"), // MLS
+        "soccer/eng.2" to listOf("sky sports"),
+        "soccer/ned.1" to listOf("espn"),
+        "soccer/por.1" to listOf("sport tv", "dazn"),
+        "soccer/tur.1" to listOf("bein sports"),
+        "soccer/usa.1" to listOf("mls", "apple tv", "fox sports"),
+        "soccer/conmebol.libertadores" to listOf("bein sports", "espn", "paramount"),
+        // Other sports
+        "basketball/nba" to listOf("nba", "espn", "abc", "tnt", "sky sports", "bein sports", "sport tv", "dazn"),
+        "basketball/euroleague" to listOf("euroleague", "dazn", "bein sports", "cosmote sport", "sport tv"),
+        "hockey/nhl" to listOf("nhl", "espn", "tnt", "sportsnet", "tsn", "viaplay", "sky sport"),
+        "baseball/mlb" to listOf("mlb", "espn", "fox sports", "tbs"),
+        "football/nfl" to listOf("nfl", "espn", "fox", "cbs", "nbc", "sky sports", "dazn"),
+        "rugby/270557" to listOf("premier sports", "rte", "tg4", "s4c", "supersport", "viaplay"),
+        "rugby/270559" to listOf("canal", "bein sports", "france tv"),
+        "rugby/267979" to listOf("tnt sports", "itv"),
+        "rugby/180659" to listOf("bbc", "itv", "france tv", "rte", "virgin media"),
+        "mma/ufc" to listOf("ufc", "espn", "tnt sports", "bein sports", "paramount"),
     )
 
-    fun football(leagueId: Int): List<String> = FOOTBALL[leagueId].orEmpty()
-
-    /** Other sports: league id (API-Sports, per sport) → hints, plus the sport's general channels. */
-    private val OTHER: Map<SportKind, Pair<Map<Int, List<String>>, List<String>>> = mapOf(
-        SportKind.BASKETBALL to (mapOf(
-            12 to listOf("nba", "espn", "abc", "tnt", "sky sports", "bein sports", "sport tv", "dazn"), // NBA
-            120 to listOf("euroleague", "dazn", "bein sports", "cosmote sport", "sport tv"), // EuroLeague
-            117 to listOf("movistar", "dazn"), // Liga ACB
-        ) to listOf("basket")),
-        SportKind.ICE_HOCKEY to (mapOf(
-            57 to listOf("nhl", "espn", "tnt", "sportsnet", "tsn", "viaplay", "sky sport"), // NHL
-            35 to listOf("khl", "match"), // KHL
-            47 to listOf("shl", "tv4", "c more"), // SHL
-            16 to listOf("liiga", "c more", "mtv"), // Liiga
-        ) to listOf("hockey")),
-        SportKind.RUGBY to (mapOf(
-            76 to listOf("premier sports", "rte", "tg4", "s4c", "supersport", "viaplay"), // United Rugby Championship
-            16 to listOf("canal", "bein sports", "france tv"), // Top 14
-            13 to listOf("tnt sports", "itv"), // Premiership Rugby
-            112 to listOf("sevens", "supersport", "sky sport"), 128 to listOf("sevens", "supersport", "sky sport"), // Sevens
-        ) to listOf("rugby")),
-        SportKind.BASEBALL to (mapOf(1 to listOf("mlb", "espn", "fox sports", "tbs")) to listOf("mlb")),
-        SportKind.HANDBALL to (emptyMap<Int, List<String>>() to listOf("ehf", "handball")),
-        SportKind.VOLLEYBALL to (emptyMap<Int, List<String>>() to listOf("volley", "volleyball")),
+    /** Each sport's general channel words, for leagues without their own list. */
+    private val SPORT_WORDS = mapOf(
+        "basketball" to listOf("basket"), "hockey" to listOf("hockey"), "baseball" to listOf("mlb"),
+        "football" to listOf("nfl"), "rugby" to listOf("rugby"), "mma" to listOf("ufc", "mma"),
     )
 
-    fun forLeague(kind: SportKind, leagueId: Int): List<String> =
-        if (kind == SportKind.FOOTBALL) football(leagueId) else OTHER[kind]?.let { (leagues, general) -> leagues[leagueId].orEmpty() + general }.orEmpty()
+    /** Hints for an ESPN league ("soccer/eng.1"), plus the sport's general words. */
+    fun forLeague(leagueId: String): List<String> =
+        (LEAGUES[leagueId].orEmpty() + SPORT_WORDS[leagueId.substringBefore('/')].orEmpty()).distinct()
 
     /** A channel name or group as a search key; playlists often write a ball for the o ("beIN Sp⚽rts"). */
     fun key(text: String): String = NameNormalizer.searchKey(text.replace('⚽', 'o'))

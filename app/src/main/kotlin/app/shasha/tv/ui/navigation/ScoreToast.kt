@@ -48,8 +48,14 @@ import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 @HiltViewModel
-class ScoreAlertViewModel @Inject constructor(private val engine: ScoreAlertEngine) : ViewModel() {
+class ScoreAlertViewModel @Inject constructor(
+    private val engine: ScoreAlertEngine,
+    private val migration: app.shasha.tv.data.FollowMigration,
+) : ViewModel() {
     val current: StateFlow<ScoreToast?> = engine.current
+    /** Followed teams the move to the new sports feed couldn't place; the viewer picks them again. */
+    val lostTeams: StateFlow<List<String>> = migration.unmatched
+    fun lostTeamsShown() = migration.shown()
     fun shown() = engine.shown()
     fun hidden() = engine.hidden()
     fun dismiss() = engine.dismiss()

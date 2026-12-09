@@ -12,14 +12,17 @@ enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 /** Why a game is bigger than usual (sports doc › importance score). */
 enum class GameTag { DERBY, FINAL, TITLE_FIGHT, KNOCKOUT }
 
-/** [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. */
-/** [crestUrl]: the club badge from the sports provider (https only); the app draws a shield with [short] until it loads or without one. */
-data class Team(val id: String, val name: String, val short: String, val color: Long, val crestUrl: String? = null)
+/**
+ * [color] is ARGB (0xFFRRGGBB). [short] is the crest's initials. [crestUrl]: the club badge from the sports provider
+ * (https only); the app draws a shield with [short] until it loads or without one. [names]: other names the team
+ * goes by ("Man City", "Barça", "Spurs"), for finding it in guide titles.
+ */
+data class Team(val id: String, val name: String, val short: String, val color: Long, val crestUrl: String? = null, val names: List<String> = emptyList())
 
 enum class EventKind { GOAL, YELLOW_CARD, RED_CARD, SUBSTITUTION }
 
-/** [penalty]: a goal scored from the penalty spot. */
-data class GameEvent(val minute: Int, val teamId: String, val player: String, val kind: EventKind = EventKind.GOAL, val penalty: Boolean = false)
+/** [penalty]: a goal scored from the penalty spot; [ownGoal]: [player] put it in their own net. */
+data class GameEvent(val minute: Int, val teamId: String, val player: String, val kind: EventKind = EventKind.GOAL, val penalty: Boolean = false, val ownGoal: Boolean = false)
 
 /** Match statistics the panel draws as paired bars; the app names them in the viewer's language. */
 enum class StatKind { POSSESSION, SHOTS, ON_TARGET, CORNERS, FOULS, YELLOW_CARDS }
@@ -79,7 +82,7 @@ data class Game(
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
 
-/** Scores and fixtures. No provider is chosen yet; [FakeSportsFeed] stands in (debug builds only). */
+/** Scores and fixtures: [ShashaSports] (ESPN through the Shasha sports proxy); [FakeSportsFeed] in debug builds without a proxy. */
 interface SportsFeed {
     suspend fun games(fromMs: Long, toMs: Long): List<Game>
 
@@ -179,11 +182,30 @@ internal class PreparedChannel(val channel: ChannelForGame, val nameKeys: List<S
  * - LIKELY: the channel's name or group names one of the competition's usual broadcasters ([Broadcasters]), as whole words.
  * - MIGHT: a guide entry around kick-off names one of the teams.
  * Channels with none of these are left out. Ties keep the input order (channel number).
+ * [rankAll] ranks a day's games together: a channel whose guide shows one game is not offered for another at the
+ * same time.
  */
 object GameChannelRanker {
     private const val WINDOW_MS = 30 * 60_000L
+    /** Games this close in time compete for the same channel. */
+    private const val CLASH_MS = 2 * 60 * 60_000L
 
     fun rank(game: Game, channels: List<ChannelForGame>): List<RankedChannel> = rank(game, prepare(channels))
+
+    /** Every game's channels, game id → ranked list; a channel confirmed by the guide for one game leaves the others near it. */
+    fun rankAll(games: List<Game>, channels: PreparedChannels): Map<String, List<RankedChannel>> {
+        val ranked = games.associate { it.id to rank(it, channels) }
+        // channel key → games it shows according to the guide
+        val shows = HashMap<String, MutableList<Game>>()
+        for (g in games) for (r in ranked[g.id].orEmpty()) if (r.confidence == ChannelConfidence.IN_GUIDE) shows.getOrPut(r.key) { ArrayList() } += g
+        if (shows.isEmpty()) return ranked
+        return games.associate { g ->
+            g.id to ranked[g.id].orEmpty().filter { r ->
+                r.confidence == ChannelConfidence.IN_GUIDE ||
+                    shows[r.key].orEmpty().none { other -> other.id != g.id && Math.abs(other.kickoffMs - g.kickoffMs) < CLASH_MS }
+            }
+        }
+    }
 
     /**
      * Search keys for [channels], worked out once: Home ranks every game of the day against the same
@@ -218,12 +240,29 @@ object GameChannelRanker {
         }.sortedBy { it.confidence.ordinal }
     }
 
-    /** "Northgate United" → ["northgate united", "northgate"]: the full name and its first word. */
-    private fun names(t: Team): List<String> {
-        val full = NameNormalizer.searchKey(t.name)
-        val first = full.substringBefore(' ')
-        return listOf(full, first).filter { it.length >= 3 }.distinct()
+    /**
+     * The names a guide may use for [t]: its full name and the provider's other names ("Man City", "Barça"), each
+     * also without a club suffix ("Arsenal FC" → "arsenal"), and the first word alone only when it is distinctive
+     * ("Northgate United" → "northgate", but not "manchester", "real" or "al").
+     */
+    internal fun names(t: Team): List<String> {
+        val all = (listOf(t.name) + t.names).map(NameNormalizer::searchKey).filter { it.isNotBlank() }
+        val trimmed = all.map { n -> n.split(' ').filterNot { it in CLUB_WORDS }.joinToString(" ") }
+        val first = all.firstOrNull()?.split(' ')?.firstOrNull { it !in CLUB_WORDS }?.takeIf { it.length >= 5 && it !in COMMON_WORDS && it != all.first() }
+        return (all + trimmed + listOfNotNull(first)).filter { it.length >= 3 }.distinct()
     }
+
+    /** Words clubs add to their names that guides often leave out. */
+    private val CLUB_WORDS = setOf("al", "el", "fc", "cf", "afc", "sc", "ac", "cd", "ud", "sv", "fk", "sk", "if", "bk", "club", "de", "the")
+
+    /** First words shared by many clubs: never enough alone. */
+    private val COMMON_WORDS = setOf(
+        "manchester", "real", "atletico", "athletic", "sporting", "inter", "united", "city", "deportivo", "olympique", "dynamo", "dinamo",
+        "borussia", "racing", "union", "newcastle", "bayer", "hertha", "eintracht", "west", "north", "south", "east", "saint", "royal",
+        "red", "young", "new", "san", "santa", "sheffield", "bristol", "wolverhampton", "nottingham", "queens", "crystal",
+        "partizan", "steaua", "shabab", "ahli", "ittihad", "hilal", "nassr", "wasl", "jazira", "gharafa", "sadd", "arabi", "rayyan", "zamalek",
+        "boston", "los", "new", "golden", "oklahoma", "portland", "san", "tampa", "kansas", "las", "green",
+    )
 }
 
 /** Made-up team sheet for the sample games: goalkeeper, four defenders, then midfield and attack. */

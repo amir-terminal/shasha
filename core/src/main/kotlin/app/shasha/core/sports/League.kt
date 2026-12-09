@@ -31,14 +31,14 @@ sealed interface LeagueAnswer<out T> {
 
 fun <T> LeagueAnswer<T>.valueOrNull(): T? = (this as? LeagueAnswer.Ok<T>)?.value
 
-/** A league's table, rounds, a round's games and top scorers (League page). Ids are the app's ("af:140"). */
+/** A league's table, rounds, a round's games and top scorers (League page). Ids are the app's ("soccer/esp.1"). */
 interface LeagueFeed {
     suspend fun table(leagueId: String, season: Int): LeagueAnswer<List<TableRow>>
     suspend fun rounds(leagueId: String, season: Int): LeagueAnswer<List<String>>
     suspend fun currentRound(leagueId: String, season: Int): LeagueAnswer<String?>
     suspend fun roundGames(leagueId: String, season: Int, round: String): LeagueAnswer<List<Game>>
     suspend fun scorers(leagueId: String, season: Int): LeagueAnswer<List<Scorer>>
-    /** A team's season in every competition (Team page). [teamId] is the app's ("af:541"). */
+    /** A team's season in every competition (Team page). [teamId] is the app's ("soccer:86"). */
     suspend fun teamGames(teamId: String, season: Int): LeagueAnswer<List<Game>>
 
     /** No league data (tests, no proxy set). */
@@ -54,164 +54,23 @@ interface LeagueFeed {
 
 /** Seasons by start year: most leagues run August to May; a few play within a calendar year. */
 object Seasons {
-    /** MLS, Brazil (A, B), Argentina, Japan, Korea, China, Norway, Sweden, Finland (VERIFY with /leagues seasons). */
-    private val CALENDAR_YEAR = setOf(253, 71, 72, 128, 98, 292, 169, 103, 113, 244)
+    /** ESPN leagues that play within a calendar year. */
+    private val CALENDAR_YEAR = setOf("soccer/usa.1", "soccer/conmebol.libertadores", "baseball/mlb")
 
-    /** The season under way on [today] for [leagueId] ("af:140"); a game's own [known] season wins. */
+    /** The season under way on [today] for [leagueId] ("soccer/eng.1"); a game's own [known] season wins. */
     fun current(leagueId: String, today: LocalDate, known: Int? = null): Int {
         if (known != null) return known
-        val id = leagueId.removePrefix(ApiFootballFeed.ID_PREFIX).toIntOrNull()
         return when {
-            id in CALENDAR_YEAR -> today.year
+            leagueId in CALENDAR_YEAR -> today.year
             today.monthValue >= 7 -> today.year
             else -> today.year - 1
         }
     }
 
     /** "2025/26", or "2026" for a calendar-year league. */
-    fun label(leagueId: String, season: Int): String {
-        val id = leagueId.removePrefix(ApiFootballFeed.ID_PREFIX).toIntOrNull()
-        return if (id in CALENDAR_YEAR) "$season" else "$season/" + ((season + 1) % 100).toString().padStart(2, '0')
-    }
+    fun label(leagueId: String, season: Int): String =
+        if (leagueId in CALENDAR_YEAR) "$season" else "$season/" + ((season + 1) % 100).toString().padStart(2, '0')
 }
-
-/**
- * The League page questions in API-Football's format, through the Shasha sports proxy (`/standings`,
- * `/fixtures/rounds`, `/fixtures?…&round=…`, `/players/topscorers`). Answers are kept in memory: a table, the
- * rounds and the scorers for [tableMs], a round's games for [roundMs] (shorter while one is live). A season the
- * plan doesn't have comes back as [LeagueAnswer.NotInPlan] and isn't asked again for a day.
- */
-class ApiFootballLeague(
-    private val http: OkHttpClient,
-    private val base: String,
-    private val headers: Map<String, String>,
-    private val budget: RequestBudget,
-    private val now: () -> Long = System::currentTimeMillis,
-    private val tableMs: Long = 30 * 60_000L,
-    private val roundMs: Long = 20 * 60_000L,
-    private val liveRoundMs: Long = 2 * 60_000L,
-) : LeagueFeed {
-    private class Timed(val value: LeagueAnswer<*>, val atMs: Long, val ttlMs: Long)
-    private val cache = ConcurrentHashMap<String, Timed>()
-
-    override suspend fun table(leagueId: String, season: Int): LeagueAnswer<List<TableRow>> =
-        ask("standings?league=${num(leagueId)}&season=$season", tableMs) { body ->
-            val r = json.decodeFromString(StandingsEnvelope.serializer(), body).response
-            val groups = r.firstOrNull()?.league?.standings.orEmpty()
-            groups.flatten().map { s ->
-                TableRow(
-                    rank = s.rank, team = ApiFootballFeed.team(s.team.id, s.team.name, s.team.logo),
-                    played = s.all.played ?: 0, won = s.all.win ?: 0, drawn = s.all.draw ?: 0, lost = s.all.lose ?: 0,
-                    goalDiff = s.goalsDiff ?: 0, points = s.points ?: 0, form = s.form.orEmpty().filter { it in "WDL" },
-                    zone = zone(s.description), group = s.group?.takeIf { groups.size > 1 },
-                )
-            }
-        }
-
-    override suspend fun rounds(leagueId: String, season: Int): LeagueAnswer<List<String>> =
-        ask("fixtures/rounds?league=${num(leagueId)}&season=$season", 24 * tableMs) { body -> json.decodeFromString(RoundsEnvelope.serializer(), body).response }
-
-    override suspend fun currentRound(leagueId: String, season: Int): LeagueAnswer<String?> =
-        ask("fixtures/rounds?league=${num(leagueId)}&season=$season&current=true", tableMs) { body -> json.decodeFromString(RoundsEnvelope.serializer(), body).response.firstOrNull() }
-
-    override suspend fun roundGames(leagueId: String, season: Int, round: String): LeagueAnswer<List<Game>> {
-        val path = "fixtures?league=${num(leagueId)}&season=$season&round=${java.net.URLEncoder.encode(round, "UTF-8").replace("+", "%20")}"
-        return ask(path, roundMs, liveTtl = { v -> if ((v as List<*>).any { (it as Game).status == GameStatus.LIVE }) liveRoundMs else roundMs }) { body ->
-            json.decodeFromString(Envelope.serializer(), body).response.mapNotNull(ApiFootballFeed::toGame).sortedBy { it.kickoffMs }
-        }
-    }
-
-    override suspend fun scorers(leagueId: String, season: Int): LeagueAnswer<List<Scorer>> =
-        ask("players/topscorers?league=${num(leagueId)}&season=$season", tableMs) { body ->
-            json.decodeFromString(ScorersEnvelope.serializer(), body).response.mapNotNull { s ->
-                val st = s.statistics.firstOrNull() ?: return@mapNotNull null
-                val name = s.player.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                Scorer(name, ApiFootballFeed.team(st.team.id, st.team.name, st.team.logo), st.goals.total ?: 0)
-            }
-        }
-
-    override suspend fun teamGames(teamId: String, season: Int): LeagueAnswer<List<Game>> {
-        val id = teamId.removePrefix(ApiFootballFeed.ID_PREFIX).toIntOrNull() ?: return LeagueAnswer.Unavailable
-        if (!teamId.startsWith(ApiFootballFeed.ID_PREFIX)) return LeagueAnswer.Unavailable
-        // Asked again sooner on a game day: while one is playing or starts within three hours.
-        val near = { v: Any? -> (v as List<*>).any { g -> (g as Game).status == GameStatus.LIVE || kotlin.math.abs(g.kickoffMs - now()) < 3 * 3_600_000L } }
-        return ask("fixtures?team=$id&season=$season", roundMs, liveTtl = { v -> if (near(v)) liveRoundMs else roundMs }) { body ->
-            json.decodeFromString(Envelope.serializer(), body).response.mapNotNull(ApiFootballFeed::toGame).sortedBy { it.kickoffMs }
-        }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private suspend fun <T> ask(path: String, ttlMs: Long, liveTtl: ((Any?) -> Long)? = null, read: (String) -> T): LeagueAnswer<T> {
-        val t = now()
-        cache[path]?.takeIf { t - it.atMs < it.ttlMs }?.let { return it.value as LeagueAnswer<T> }
-        if (base.isBlank()) return LeagueAnswer.Unavailable
-        if (!budget.take(RequestBudget.Kind.DETAIL)) return (cache[path]?.value as? LeagueAnswer<T>) ?: LeagueAnswer.Unavailable
-        val answer: LeagueAnswer<T> = try {
-            http.getAndRead("$base/$path", headers = headers, secrets = headers.values.filter { it.isNotBlank() }) { res ->
-                res.header("x-ratelimit-requests-remaining")?.toIntOrNull()?.let(budget::sync)
-                val body = res.body.string()
-                val env = json.decodeFromString(ErrorsOnly.serializer(), body)
-                if (env.hasErrors()) refusal(env.errors.toString()) else LeagueAnswer.Ok(read(body))
-            }
-        } catch (e: SourceException) {
-            if (e is SourceException.Http) refusal(e.body) else LeagueAnswer.Unavailable
-        }
-        when (answer) {
-            is LeagueAnswer.Ok -> cache[path] = Timed(answer, t, liveTtl?.invoke(answer.value) ?: ttlMs)
-            is LeagueAnswer.NotInPlan -> cache[path] = Timed(answer, t, DAY_MS)
-            LeagueAnswer.Unavailable -> return (cache[path]?.value as? LeagueAnswer.Ok<T>) ?: answer
-        }
-        return answer
-    }
-
-    private fun refusal(said: String): LeagueAnswer<Nothing> {
-        if (!said.contains("access to this season", true) && !said.contains("try from", true)) return LeagueAnswer.Unavailable
-        val m = SEASONS.find(said)
-        return LeagueAnswer.NotInPlan(m?.groupValues?.get(1)?.toIntOrNull(), m?.groupValues?.get(2)?.toIntOrNull())
-    }
-
-    private fun num(leagueId: String): Int = leagueId.removePrefix(ApiFootballFeed.ID_PREFIX).toIntOrNull() ?: -1
-
-    companion object {
-        private const val DAY_MS = 24 * 60 * 60_000L
-        private val SEASONS = Regex("""try from (\d{4}) to (\d{4})""", RegexOption.IGNORE_CASE)
-        private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
-
-        /** "Promotion - Champions League (Group Stage: )" → CHAMPIONS; nothing said → no zone. */
-        internal fun zone(description: String?): TableZone? {
-            val d = description?.takeIf { it.isNotBlank() } ?: return null
-            return when {
-                d.contains("Champions League", true) -> TableZone.CHAMPIONS
-                d.contains("Europa League", true) -> TableZone.EUROPA
-                d.contains("Conference", true) -> TableZone.CONFERENCE
-                d.contains("Relegation", true) -> TableZone.RELEGATION
-                d.contains("Promotion", true) -> TableZone.PROMOTION
-                else -> TableZone.OTHER
-            }
-        }
-
-        /** Through the Shasha sports proxy, like [ApiFootballFeed.viaProxy]. */
-        fun viaProxy(http: OkHttpClient, url: String, appToken: String, budget: RequestBudget) =
-            ApiFootballLeague(http, url.trimEnd('/'), if (appToken.isBlank()) emptyMap() else mapOf(ApiFootballFeed.APP_HEADER to appToken), budget)
-    }
-}
-
-@Serializable internal data class ErrorsOnly(val errors: JsonElement? = null) {
-    fun hasErrors(): Boolean = Envelope(errors).hasErrors()
-}
-@Serializable internal data class StandingsEnvelope(val response: List<StandingsLeagueWrap> = emptyList())
-@Serializable internal data class StandingsLeagueWrap(val league: StandingsLeague)
-@Serializable internal data class StandingsLeague(val standings: List<List<StandingRow>> = emptyList())
-@Serializable internal data class StandingRow(
-    val rank: Int, val team: TeamRef, val points: Int? = null, val goalsDiff: Int? = null, val group: String? = null,
-    val form: String? = null, val description: String? = null, val all: Record = Record(),
-)
-@Serializable internal data class Record(val played: Int? = null, val win: Int? = null, val draw: Int? = null, val lose: Int? = null)
-@Serializable internal data class RoundsEnvelope(val response: List<String> = emptyList())
-@Serializable internal data class ScorersEnvelope(val response: List<ScorerJson> = emptyList())
-@Serializable internal data class ScorerJson(val player: Player = Player(), val statistics: List<ScorerStats> = emptyList())
-@Serializable internal data class ScorerStats(val team: TeamRef, val goals: ScorerGoals = ScorerGoals())
-@Serializable internal data class ScorerGoals(val total: Int? = null)
 
 /**
  * Sample league for debug builds without a sports proxy (and previews): an invented 20-club league on matchday

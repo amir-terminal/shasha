@@ -86,18 +86,16 @@ class TeamPicker(
             delay(SEARCH_PAUSE_MS)
             var problem: TeamProblem? = null
             val found = ArrayList<TeamChoice>()
-            for (kind in sports) {
-                val sport = TeamDirectory.TeamSport.forKind(kind) ?: continue
-                try {
-                    found += directory.search(text, sport)
-                } catch (e: SourceException) {
-                    Log.w(TAG, "Team search failed: ${e.javaClass.simpleName}")
-                    problem = if (e is SourceException.Http && e.code == 429) TeamProblem.BUSY else problem ?: TeamProblem.FAILED
-                }
+            // One search covers every sport; the picker keeps the ones it shows.
+            try {
+                found += directory.search(text).filter { it.sport in sports }
+            } catch (e: SourceException) {
+                Log.w(TAG, "Team search failed: ${e.javaClass.simpleName}")
+                problem = if (e is SourceException.Http && e.code == 429) TeamProblem.BUSY else TeamProblem.FAILED
             }
-            // Teams from the viewer's country first ("hilal" in Saudi Arabia means Al-Hilal Saudi FC).
-            val country = region()?.country
-            val ranked = found.distinctBy { t -> t.id }.sortedBy { t -> if (country != null && t.detail?.startsWith(country, ignoreCase = true) == true) 0 else 1 }
+            // Teams of the viewer's country's league first ("hilal" in Saudi Arabia means Al Hilal).
+            val home = region()?.let { r -> app.shasha.core.sports.FollowCatalog.byId(r.league)?.name }
+            val ranked = found.distinctBy { t -> t.id }.sortedBy { t -> if (home != null && t.detail.equals(home, ignoreCase = true)) 0 else 1 }
             _state.update { it.copy(results = ranked, searching = false, problem = problem.takeIf { found.isEmpty() }) }
         }
     }

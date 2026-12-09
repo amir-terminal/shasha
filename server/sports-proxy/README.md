@@ -1,37 +1,41 @@
 # Shasha sports proxy
 
-A small Cloudflare Worker between the app and the sports data provider (API-Sports: API-Football and its sister APIs for other sports).
+A Cloudflare Worker between the app and ESPN's public site API. ESPN's API is **unofficial** (no key, no contract,
+it can change without notice), so:
 
-- **The key stays here.** The app never contains it; it is a Worker secret, sent to the provider in a header and never returned or logged.
-- **One request serves every TV.** Answers are cached and shared, so the provider sees a few requests an hour however many people watch.
-- **Only what the app needs.** Football: `GET /fixtures?date=…&timezone=…`, `?live=all` and `?id=…` (only for games already listed). Other sports: `GET /<sport>/games?date=…&timezone=…` and `?id=…` for basketball, hockey, baseball, handball, volleyball, rugby and american-football. Teams: `GET /teams?search=…` (3–30 letters) and `/teams?league=…&season=…`, also as `/<sport>/teams`, kept `TEAMS_TTL` (a week). League page (football): `GET /standings`, `/fixtures/rounds` (`&current=true` for this round), `/fixtures?…&round=…` and `/players/topscorers`, each with `league=…&season=YYYY`; kept `DAY_TTL` (a round with a game on, `LIVE_TTL`). Team page (football): `GET /fixtures?team=…&season=YYYY` (nothing else), the team's whole season, kept `LIVE_TTL` while one of its games is on or within three hours, else `DAY_TTL`. A season the plan doesn't have is refused to the app, never swapped for an older one. Everything else is refused.
-- **One key, every sport.** The same API-Sports key works for each sport's API; each has its own daily allowance, and the proxy counts them separately. Other sports have no live list, so a day with a game on is refreshed every `LIVE_TTL`.
-- **It stops before the daily limit**, keeping `RESERVE` requests back, and serves the last answer it has (header `x-shasha-stale: 1`).
-- **It spreads its requests**: at most `PER_MINUTE` (default 3) provider requests a minute across all sports, since the free plan refuses beyond a few. The rest get the last answer, or `429` with `retry-after` and are asked again a minute later, so a new day's lists fill in over the first few minutes.
+- the app never talks to ESPN: it reads the small **Shasha sports format v2** described at the top of
+  `src/espn.js`, and only that;
+- everything that knows ESPN's shape is in `src/espn.js`. When ESPN changes something, fix it there, run the tests
+  and redeploy: no app update needed;
+- answers are cached for every install (Cache API), so ESPN sees a few requests a minute whatever the number of TVs;
+- only the leagues listed in `espn.js` (`LEAGUES`) are asked about. Any other league, id or path is refused before
+  reaching ESPN.
 
-No npm dependencies. Tests use Node's built-in runner:
+Routes (`GET` only): `/v2/day`, `/v2/game`, `/v2/table`, `/v2/scorers`, `/v2/rounds`, `/v2/round`, `/v2/team`,
+`/v2/teams` (see `src/worker.js`).
+
+## Test
 
 ```bash
 node --test server/sports-proxy/test/*.test.mjs
 ```
 
+The fixtures in `test/fixtures/` are trimmed real ESPN answers (December 2026). When ESPN changes shape, capture a
+new answer, trim it the same way and update the parser.
+
 ## Deploy (owner)
 
-Needs a free Cloudflare account and a free API-Football key (dashboard.api-football.com). `wrangler` is Cloudflare's command-line tool, run through `npx`; it is not added to the project.
-
-```bash
-cd server/sports-proxy
-npx wrangler login
-npx wrangler secret put API_KEY
-npx wrangler deploy
-```
-
-Then put the Worker's address in `local.properties` and rebuild the app:
-
-```properties
-shasha.sportsProxyUrl=https://shasha-sports.<your-subdomain>.workers.dev
-```
+1. `cd server/sports-proxy`
+2. `npx wrangler login` (your Cloudflare account)
+3. Optional: `npx wrangler secret put APP_TOKEN` and put the same value in `local.properties` as
+   `shasha.sportsAppToken`.
+4. `npx wrangler deploy`
+5. Put the Worker's address in `local.properties` as `shasha.sportsProxyUrl` and rebuild the app.
+6. The first version's key is no longer needed: `npx wrangler secret delete API_KEY`.
 
 ## Sizing
 
-The free plan's 100 requests a day cover roughly: today's games once an hour (24), live scores every 15 minutes while games are on, and details for the games people open every 5 minutes. With many viewers or many live games it will hit the limit and serve stale scores: move to a paid plan and lower `LIVE_TTL` / `DETAIL_TTL` in `wrangler.toml`.
+A day is one ESPN request for all football (ESPN's combined list, which names leagues by number: `espn` in
+`LEAGUES`) plus one per league of the other sports, so about 15 per UTC day. That stays under the free plan's 50
+outside requests per call. While anything is on, the day is asked again every `LIVE_TTL` (30 s). A game's details
+are asked every 30 s while it is on and kept for good once it ends.

@@ -763,6 +763,19 @@ Board `Multiview.dc.html`. Decided with the owner (2026-12-08): the tiles start 
   - Emulator only, **VERIFY** on a device: after a layout change that lowers a tile's size cap, the stream drops to a smaller variant and the emulator's decoder draws the new frames in a corner over the old one (tiles whose cap stays or rises are clean; TextureView showed the same, so it's the decoder, not the surface).
   - Not checked: Arabic / RTL, TalkBack, a real device's decoder limit, a decoder failing to open, the bar's auto-hide while in the bar.
 
+### Sports feed moved to ESPN (2026-12-09)
+
+API-Sports is removed; scores, line-ups, events, tables, scorers, rounds and team search now come from ESPN's unofficial site API through the Shasha sports proxy (format v2, see `DATA_SOURCES.md › Sports scores`).
+
+- **Proxy**: rewritten (`src/espn.js` holds all ESPN knowledge, `src/worker.js` the routes and cache). 13 proxy tests on trimmed real ESPN answers. Checked against live ESPN with a local Node wrapper. **Not deployed yet**: deploying needs the owner's go-ahead, and the old `API_KEY` secret can then be deleted.
+- **Core**: `ShashaSports` (one class for `SportsFeed` and `LeagueFeed`) replaces `ApiFootballFeed`, `ApiSportsGamesFeed`, `CombinedSportsFeed` and `RequestBudget`. Postponed and cancelled games are dropped; finished games show FT. `TeamDirectory` searches through the proxy. Competition ids are ESPN's (`soccer/eng.1`, `basketball/nba`).
+- **Channel matching**: a channel the guide confirms for one game is no longer offered for another game within 2 h (`GameChannelRanker.rankAll`); team names also match without "Al", "FC" and the like, and a short first word no longer matches other clubs. The guide is now read for every candidate channel, not only those in sports groups.
+- **Saved follows**: on start, `FollowMigration` moves old API-Sports ids to ESPN ids. Competitions map through `FollowCatalog.FROM_API_SPORTS` (dropped leagues are removed); teams are found by name (word match, clear best only). Teams it can't place are removed and named in a toast asking the viewer to pick them again; if the search fails (offline) the row stays for the next start.
+- **League page**: rounds are date blocks ("12–14 Dec") instead of matchday numbers.
+- Dropped (not on ESPN): UAE, Qatar, Egypt and Morocco leagues, handball, volleyball.
+- Checked on the emulator: Home shows ESPN results with their channels. Not checked: Arabic / RTL, TalkBack, the follow-conversion toast (no old follows to convert on this emulator).
+- Tests: 260 core, app unit tests, 13 proxy; both flavors build; lint 0 errors.
+
 **Next**: Audio & quality (05-03), or Home's *Watch both* (10.3) into Multiview.
 
 ## Decided

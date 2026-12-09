@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import app.shasha.core.sports.ApiFootballFeed
 import app.shasha.core.sports.EventImportance
 import app.shasha.core.sports.FollowCatalog
 import app.shasha.core.sports.FollowMode
@@ -147,8 +146,8 @@ class LeaguePageViewModel @Inject constructor(
         _state.update { s ->
             s.copy(season = season, name = s.name.ifEmpty { recent.firstOrNull()?.competition?.substringAfterLast(" · ") ?: id })
         }
-        if (!id.startsWith(ApiFootballFeed.ID_PREFIX)) {
-            // Only football leagues have tables here; other sports show their recent games.
+        if (!id.startsWith("soccer/")) {
+            // Only football leagues have tables and rounds here; other sports show their recent games.
             _state.update { it.copy(table = LeagueAnswer.Unavailable, scorers = LeagueAnswer.Unavailable) }
             showRecent(recent)
             return

@@ -32,7 +32,7 @@ class BroadcastersTest {
     fun `a league's broadcasters make its games likely on those channels`() {
         val home = Team("af:1", "NEOM", "NEO", 0)
         val away = Team("af:2", "Al Kholood", "AKH", 0)
-        val g = Game("af:9", SportKind.FOOTBALL, "Saudi Arabia · Pro League", home, away, GameStatus.LIVE, 0L, broadcasterHints = Broadcasters.football(307))
+        val g = Game("af:9", SportKind.FOOTBALL, "Saudi Arabia · Pro League", home, away, GameStatus.LIVE, 0L, broadcasterHints = Broadcasters.forLeague("soccer/ksa.1"))
         val ranked = GameChannelRanker.rank(g, listOf(
             ChannelForGame("a", "AR| beIN SPORTS 1", "Sports", emptyList()),
             ChannelForGame("b", "SSC 1 HD", "Sports", emptyList()),
@@ -45,6 +45,6 @@ class BroadcastersTest {
 
     @Test
     fun `unknown leagues have no hints`() {
-        assertTrue(Broadcasters.football(999_999).isEmpty())
+        assertTrue(Broadcasters.forLeague("soccer/xyz.9").isEmpty())
     }
 }

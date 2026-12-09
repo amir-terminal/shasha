@@ -21,6 +21,7 @@
     <string name="tile_cast_title">الرياضة والبث</string>
     <string name="tile_cast_sub">نتائج مباشرة، وبث من أي هاتف</string>
     <string name="not_ready">تصل في مرحلة لاحقة</string>
+    <string name="follows_lost">انتقلت الرياضة إلى مصدر نتائج جديد. اختر هذه الفرق مجددًا: %1$s</string>
     <string name="exit_title">مغادرة شاشة؟</string>
     <string name="exit_confirm">مغادرة</string>
     <string name="exit_cancel">البقاء</string>

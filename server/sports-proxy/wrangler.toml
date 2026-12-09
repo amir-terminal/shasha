@@ -1,14 +1,14 @@
-# Cloudflare Worker for the Shasha sports proxy. Secrets are never written here:
-#   npx wrangler secret put API_KEY      (the API-Football key)
+# Cloudflare Worker for the Shasha sports proxy (ESPN's public site API; no provider key). Secrets are never
+# written here:
 #   npx wrangler secret put APP_TOKEN    (optional; must match shasha.sportsAppToken in the app build)
+# The API-Football key from the first version is no longer used: `npx wrangler secret delete API_KEY`.
 name = "shasha-sports"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-# Seconds each answer stays fresh. Sized for the provider's free plan (100 requests a day for everyone);
-# on a paid plan, lower LIVE_TTL to 60 and DETAIL_TTL to 60.
-DAY_TTL = "3600"
-LIVE_TTL = "900"
-DETAIL_TTL = "300"
-RESERVE = "5"
+# Seconds each answer stays fresh: a day or a game with something on LIVE_TTL, a quiet day DAY_TTL, tables,
+# scorers and rounds SLOW_TTL.
+DAY_TTL = "600"
+LIVE_TTL = "30"
+SLOW_TTL = "3600"

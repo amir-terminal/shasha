@@ -95,6 +95,15 @@ Same `tvg-id` (or normalized name + same group) across sources merge into one ch
 
 ## Sports scores (`SportsFeed`)
 
+**Provider (2026-12-09): ESPN's public site API, unofficial (VERIFY: undocumented, may change or be limited without notice).** The app never calls ESPN: the Shasha sports proxy (`server/sports-proxy`) asks ESPN, turns the answers into Shasha's own format (v2) and caches them; `ShashaSports` in core reads only that format. All ESPN knowledge (endpoints, league list, status codes, clock text) is in `server/sports-proxy/src/espn.js`.
+
+- Routes: `/v2/day?date&tz`, `/v2/game?id`, `/v2/table?league`, `/v2/scorers?league`, `/v2/rounds?league`, `/v2/round?league&id`, `/v2/team?id`, `/v2/teams?league|q`.
+- Ids: game `"<sport>/<league>:<event>"`, league `"soccer/eng.1"`, team `"soccer:<id>"` for football (one id across all competitions) and `"<sport>/<league>:<id>"` for other sports.
+- Football comes from ESPN's `soccer/all` board, filtered to an allow-list of leagues; any other league answers 400.
+- Rounds are blocks of match dates (weekend Fri–Mon, midweek Tue–Thu, id `YYYYMMDD-YYYYMMDD`), because ESPN has no matchday numbers; the app shows them as "12–14 Dec".
+- Not covered by ESPN and dropped: UAE, Qatar, Egypt and Morocco leagues, handball, volleyball.
+- Cache: live 30 s, quiet day 10 min, tables/teams 1 h, a finished game for good; a stale copy is served when ESPN fails.
+
 No provider is chosen. Define an interface returning `SportsEvent` (id, sport, competition, home/away names + colors, scores, status live/scheduled/finished, clock text, start time, key events). Poll live events every 30 s while the Sports screen or alerts are active, 5 min otherwise. Link events to channels through `ChannelMatcher` using EPG titles containing both team names within ±30 min of kick-off.
 
 ## Channel edits (`ChannelEdits`)

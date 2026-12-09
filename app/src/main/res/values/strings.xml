@@ -21,6 +21,7 @@
     <string name="tile_cast_title">Sport &amp; casting</string>
     <string name="tile_cast_sub">Live scores, cast from any phone</string>
     <string name="not_ready">Arrives in a later milestone</string>
+    <string name="follows_lost">Sports moved to a new scores feed. Pick these teams again: %1$s</string>
     <string name="exit_title">Leave Shasha?</string>
     <string name="exit_confirm">Leave</string>
     <string name="exit_cancel">Stay</string>

@@ -1,0 +1,422 @@
+/**
+ * ESPN's public site API → the Shasha sports format (v2). ESPN's API is unofficial and changes without notice: all
+ * knowledge of its shape lives in this file, so the app only ever reads the small format below and a change at ESPN
+ * is fixed here, on the server, without an app update.
+ *
+ * Shasha format v2
+ *   Game   { id, sport, league: {id, name, short}, status, start, clock?, minute?, period?, detail?, home, away,
+ *            homeScore?, awayScore?, venue?, round?, tags[], broadcasts[], events[], stats?[], lineups?[] }
+ *   Team   { id, name, short, names[], color?, crest? }
+ *   status scheduled | live | finished | postponed | cancelled
+ *   Event  { minute, extra?, team, player, kind: goal | own_goal | penalty_goal | yellow | red | sub, assist?, playerOut? }
+ *   Stat   { kind: possession | shots | on_target | corners | fouls | yellow_cards, home, away }
+ *   Lineup { team, formation?, starters[], bench[] }  Player { number?, name, position? }
+ *   Row    { rank, team, played, won, drawn, lost, goalsFor, goalsAgainst, points, form?, note? }
+ *   Scorer { name, team, goals }
+ * Ids: game "<sport>/<league>:<event>", league "<sport>/<league>", team "soccer:<id>" (clubs play in several
+ * competitions) or "<sport>/<league>:<id>" for the other sports.
+ */
+
+/** Sports the app knows, by ESPN sport path. */
+export const SPORTS = {
+  soccer: { kind: 'football', length: 90 },
+  basketball: { kind: 'basketball', length: 48 },
+  hockey: { kind: 'ice_hockey', length: 60 },
+  baseball: { kind: 'baseball', length: 180 },
+  football: { kind: 'american_football', length: 60 },
+  rugby: { kind: 'rugby', length: 80 },
+  mma: { kind: 'fight', length: 180 },
+};
+
+/**
+ * The leagues the proxy asks ESPN about, and the only ones it accepts: [cup] marks knockout competitions (their
+ * later rounds are tagged), [table] those with a league table.
+ */
+export const LEAGUES = [
+  // Football: the follow list first, then the leagues people in the app's regions watch. [espn] is ESPN's league
+  // number, which its combined football list uses instead of the slug.
+  { id: 'soccer/eng.1', espn: '700', name: 'Premier League', short: 'PL', table: true },
+  { id: 'soccer/esp.1', espn: '740', name: 'LaLiga', short: 'LL', table: true },
+  { id: 'soccer/ger.1', espn: '720', name: 'Bundesliga', short: 'BL', table: true },
+  { id: 'soccer/fra.1', espn: '710', name: 'Ligue 1', short: 'L1', table: true },
+  { id: 'soccer/ita.1', espn: '730', name: 'Serie A', short: 'SA', table: true },
+  { id: 'soccer/uefa.champions', espn: '775', name: 'Champions League', short: 'UCL', cup: true, table: true },
+  { id: 'soccer/ksa.1', espn: '21231', name: 'Saudi Pro League', short: 'SPL', table: true },
+  { id: 'soccer/afc.champions', espn: '3902', name: 'AFC Champions League Elite', short: 'ACL', cup: true },
+  { id: 'soccer/fifa.world', espn: '606', name: 'World Cup', short: 'WC', cup: true },
+  { id: 'soccer/afc.asian.cup', espn: '20219', name: 'Asian Cup', short: 'AC', cup: true },
+  { id: 'soccer/uefa.euro', espn: '781', name: 'Euros', short: 'EURO', cup: true },
+  { id: 'soccer/caf.nations', espn: '3908', name: 'Africa Cup of Nations', short: 'AFCON', cup: true },
+  { id: 'soccer/global.gulf_cup', espn: '23107', name: 'Arabian Gulf Cup', short: 'GC', cup: true },
+  { id: 'soccer/uefa.europa', espn: '776', name: 'Europa League', short: 'UEL', cup: true, table: true },
+  { id: 'soccer/uefa.europa.conf', espn: '20296', name: 'Conference League', short: 'UECL', cup: true, table: true },
+  { id: 'soccer/eng.2', espn: '3914', name: 'Championship', short: 'EFL', table: true },
+  { id: 'soccer/eng.fa', espn: '3918', name: 'FA Cup', short: 'FAC', cup: true },
+  { id: 'soccer/eng.league_cup', espn: '3920', name: 'Carabao Cup', short: 'EFL Cup', cup: true },
+  { id: 'soccer/esp.copa_del_rey', espn: '3951', name: 'Copa del Rey', short: 'CDR', cup: true },
+  { id: 'soccer/ger.dfb_pokal', espn: '3954', name: 'DFB-Pokal', short: 'DFB', cup: true },
+  { id: 'soccer/ita.coppa_italia', espn: '3956', name: 'Coppa Italia', short: 'CI', cup: true },
+  { id: 'soccer/fra.coupe_de_france', espn: '3952', name: 'Coupe de France', short: 'CDF', cup: true },
+  { id: 'soccer/ksa.kings.cup', espn: '22057', name: "King's Cup", short: 'KC', cup: true },
+  { id: 'soccer/ned.1', espn: '725', name: 'Eredivisie', short: 'ERE', table: true },
+  { id: 'soccer/por.1', espn: '715', name: 'Liga Portugal', short: 'LP', table: true },
+  { id: 'soccer/tur.1', espn: '3946', name: 'S\u00fcper Lig', short: 'SL', table: true },
+  { id: 'soccer/sco.1', espn: '735', name: 'Scottish Premiership', short: 'SPFL', table: true },
+  { id: 'soccer/bel.1', espn: '3901', name: 'Belgian Pro League', short: 'JPL', table: true },
+  { id: 'soccer/usa.1', espn: '770', name: 'MLS', short: 'MLS', table: true },
+  { id: 'soccer/uefa.nations', espn: '2395', name: 'Nations League', short: 'UNL', cup: true },
+  { id: 'soccer/caf.champions', espn: '2391', name: 'CAF Champions League', short: 'CAFCL', cup: true },
+  { id: 'soccer/conmebol.libertadores', espn: '783', name: 'Copa Libertadores', short: 'LIB', cup: true },
+  { id: 'soccer/fifa.cwc', espn: '5501', name: 'Club World Cup', short: 'CWC', cup: true },
+  { id: 'soccer/fifa.worldq.uefa', espn: '786', name: 'World Cup qualifying (Europe)', short: 'WCQ' },
+  { id: 'soccer/fifa.worldq.afc', espn: '789', name: 'World Cup qualifying (Asia)', short: 'WCQ' },
+  { id: 'soccer/fifa.worldq.caf', espn: '790', name: 'World Cup qualifying (Africa)', short: 'WCQ' },
+  { id: 'soccer/fifa.worldq.conmebol', espn: '787', name: 'World Cup qualifying (South America)', short: 'WCQ' },
+  { id: 'soccer/fifa.friendly', espn: '3922', name: 'International friendly', short: 'INT' },
+  { id: 'basketball/nba', name: 'NBA', short: 'NBA', table: true },
+  { id: 'basketball/euroleague', name: 'EuroLeague', short: 'EL' },
+  { id: 'hockey/nhl', name: 'NHL', short: 'NHL', table: true },
+  { id: 'baseball/mlb', name: 'MLB', short: 'MLB', table: true },
+  { id: 'football/nfl', name: 'NFL', short: 'NFL', table: true },
+  { id: 'rugby/270557', name: 'United Rugby Championship', short: 'URC' },
+  { id: 'rugby/267979', name: 'Premiership Rugby', short: 'PREM' },
+  { id: 'rugby/180659', name: 'Six Nations', short: '6N', cup: true },
+  { id: 'rugby/164205', name: 'Rugby World Cup', short: 'RWC', cup: true },
+  { id: 'rugby/242041', name: 'Super Rugby Pacific', short: 'SRP' },
+  { id: 'rugby/270559', name: 'Top 14', short: 'T14' },
+  { id: 'rugby/244293', name: 'The Rugby Championship', short: 'TRC', cup: true },
+  { id: 'mma/ufc', name: 'UFC', short: 'UFC' },
+];
+export const LEAGUE_IDS = new Set(LEAGUES.map((l) => l.id));
+
+const str = (v) => (v === undefined || v === null ? undefined : String(v));
+const num = (v) => {
+  const n = Number(v);
+  return v === '' || v === null || v === undefined || !Number.isFinite(n) ? undefined : n;
+};
+const hex = (c) => (typeof c === 'string' && /^[0-9a-f]{6}$/i.test(c) ? `#${c.toLowerCase()}` : undefined);
+const https = (u) => (typeof u === 'string' && u.startsWith('https://') ? u : undefined);
+const drop = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0)));
+
+export function sportOf(leagueId) {
+  return leagueId.split('/')[0];
+}
+
+export function teamId(leagueId, espnTeamId) {
+  return sportOf(leagueId) === 'soccer' ? `soccer:${espnTeamId}` : `${leagueId}:${espnTeamId}`;
+}
+
+/** An ESPN team (from a scoreboard, a summary or a teams list) → Team. */
+export function team(leagueId, t) {
+  if (!t || t.id === undefined) return undefined;
+  const names = [t.displayName, t.shortDisplayName, t.name, t.location && t.name && t.location !== t.name ? `${t.location} ${t.name}` : undefined, t.location, t.nickname]
+    .filter((n) => typeof n === 'string' && n.trim().length >= 2)
+    .map((n) => n.trim());
+  const logo = t.logo || (Array.isArray(t.logos) ? t.logos[0]?.href : undefined);
+  return drop({
+    id: teamId(leagueId, t.id),
+    name: (t.displayName || t.name || '').trim(),
+    short: (t.abbreviation || '').trim() || undefined,
+    names: [...new Set(names)],
+    color: hex(t.color),
+    crest: https(logo),
+  });
+}
+
+/** ESPN status → ours. */
+export function status(s) {
+  const name = s?.type?.name || '';
+  if (/POSTPONED|DELAYED|SUSPENDED|RAIN_DELAY/.test(name)) return 'postponed';
+  if (/CANCEL|ABANDON|FORFEIT/.test(name)) return 'cancelled';
+  const state = s?.type?.state;
+  if (state === 'in') return 'live';
+  if (state === 'post') return 'finished';
+  return 'scheduled';
+}
+
+const ORDINAL = { 1: '1st', 2: '2nd', 3: '3rd' };
+
+/**
+ * What a card shows while a game is on: football "67′" / "45+2′" / "HT", basketball "Q4 3:12", hockey "P2 12:00",
+ * baseball "Top 5th", rugby "54′". The minute is football's and rugby's played minute, for the timeline.
+ */
+export function clock(sport, s) {
+  const name = s?.type?.name || '';
+  const shortDetail = s?.type?.shortDetail || '';
+  if (name === 'STATUS_HALFTIME') return { clock: 'HT', minute: sport === 'rugby' ? 40 : 45 };
+  if (name === 'STATUS_END_PERIOD' && sport !== 'soccer') return { clock: shortDetail || undefined };
+  if (name === 'STATUS_EXTRA_TIME_HALF_TIME' || name === 'STATUS_END_OF_EXTRATIME') return { clock: 'ET', minute: 105 };
+  if (name === 'STATUS_SHOOTOUT') return { clock: 'PEN', minute: 120 };
+  const display = String(s?.displayClock ?? '');
+  const period = num(s?.period);
+  switch (sport) {
+    case 'soccer':
+    case 'rugby': {
+      const m = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(display);
+      if (!m) return { clock: shortDetail || undefined };
+      const base = Number(m[1]);
+      const extra = m[2] ? Number(m[2]) : 0;
+      return { clock: extra ? `${base}+${extra}′` : `${base}′`, minute: base + extra };
+    }
+    case 'basketball':
+      return { clock: period ? `${period > 4 ? `OT${period - 4 > 1 ? period - 4 : ''}` : `Q${period}`} ${display}`.trim() : shortDetail || undefined };
+    case 'hockey':
+      return { clock: period ? `${period > 3 ? 'OT' : `P${period}`} ${display}`.trim() : shortDetail || undefined };
+    case 'football':
+      return { clock: period ? `${period > 4 ? 'OT' : `Q${period}`} ${display}`.trim() : shortDetail || undefined };
+    case 'baseball':
+      return { clock: shortDetail || (period ? `${ORDINAL[period] || `${period}th`}` : undefined) };
+    default:
+      return { clock: shortDetail || undefined };
+  }
+}
+
+/** "round-of-16" → "Round of 16"; the regular season and league phases say nothing. */
+export function roundName(slug) {
+  // Only knockout stages name a round; season slugs ("2026-27-english-premier-league") and phases say nothing.
+  if (!slug || !/round|final|semi|quarter|playoff|play-off|knockout/i.test(slug) || /\d{4}/.test(slug)) return undefined;
+  const words = String(slug).replace(/[-_]+/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : undefined;
+}
+
+export function tags(cup, slug, note) {
+  const t = new Set();
+  const text = `${slug || ''} ${note || ''}`.toLowerCase();
+  if (/\bfinal\b/.test(text) && !/semi|quarter/.test(text)) t.add('final');
+  if (cup && /round|semi|quarter|final|knockout|playoff|leg/.test(text)) t.add('knockout');
+  return [...t];
+}
+
+/** Goals and cards from a scoreboard's `details` (soccer only). */
+export function scoreboardEvents(leagueId, details) {
+  if (!Array.isArray(details)) return [];
+  return details.map((d) => {
+    const text = (d.type?.text || '').toLowerCase();
+    const kind = d.ownGoal ? 'own_goal' : d.penaltyKick && d.scoringPlay ? 'penalty_goal' : d.scoringPlay ? 'goal'
+      : d.redCard || text.includes('red') ? 'red' : d.yellowCard || text.includes('yellow') ? 'yellow' : null;
+    if (!kind) return null;
+    const m = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(String(d.clock?.displayValue || ''));
+    const athlete = d.athletesInvolved?.[0]?.displayName;
+    if (!m || !d.team?.id) return null;
+    return drop({ minute: Number(m[1]), extra: m[2] ? Number(m[2]) : undefined, team: teamId(leagueId, d.team.id), player: athlete || '', kind });
+  }).filter(Boolean);
+}
+
+/** One scoreboard event → Game (no stats or line-ups: those come with [summary]). */
+export function game(leagueId, league, e) {
+  const sport = sportOf(leagueId);
+  const meta = SPORTS[sport];
+  const c = e?.competitions?.[0];
+  if (!meta || !c) return null;
+  const competitors = c.competitors || [];
+  const home = competitors.find((x) => x.homeAway === 'home') || competitors[0];
+  const away = competitors.find((x) => x.homeAway === 'away') || competitors[1];
+  // Fights have athletes, not teams: the two fighters stand in.
+  const side = (x) => team(leagueId, x?.team || (x?.athlete ? { id: x.athlete.id || x.id, displayName: x.athlete.displayName, shortDisplayName: x.athlete.shortName, abbreviation: (x.athlete.shortName || '').slice(0, 3).toUpperCase(), logo: x.athlete.flag?.href } : undefined));
+  const h = side(home);
+  const a = side(away);
+  if (!h || !a) return null;
+  const st = status(e.status || c.status);
+  const live = st === 'live';
+  const cl = live ? clock(sport, e.status || c.status) : {};
+  const slug = e.season?.slug;
+  const note = (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · ') || undefined;
+  const known = LEAGUES.find((l) => l.id === leagueId);
+  const cup = known?.cup;
+  const broadcasts = [...new Set([
+    ...(c.broadcasts || []).flatMap((b) => b.names || []),
+    ...(c.geoBroadcasts || []).map((b) => b.media?.shortName).filter(Boolean),
+  ])].slice(0, 12);
+  const scored = st !== 'scheduled' && st !== 'postponed' && st !== 'cancelled';
+  return drop({
+    id: `${leagueId}:${e.id}`,
+    sport: meta.kind,
+    league: drop({ id: leagueId, name: known?.name || league?.name, short: known?.short || league?.abbreviation }),
+    status: st,
+    start: Date.parse(e.date || c.date) || 0,
+    clock: cl.clock,
+    minute: cl.minute,
+    period: live ? num((e.status || c.status)?.period) : undefined,
+    detail: !live && st !== 'finished' && st !== 'scheduled' ? (e.status || c.status)?.type?.shortDetail : undefined,
+    home: h,
+    away: a,
+    homeScore: scored ? num(home.score) : undefined,
+    awayScore: scored ? num(away.score) : undefined,
+    venue: c.venue?.fullName,
+    round: roundName(slug) || (cup ? note : undefined),
+    tags: tags(cup, slug, note),
+    broadcasts,
+    length: meta.length,
+    events: sport === 'soccer' ? scoreboardEvents(leagueId, c.details) : [],
+  });
+}
+
+/** A league's scoreboard for one day → Games. */
+export function scoreboard(leagueId, body) {
+  const league = body?.leagues?.[0];
+  return (body?.events || []).map((e) => game(leagueId, league, e)).filter(Boolean);
+}
+
+const STAT_NAMES = {
+  possessionPct: 'possession', totalShots: 'shots', shotsOnTarget: 'on_target', wonCorners: 'corners', foulsCommitted: 'fouls', yellowCards: 'yellow_cards',
+};
+
+/**
+ * A summary (one game) → the Game with its events, stats and line-ups. [base] is the game from a scoreboard when
+ * the proxy has it (the summary's header carries less).
+ */
+export function summary(leagueId, body, base) {
+  const comp = body?.header?.competitions?.[0];
+  const league = body?.header?.league;
+  let g = base;
+  if (!g && comp) g = game(leagueId, league, { ...comp, id: body.header.id, date: comp.date, status: comp.status, season: body.header.season, competitions: [comp] });
+  if (!g) return null;
+  const sport = sportOf(leagueId);
+  const out = { ...g };
+  if (sport === 'soccer') {
+    const ev = (body.keyEvents || []).map((k) => {
+      const type = (k.type?.type || k.type?.text || '').toLowerCase();
+      const m = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(String(k.clock?.displayValue || ''));
+      if (!m || !k.team?.id) return null;
+      const people = (k.participants || []).map((p) => p.athlete?.displayName).filter(Boolean);
+      let kind = null;
+      if (type.includes('own-goal') || type.includes('own goal')) kind = 'own_goal';
+      else if (type.includes('penalty') && (type.includes('goal') || k.scoringPlay)) kind = 'penalty_goal';
+      else if (type.includes('goal') || k.scoringPlay) kind = 'goal';
+      else if (type.includes('red')) kind = 'red';
+      else if (type.includes('yellow')) kind = 'yellow';
+      else if (type.includes('substitution')) kind = 'sub';
+      if (!kind || (type.includes('missed') || type.includes('saved'))) return null;
+      return drop({
+        minute: Number(m[1]), extra: m[2] ? Number(m[2]) : undefined, team: teamId(leagueId, k.team.id), kind,
+        // ESPN lists the player coming on first for a substitution, and the scorer then the assist for a goal.
+        player: people[0] || '',
+        assist: kind === 'goal' ? people[1] : undefined,
+        playerOut: kind === 'sub' ? people[1] : undefined,
+      });
+    }).filter(Boolean);
+    if (ev.length) out.events = ev;
+    const teams = body.boxscore?.teams || [];
+    const byId = Object.fromEntries(teams.map((t) => [String(t.team?.id), Object.fromEntries((t.statistics || []).map((s) => [s.name, s.displayValue]))]));
+    const homeStats = byId[g.home.id.split(':').pop()];
+    const awayStats = byId[g.away.id.split(':').pop()];
+    if (homeStats && awayStats) {
+      out.stats = Object.entries(STAT_NAMES).map(([name, kind]) => {
+        const hv = num(homeStats[name]);
+        const av = num(awayStats[name]);
+        return hv === undefined || av === undefined ? null : { kind, home: Math.round(hv), away: Math.round(av) };
+      }).filter(Boolean);
+    }
+    const lineups = (body.rosters || []).map((r) => {
+      const players = (r.roster || []).map((p) => drop({ number: num(p.jersey), name: p.athlete?.displayName || '', position: p.position?.abbreviation, starter: !!p.starter })).filter((p) => p.name);
+      if (!players.length || !r.team?.id) return null;
+      return drop({
+        team: teamId(leagueId, r.team.id),
+        formation: r.formation,
+        starters: players.filter((p) => p.starter).map(({ starter, ...p }) => p),
+        bench: players.filter((p) => !p.starter).map(({ starter, ...p }) => p),
+      });
+    }).filter(Boolean);
+    if (lineups.length) out.lineups = lineups;
+  }
+  return drop(out);
+}
+
+/** A standings answer → table rows (first group: leagues; cups with groups give the first group only). */
+export function table(leagueId, body) {
+  const groups = body?.children?.length ? body.children : [body];
+  const rows = groups.flatMap((grp) => {
+    const entries = grp?.standings?.entries || [];
+    return entries.map((en) => {
+      const s = Object.fromEntries((en.stats || []).map((x) => [x.name, x.value ?? num(x.displayValue)]));
+      const t = team(leagueId, en.team);
+      if (!t) return null;
+      return drop({
+        rank: num(s.rank) ?? undefined,
+        team: t,
+        group: groups.length > 1 ? grp.name : undefined,
+        played: num(s.gamesPlayed),
+        won: num(s.wins),
+        drawn: num(s.ties),
+        lost: num(s.losses),
+        goalsFor: num(s.pointsFor),
+        goalsAgainst: num(s.pointsAgainst),
+        // Other sports have no points: their "points" is a points difference. They rank by winning share.
+        points: sportOf(leagueId) === 'soccer' ? num(s.points) : undefined,
+        winShare: sportOf(leagueId) === 'soccer' ? undefined : num(s.winPercent),
+        note: en.note?.description,
+      });
+    }).filter(Boolean);
+  });
+  const ranked = rows.sort((x, y) => (x.group || '').localeCompare(y.group || '')
+    || (x.rank !== undefined && y.rank !== undefined ? x.rank - y.rank : (y.winShare ?? -1) - (x.winShare ?? -1)));
+  let group = null;
+  let n = 0;
+  return ranked.map((r) => {
+    if (r.group !== group) { group = r.group; n = 0; }
+    n += 1;
+    const { winShare, ...row } = r;
+    return { ...row, rank: r.rank ?? n };
+  });
+}
+
+/** The statistics answer → top scorers. */
+export function scorers(leagueId, body) {
+  const goals = (body?.stats || []).find((s) => s.name === 'goalsLeaders');
+  return (goals?.leaders || []).map((l) => {
+    const t = l.athlete?.team ? team(leagueId, l.athlete.team) : undefined;
+    const n = /Goals:\s*(\d+)/.exec(l.displayValue || '');
+    const value = num(l.value) ?? (n ? Number(n[1]) : undefined);
+    if (!l.athlete?.displayName || value === undefined) return null;
+    return drop({ name: l.athlete.displayName, team: t, goals: Math.round(value) });
+  }).filter(Boolean).slice(0, 20);
+}
+
+/** A teams list → Teams. */
+export function teams(leagueId, body) {
+  const list = body?.sports?.[0]?.leagues?.[0]?.teams || [];
+  return list.map((x) => team(leagueId, x.team)).filter(Boolean);
+}
+
+/** Schedules give each side's score as an object; scoreboards as a string. */
+export function flattenScores(e) {
+  for (const c of e?.competitions || []) for (const x of c.competitors || []) {
+    if (x.score && typeof x.score === 'object') x.score = x.score.value ?? x.score.displayValue;
+  }
+  return e;
+}
+
+/** A team's schedule → Games (ESPN gives each its league; ones outside the proxy's list are left out). */
+export function schedule(sportPath, body) {
+  return (body?.events || []).map((e) => {
+    const slug = typeof e.league === 'object' ? e.league?.slug : e.league;
+    const leagueId = slug ? `${sportPath}/${slug}` : null;
+    if (!leagueId || !LEAGUE_IDS.has(leagueId)) return null;
+    flattenScores(e);
+    return game(leagueId, typeof e.league === 'object' ? e.league : { name: slug }, e);
+  }).filter(Boolean);
+}
+
+/**
+ * The league's calendar (match dates) → rounds. ESPN has no matchday numbers, so a round is a block of match dates:
+ * a weekend (Friday to Monday) or a midweek (Tuesday to Thursday), the way European leagues schedule them.
+ */
+export function rounds(body) {
+  const cal = body?.leagues?.[0]?.calendar || [];
+  const days = [...new Set(cal.map((c) => (typeof c === 'string' ? c : c?.startDate || c?.value || '')).map((d) => String(d).slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+  const block = (d) => {
+    const t = Date.parse(`${d}T12:00:00Z`);
+    const dow = new Date(t).getUTCDay(); // 0 Sunday … 6 Saturday
+    // Days since the block began: a weekend block starts on Friday, a midweek one on Tuesday.
+    const back = dow === 5 ? 0 : dow === 6 ? 1 : dow === 0 ? 2 : dow === 1 ? 3 : dow - 2;
+    return new Date(t - back * 86400000).toISOString().slice(0, 10);
+  };
+  const out = [];
+  for (const d of days) {
+    const b = block(d);
+    const last = out[out.length - 1];
+    if (last && last.block === b) last.to = d;
+    else out.push({ block: b, from: d, to: d });
+  }
+  return out.map((r) => ({ id: `${r.from.replaceAll('-', '')}-${r.to.replaceAll('-', '')}`, from: r.from, to: r.to }));
+}

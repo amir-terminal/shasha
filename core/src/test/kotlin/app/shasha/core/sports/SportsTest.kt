@@ -67,4 +67,36 @@ class SportsTest {
         org.junit.jupiter.api.Assertions.assertEquals(0.5f, GameStat(StatKind.CORNERS, 0, 0).homeShare, 0.001f)
         org.junit.jupiter.api.Assertions.assertEquals(0.25f, GameStat(StatKind.SHOTS, 1, 3).homeShare, 0.001f)
     }
+
+    @Test
+    fun `team names from the provider, never a shared first word alone`() {
+        val utd = Team("soccer:360", "Manchester United", "MUN", 0, names = listOf("Man United", "Man Utd"))
+        val city = Team("soccer:382", "Manchester City", "MNC", 0, names = listOf("Man City"))
+        val names = GameChannelRanker.names(utd)
+        assertTrue("man utd" in names && "manchester united" in names)
+        assertTrue("manchester" !in names, "Manchester alone would find City")
+        assertTrue("hilal" in GameChannelRanker.names(Team("soccer:929", "Al Hilal", "HIL", 0)), "the article left out")
+        assertTrue("arsenal" in GameChannelRanker.names(Team("soccer:359", "Arsenal FC", "ARS", 0)), "the club suffix left out")
+        val g = Game("g1", SportKind.FOOTBALL, "PL", utd, city, GameStatus.LIVE, now)
+        val ranked = GameChannelRanker.rank(g, listOf(
+            ch("a", "Sports One", "Sports", "Man Utd v Man City" to now - 15 * min),
+            ch("b", "Sports Two", "Sports", "Manchester United Women v Liverpool" to now - 15 * min),
+        ))
+        assertEquals(listOf("a" to ChannelConfidence.IN_GUIDE, "b" to ChannelConfidence.MIGHT), ranked.map { it.key to it.confidence })
+    }
+
+    @Test
+    fun `a channel the guide gives to one game is not offered for another at the same time`() {
+        val a = Game("a", SportKind.FOOTBALL, "UCL", Team("1", "Barcelona", "BAR", 0), Team("2", "Manchester City", "MNC", 0), GameStatus.LIVE, now, broadcasterHints = listOf("bein sports"))
+        val b = Game("b", SportKind.FOOTBALL, "UCL", Team("3", "Bayern Munich", "BAY", 0), Team("4", "Slavia Prague", "SLA", 0), GameStatus.LIVE, now, broadcasterHints = listOf("bein sports"))
+        val later = Game("c", SportKind.FOOTBALL, "UCL", Team("5", "Napoli", "NAP", 0), Team("6", "Club Brugge", "BRU", 0), GameStatus.SCHEDULED, now + 5 * 60 * min, broadcasterHints = listOf("bein sports"))
+        val channels = GameChannelRanker.prepare(listOf(
+            ch("bein1", "beIN SPORTS 1", "Sports", "Barcelona v Manchester City" to now - 15 * min),
+            ch("bein2", "beIN SPORTS 2", "Sports"),
+        ))
+        val all = GameChannelRanker.rankAll(listOf(a, b, later), channels)
+        assertEquals(listOf("bein1" to ChannelConfidence.IN_GUIDE, "bein2" to ChannelConfidence.LIKELY), all["a"]!!.map { it.key to it.confidence })
+        assertEquals(listOf("bein2"), all["b"]!!.map { it.key }, "beIN 1 shows Barcelona at that time")
+        assertEquals(listOf("bein1", "bein2"), all["c"]!!.map { it.key }, "five hours later beIN 1 is free again")
+    }
 }

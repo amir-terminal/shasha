@@ -1,7 +1,0 @@
-{"get":"fixtures","parameters":{"live":"all"},"errors":[],"results":2,
-"response":[
-{"fixture":{"id":1001,"timestamp":1796396400,"status":{"short":"2H","elapsed":75}},"league":{"id":39,"name":"Premier League","country":"England"},
- "teams":{"home":{"id":40,"name":"Riverside Town"},"away":{"id":41,"name":"Northgate United"}},"goals":{"home":3,"away":1}},
-{"fixture":{"id":2001,"timestamp":1796396400,"status":{"short":"HT","elapsed":45}},"league":{"id":5555,"name":"Small League","country":"Elsewhere"},
- "teams":{"home":{"id":80,"name":"Small One"},"away":{"id":81,"name":"Small Two"}},"goals":{"home":0,"away":0}}
-]}

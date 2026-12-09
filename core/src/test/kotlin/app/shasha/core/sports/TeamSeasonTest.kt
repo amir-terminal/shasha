@@ -67,19 +67,4 @@ class TeamSeasonTest {
         assertEquals(StreakKind.WINLESS to 4, TeamSeason.streak(listOf(Outcome.DRAW, Outcome.LOSS, Outcome.DRAW, Outcome.DRAW, Outcome.WIN)))
         assertEquals(StreakKind.NONE to 0, TeamSeason.streak(listOf(Outcome.WIN, Outcome.LOSS)))
     }
-
-    @Test
-    fun `a team season is one question and kept, and the free plan refusal says which seasons it has`() = runBlocking {
-        var t = now
-        val h = FakeHttp(listOf(FakeHttp.route("fixtures?team=541&season=2025", "sports/af_day.json")))
-        val l = ApiFootballLeague(h.client, "https://proxy.test", emptyMap(), RequestBudget(MemoryBudgetStore(), now = { t }), now = { t })
-        val got = l.teamGames("af:541", 2025).valueOrNull()!!
-        l.teamGames("af:541", 2025)
-        assertEquals(got.sortedBy { it.kickoffMs }, got)
-        assertEquals(1, h.requested.size)
-        val refused = FakeHttp(listOf(FakeHttp.raw("team=541", """{"errors":{"plan":"Free plans do not have access to this season, try from 2022 to 2024."},"response":[]}""")))
-        val l2 = ApiFootballLeague(refused.client, "https://proxy.test", emptyMap(), RequestBudget(MemoryBudgetStore(), now = { t }), now = { t })
-        assertEquals(LeagueAnswer.NotInPlan(2022, 2024), l2.teamGames("af:541", 2026))
-        assertEquals(LeagueAnswer.Unavailable, l2.teamGames("as-basketball:12", 2026))
-    }
 }

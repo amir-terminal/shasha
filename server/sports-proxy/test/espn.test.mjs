@@ -1,0 +1,107 @@
+// Run: node --test server/sports-proxy/test/*.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as espn from '../src/espn.js';
+
+const fx = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
+
+test('a scoreboard becomes games with teams, score, venue, broadcasts and goals', () => {
+  const games = espn.scoreboard('soccer/uefa.champions', fx('espn-cl-scoreboard.json'));
+  assert.equal(games.length, 3);
+  const g = games[0];
+  assert.equal(g.id, 'soccer/uefa.champions:401915290');
+  assert.equal(g.sport, 'football');
+  assert.deepEqual(g.league, { id: 'soccer/uefa.champions', name: 'Champions League', short: 'UCL' });
+  assert.equal(g.status, 'finished');
+  assert.equal(g.home.id, 'soccer:510');
+  assert.equal(g.home.name, 'Viking FK');
+  assert.equal(g.home.color, '#000080');
+  assert.match(g.home.crest, /^https:\/\//);
+  assert.equal(g.homeScore, 3);
+  assert.equal(g.awayScore, 2);
+  assert.ok(g.broadcasts.includes('Paramount+'));
+  const goals = g.events.filter((e) => e.kind.endsWith('goal'));
+  assert.equal(goals.length, 5);
+  assert.ok(goals.every((e) => e.team === 'soccer:510' || e.team === 'soccer:142'));
+  // A game not started has no score.
+  const later = games.find((x) => x.status === 'scheduled');
+  if (later) assert.equal(later.homeScore, undefined);
+});
+
+test('other sports get their own ids and lengths', () => {
+  const [g] = espn.scoreboard('basketball/nba', fx('espn-nba-scoreboard.json'));
+  assert.equal(g.sport, 'basketball');
+  assert.match(g.id, /^basketball\/nba:\d+$/);
+  assert.match(g.home.id, /^basketball\/nba:\d+$/);
+  assert.equal(g.length, 48);
+  assert.ok(g.home.names.length >= 2, 'nickname and city kept for channel matching');
+});
+
+test('statuses and clocks', () => {
+  const s = (name, state, displayClock, period, shortDetail) => ({ type: { name, state, shortDetail }, displayClock, period });
+  assert.equal(espn.status(s('STATUS_POSTPONED', 'post')), 'postponed');
+  assert.equal(espn.status(s('STATUS_CANCELED', 'post')), 'cancelled');
+  assert.equal(espn.status(s('STATUS_FIRST_HALF', 'in')), 'live');
+  assert.equal(espn.status(s('STATUS_FULL_TIME', 'post')), 'finished');
+  assert.deepEqual(espn.clock('soccer', s('STATUS_FIRST_HALF', 'in', "67'")), { clock: '67′', minute: 67 });
+  assert.deepEqual(espn.clock('soccer', s('STATUS_FIRST_HALF', 'in', "45'+2'")), { clock: '45+2′', minute: 47 });
+  assert.deepEqual(espn.clock('soccer', s('STATUS_HALFTIME', 'in', "45'")), { clock: 'HT', minute: 45 });
+  assert.deepEqual(espn.clock('basketball', s('STATUS_IN_PROGRESS', 'in', '3:12', 4)), { clock: 'Q4 3:12' });
+  assert.deepEqual(espn.clock('basketball', s('STATUS_IN_PROGRESS', 'in', '1:00', 5)), { clock: 'OT 1:00' });
+  assert.deepEqual(espn.clock('hockey', s('STATUS_IN_PROGRESS', 'in', '12:00', 2)), { clock: 'P2 12:00' });
+  assert.deepEqual(espn.clock('baseball', s('STATUS_IN_PROGRESS', 'in', '0:00', 5, 'Top 5th')), { clock: 'Top 5th' });
+});
+
+test('round names only for knockout stages', () => {
+  assert.equal(espn.roundName('2026-27-english-premier-league'), undefined);
+  assert.equal(espn.roundName('league-phase'), undefined);
+  assert.equal(espn.roundName('round-of-16'), 'Round of 16');
+  assert.deepEqual(espn.tags(true, 'final', ''), ['final', 'knockout']);
+  assert.deepEqual(espn.tags(true, 'semifinals', ''), ['knockout']);
+  assert.deepEqual(espn.tags(false, 'regular-season', ''), []);
+});
+
+test('a summary adds events with assists and substitutions, stats and line-ups', () => {
+  const base = espn.scoreboard('soccer/uefa.champions', fx('espn-cl-scoreboard.json'))[0];
+  const g = espn.summary('soccer/uefa.champions', fx('espn-summary.json'), base);
+  const goal = g.events.find((e) => e.kind === 'goal' && e.assist);
+  assert.ok(goal, 'a goal with its assist');
+  const sub = g.events.find((e) => e.kind === 'sub');
+  assert.ok(sub.player && sub.playerOut, 'player on and player off');
+  assert.equal(g.stats.find((s) => s.kind === 'possession').home + g.stats.find((s) => s.kind === 'possession').away, 100);
+  assert.equal(g.lineups.length, 2);
+  assert.equal(g.lineups[0].formation, '4-3-3');
+  assert.equal(g.lineups[0].starters[0].position, 'G');
+  // Without the scoreboard game the summary's header stands in.
+  const alone = espn.summary('soccer/uefa.champions', fx('espn-summary.json'), null);
+  assert.equal(alone.id, 'soccer/uefa.champions:401915290');
+  assert.equal(alone.home.id, 'soccer:510');
+});
+
+test('table, scorers, teams, schedule and rounds', () => {
+  const rows = espn.table('soccer/eng.1', fx('espn-standings.json'));
+  assert.equal(rows[0].rank, 1);
+  assert.equal(rows[0].team.id, 'soccer:359');
+  assert.ok(rows[0].points > 0 && rows[0].played > 0);
+  const scorers = espn.scorers('soccer/eng.1', fx('espn-statistics.json'));
+  assert.equal(scorers[0].name, 'Erling Haaland');
+  assert.equal(scorers[0].goals, 12);
+  assert.equal(scorers[0].team.id, 'soccer:382');
+  const sched = espn.schedule('soccer', fx('espn-schedule.json'));
+  assert.ok(sched.length > 0);
+  assert.ok(sched.every((x) => espn.LEAGUE_IDS.has(x.league.id)));
+  const r = espn.rounds(fx('espn-calendar.json'));
+  assert.ok(r.length > 3);
+  for (const x of r) {
+    const days = (Date.parse(x.to) - Date.parse(x.from)) / 86400000;
+    assert.ok(days >= 0 && days <= 3, `${x.id} is one weekend or one midweek`);
+  }
+});
+
+test('every football league has its ESPN number, a name and a short name', () => {
+  for (const l of espn.LEAGUES) {
+    assert.ok(l.name && l.short, l.id);
+    if (l.id.startsWith('soccer/')) assert.match(l.espn, /^\d+$/, l.id);
+  }
+});

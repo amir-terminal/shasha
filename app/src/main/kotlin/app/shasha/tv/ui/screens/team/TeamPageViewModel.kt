@@ -5,7 +5,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import app.shasha.core.sports.ApiFootballFeed
 import app.shasha.core.sports.FollowCatalog
 import app.shasha.core.sports.FollowMode
 import app.shasha.core.sports.Follows
@@ -181,7 +180,7 @@ class TeamPageViewModel @Inject constructor(
         val season = Seasons.current(leagueGuess ?: "", today, recent.firstNotNullOfOrNull { it.season })
         _state.update { it.copy(season = season) }
         publish(partial = true)
-        if (sport != SportKind.FOOTBALL || !teamId.startsWith(ApiFootballFeed.ID_PREFIX)) {
+        if (FollowCatalog.isOldId(teamId)) {
             publish(partial = false)
             return
         }

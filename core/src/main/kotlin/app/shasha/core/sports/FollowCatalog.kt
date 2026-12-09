@@ -5,7 +5,7 @@ enum class FollowTab { FOOTBALL, MMA, BASKETBALL, EVENTS }
 
 /**
  * A competition the viewer can follow on 1.6: a league (every game, or the big ones) or a tournament that takes
- * over Home while it's on. [id] is the provider's competition id as it appears in games (`af:39`), so a follow
+ * over Home while it's on. [id] is the competition id as it appears in games (`soccer/eng.1`), so a follow
  * matches a game without another lookup. [short] and the two colours draw the tile (initials, no logos).
  */
 data class CompetitionChoice(
@@ -24,55 +24,65 @@ data class CompetitionChoice(
 )
 
 /**
- * The leagues and tournaments offered on 1.6 (VERIFY ids against the provider's /leagues; the football ones
- * are the ones `ApiFootballFeed.PRIORITY` already uses). Names are plain text; tiles are initials on a colour.
+ * The leagues and tournaments offered on 1.6, by ESPN league (the proxy's `LEAGUES` list has them all). Names are
+ * plain text; tiles are initials on a colour.
  */
 object FollowCatalog {
     private const val W = 0xFFFFFFFF
     private const val K = 0xFF05070A
 
-    private fun football(id: Int, name: String, country: String, short: String, color: Long, ink: Long = W, mode: FollowMode = FollowMode.ALL, tab: FollowTab = FollowTab.FOOTBALL, accent: Long = 0xFF4CC2FF) =
-        CompetitionChoice("af:$id", name, country, short, tab, SportKind.FOOTBALL, color, ink, mode, accent)
+    private fun football(id: String, name: String, country: String, short: String, color: Long, ink: Long = W, mode: FollowMode = FollowMode.ALL, tab: FollowTab = FollowTab.FOOTBALL, accent: Long = 0xFF4CC2FF) =
+        CompetitionChoice("soccer/$id", name, country, short, tab, SportKind.FOOTBALL, color, ink, mode, accent)
 
-    private fun basketball(id: Int, name: String, where: String, short: String, color: Long, ink: Long = W, accent: Long = 0xFF4CC2FF) =
-        CompetitionChoice("as-basketball:$id", name, where, short, FollowTab.BASKETBALL, SportKind.BASKETBALL, color, ink, accent = accent)
+    private fun basketball(id: String, name: String, where: String, short: String, color: Long, ink: Long = W, accent: Long = 0xFF4CC2FF) =
+        CompetitionChoice("basketball/$id", name, where, short, FollowTab.BASKETBALL, SportKind.BASKETBALL, color, ink, accent = accent)
 
     /** Football leagues in the design's order, then a few more people in the app's regions follow. */
     val FOOTBALL = listOf(
-        football(39, "Premier League", "England", "PL", 0xFF3D195B, accent = 0xFFB78CFF),
-        football(140, "La Liga", "Spain", "LL", 0xFFE8B425, K, accent = 0xFFF2C14E),
-        football(78, "Bundesliga", "Germany", "BL", 0xFFD20515, accent = 0xFFFF5A5A),
-        football(61, "Ligue 1", "France", "L1", 0xFF1E3B8A, accent = 0xFF5B8CFF),
-        football(135, "Serie A", "Italy", "SA", 0xFF0A7A5A, accent = 0xFF4FD1C5),
-        football(2, "Champions League", "Europe", "CL", 0xFF0B1F5C, 0xFFC9D7FF, FollowMode.BIG_ONLY, accent = 0xFF8FB4FF),
-        football(307, "Saudi Pro League", "Saudi Arabia", "SPL", 0xFF0E8A4F, accent = 0xFF3DD68C),
-        football(305, "Qatar Stars League", "Qatar", "QSL", 0xFF7A1E3A, accent = 0xFFC77DFF),
-        football(301, "UAE Pro League", "United Arab Emirates", "UAE", 0xFF1D5C3A, accent = 0xFF6FD3B0),
-        football(233, "Egyptian Premier League", "Egypt", "EPL", 0xFF8A1C1C, accent = 0xFFFF7A7A),
-        football(200, "Botola Pro", "Morocco", "BP", 0xFF0F5C2E, accent = 0xFF5FD38A),
-        football(17, "AFC Champions League", "Asia", "ACL", 0xFF0F2E5A, W, FollowMode.BIG_ONLY, accent = 0xFF7FB2FF),
+        football("eng.1", "Premier League", "England", "PL", 0xFF3D195B, accent = 0xFFB78CFF),
+        football("esp.1", "La Liga", "Spain", "LL", 0xFFE8B425, K, accent = 0xFFF2C14E),
+        football("ger.1", "Bundesliga", "Germany", "BL", 0xFFD20515, accent = 0xFFFF5A5A),
+        football("fra.1", "Ligue 1", "France", "L1", 0xFF1E3B8A, accent = 0xFF5B8CFF),
+        football("ita.1", "Serie A", "Italy", "SA", 0xFF0A7A5A, accent = 0xFF4FD1C5),
+        football("uefa.champions", "Champions League", "Europe", "CL", 0xFF0B1F5C, 0xFFC9D7FF, FollowMode.BIG_ONLY, accent = 0xFF8FB4FF),
+        football("ksa.1", "Saudi Pro League", "Saudi Arabia", "SPL", 0xFF0E8A4F, accent = 0xFF3DD68C),
+        football("afc.champions", "AFC Champions League", "Asia", "ACL", 0xFF0F2E5A, W, FollowMode.BIG_ONLY, accent = 0xFF7FB2FF),
     )
 
     val BASKETBALL = listOf(
-        basketball(12, "NBA", "USA", "NBA", 0xFF1D428A, accent = 0xFF6F9BFF),
-        basketball(120, "EuroLeague", "Europe", "EL", 0xFFE35205, accent = 0xFFFF9F43),
+        basketball("nba", "NBA", "USA", "NBA", 0xFF1D428A, accent = 0xFF6F9BFF),
+        basketball("euroleague", "EuroLeague", "Europe", "EL", 0xFFE35205, accent = 0xFFFF9F43),
     )
 
     /** Tournaments: every game while they're on (Festival skin in phase 5). */
     val EVENTS = listOf(
-        football(1, "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS, accent = 0xFFF2C14E),
-        football(7, "Asian Cup", "Every match", "AC", 0xFF0F2E5A, tab = FollowTab.EVENTS, accent = 0xFF7FB2FF),
-        football(4, "Euros", "Every match", "EU", 0xFF0B1F5C, 0xFFC9D7FF, tab = FollowTab.EVENTS, accent = 0xFF8FB4FF),
-        football(6, "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS, accent = 0xFF7FD49B),
+        football("fifa.world", "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS, accent = 0xFFF2C14E),
+        football("afc.asian.cup", "Asian Cup", "Every match", "AC", 0xFF0F2E5A, tab = FollowTab.EVENTS, accent = 0xFF7FB2FF),
+        football("uefa.euro", "Euros", "Every match", "EU", 0xFF0B1F5C, 0xFFC9D7FF, tab = FollowTab.EVENTS, accent = 0xFF8FB4FF),
+        football("caf.nations", "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS, accent = 0xFF7FD49B),
     )
 
     val ALL = FOOTBALL + BASKETBALL + EVENTS
+
+    /**
+     * Competition ids from the first sports provider (API-Sports), for converting follows saved before the move to
+     * ESPN. Qatar (305), UAE (301), Egypt (233) and Morocco (200) have no ESPN league and are dropped.
+     */
+    val FROM_API_SPORTS: Map<String, String> = mapOf(
+        "af:39" to "soccer/eng.1", "af:140" to "soccer/esp.1", "af:78" to "soccer/ger.1", "af:61" to "soccer/fra.1",
+        "af:135" to "soccer/ita.1", "af:2" to "soccer/uefa.champions", "af:307" to "soccer/ksa.1", "af:17" to "soccer/afc.champions",
+        "af:1" to "soccer/fifa.world", "af:7" to "soccer/afc.asian.cup", "af:4" to "soccer/uefa.euro", "af:6" to "soccer/caf.nations",
+        "as-basketball:12" to "basketball/nba", "as-basketball:120" to "basketball/euroleague",
+    )
+
+    /** Saved with the first provider's ids ("af:541", "as-hockey:57"): to be converted. */
+    fun isOldId(id: String) = id.startsWith("af:") || id.startsWith("as-")
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
 
     /** Football leagues with the viewer's own league first (Saudi Pro League for a TV set to Saudi Arabia). */
     fun football(region: TeamDirectory.Region?): List<CompetitionChoice> {
-        val own = region?.let { r -> FOOTBALL.firstOrNull { it.id == "af:${r.league}" } } ?: return FOOTBALL
+        val own = region?.let { r -> FOOTBALL.firstOrNull { it.id == r.league } } ?: return FOOTBALL
         return listOf(own) + (FOOTBALL - own)
     }
 
@@ -100,10 +110,15 @@ object FollowCatalog {
             kinds.filter { it != SportKind.FOOTBALL && it != SportKind.FIGHT && it != SportKind.BASKETBALL }.sortedBy { it.ordinal }
     }
 
-    /** The sport of a provider id, team or competition ("af:541", "as-hockey:57"); null when unknown. */
-    fun sportOfId(id: String): SportKind? = when {
-        id.startsWith(ApiFootballFeed.ID_PREFIX) -> SportKind.FOOTBALL
-        id.startsWith("as-") -> id.removePrefix("as-").substringBefore(':').let { path -> ApiSportsGamesFeed.Sport.ALL.firstOrNull { it.path == path }?.kind }
+    /** The sport of an id, team, game or competition ("soccer:359", "basketball/nba:13", "hockey/nhl"); null when unknown. */
+    fun sportOfId(id: String): SportKind? = when (id.substringBefore(':').substringBefore('/')) {
+        "soccer" -> SportKind.FOOTBALL
+        "basketball" -> SportKind.BASKETBALL
+        "hockey" -> SportKind.ICE_HOCKEY
+        "baseball" -> SportKind.BASEBALL
+        "football" -> SportKind.AMERICAN_FOOTBALL
+        "rugby" -> SportKind.RUGBY
+        "mma" -> SportKind.FIGHT
         else -> null
     }
 
@@ -117,11 +132,18 @@ object FollowCatalog {
         }
     }
 
-    /** "Regular Season - 17" → 17: the matchday of a league round; null for cup rounds and unknown names. */
+    /** "Regular Season - 17" → 17: a numbered matchday, when a round has one (ESPN's rounds are dates: null). */
     fun matchday(round: String?): Int? {
         val r = round?.trim() ?: return null
         if (!r.startsWith("Regular Season", ignoreCase = true)) return null
         return r.substringAfterLast('-').trim().toIntOrNull()?.takeIf { it > 0 }
+    }
+
+    /** "20261212-20261214" → its first and last dates: a league round from the proxy (a weekend or a midweek). */
+    fun roundDates(round: String?): Pair<java.time.LocalDate, java.time.LocalDate>? {
+        val m = round?.let { Regex("""^(\d{8})-(\d{8})$""").matchEntire(it) } ?: return null
+        val f = java.time.format.DateTimeFormatter.BASIC_ISO_DATE
+        return runCatching { java.time.LocalDate.parse(m.groupValues[1], f) to java.time.LocalDate.parse(m.groupValues[2], f) }.getOrNull()
     }
 
     private val KNOCKOUT_WORDS = listOf("semi-final", "semi final", "quarter-final", "quarter final", "round of 16", "round of 32", "8th finals", "play-off", "playoff", "knockout")

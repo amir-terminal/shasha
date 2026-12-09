@@ -40,15 +40,17 @@ class GameChannels @Inject constructor(
         val sports = (fromGroups + byBroadcaster).distinctBy { it.key }
         val from = games.minOf { it.kickoffMs } - HOUR
         val to = games.maxOf { it.kickoffMs } + HOUR
-        val guide = live.programmes(fromGroups.mapNotNull { it.epgId }, from, to)
+        // Guide for every candidate: a broadcaster channel filed outside a sports group may still name the game.
+        val guide = live.programmes(sports.mapNotNull { it.epgId }.distinct(), from, to)
         val candidates = sports.map { c ->
             ChannelForGame(c.key, c.name, c.group, guide[c.epgId].orEmpty().map { GuideSlot(it.title, it.startMs, it.stopMs) })
         }
         val sourceNames = runCatching { db.sources().all().associate { it.id to it.name } }.getOrDefault(emptyMap())
         val byKey = sports.associateBy { it.key }.mapValues { (_, c) -> DisplayNames.channel(c.name).let { n -> c.copy(name = n.text) to n.tags } }
         val prepared = GameChannelRanker.prepare(candidates)
+        val ranked = GameChannelRanker.rankAll(games, prepared)
         return games.map { g ->
-            val channels = GameChannelRanker.rank(g, prepared).mapNotNull { r ->
+            val channels = ranked[g.id].orEmpty().mapNotNull { r ->
                 byKey[r.key]?.let { (c, tags) -> GameChannel(c, r.confidence, tags, sourceNames[c.sourceId]) }
             }
             GameItem(g, channels, EventImportance.followed(g, follows), setOf(g.home.id, g.away.id).intersect(follows.teams))

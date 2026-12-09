@@ -1,7 +1,0 @@
-{"get":"standings","errors":[],"results":1,"response":[{"league":{"id":140,"name":"La Liga","country":"Spain","season":2025,"standings":[[
-{"rank":1,"team":{"id":541,"name":"Real Madrid","logo":"https://media.example.test/teams/541.png"},"points":41,"goalsDiff":24,"group":"La Liga","form":"WWDWW","status":"same","description":"Promotion - Champions League (League phase: )","all":{"played":16,"win":13,"draw":2,"lose":1,"goals":{"for":40,"against":16}}},
-{"rank":2,"team":{"id":529,"name":"Barcelona","logo":"https://media.example.test/teams/529.png"},"points":39,"goalsDiff":22,"group":"La Liga","form":"WWWLW","description":"Promotion - Champions League (League phase: )","all":{"played":16,"win":13,"draw":0,"lose":3}},
-{"rank":5,"team":{"id":533,"name":"Villarreal","logo":null},"points":28,"goalsDiff":6,"group":"La Liga","form":"WLDWW","description":"Promotion - Europa League (League phase: )","all":{"played":16,"win":8,"draw":4,"lose":4}},
-{"rank":10,"team":{"id":532,"name":"Valencia","logo":"http://insecure.example.test/532.png"},"points":21,"goalsDiff":-2,"group":"La Liga","form":"DDLWD","description":null,"all":{"played":16,"win":5,"draw":6,"lose":5}},
-{"rank":18,"team":{"id":798,"name":"Mallorca","logo":null},"points":12,"goalsDiff":-14,"group":"La Liga","form":null,"description":"Relegation - LaLiga2","all":{"played":16,"win":3,"draw":3,"lose":10}}
-]]}}]}

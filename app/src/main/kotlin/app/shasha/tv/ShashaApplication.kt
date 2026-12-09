@@ -21,6 +21,7 @@ class ShashaApplication : Application(), Configuration.Provider, SingletonImageL
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var http: OkHttpClient
     @Inject lateinit var watchNext: app.shasha.tv.platform.WatchNextPublisher
+    @Inject lateinit var followMigration: app.shasha.tv.data.FollowMigration
 
     /**
      * Images (channel logos from the user's own playlists, decided for M5) go through the shared client.
@@ -39,5 +40,6 @@ class ShashaApplication : Application(), Configuration.Provider, SingletonImageL
         super.onCreate()
         RefreshScheduler.schedule(this)
         watchNext.start()
+        followMigration.start()
     }
 }

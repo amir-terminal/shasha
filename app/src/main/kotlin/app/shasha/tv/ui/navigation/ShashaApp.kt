@@ -130,6 +130,14 @@ fun ShashaApp(
     val appScope = rememberCoroutineScope()
     val scoreAlerts: ScoreAlertViewModel = hiltViewModel()
     val scoreToast by scoreAlerts.current.collectAsStateWithLifecycle()
+    val lostTeams by scoreAlerts.lostTeams.collectAsStateWithLifecycle()
+    val lostText = androidx.compose.ui.res.stringResource(R.string.follows_lost, lostTeams.joinToString(", "))
+    LaunchedEffect(lostTeams) {
+        if (lostTeams.isNotEmpty()) {
+            Toast.makeText(context, lostText, Toast.LENGTH_LONG).show()
+            scoreAlerts.lostTeamsShown()
+        }
+    }
     // Score alerts poll while the app is on screen; leaving it forgets the scores so nothing missed replays.
     androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
         scoreAlerts.shown()
