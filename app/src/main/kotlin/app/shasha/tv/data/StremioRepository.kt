@@ -17,6 +17,7 @@ import app.shasha.core.model.StremioMetaPreview
 import app.shasha.core.model.StremioSubtitle
 import app.shasha.core.model.VodType
 import app.shasha.core.service.CatalogPaging
+import app.shasha.core.service.StremioChannels
 import app.shasha.core.service.TitleKeys
 import app.shasha.tv.data.db.CatalogItemEntity
 import app.shasha.tv.data.db.ShashaDatabase
@@ -204,6 +205,19 @@ class StremioRepository @Inject constructor(
                     .map { it.copy(sourceId = a.sourceId, label = it.label.ifBlank { a.name }) }
             }
         }.awaitAll().flatten()
+    }
+
+    /**
+     * The links of a Stremio TV channel (core [StremioChannels]): its addon's `stream` resource, asked now, since a
+     * catalog lists none. Empty when the addon is off, gone or doesn't answer in time.
+     */
+    suspend fun channelStreams(lookup: StreamCandidate): List<StreamCandidate> {
+        val (type, id) = StremioChannels.ref(lookup) ?: return emptyList()
+        val a = addons().firstOrNull { it.sourceId == lookup.sourceId } ?: return emptyList()
+        return runCatching { withTimeoutOrNull(TIMEOUT_MS) { client.streams(a.addon, type, id) } }
+            .onFailure { Log.w(TAG, "Channel streams failed: ${it.javaClass.simpleName}") }
+            .getOrNull().orEmpty()
+            .map { it.copy(sourceId = a.sourceId, label = it.label.ifBlank { a.name }) }
     }
 
     /** Subtitle files for [id] from subtitles addons, in addon order. */

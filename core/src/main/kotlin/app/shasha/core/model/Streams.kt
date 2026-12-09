@@ -49,6 +49,11 @@ enum class StreamKind(val playableInApp: Boolean, val supported: Boolean) {
     P2P(playableInApp = false, supported = false),
     /** Stremio `ytId` — not supported in v1. */
     YOUTUBE(playableInApp = false, supported = false),
+    /**
+     * A Stremio TV channel's placeholder (core `StremioChannels`): the addon gives the real links only when asked,
+     * at play time. Never played as is.
+     */
+    LOOKUP(playableInApp = false, supported = true),
 }
 
 /**

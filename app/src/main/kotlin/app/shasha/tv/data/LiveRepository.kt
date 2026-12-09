@@ -125,6 +125,7 @@ class LiveRepository @Inject constructor(
     private val sources: SourceRepository,
     val indexer: ChannelIndexer,
     private val logos: ChannelLogos,
+    private val stremio: dagger.Lazy<StremioRepository>,
 ) {
     private data class Filters(val adult: Boolean, val loops: Boolean, val other: Boolean, val keep: List<String>)
 
@@ -364,10 +365,12 @@ class LiveRepository @Inject constructor(
         val candidates = members.flatMap { m ->
             val c: SourceConfig = configs[m.sourceId] ?: return@flatMap emptyList()
             val agent = (c as? SourceConfig.M3u)?.userAgent ?: (c as? SourceConfig.Xtream)?.userAgent
-            StreamSealer.decode(m.streams, c.id, c.kind, c.secrets).map { s ->
+            StreamSealer.decode(m.streams, c.id, c.kind, c.secrets).flatMap { s ->
+                // A Stremio TV channel's links come from its addon, asked now (core StremioChannels).
+                if (s.kind == StreamKind.LOOKUP) stremio.get().channelStreams(s)
                 // The source's User-Agent applies unless the playlist set one for this stream.
-                if (agent.isNullOrBlank() || s.headers.keys.any { it.equals("User-Agent", true) }) s
-                else s.copy(headers = s.headers + ("User-Agent" to agent))
+                else if (agent.isNullOrBlank() || s.headers.keys.any { it.equals("User-Agent", true) }) listOf(s)
+                else listOf(s.copy(headers = s.headers + ("User-Agent" to agent)))
             }
         }
         val history = history(candidates)

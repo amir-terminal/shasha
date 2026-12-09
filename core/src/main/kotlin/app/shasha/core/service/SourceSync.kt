@@ -155,7 +155,9 @@ class SourceSync(
             val client = StremioAddonClient(http)
             for (s in addons) runSource(s, SyncJob.ADDONS, ::update) {
                 sink.begin(s.id, SyncJob.ADDONS)
-                sink.addon(s.id, client.fetchManifest(s.manifestUrl))
+                val manifest = client.fetchManifest(s.manifestUrl)
+                sink.addon(s.id, manifest)
+                syncAddonChannels(s, manifest, client)
                 update(SyncJob.ADDONS) { p -> p.copy(count = p.count + 1) }
             }
             finish(SyncJob.ADDONS, ::update)
@@ -199,6 +201,43 @@ class SourceSync(
             if (source is SourceConfig.M3u && job == SyncJob.LIVE) sink.commit(source.id, SyncJob.VOD, ok = false)
             val msg = Redactor.redact(e.message ?: e.javaClass.simpleName, source.secrets)
             update(job) { it.copy(failedSources = it.failedSources + source.name, message = it.message ?: msg) }
+        }
+    }
+
+    /**
+     * An addon's TV catalogs into Live TV (core [StremioChannels]): every page, each channel once, at most
+     * [StremioChannels.MAX_CHANNELS]. Always replaces the addon's channels, so an addon that drops its TV
+     * catalogs leaves none behind; a failure keeps the old ones.
+     */
+    private suspend fun syncAddonChannels(s: SourceConfig.StremioAddon, addon: StremioAddon, client: StremioAddonClient): Int {
+        sink.begin(s.id, SyncJob.LIVE)
+        val batch = ArrayList<Channel>(batchSize)
+        val seen = HashSet<String>()
+        var total = 0
+        try {
+            all@ for (c in StremioChannels.catalogs(addon)) for (genre in StremioChannels.genres(c)) {
+                var skip = 0
+                var pages = 0
+                while (pages++ < StremioChannels.MAX_PAGES) {
+                    val page = client.catalog(addon, c.type, c.id, CatalogPaging.extra(c, skip, genre))
+                    val fresh = page.filter { seen.add(it.id) }
+                    for (p in fresh) {
+                        batch += StremioChannels.toChannel(s.id, addon.manifest.name, c, p, genre)
+                        if (batch.size >= batchSize) { sink.channels(s.id, batch.toList()); batch.clear() }
+                        if (++total >= StremioChannels.MAX_CHANNELS) break@all
+                    }
+                    // Addons that ignore `skip` send the same page again: nothing new ends the catalog.
+                    if (fresh.isEmpty()) break
+                    skip = CatalogPaging.nextSkip(c, skip + page.size, page.size) ?: break
+                    currentCoroutineContext().ensureActive()
+                }
+            }
+            if (batch.isNotEmpty()) sink.channels(s.id, batch)
+            sink.commit(s.id, SyncJob.LIVE, ok = true)
+            return total
+        } catch (e: Exception) {
+            sink.commit(s.id, SyncJob.LIVE, ok = false)
+            throw e
         }
     }
 

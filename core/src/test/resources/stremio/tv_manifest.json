@@ -1,0 +1,14 @@
+{
+ "id": "org.example.iptvfixture",
+ "version": "0.1.0",
+ "name": "IPTV Fixture",
+ "types": ["tv", "channel", "movie"],
+ "idPrefixes": ["tvx:"],
+ "resources": ["catalog", "meta", "stream"],
+ "catalogs": [
+  {"type": "tv", "id": "iptv_all", "name": "All channels", "extra": [{"name": "skip"}]},
+  {"type": "channel", "id": "by_country", "name": "By country", "extra": [{"name": "genre", "isRequired": true, "options": ["France", "Morocco"]}]},
+  {"type": "tv", "id": "iptv_search", "name": "Search", "extra": [{"name": "search", "isRequired": true}]},
+  {"type": "movie", "id": "films", "name": "Films", "extra": []}
+ ]
+}

@@ -355,6 +355,8 @@ private fun StreamRow(s: StreamOption, best: Boolean, onClick: () -> Unit) {
         StreamKind.P2P -> stringResource(R.string.details_p2p)
         StreamKind.YOUTUBE -> "YouTube"
         StreamKind.EXTERNAL -> stringResource(R.string.details_external)
+        // Only Live TV channels hold these, and they are swapped for the addon's links before anything lists them.
+        StreamKind.LOOKUP -> ""
         StreamKind.DIRECT -> listOfNotNull(
             c.detail.lineSequence().firstOrNull { it.isNotBlank() }?.take(60) ?: c.label.takeIf { it.isNotBlank() && it != s.sourceName },
             formatLabel(c.format),
