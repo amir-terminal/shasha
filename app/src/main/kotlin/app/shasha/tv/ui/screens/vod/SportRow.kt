@@ -56,12 +56,11 @@ import java.time.format.TextStyle as DayStyle
 
 /*
  * 10.1 sport rows (HomeTonight.dc.html › section "Football", design px ÷ 2): the sport's name with its chips on
- * one line, then game cards 268 px wide with the league's colour down the edge.
+ * one line, then the 200×103 game cards ([GameCard]; the owner preferred them to the 268 px design cards, 2026-12-09).
  */
 
-/** Width and height of a sport row's card, and of its View all tile. */
-internal val SPORT_CARD_W = 134.dp
-internal val SPORT_CARD_H = 74.dp
+/** Height of a sport row's card ([GameCard]). */
+internal val SPORT_CARD_H = 103.dp
 
 /** The row's header: sport icon and name, then the chips (OK picks one; the cards follow it). */
 @Composable
@@ -92,72 +91,6 @@ internal fun leagueName(id: String?, g: Game?): String =
 
 /** The league's colour on dark: the catalog's accent, else the app's accent. */
 internal fun leagueAccent(g: Game): Color = g.competitionId?.let { FollowCatalog.byId(it) }?.let { Color(it.accent.toInt()) } ?: ShashaColors.Accent
-
-/**
- * A sport row's game card (268 px): league colour down the edge, league name and status on top, the two teams
- * with scores in one column, and the channel showing it.
- */
-@Composable
-fun SportGameCard(item: GameItem, time: (Long) -> String, nowMs: Long, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
-    val g = item.game
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    LaunchedEffect(focused) { if (focused) onFocused() }
-    val shape = RoundedCornerShape(8.dp)
-    val accent = leagueAccent(g)
-    val league = leagueName(g.competitionId, g)
-    val status = status(g, time, nowMs)
-    val channel = item.best?.channel?.name ?: stringResource(R.string.sr_no_channel)
-    val desc = stringResource(R.string.home_score_desc, g.home.name, g.homeScore?.toString() ?: "", g.away.name, g.awayScore?.toString() ?: "")
-    Box(
-        modifier.width(SPORT_CARD_W).height(SPORT_CARD_H)
-            .focusRing(interaction, 8.dp, scale = 1.05f).clip(shape)
-            .background(ShashaColors.SportCardBg)
-            .border(0.5.dp, ShashaColors.SportCardLine, shape)
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = listOf(desc, league, status, channel).joinToString(", ") },
-    ) {
-        Box(Modifier.width(2.dp).fillMaxHeight().background(accent))
-        Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(4.5.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(league.uppercase(), color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, letterSpacing = 0.06.em))
-                val live = g.status == GameStatus.LIVE
-                Text(status, color = if (live) ShashaColors.Bg else ShashaColors.SportStatusText, maxLines = 1,
-                    style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp),
-                    modifier = Modifier.padding(start = 4.dp).background(if (live) ShashaColors.FollowKicker else ShashaColors.White10, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.5.dp))
-            }
-            Side(g.home, g.homeScore)
-            Side(g.away, g.awayScore)
-            Text(channel, color = ShashaColors.FollowRowSub, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp))
-        }
-    }
-}
-
-/** "LIVE 71′", "21:00", "Sun 18:30" for another day, "FT". */
-@Composable
-private fun status(g: Game, time: (Long) -> String, nowMs: Long): String = when (g.status) {
-    GameStatus.LIVE -> listOfNotNull(stringResource(R.string.home_game_live), g.clock ?: g.minute?.let { "$it′" }).joinToString(" ")
-    GameStatus.FINISHED -> stringResource(R.string.home_game_ft)
-    GameStatus.SCHEDULED -> {
-        val zone = ZoneId.systemDefault()
-        val day = Instant.ofEpochMilli(g.kickoffMs).atZone(zone).toLocalDate()
-        if (day == Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()) time(g.kickoffMs)
-        else day.dayOfWeek.getDisplayName(DayStyle.SHORT, LocalConfiguration.current.locales[0]) + " " + time(g.kickoffMs)
-    }
-}
-
-/** A team: crest, name, and the score ending at the card's edge (both scores in one column). */
-@Composable
-private fun Side(team: Team, score: Int?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Crest(team, 11.dp)
-        Text(team.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-            style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp))
-        Text(score?.toString() ?: "", color = ShashaColors.TextPrimary, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.widthIn(min = 12.dp),
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, fontFeatureSettings = "tnum"))
-    }
-}
 
 /** What a filter leaves when it has no games (only reachable through a stale chip after a refresh). */
 @Composable

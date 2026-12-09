@@ -664,9 +664,9 @@ private fun LazyListScope.chapter(
             row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
                 if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
                 items(shown, key = { it.game.id }) { g ->
-                    SportGameCard(g, time, s.nowMs, onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
+                    GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
                 }
-                item(key = "all") { ViewAllTile(80.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
+                item(key = "all") { ViewAllTile(120.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
             }
         }
         HomeChapter.LIVE -> {
