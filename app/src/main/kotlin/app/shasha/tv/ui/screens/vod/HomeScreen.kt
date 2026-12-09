@@ -398,7 +398,7 @@ private const val HERO_RETURN = "hero"
  */
 private val TITLE_HERO_HEIGHT = 372.dp
 private val TITLE_HERO_SHIFT = 26.dp
-private val GAME_HERO_SHIFT = 40.dp
+private val GAME_HERO_SHIFT = 0.dp
 
 /** Room one goal label needs on the timeline, in dp. */
 private const val LABEL_GAP = 62f

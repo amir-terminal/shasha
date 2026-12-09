@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -88,8 +89,8 @@ import kotlinx.coroutines.delay
 /** Where every game slide puts its buttons, so they don't move when the carousel turns (528 px). */
 internal val HERO_BUTTONS_TOP = 264.dp
 
-/** The game hero's height on every slide: the first row stays put too. */
-internal val GAME_HERO_HEIGHT = 384.dp
+/** The game hero's height on every slide, so the first row stays put too: its header at 676 px as on the board, room for the 103 dp game cards above the hint bar. */
+internal val GAME_HERO_HEIGHT = 338.dp
 
 /** The colour of a slide's tab and kicker: gold for football, blue for a clash, orange for a fight. */
 fun HeroSlide.tint(): Color = when {
@@ -188,9 +189,9 @@ fun MatchNightHero(
                 Text(listOfNotNull(g.leagueName(), day).joinToString(" · "), color = ShashaColors.MatchSub, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
             }
             val vs = stringResource(R.string.game_vs)
-            val long = g.home.name.length + g.away.name.length > 18
+            val long = g.home.name.length + g.away.name.length > 22
             // A fixed box: a one-line and a two-line title take the same room, so nothing under them moves.
-            Box(Modifier.height(96.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.heightIn(min = 100.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 buildAnnotatedString {
                     append(g.home.name); append(" ")
@@ -198,7 +199,9 @@ fun MatchNightHero(
                     append(" "); append(g.away.name)
                 },
                 color = ShashaColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (long) 38.sp else 52.sp, lineHeight = if (long) 38.sp else 50.sp, letterSpacing = (-0.03).em),
+                style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (long) 38.sp else 52.sp, lineHeight = if (long) 38.sp else 48.sp, letterSpacing = (-0.03).em,
+                    // Without trimming, the font's own top and bottom room pushed a second line out of the box ("Arsenal vs Real …").
+                    lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both)),
             )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

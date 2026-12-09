@@ -292,7 +292,8 @@ fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: ()
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = listOfNotNull(desc, g.competition, item.best?.channel?.name).joinToString(", ") }
             .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        // Spread over the card's height: no empty band at the bottom.
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             GamePill(g, kickoff)
@@ -312,10 +313,12 @@ fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: ()
                 Spacer(Modifier.height(13.dp)) // no channel yet: OK opens Sports; the line stays empty instead of repeating a notice on every card
             } else {
                 ChannelLogo(best.channel, 13.dp, 2.5.dp, 4.5.sp)
-                Text(best.channel.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 7.5.sp), modifier = Modifier.weight(1f, fill = false))
-                val (label, tone) = confidenceLabel(best.confidence)
-                Text(label, color = tone, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
-                Spacer(Modifier.weight(1f))
+                // The name takes all the room the label leaves; the play mark stays at the end.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(best.channel.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 7.5.sp), modifier = Modifier.weight(1f, fill = false))
+                    val (label, tone) = confidenceLabel(best.confidence)
+                    Text(label, color = tone, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
+                }
                 Canvas(Modifier.size(8.dp)) { drawPath(Path().apply { moveTo(size.width * 0.18f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * 0.18f, size.height); close() }, ShashaColors.TextPrimary) }
             }
         }
