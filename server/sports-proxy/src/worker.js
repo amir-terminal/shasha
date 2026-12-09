@@ -21,7 +21,7 @@
  * Settings (wrangler.toml vars / secrets):
  *   APP_TOKEN   optional secret: when set, requests must carry it in `x-shasha-app`
  *   UPSTREAM    ESPN site API base (default https://site.api.espn.com/apis)
- *   SEARCH      ESPN search base (default https://site.web.api.espn.com/apis/common/v3/search)
+ *   SEARCH      ESPN search base (default https://site.api.espn.com/apis/common/v3/search)
  *   DAY_TTL     seconds a day with nothing on stays fresh  (default 600)
  *   LIVE_TTL    seconds anything being played stays fresh (default 30)
  *   SLOW_TTL    seconds tables, scorers, rounds and team lists stay fresh (default 3600; team lists 7 days)
@@ -31,7 +31,8 @@
 import * as espn from './espn.js';
 
 const DEFAULT_UPSTREAM = 'https://site.api.espn.com/apis';
-const DEFAULT_SEARCH = 'https://site.web.api.espn.com/apis/common/v3/search';
+// site.web.api.espn.com answers 403 to Cloudflare Workers; site.api.espn.com serves the same search.
+const DEFAULT_SEARCH = 'https://site.api.espn.com/apis/common/v3/search';
 const KEEP_SECONDS = 3 * 24 * 3600; // stale answers to fall back on
 const ORIGIN = 'https://shasha-sports.internal'; // cache keys only
 const FOREVER = 30 * 24 * 3600;
