@@ -28,7 +28,12 @@ function world() {
       const u = new URL(url);
       const p = u.pathname;
       let body = '{}';
-      if (p.endsWith('/soccer/all/scoreboard')) body = fx('espn-soccer-all.json');
+      if (u.hostname === 'www.wikidata.org') {
+        if (state.wikidataDown) return new Response('You are making too many requests', { status: 429 });
+        body = u.searchParams.get('action') === 'wbsearchentities'
+          ? (u.searchParams.get('search') === 'Al Hilal' ? fx('wikidata-search-hilal.json') : '{"search":[]}')
+          : fx('wikidata-labels-hilal.json');
+      } else if (p.endsWith('/soccer/all/scoreboard')) body = fx('espn-soccer-all.json');
       else if (p.endsWith('/basketball/nba/scoreboard')) body = fx('espn-nba-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
@@ -131,3 +136,35 @@ test('the app token, when set, is required', async () => {
   assert.equal((await get('/v2/table?league=soccer/eng.1', w, { APP_TOKEN: 't' })).status, 401);
   assert.equal((await get('/v2/table?league=soccer/eng.1', w, { APP_TOKEN: 't' }, { 'x-shasha-app': 't' })).status, 200);
 });
+
+test('names in other languages come from Wikidata, one search and one lookup per team, cached', async () => {
+  const w = world();
+  const r = await get('/v2/names?q=Al%20Hilal&q=Nowhere%20Town', w);
+  assert.equal(r.status, 200);
+  const { teams } = r.body;
+  assert.ok(teams['Al Hilal'].includes('الهلال'), 'the Arabic alias');
+  assert.ok(teams['Al Hilal'].includes('אל-הילאל'), 'the Hebrew label');
+  assert.ok(!teams['Al Hilal'].includes('Al Hilal'), 'not the name asked');
+  assert.deepEqual(teams['Nowhere Town'], [], 'unknown to Wikidata: none, and cached as none');
+  const asked = w.calls.length;
+  await get('/v2/names?q=Al%20Hilal&q=Nowhere%20Town', w);
+  assert.equal(w.calls.length, asked, 'the second time is answered from the cache');
+});
+
+test('a Wikidata refusal leaves the team out instead of caching nothing for it', async () => {
+  const w = world();
+  w.state.wikidataDown = true;
+  const r = await get('/v2/names?q=Al%20Hilal', w);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.teams, {});
+  w.state.wikidataDown = false;
+  assert.ok((await get('/v2/names?q=Al%20Hilal', w)).body.teams['Al Hilal'].length > 0, 'asked again later');
+});
+
+test('names: at most ten teams, 3 to 60 letters', async () => {
+  const w = world();
+  assert.equal((await get('/v2/names', w)).status, 400);
+  assert.equal((await get('/v2/names?' + Array.from({ length: 11 }, (_, i) => `q=Team${i}`).join('&'), w)).status, 400);
+  assert.equal((await get('/v2/names?q=ab', w)).status, 400);
+});
+

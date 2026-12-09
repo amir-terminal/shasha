@@ -147,7 +147,8 @@ object GameChannelRanker {
     }
 
     /** Words clubs add to their names that guides often leave out. */
-    private val CLUB_WORDS = setOf("al", "el", "fc", "cf", "afc", "sc", "ac", "cd", "ud", "sv", "fk", "sk", "if", "bk", "club", "de", "the")
+    private val CLUB_WORDS = setOf("al", "el", "fc", "cf", "afc", "sc", "ac", "cd", "ud", "sv", "fk", "sk", "if", "bk", "club", "de", "the") +
+        listOf("نادي", "فريق").map(NameNormalizer::searchKey) // "club" and "team" in Arabic names from Wikidata
 
     /** First words shared by many clubs: never enough alone. */
     private val COMMON_WORDS = setOf(

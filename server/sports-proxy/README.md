@@ -12,7 +12,11 @@ it can change without notice), so:
   reaching ESPN.
 
 Routes (`GET` only): `/v2/day`, `/v2/game`, `/v2/table`, `/v2/scorers`, `/v2/rounds`, `/v2/round`, `/v2/team`,
-`/v2/teams` (see `src/worker.js`).
+`/v2/teams`, `/v2/names` (see `src/worker.js`).
+
+`/v2/names` asks **Wikidata** (free, no key) for teams' names in other languages, so the app finds games in guides
+not written in English. Everything that knows Wikidata's answers is in `src/wikidata.js`. It asks one team at a time
+(Wikidata throttles bursts) and caches each team for a month.
 
 ## Test
 

@@ -170,6 +170,20 @@ class ShashaSports(
             .map { t -> TeamChoice(t.id, t.name, name, t.crest, FollowCatalog.sportOfId(t.id) ?: SportKind.FOOTBALL, t.names) }
     }
 
+    /**
+     * Each team's names in other languages (Wikidata, through the proxy), for guides not written in English: team
+     * name → names. Asked [NAMES_PER_CALL] at a time; a team the proxy couldn't look up is missing from the answer
+     * (ask again later), a team Wikidata doesn't know maps to an empty list.
+     */
+    suspend fun otherNames(teams: Collection<String>): Map<String, List<String>> {
+        val out = HashMap<String, List<String>>()
+        teams.map { it.trim() }.filter { it.length in 3..60 }.distinct().chunked(NAMES_PER_CALL).forEach { chunk ->
+            val answer = read<NamesAnswer>("v2/names?" + chunk.joinToString("&") { "q=${enc(it)}" })
+            out += answer.teams
+        }
+        return out
+    }
+
     private suspend inline fun <reified T> read(path: String): T =
         http.getAndRead("$base/$path", headers = headers, secrets = headers.values.filter { it.isNotBlank() }) { res ->
             json.decodeFromString<T>(res.body.string())
@@ -179,6 +193,8 @@ class ShashaSports(
         const val APP_HEADER = "x-shasha-app"
         private const val HOUR = 60 * 60_000L
         private const val MAX_DAYS = 4
+        /** The proxy's limit per `v2/names` request. */
+        const val NAMES_PER_CALL = 10
         private const val MAX_CACHED_DAYS = 12
         private const val MAX_RESULTS = 12
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
@@ -342,6 +358,7 @@ object Teams {
 @Serializable internal data class TableAnswer(val rows: List<RowJson> = emptyList())
 @Serializable internal data class ScorersAnswer(val scorers: List<ScorerJson> = emptyList())
 @Serializable internal data class RoundsAnswer(val rounds: List<RoundJson> = emptyList(), val current: String? = null)
+@Serializable internal data class NamesAnswer(val teams: Map<String, List<String>> = emptyMap())
 @Serializable internal data class TeamsAnswer(val teams: List<TeamChoiceJson> = emptyList())
 
 @Serializable internal data class LeagueJson(val id: String, val name: String? = null, val short: String? = null)

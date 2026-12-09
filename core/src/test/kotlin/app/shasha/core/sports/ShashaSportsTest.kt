@@ -27,6 +27,7 @@ class ShashaSportsTest {
         FakeHttp.route("v2/rounds?", "sports/v2_rounds.json"),
         FakeHttp.route("v2/team?", "sports/v2_team.json"),
         FakeHttp.route("v2/teams?", "sports/v2_teams.json"),
+        FakeHttp.route("v2/names?", "sports/v2_names.json"),
     ))
 
     private fun feed(h: FakeHttp, t: () -> Long = { now }) =
@@ -138,4 +139,20 @@ class ShashaSportsTest {
         assertTrue(g.home.color != g.away.color, "the two sides differ")
         assertNull(ShashaSports.toGame(base.copy(sport = "cricket")))
     }
+
+    @Test
+    fun `team names in other languages, and an Arabic guide finds the game with them`() = runBlocking {
+        val names = feed(http()).otherNames(listOf("Al Hilal", "Al Nassr", "Nowhere Town"))
+        assertEquals(listOf("نادي الهلال", "الهلال", "אל-הילאל", "Al-Hilal SFC"), names["Al Hilal"])
+        assertEquals(emptyList<String>(), names["Nowhere Town"])
+        val hilal = Team("soccer:929", "Al Hilal", "HIL", 0)
+        val nassr = Team("soccer:817", "Al Nassr", "NSR", 0)
+        val k = 1_800_000_000_000L
+        val g = Game("x", SportKind.FOOTBALL, "SPL", hilal, nassr, GameStatus.SCHEDULED, k)
+        val guide = listOf(ChannelForGame("ssc", "SSC 1", null, listOf(GuideSlot("الهلال × النصر - دوري روشن", k - 10 * 60_000, k + 110 * 60_000))))
+        assertTrue(GameChannelRanker.rank(g, guide).isEmpty(), "English names alone don't find it")
+        val g2 = g.copy(home = hilal.copy(names = names.getValue("Al Hilal")), away = nassr.copy(names = names.getValue("Al Nassr")))
+        assertEquals(listOf("ssc" to ChannelConfidence.IN_GUIDE), GameChannelRanker.rank(g2, guide).map { it.key to it.confidence })
+    }
 }
+

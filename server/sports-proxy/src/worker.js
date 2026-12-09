@@ -12,6 +12,7 @@
  *   GET /v2/team?id=<team id>                  a team's recent results and next games, all competitions
  *   GET /v2/teams?league=<sport>/<league>      a league's teams
  *   GET /v2/teams?q=name                       teams by name (3 to 30 letters), allowed sports only
+ *   GET /v2/names?q=name&q=name…               each team's names in other languages, from Wikidata (at most 10)
  * Anything else, and any league not in espn.js's list, is refused without asking ESPN.
  *
  * Answers are cached for everyone (Cache API): a day with a game on for LIVE_TTL, otherwise DAY_TTL; one game
@@ -29,6 +30,7 @@
  * No dependencies: runs on Cloudflare Workers and, for tests, on Node 18+.
  */
 import * as espn from './espn.js';
+import * as wikidata from './wikidata.js';
 
 const DEFAULT_UPSTREAM = 'https://site.api.espn.com/apis';
 // site.web.api.espn.com answers 403 to Cloudflare Workers; site.api.espn.com serves the same search.
@@ -63,6 +65,7 @@ export async function handle(request, env, deps) {
       case '/v2/round': return answer(await round(p, cfg, deps));
       case '/v2/team': return answer(await teamGames(p, cfg, deps));
       case '/v2/teams': return answer(await teams(p, cfg, deps));
+      case '/v2/names': return answer(await otherNames(p, deps));
       default: return json({ error: 'not found' }, 404);
     }
   } catch (e) {
@@ -237,6 +240,29 @@ async function teams(p, cfg, deps) {
     }).filter(Boolean);
     return { teams: found };
   });
+}
+
+/**
+ * Names in other languages for up to [MAX_NAMES] teams, each cached a month on its own (a team's names don't change;
+ * a team Wikidata doesn't know is cached as none, so it isn't asked again).
+ */
+const MAX_NAMES = 10;
+async function otherNames(p, deps) {
+  const qs = [...new Set(p.getAll('q').map((q) => String(q).normalize('NFC').replace(/\s+/g, ' ').trim()))];
+  if (qs.length === 0 || qs.length > MAX_NAMES || qs.some((q) => q.length < 3 || q.length > 60)) return bad(`q: 1 to ${MAX_NAMES} names of 3 to 60 letters`);
+  // One team at a time: Wikidata throttles bursts. A team it failed on is left out (not cached), so the app asks again.
+  const teams = {};
+  let stale = false;
+  for (const q of qs) {
+    const r = await cached(`names/${encodeURIComponent(q.toLowerCase())}`, FOREVER, deps, async () => {
+      const id = wikidata.pickEntity(await upstream(wikidata.searchUrl(q), deps), q);
+      return { names: id ? wikidata.names(await upstream(wikidata.labelsUrl(id), deps), id, q) : [] };
+    });
+    if (r.errorStatus) continue;
+    teams[q] = r.data?.names || [];
+    stale ||= r.stale;
+  }
+  return { data: { teams }, stale };
 }
 
 /**
