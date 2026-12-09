@@ -88,6 +88,7 @@ class PlayerViewModel @Inject constructor(
     private val matchDay: app.shasha.tv.playback.MatchDayEngine,
     private val db: app.shasha.tv.data.db.ShashaDatabase,
     private val leagueFeed: app.shasha.core.sports.LeagueFeed,
+    private val gamePicks: app.shasha.tv.data.GamePicks,
 ) : ViewModel(), app.shasha.tv.ui.screens.vodplayer.TracksHost {
     /** Match day (6.14): switches and alerts while a channel plays full screen. */
     val matchDayBanner: StateFlow<app.shasha.tv.playback.MatchDayBanner?> = matchDay.banner.also { matchDay.start() }
@@ -161,6 +162,21 @@ class PlayerViewModel @Inject constructor(
         player.playReplay(c, app.shasha.tv.playback.Replay(w.first, w.last, t.scorer.name))
     }
 
+    /**
+     * Staying [SETTLE_MS] on one of a game's channels (the list it was opened with) remembers that channel for the
+     * game and its competition, so the next match puts it first (ported from Aurora TV).
+     */
+    private fun learnPicks() = viewModelScope.launch {
+        kotlinx.coroutines.flow.combine(gameWatch.game, player.state) { g, s -> g?.let { it to s.channel?.key } }
+            .distinctUntilChanged { a, b -> a?.first?.id == b?.first?.id && a?.second == b?.second }
+            .collectLatest { pair ->
+                val (g, key) = pair ?: return@collectLatest
+                if (key == null || liveSession.list.none { it.key == key }) return@collectLatest
+                kotlinx.coroutines.delay(SETTLE_MS)
+                gamePicks.settle(profileSession.activeId.value, g, key)
+            }
+    }
+
     /** Watches the score bug's game: a goal by a followed team (alerts not off), while live on the Player page, takes over. */
     private fun watchGoals() = viewModelScope.launch {
         var previous: app.shasha.core.sports.Game? = null
@@ -223,6 +239,7 @@ class PlayerViewModel @Inject constructor(
 
     init {
         watchGoals()
+        learnPicks()
         viewModelScope.launch {
             val current = player.state.value.channel
             val channel = current?.takeIf { it.key == startKey } ?: live.channel(startKey)
@@ -518,6 +535,8 @@ class PlayerViewModel @Inject constructor(
 
     private companion object {
         const val STRIP_HIDE_MS = 5_000L
+        /** Time on a game's channel before it counts as the viewer's pick. */
+        const val SETTLE_MS = 2 * 60_000L
         const val WINDOW = 8
         const val PROGRESS_EVERY_MS = 15_000L
         const val CREDIT_EVERY_MS = 60_000L

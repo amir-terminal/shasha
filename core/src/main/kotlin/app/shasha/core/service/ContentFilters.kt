@@ -40,6 +40,9 @@ object ContentFilters {
         return ContentFlags(adult = adultWords.containsMatchIn(text), loop = loopWords.containsMatchIn(text), language = lang)
     }
 
+    /** A bare language or country code ("ar", "PT", "uk") as an ISO 639-1 language, or null. */
+    fun languageOfCode(code: String): String? = prefixes[code.lowercase()]
+
     fun languageOf(text: String): String? {
         val m = prefix.find(text) ?: return null
         return prefixes[m.groupValues[1].lowercase()]

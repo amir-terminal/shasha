@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -53,6 +54,9 @@ data class IndexRow(
 data class ArchiveMemberRow(val sourceId: String, val streams: String, val catchupMode: String?, val catchupDays: Int, val catchupSource: String?)
 
 data class GuideChannelRow(val channelId: String, val names: String)
+
+/** A guide entry that may name a game (GameChannels' whole-guide search). */
+data class GameProgrammeRow(val channelId: String, val title: String, val description: String?, val startMs: Long, val stopMs: Long)
 
 data class NowRow(val channelId: String, val title: String, val startMs: Long, val stopMs: Long)
 
@@ -201,6 +205,13 @@ interface LiveDao {
 
     @Query("SELECT * FROM programmes WHERE staged = 0 AND channelId = :id AND startMs = :startMs ORDER BY rowId LIMIT 1")
     suspend fun programmeAt(id: String, startMs: Long): ProgrammeEntity?
+
+    /**
+     * Guide entries in a time window whose title key or description contains one of the given words, over every guide
+     * channel: built by `LiveRepository.programmesNaming` (the number of words varies, so the query is raw).
+     */
+    @RawQuery
+    suspend fun programmesNaming(query: androidx.sqlite.db.SupportSQLiteQuery): List<GameProgrammeRow>
 
     /** Guide channels for matching (ChannelIndexer). */
     @Query("SELECT DISTINCT channelId, names FROM guide_channels WHERE staged = 0")

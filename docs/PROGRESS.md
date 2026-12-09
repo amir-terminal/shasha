@@ -776,6 +776,17 @@ API-Sports is removed; scores, line-ups, events, tables, scorers, rounds and tea
 - Checked on the emulator: Home shows ESPN results with their channels. Not checked: Arabic / RTL, TalkBack, the follow-conversion toast (no old follows to convert on this emulator).
 - Tests: 260 core, app unit tests, 13 proxy; both flavors build; lint 0 errors.
 
+### Game-to-channel matching ported from Aurora TV (2026-12-09)
+
+The owner's other app, Aurora TV, matched games to channels better; its rules are now in core `GameChannelRanker` (own file) and `GameChannels`.
+
+- **Whole guide**: every guide entry around the day's games that names a team, on any channel wherever it is filed (one SQL pass, `LiveRepository.programmesNaming`), instead of only the guide of sports groups and broadcaster-named channels. Checked on a copy of the emulator's real database: the window held about 21,000 guide entries, the query kept 255 in 0.27 s on the Mac, and 12 of the day's 19 games were confirmed on channels the old shortlist never read (Ziggo, DigiSport, SuperSport, Canal+, Sport TV).
+- **Confirmed** (IN_GUIDE): the guide's title *or description* names both teams, starting 45 min before to 60 min after kick-off or on at kick-off; or the channel itself is named after the game ("Arsenal vs Chelsea 20:00").
+- **Guesses** (LIKELY) stay the broadcaster-named channels, now ordered: the channel the profile settled on for that competition, then the profile's languages (own, app's, cleanup's kept languages; unlabelled before other languages), then picture quality. `ChannelLanguages` reads prefixes, codes at the end ("… FHD PT"), language words and the script.
+- **Remembered picks** (`GamePicks`, DataStore per profile): staying 2 minutes on one of a game's channels makes it first for that game and leads its level for the competition's next games.
+- Not ported, waiting on the owner: team names in other languages from Wikidata (a new outside service), and a channel picker for games with no confirmed channel (not in the design).
+- Not checked on screen: driving the emulator by key presses kept landing on the wrong page (twice opening a channel, closed at once). The Sports tab showed "Nothing on this day" for 8 Dec once while the emulator's DNS was broken; not seen again after the fix, but not confirmed either.
+
 **Next**: Audio & quality (05-03), or Home's *Watch both* (10.3) into Multiview.
 
 ## Decided

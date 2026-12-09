@@ -104,6 +104,8 @@ Same `tvg-id` (or normalized name + same group) across sources merge into one ch
 - Not covered by ESPN and dropped: UAE, Qatar, Egypt and Morocco leagues, handball, volleyball.
 - Cache: live 30 s, quiet day 10 min, tables/teams 1 h, a finished game for good; a stale copy is served when ESPN fails.
 
+**Which channel shows a game** (`GameChannelRanker`, rules from Aurora TV): the whole stored guide is searched for entries naming the teams around kick-off (title or description, both teams = confirmed), channels named after the game are confirmed too, and channels named after the competition's broadcasters are guesses. Ties follow the profile's remembered channel for the competition, its languages, then picture quality. Staying 2 minutes on a game's channel remembers it.
+
 No provider is chosen. Define an interface returning `SportsEvent` (id, sport, competition, home/away names + colors, scores, status live/scheduled/finished, clock text, start time, key events). Poll live events every 30 s while the Sports screen or alerts are active, 5 min otherwise. Link events to channels through `ChannelMatcher` using EPG titles containing both team names within ±30 min of kick-off.
 
 ## Channel edits (`ChannelEdits`)

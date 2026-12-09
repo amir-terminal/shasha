@@ -252,6 +252,31 @@ class LiveRepository @Inject constructor(
     }
 
     /** Programmes of these channels' guides overlapping [fromMs] … [toMs], by guide channel id. */
+    /**
+     * Every guide entry between [fromMs] and [toMs] whose title or description contains one of [words] (search keys),
+     * on any guide channel, at most [limit]. One pass over the window instead of one query per team.
+     */
+    suspend fun programmesNaming(words: Collection<String>, fromMs: Long, toMs: Long, limit: Int = 4000): List<app.shasha.tv.data.db.GameProgrammeRow> {
+        val list = words.filter { it.length >= 4 && '%' !in it && '_' !in it }.distinct().take(MAX_NAMING_WORDS)
+        if (list.isEmpty()) return emptyList()
+        val like = list.joinToString(" OR ") { "searchKey LIKE ? OR description LIKE ?" }
+        val args = ArrayList<Any>()
+        args += fromMs; args += toMs
+        list.forEach { w -> args += "%$w%"; args += "%$w%" }
+        args += limit
+        val sql = "SELECT channelId, title, substr(description, 1, 300) AS description, startMs, stopMs FROM programmes " +
+            "WHERE staged = 0 AND stopMs > ? AND startMs < ? AND ($like) LIMIT ?"
+        return db.live().programmesNaming(androidx.sqlite.db.SimpleSQLiteQuery(sql, args.toTypedArray()))
+    }
+
+    /** Channels matched to these guide ids, with the profile's filters (whole-guide game search). */
+    suspend fun byEpgIds(epgIds: Collection<String>, profile: ProfileEntity?): List<LiveChannel> {
+        val f = filters(profile)
+        return epgIds.distinct().chunked(500).flatMap { ids ->
+            db.live().byEpgIds(ids, f.adult, f.loops, f.other, f.keep).filter { allowed(profile, it.groupName) }.map { it.toChannel() }
+        }
+    }
+
     suspend fun programmes(epgIds: Collection<String>, fromMs: Long, toMs: Long): Map<String, List<ProgrammeEntity>> {
         if (epgIds.isEmpty()) return emptyMap()
         val out = HashMap<String, MutableList<ProgrammeEntity>>()
@@ -383,6 +408,8 @@ class LiveRepository @Inject constructor(
         /** Rows the database hands Search before ranking (the longest word already narrows them). */
         const val SEARCH_ROWS = 300
         const val GUIDE_AHEAD_MS = 24 * 3_600_000L
+        /** Two SQL arguments per word: stays far under the 999 that older Android SQLite allows. */
+        const val MAX_NAMING_WORDS = 200
 
         fun hash(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

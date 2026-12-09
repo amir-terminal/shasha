@@ -99,4 +99,63 @@ class SportsTest {
         assertEquals(listOf("bein2"), all["b"]!!.map { it.key }, "beIN 1 shows Barcelona at that time")
         assertEquals(listOf("bein1", "bein2"), all["c"]!!.map { it.key }, "five hours later beIN 1 is free again")
     }
+
+    @Test
+    fun `a channel named after the game is confirmed`() {
+        val ranked = GameChannelRanker.rank(game, listOf(
+            ch("ev", "EVENT | Riverside vs Northgate 20:00", "PPV Events"),
+            ch("x", "Riverside TV", null),
+        ))
+        assertEquals(listOf("ev" to ChannelConfidence.IN_GUIDE), ranked.map { it.key to it.confidence })
+    }
+
+    @Test
+    fun `the guide description counts when the title only names the competition`() {
+        val c = ChannelForGame("d", "Channel 9", null, listOf(GuideSlot("Premier Division", now - 10 * min, now + 110 * min, "Live: Riverside host Northgate United.")))
+        assertEquals(listOf("d" to ChannelConfidence.IN_GUIDE), GameChannelRanker.rank(game, listOf(c)).map { it.key to it.confidence })
+    }
+
+    @Test
+    fun `guide entries far from kick-off do not count`() {
+        val c = listOf(
+            ch("early", "A", null, "Riverside v Northgate" to now - 3 * 60 * min), // ended long before
+            ch("late", "B", null, "Riverside v Northgate" to now + 2 * 60 * min), // a replay later
+            ch("block", "C", null, "Riverside v Northgate" to now - 60 * min), // a long block on at kick-off
+        )
+        assertEquals(listOf("block"), GameChannelRanker.rank(game, c).map { it.key })
+    }
+
+    @Test
+    fun `broadcaster guesses follow the viewer's languages, then picture quality`() {
+        val c = listOf(
+            ch("fr", "FR: Sports One HD", "Sports"),
+            ch("none", "Sports One", "Sports"),
+            ch("ar_sd", "AR| Sports One SD", "Sports"),
+            ch("ar_hd", "Sports One FHD AR", "Sports"),
+        )
+        val ranked = GameChannelRanker.rank(game, c, ChannelPrefs(languages = listOf("ar", "en")))
+        assertEquals(listOf("ar_hd", "ar_sd", "none", "fr"), ranked.map { it.key }, "unlabelled comes before another language")
+    }
+
+    @Test
+    fun `the viewer's pick for a game wins, and their channel for the competition leads its level`() {
+        val c = listOf(
+            ch("one", "Sports One", "Sports"),
+            ch("two", "Sports One 2", "Sports"),
+            ch("guide", "Sports Two", "Sports", "LIVE Riverside FC v Northgate United" to now - 15 * min),
+        )
+        val league = GameChannelRanker.rank(game, c, ChannelPrefs(leaguePicks = mapOf(GameChannelRanker.leagueKey(game) to "two")))
+        assertEquals(listOf("guide", "two", "one"), league.map { it.key }, "a remembered channel never beats a confirmed one")
+        val picked = GameChannelRanker.rank(game, c, ChannelPrefs(gamePicks = mapOf(game.id to "one")))
+        assertEquals("one", picked.first().key)
+    }
+
+    @Test
+    fun `channel languages from prefixes, trailing codes, words and script`() {
+        assertEquals("ar", ChannelLanguages.of("AR| beIN SPORTS 1", null))
+        assertEquals("pt", ChannelLanguages.of("Sport TV 1 FHD PT", null))
+        assertEquals("ar", ChannelLanguages.of("بي ان سبورت 1", null))
+        assertEquals("fr", ChannelLanguages.of("Canal+ Sport", "French Sports"))
+        assertEquals(null, ChannelLanguages.of("Sky Sports Main Event", "Sports"))
+    }
 }

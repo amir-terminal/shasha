@@ -1,0 +1,190 @@
+package app.shasha.core.sports
+
+import app.shasha.core.service.ContentFilters
+import app.shasha.core.service.NameNormalizer
+import app.shasha.core.service.QualityParser
+
+/** How sure we are that a channel shows a game. */
+enum class ChannelConfidence { IN_GUIDE, LIKELY, MIGHT }
+
+/** A guide entry on a channel; [description] is searched too (guides often title a match "Premier League"). */
+data class GuideSlot(val title: String, val startMs: Long, val stopMs: Long, val description: String? = null)
+
+/** A channel to rank for a game: its name, group and guide entries around kick-off. */
+data class ChannelForGame(val key: String, val name: String, val group: String?, val slots: List<GuideSlot>)
+
+data class RankedChannel(val key: String, val confidence: ChannelConfidence)
+
+/**
+ * What the viewer told us. [languages]: ISO 639-1 codes, preferred first. [gamePicks]: game id → channel key they
+ * chose for that game. [leaguePicks]: competition id → the channel they settled on for its last game.
+ */
+data class ChannelPrefs(
+    val languages: List<String> = emptyList(),
+    val gamePicks: Map<String, String> = emptyMap(),
+    val leaguePicks: Map<String, String> = emptyMap(),
+)
+
+/** Channels with their search keys worked out, from [GameChannelRanker.prepare]. */
+class PreparedChannels internal constructor(internal val list: List<PreparedChannel>)
+
+internal class PreparedChannel(
+    val channel: ChannelForGame,
+    val order: Int,
+    val nameKey: String,
+    val groupKey: String,
+    val slotKeys: List<String>,
+    val language: String?,
+    val quality: Int,
+)
+
+/**
+ * Ranks the user's channels for a game (ported from Aurora TV's match finder):
+ * - IN_GUIDE: confirmed. A guide entry around kick-off names both teams in its title or description, or the
+ *   channel itself is named after the game ("Arsenal vs Chelsea 20:00" event channels).
+ * - LIKELY: a guess. The channel's name or group names one of the competition's usual broadcasters ([Broadcasters]).
+ * - MIGHT: a guide entry around kick-off names one of the teams.
+ * Channels with none of these are left out. Order: the viewer's own pick for this game, then confidence; within a
+ * level the channel they settled on for this competition before, then their languages (unknown before other
+ * languages), then picture quality, then channel order.
+ * [rankAll] ranks a day's games together: a channel confirmed for one game is not offered for another at the same time.
+ */
+object GameChannelRanker {
+    /** A guide entry counts when it starts up to [BEFORE_MS] before kick-off or [AFTER_MS] after, or is on at kick-off. */
+    private const val BEFORE_MS = 45 * 60_000L
+    private const val AFTER_MS = 60 * 60_000L
+    private const val ON_AT_KICKOFF_MS = 15 * 60_000L
+    /** Games this close in time compete for the same channel. */
+    private const val CLASH_MS = 2 * 60 * 60_000L
+    private const val DESCRIPTION_CHARS = 300
+
+    fun rank(game: Game, channels: List<ChannelForGame>, prefs: ChannelPrefs = ChannelPrefs()): List<RankedChannel> =
+        rank(game, prepare(channels), prefs)
+
+    /** Every game's channels, game id → ranked list; a channel confirmed for one game leaves the others near it. */
+    fun rankAll(games: List<Game>, channels: PreparedChannels, prefs: ChannelPrefs = ChannelPrefs()): Map<String, List<RankedChannel>> {
+        val ranked = games.associate { it.id to rank(it, channels, prefs) }
+        // channel key → games it shows according to the guide
+        val shows = HashMap<String, MutableList<Game>>()
+        for (g in games) for (r in ranked[g.id].orEmpty()) if (r.confidence == ChannelConfidence.IN_GUIDE) shows.getOrPut(r.key) { ArrayList() } += g
+        if (shows.isEmpty()) return ranked
+        return games.associate { g ->
+            g.id to ranked[g.id].orEmpty().filter { r ->
+                r.confidence == ChannelConfidence.IN_GUIDE || prefs.gamePicks[g.id] == r.key ||
+                    shows[r.key].orEmpty().none { other -> other.id != g.id && Math.abs(other.kickoffMs - g.kickoffMs) < CLASH_MS }
+            }
+        }
+    }
+
+    /**
+     * Search keys for [channels], worked out once: Home ranks every game of the day against the same
+     * channels, and redoing the text work per game cost seconds on a TV box.
+     */
+    fun prepare(channels: List<ChannelForGame>): PreparedChannels {
+        val texts = HashMap<String, String>()
+        return PreparedChannels(channels.mapIndexed { i, c ->
+            PreparedChannel(
+                c, i, Broadcasters.key(c.name), Broadcasters.key(c.group.orEmpty()),
+                c.slots.map { s ->
+                    val text = s.title + " " + s.description.orEmpty().take(DESCRIPTION_CHARS)
+                    texts.getOrPut(text) { NameNormalizer.searchKey(text) }
+                },
+                ChannelLanguages.of(c.name, c.group),
+                QualityParser.parse(c.name).rank,
+            )
+        })
+    }
+
+    fun rank(game: Game, channels: PreparedChannels, prefs: ChannelPrefs = ChannelPrefs()): List<RankedChannel> {
+        val home = names(game.home)
+        val away = names(game.away)
+        val hints = game.broadcasterHints.map(NameNormalizer::searchKey).filter { it.isNotEmpty() }
+        val picked = prefs.gamePicks[game.id]
+        val leaguePick = prefs.leaguePicks[leagueKey(game)]
+        fun names(text: String, team: List<String>) = team.any { Broadcasters.matches(it, text) }
+        val found = channels.list.mapNotNull { p ->
+            val c = p.channel
+            val near = c.slots.indices.filter { i -> fits(c.slots[i], game.kickoffMs) }.map { p.slotKeys[it] }
+            val conf = when {
+                near.any { t -> names(t, home) && names(t, away) } -> ChannelConfidence.IN_GUIDE
+                names(p.nameKey, home) && names(p.nameKey, away) -> ChannelConfidence.IN_GUIDE
+                hints.any { h -> Broadcasters.matches(h, p.nameKey) || Broadcasters.matches(h, p.groupKey) } -> ChannelConfidence.LIKELY
+                near.any { t -> names(t, home) || names(t, away) } -> ChannelConfidence.MIGHT
+                c.key == picked -> ChannelConfidence.MIGHT // the guide changed since they picked it
+                else -> null
+            }
+            conf?.let { p to it }
+        }
+        val languages = prefs.languages.distinct()
+        fun languageRank(p: PreparedChannel): Int = p.language?.let { l -> languages.indexOf(l).takeIf { it >= 0 } ?: (languages.size + 1) } ?: languages.size
+        return found.sortedWith(
+            compareBy<Pair<PreparedChannel, ChannelConfidence>> { if (it.first.channel.key == picked) 0 else 1 }
+                .thenBy { it.second.ordinal }
+                .thenBy { if (it.first.channel.key == leaguePick) 0 else 1 }
+                .thenBy { languageRank(it.first) }
+                .thenByDescending { it.first.quality }
+                .thenBy { it.first.order },
+        ).map { (p, conf) -> RankedChannel(p.channel.key, conf) }
+    }
+
+    /** The key a competition's remembered channel is kept under. */
+    fun leagueKey(game: Game): String = game.competitionId ?: game.competition
+
+    /** Whether a guide entry is plausibly the game: it starts around kick-off, or is on at kick-off and well after. */
+    internal fun fits(s: GuideSlot, kickoffMs: Long): Boolean =
+        s.startMs <= kickoffMs + AFTER_MS && (s.startMs >= kickoffMs - BEFORE_MS || s.stopMs > kickoffMs + ON_AT_KICKOFF_MS)
+
+    /**
+     * The names a guide may use for [t]: its full name and the provider's other names ("Man City", "Barça"), each
+     * also without a club suffix ("Arsenal FC" → "arsenal"), and the first word alone only when it is distinctive
+     * ("Northgate United" → "northgate", but not "manchester", "real" or "al").
+     */
+    fun names(t: Team): List<String> {
+        val all = (listOf(t.name) + t.names).map(NameNormalizer::searchKey).filter { it.isNotBlank() }
+        val trimmed = all.map { n -> n.split(' ').filterNot { it in CLUB_WORDS }.joinToString(" ") }
+        val first = all.firstOrNull()?.split(' ')?.firstOrNull { it !in CLUB_WORDS }?.takeIf { it.length >= 5 && it !in COMMON_WORDS && it != all.first() }
+        return (all + trimmed + listOfNotNull(first)).filter { it.length >= 3 }.distinct()
+    }
+
+    /** Words clubs add to their names that guides often leave out. */
+    private val CLUB_WORDS = setOf("al", "el", "fc", "cf", "afc", "sc", "ac", "cd", "ud", "sv", "fk", "sk", "if", "bk", "club", "de", "the")
+
+    /** First words shared by many clubs: never enough alone. */
+    private val COMMON_WORDS = setOf(
+        "manchester", "real", "atletico", "athletic", "sporting", "inter", "united", "city", "deportivo", "olympique", "dynamo", "dinamo",
+        "borussia", "racing", "union", "newcastle", "bayer", "hertha", "eintracht", "west", "north", "south", "east", "saint", "royal",
+        "red", "young", "new", "san", "santa", "sheffield", "bristol", "wolverhampton", "nottingham", "queens", "crystal",
+        "partizan", "steaua", "shabab", "ahli", "ittihad", "hilal", "nassr", "wasl", "jazira", "gharafa", "sadd", "arabi", "rayyan", "zamalek",
+        "boston", "los", "golden", "oklahoma", "portland", "tampa", "kansas", "las", "green",
+    )
+}
+
+/**
+ * A channel's language from its name and group (ported from Aurora TV): a prefix ("AR|", "[FR]", "UK:"), a code at the
+ * end ("beIN Sports 1 AR", "Sport TV FHD PT"), a language word, or the script. Unlabelled channels give null: never
+ * assumed to be English.
+ */
+object ChannelLanguages {
+    private val words = mapOf(
+        "english" to "en", "arabic" to "ar", "arabe" to "ar", "french" to "fr", "francais" to "fr", "spanish" to "es", "espanol" to "es",
+        "german" to "de", "deutsch" to "de", "turkish" to "tr", "portuguese" to "pt", "italian" to "it", "hebrew" to "he",
+    )
+    private val trailing = Regex("""[\s|\[(:-]([A-Za-z]{2,3})[\])|]?\s*$""")
+    private val quality = Regex("""(?i)\s+(uhd|4k|fhd|hd|sd|hevc|h265|raw|50fps|60fps)\b""")
+
+    fun of(name: String, group: String?): String? =
+        sequenceOf(name, group).filterNotNull().firstNotNullOfOrNull { ContentFilters.languageOf(it) }
+            ?: sequenceOf(name, group).filterNotNull().firstNotNullOfOrNull(::fromText)
+
+    private fun fromText(text: String): String? {
+        val bare = quality.replace(text, " ").trim()
+        trailing.find(bare)?.groupValues?.get(1)?.let { code -> ContentFilters.languageOfCode(code)?.let { return it } }
+        NameNormalizer.searchKey(text).split(' ').firstNotNullOfOrNull { words[it] }?.let { return it }
+        return when {
+            text.any { it in '؀'..'ۿ' } -> "ar"
+            text.any { it in '֐'..'׿' } -> "he"
+            text.any { it in 'Ѐ'..'ӿ' } -> "ru"
+            else -> null
+        }
+    }
+}
