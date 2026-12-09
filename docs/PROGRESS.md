@@ -795,6 +795,19 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 
 **Next**: Audio & quality (05-03), or Home's *Watch both* (10.3) into Multiview.
 
+### Home matches board 3.3 "big Saturday" (2026-12-09)
+- The owner asked for an exact match with board 3.3, which reverses two earlier choices: the larger 200×103 cards, and "first row only" (7 Dec).
+- Game card: 149×85.5 dp, as on the board.
+  - Top line: a square in the league's colour, the league name in capitals, and a status pill ("● LIVE 71'" on orange, or the kick-off time).
+  - Team lines: crest, name, ★ for followed teams, score.
+  - A 2 dp progress line in the league's colour, with a half-time tick for football.
+  - Bottom line: the channel, then Watch (live game with a channel) or Details.
+  - Followed games are framed in gold.
+- The Live chip lost its dot.
+- Second and later sports: a compact strip (`StripGameCard`, 170×41.5 dp) with the sport's name and game count beside it. It follows the sport row 12 dp below. Not yet seen on the emulator, because the test profile follows only football.
+- Motion: on each slide, the hero's words fade and rise 4 dp, in time with the backdrop crossfade (nothing moves with reduce motion on). A focused card's league light eases up rather than switching on.
+- Deviation: the board's "Remind" on scheduled games is shown as "Details", which opens the panel where reminders live. A one-press reminder on the card needs a decision.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

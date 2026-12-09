@@ -206,6 +206,14 @@ object ShashaColors {
     val DetailsScrimFaint = Color(0x5905070A)
     val DetailsScrimRight = Color(0x9905070A)
     val PerkCard = Color(0xA8080B10)
+    /** 3.3 game card (HomeTonight): rgba(12,16,24,.9). */
+    val GameCardBg = Color(0xE60C1018)
+    /** 3.3 card and strip meta line: #93A0AE. */
+    val GameCardMeta = Color(0xFF93A0AE)
+    /** 3.3 compact sport strip card: rgba(20,10,12,.85), its kicker #E8C27A and line #A8979A. */
+    val StripCardBg = Color(0xD9140A0C)
+    val StripKicker = Color(0xFFE8C27A)
+    val StripLine = Color(0xFFA8979A)
 
     // 1.6 What gets you excited? (ObFollow) and section 10: one colour per sport tab
     val SportFootball = Tokens.Colors.Accent

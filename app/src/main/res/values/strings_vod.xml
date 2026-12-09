@@ -391,4 +391,8 @@
     <string name="sr_my_teams">My teams</string>
     <string name="sr_no_channel">No channel found yet</string>
     <string name="sr_none">No games for this choice right now.</string>
+    <plurals name="home_strip_games">
+        <item quantity="one">%d game today and next</item>
+        <item quantity="other">%d games today and next</item>
+    </plurals>
 </resources>

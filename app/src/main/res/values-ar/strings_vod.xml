@@ -425,4 +425,12 @@
     <string name="sr_my_teams">فرقي</string>
     <string name="sr_no_channel">لم نجد قناة بعد</string>
     <string name="sr_none">لا مباريات لهذا الاختيار الآن.</string>
+    <plurals name="home_strip_games">
+        <item quantity="zero">لا مباريات اليوم وما بعده</item>
+        <item quantity="one">مباراة واحدة اليوم وما بعده</item>
+        <item quantity="two">مباراتان اليوم وما بعده</item>
+        <item quantity="few">%d مباريات اليوم وما بعده</item>
+        <item quantity="many">%d مباراة اليوم وما بعده</item>
+        <item quantity="other">%d مباراة اليوم وما بعده</item>
+    </plurals>
 </resources>

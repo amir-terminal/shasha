@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -273,54 +275,107 @@ fun GamePill(game: Game, kickoff: String) {
     }
 }
 
-/** 03-01 Sports card (200×103), brought back on Home at the owner's request (2026-12-09): tinted home → away, crests, score, a progress line and the best channel. */
+/**
+ * 3.3 game card (Home · big Saturday, 298×171 px → 149×85.5 dp), the owner's board of 2026-12-09: the league's
+ * colour square and name, a status pill, crest · name · ★ · score per team, a progress line in the league's colour
+ * (a tick at half-time for football), then the channel and what OK does. Followed games are framed in gold.
+ */
 @Composable
 fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
     val g = item.game
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused) { if (focused) onFocused() }
-    val shape = RoundedCornerShape(9.dp)
+    val shape = RoundedCornerShape(8.dp)
+    val accent = leagueAccent(g)
     val desc = stringResource(R.string.home_score_desc, g.home.name, g.homeScore?.toString() ?: "", g.away.name, g.awayScore?.toString() ?: "")
-    val glow = if (focused) g.home.tone() else Color.Transparent
+    // The league's light grows a little under focus instead of switching on: eased, never a jump.
+    val glow by animateFloatAsState(if (focused) 0.30f else 0.16f, tween(if (LocalReduceMotion.current) 0 else 220), label = "glow")
     Column(
-        modifier.width(200.dp).height(103.dp)
-            .drawBehind { if (glow != Color.Transparent) drawRoundRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.45f), Color.Transparent), radius = size.width * 0.8f), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(30f)) }
-            .focusRing(interaction, 9.dp, scale = 1.05f).clip(shape)
-            .background(Brush.linearGradient(0f to g.home.tone().copy(alpha = if (item.followed) 0.55f else 0.35f), 0.42f to ShashaColors.Glass88, 0.58f to ShashaColors.Glass88, 1f to g.away.tone().copy(alpha = if (item.followed) 0.4f else 0.28f)))
-            .border(0.5.dp, ShashaColors.White10, shape)
+        modifier.width(GAME_CARD_W).height(SPORT_CARD_H)
+            .focusRing(interaction, 8.dp, scale = 1.05f).clip(shape)
+            .background(ShashaColors.GameCardBg)
+            .drawBehind { drawRect(Brush.radialGradient(listOf(accent.copy(alpha = glow), Color.Transparent), center = androidx.compose.ui.geometry.Offset(0f, size.height), radius = size.width * 0.95f)) }
+            .border(if (item.followed) 1.dp else 0.5.dp, if (item.followed) ShashaColors.Warning.copy(alpha = 0.75f) else ShashaColors.White10, shape)
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = listOfNotNull(desc, g.competition, item.best?.channel?.name).joinToString(", ") }
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        // Spread over the card's height: no empty band at the bottom.
+            .padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            GamePill(g, kickoff)
-            Text(g.competition, color = ShashaColors.TextCardMeta, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp), modifier = Modifier.weight(1f))
-            Text(gameClock(g, kickoff), color = if (g.status == GameStatus.LIVE) ShashaColors.Live else if (g.status == GameStatus.SCHEDULED) ShashaColors.Accent else ShashaColors.TextMuted,
-                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(Modifier.size(3.dp).background(accent, RoundedCornerShape(0.5.dp)))
+            Text(leagueName(g.competitionId, g).uppercase(), color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, letterSpacing = 0.06.em), modifier = Modifier.weight(1f))
+            CardStatus(g, kickoff)
         }
         TeamLine(g.home, g.homeScore, g.home.id in item.starred)
         TeamLine(g.away, g.awayScore, g.away.id in item.starred)
-        Box(Modifier.fillMaxWidth().height(1.5.dp).background(ShashaColors.White14)) {
-            val share = when (g.status) { GameStatus.LIVE -> ((g.minute ?: (g.lengthMin * 3 / 4)).toFloat() / g.lengthMin).coerceIn(0f, 1f); GameStatus.FINISHED -> 1f; else -> 0f }
-            Box(Modifier.fillMaxWidth(share).height(1.5.dp).background(ShashaColors.Live))
+        val share = when (g.status) { GameStatus.LIVE -> ((g.minute ?: (g.lengthMin * 3 / 4)).toFloat() / g.lengthMin).coerceIn(0f, 1f); GameStatus.FINISHED -> 1f; else -> 0f }
+        val shown by animateFloatAsState(share, tween(if (LocalReduceMotion.current) 0 else 600), label = "progress")
+        val halfTime = g.sport == app.shasha.core.sports.SportKind.FOOTBALL
+        Canvas(Modifier.fillMaxWidth().height(2.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            drawRoundRect(ShashaColors.White12, cornerRadius = r)
+            if (shown > 0f) drawRoundRect(accent, size = size.copy(width = size.width * shown), cornerRadius = r)
+            if (halfTime) drawRect(ShashaColors.TextPrimary.copy(alpha = 0.6f), topLeft = androidx.compose.ui.geometry.Offset(size.width / 2 - 0.5f, -size.height), size = androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height * 3))
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            val best = item.best
-            if (best == null) {
-                Spacer(Modifier.height(13.dp)) // no channel yet: OK opens Sports; the line stays empty instead of repeating a notice on every card
-            } else {
-                ChannelLogo(best.channel, 13.dp, 2.5.dp, 4.5.sp)
-                // The name takes all the room the label leaves; the play mark stays at the end.
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(best.channel.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 7.5.sp), modifier = Modifier.weight(1f, fill = false))
-                    val (label, tone) = confidenceLabel(best.confidence)
-                    Text(label, color = tone, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp))
-                }
-                Canvas(Modifier.size(8.dp)) { drawPath(Path().apply { moveTo(size.width * 0.18f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * 0.18f, size.height); close() }, ShashaColors.TextPrimary) }
-            }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(item.best?.channel?.name ?: leagueName(g.competitionId, g), color = ShashaColors.GameCardMeta, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp), modifier = Modifier.weight(1f))
+            // What OK does: a live game plays; any other opens its panel (channels and when).
+            val action = if (g.status == GameStatus.LIVE && item.best != null) R.string.sp_act_watch else R.string.sp_act_details
+            Text(stringResource(action), color = ShashaColors.Accent, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp))
+        }
+    }
+}
+
+/** 3.3 status pill: "● LIVE 71'" on orange, else the kick-off ("21:00") or FT on glass. */
+@Composable
+private fun CardStatus(g: Game, kickoff: String) {
+    val live = g.status == GameStatus.LIVE
+    Row(
+        Modifier.background(if (live) ShashaColors.Live else ShashaColors.White14, RoundedCornerShape(999.dp)).padding(horizontal = 4.5.dp, vertical = 1.5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+    ) {
+        if (live) PulseDot(3.dp, ShashaColors.OnLive)
+        val text = if (live) listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ") else gameClock(g, kickoff)
+        Text(text, color = if (live) ShashaColors.OnLive else ShashaColors.TextPrimary, maxLines = 1,
+            style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, fontFeatureSettings = "tnum"))
+    }
+}
+
+/**
+ * 3.3 compact strip card (the second sport, 340 px → 170 × 41.5 dp): a bar in the league's colour, a kicker, the
+ * game and one line under it.
+ */
+@Composable
+fun StripGameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
+    val g = item.game
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    LaunchedEffect(focused) { if (focused) onFocused() }
+    val shape = RoundedCornerShape(7.dp)
+    val accent = leagueAccent(g)
+    val live = g.status == GameStatus.LIVE
+    Row(
+        modifier.width(170.dp).height(STRIP_CARD_H)
+            .focusRing(interaction, 7.dp, scale = 1.05f).clip(shape)
+            .background(ShashaColors.StripCardBg)
+            .border(0.5.dp, accent.copy(alpha = 0.3f), shape)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(if (live) ShashaColors.Live else accent, RoundedCornerShape(1.5.dp)))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.5.dp)) {
+            val kicker = if (live) listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ") else gameClock(g, kickoff)
+            Text(kicker.uppercase(), color = if (live) ShashaColors.Live else ShashaColors.StripKicker, maxLines = 1,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp, letterSpacing = 0.08.em, fontFeatureSettings = "tnum"))
+            Text(g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.5.sp))
+            Text(listOfNotNull(leagueName(g.competitionId, g).ifBlank { null }, item.best?.channel?.name).joinToString(" · "), color = ShashaColors.StripLine, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp))
         }
     }
 }
@@ -330,12 +385,13 @@ private fun TeamLine(team: Team, score: Int?, star: Boolean) {
     // Full width, so both scores end at the card's edge, one under the other.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Crest(team, 12.dp)
-        Text(team.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp), modifier = Modifier.weight(1f, fill = false))
-        if (star) Text("★", color = ShashaColors.Warning, style = TextStyle(fontSize = 7.sp))
-        Spacer(Modifier.weight(1f))
+        // The name gets all the room the score leaves (a spacer sharing it would cut "Real Madrid" in half).
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(team.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 8.5.sp), modifier = Modifier.weight(1f, fill = false))
+            if (star) Text("★", color = ShashaColors.Warning, style = TextStyle(fontSize = 6.5.sp))
+        }
         Text(score?.toString() ?: "", color = ShashaColors.TextPrimary, textAlign = TextAlign.End, maxLines = 1,
-            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, fontFeatureSettings = "tnum"),
-            modifier = Modifier.widthIn(min = 16.dp))
+            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFeatureSettings = "tnum"),
+            modifier = Modifier.widthIn(min = 12.dp))
     }
 }
-

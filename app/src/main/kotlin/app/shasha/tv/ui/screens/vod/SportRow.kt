@@ -55,12 +55,16 @@ import java.time.ZoneId
 import java.time.format.TextStyle as DayStyle
 
 /*
- * 10.1 sport rows (HomeTonight.dc.html › section "Football", design px ÷ 2): the sport's name with its chips on
- * one line, then the 200×103 game cards ([GameCard]; the owner preferred them to the 268 px design cards, 2026-12-09).
+ * 10.1 sport rows, as on the owner's board 3.3 (Home · big Saturday, 2026-12-09): the first sport is the sport's
+ * name with its chips, then 149×85.5 dp [GameCard]s; every later sport is the compact strip ([SportStrip]).
  */
 
-/** Height of a sport row's card ([GameCard]). */
-internal val SPORT_CARD_H = 103.dp
+/** A first-row game card ([GameCard]): 298×171 px. */
+internal val GAME_CARD_W = 149.dp
+internal val SPORT_CARD_H = 85.5.dp
+
+/** A strip card ([StripGameCard]): 340×83 px. */
+internal val STRIP_CARD_H = 41.5.dp
 
 /** The row's header: sport icon and name, then the chips (OK picks one; the cards follow it). */
 @Composable
@@ -72,7 +76,7 @@ fun SportRowHeader(row: SportRowUi, selected: RowFilter, onSelect: (RowFilter) -
                 style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            row.filters.forEach { f -> HomeChip(filterLabel(f, row), f == selected, { onSelect(f) }, live = f == RowFilter.Live) }
+            row.filters.forEach { f -> HomeChip(filterLabel(f, row), f == selected, { onSelect(f) }) }
         }
     }
 }
@@ -99,3 +103,19 @@ fun SportRowEmpty() {
         Text(stringResource(R.string.sr_none), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 9.sp))
     }
 }
+
+/** 3.3's second row: the sport's name and how many games it shows, on the start side of its strip of cards. */
+@Composable
+fun SportStripLabel(row: SportRowUi) {
+    Column(Modifier.width(100.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Icon(painterResource(R.drawable.ic_rail_sports), contentDescription = null, tint = ShashaColors.Live, modifier = Modifier.size(11.dp))
+            Text(stringResource(sportName(row.sport)), color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp))
+        }
+        val n = row.games.size
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.home_strip_games, n, n), color = ShashaColors.GameCardMeta, maxLines = 2,
+            style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp))
+    }
+}
+

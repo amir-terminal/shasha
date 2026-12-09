@@ -320,7 +320,17 @@ fun HomeScreen(
                                 } else Greeting(state, Modifier.padding(top = 29.dp))
                                 // The hero holds the screen down to the first row: its content moves down with it (tabs stay on top).
                                 val shift = if (heroKind == HeroKind.GAME && shownGame != null) GAME_HERO_SHIFT else TITLE_HERO_SHIFT
-                                Box(Modifier.fillMaxSize().padding(top = shift)) {
+                                // A new slide's words ease in (fade, a 4 dp rise) as its backdrop crossfades; the same
+                                // composables stay, so the focused button keeps focus through the change.
+                                val slideKey = if (heroKind == HeroKind.GAME) shownGame?.game?.id else hero?.ref?.key
+                                val entry = remember { androidx.compose.animation.core.Animatable(1f) }
+                                LaunchedEffect(slideKey) {
+                                    if (reduceMotion) { entry.snapTo(1f); return@LaunchedEffect }
+                                    entry.snapTo(0f)
+                                    entry.animateTo(1f, tween(Tokens.Motion.BackdropFadeMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                                }
+                                val rise = with(density) { 4.dp.toPx() }
+                                Box(Modifier.fillMaxSize().padding(top = shift).graphicsLayer { alpha = entry.value; translationY = (1f - entry.value) * rise }) {
                                 when {
                                     matchNight && shownSlide != null -> MatchNightHero(shownSlide, time, heroButton,
                                         onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
@@ -562,7 +572,11 @@ private fun Timeline(g: Game, modifier: Modifier) {
 
 
 /** Running layout state while the strip is built: how many rows are in it so far. */
-private class Strip(var rows: Int = 0)
+/** Rows laid so far; [afterSport] = the last one was a sport row (3.3: the next one follows it closely). */
+private class Strip(var rows: Int = 0, var afterSport: Boolean = false) {
+    /** Space above the next row: none for the first, 6 dp after a sport row (12 dp with its card margin), else 32 dp. */
+    fun nextTop(): Dp = (if (rows == 0) 0.dp else if (afterSport) 6.dp else 32.dp).also { afterSport = false }
+}
 
 /** What the newer rows need from the screen: the day chip, My list, play and back to top. */
 private class HomeExtras(
@@ -609,7 +623,7 @@ private fun LazyListScope.chapter(
 ) {
     /** A row: header, then a lazy row of cards; spacing from the board. */
     fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
-        val top = if (strip.rows == 0) 0.dp else 32.dp
+        val top = strip.nextTop()
         strip.rows++
         item(key = key) {
             Column(Modifier.padding(top = top).rowFocus(key, x), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -622,7 +636,7 @@ private fun LazyListScope.chapter(
     }
     /** A row without a card strip (Spotlight): same spacing as [row]. */
     fun block(key: String, content: @Composable () -> Unit) {
-        val top = if (strip.rows == 0) 0.dp else 32.dp
+        val top = strip.nextTop()
         strip.rows++
         item(key = key) { Box(Modifier.padding(top = top).rowFocus(key, x)) { content() } }
     }
@@ -667,17 +681,39 @@ private fun LazyListScope.chapter(
             }
         }
         // 10.1: one row per followed sport, each with its chips; a card opens its panel with every channel showing it.
-        HomeChapter.SPORTS -> s.sportRows.forEach { r ->
-            val selected = x.filters[r.sport]?.takeIf { it in r.filters } ?: RowFilter.All
-            val ids = RowFilters.apply(r.games.map { it.game }, selected, s.follows).mapTo(HashSet()) { it.id }
-            val shown = r.games.filter { it.game.id in ids }
-            row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
-                if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
-                items(shown, key = { it.game.id }) { g ->
-                    GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }, modifier = gameFocus(g.game.id))
+        HomeChapter.SPORTS -> s.sportRows.forEachIndexed { i, r ->
+            val focusGame = { g: GameItem -> keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }
+            if (i == 0) {
+                val selected = x.filters[r.sport]?.takeIf { it in r.filters } ?: RowFilter.All
+                val ids = RowFilters.apply(r.games.map { it.game }, selected, s.follows).mapTo(HashSet()) { it.id }
+                val shown = r.games.filter { it.game.id in ids }
+                row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
+                    if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
+                    items(shown, key = { it.game.id }) { g ->
+                        GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id))
+                    }
+                    item(key = "all") { ViewAllTile(80.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
                 }
-                item(key = "all") { ViewAllTile(120.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
+            } else {
+                // 3.3: every later sport is a compact strip, its name on the start side, no chips.
+                val top = strip.nextTop()
+                strip.rows++
+                val key = "sport-" + r.sport.name
+                item(key = key) {
+                    Row(Modifier.padding(top = top).rowFocus(key, x), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SportStripLabel(r)
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
+                            LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                                items(r.games, key = { it.game.id }) { g ->
+                                    StripGameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id))
+                                }
+                                item(key = "all") { ViewAllTile(60.dp, STRIP_CARD_H) { onNav(RailDest.Sports) } }
+                            }
+                        }
+                    }
+                }
             }
+            strip.afterSport = true
         }
         HomeChapter.LIVE -> {
             // Most watched channels: only once the profile keeps coming back to a few; one press tunes in.
