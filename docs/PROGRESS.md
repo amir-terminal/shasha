@@ -879,6 +879,13 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Seen on the emulator with the debug demo (`--es demo_hero fight`): layout, backdrop, ▶ from the last button turns to the next slide.
 - Seen with a real bout through a debug switch, `--es demo_bout mma/ufc:600061401:401913649` (any bout id, whatever the day: the emulator's clock is two days behind, so UFC 335 never reaches Home's 18-hour window): "UFC 335 · MAIN EVENT · LIGHTWEIGHT", Oliveira vs Lopes, main card 2:00, main event ≈ 3:40, T-Mobile Arena, the full tape, both photos and "OLIVEIRA · 37-11-0" / "LOPES · 28-8-0". Photos stand side by side with the corner's light behind them (overlapping, one frame covered the other). Not yet checked in Arabic.
 
+### Medal night hero, 10.4 (2026-12-10, sample data)
+- Owner's choice: build on sample data behind a feed interface (no source: ESPN has no Olympics feed, and the next Games are in 2028).
+- Core `sports/Games.kt` (tested in `GamesTest`): `GamesDay` (name, day, followed country, rank, medals, events), `GamesEvent`, `GamesFeed` with `NoGamesFeed` (what the app is wired to), and `GamesPlan` (the country's next events for the sentence, "Your sports today": the country's events and finals by time then what's live, the live count, the final to watch first).
+- App `vod/MedalNight.kt`: `MedalHero` and `GamesScene` from HomeTonight.dc.html (isOly): "THE GAMES · DAY 9 · FOLLOWING QATAR", "Medal night", "Qatar is in the men's high jump final at 19:40, then handball quarter-final at 21:00.", Watch the final / Live now · 6; the medal table line (#31 Qatar 1 1 2) and Your sports today with QATAR / FINAL / LIVE badges; a dawn sky with a warm glow and the four ribbons. Slide tab "THE GAMES · DAY 9 / Medal night" in green. While a GamesFeed has a day, its slide leads Home (and counts as a big night).
+- Deviations: no Medal alerts button (nothing to alert on without a source). Watch the final opens Live TV and Live now opens Sports: no events with channels yet. The Games row under the hero (olyRow) and following a country are not built. Only the debug demo shows it: `--es demo_hero olympics`.
+- Seen on the emulator (demo). Not checked in Arabic.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

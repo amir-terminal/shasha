@@ -306,7 +306,8 @@ fun HomeScreen(
                         top && heroKind == HeroKind.GAME && shownGame != null -> Crossfade(shownGame.game.id, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "scene") { id ->
                             val s = slides.firstOrNull { it.id == id }
                             val g = s?.item ?: shownGame
-                            if (s != null && s.matchNight() && s.skin == EventSkin.FIGHT_NIGHT) FightScene(Modifier.fillMaxSize())
+                            if (s?.games != null) GamesScene(Modifier.fillMaxSize())
+                            else if (s != null && s.matchNight() && s.skin == EventSkin.FIGHT_NIGHT) FightScene(Modifier.fillMaxSize())
                             else if (s != null && s.matchNight() && s.skin == EventSkin.MATCH_NIGHT) MatchNightScene(EventImportance.mood(g.game, java.time.ZoneId.systemDefault()), Modifier.fillMaxSize())
                             else SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
                         }
@@ -376,6 +377,10 @@ fun HomeScreen(
                                 val rise = with(density) { 4.dp.toPx() }
                                 Box(Modifier.fillMaxSize().padding(top = shift).graphicsLayer { alpha = entry.value; translationY = (1f - entry.value) * rise }) {
                                 when {
+                                    heroKind == HeroKind.GAME && shownSlide?.games != null -> MedalHero(shownSlide.games, state.nowMs, time, heroButton,
+                                        // No source yet, so no channels per event: the closest screens.
+                                        onWatch = { onNavigate(RailDest.Live) }, onLive = { onNavigate(RailDest.Sports) },
+                                        onNext = if (slides.size > 1) ({ turnSlide((gameIndex + 1) % slides.size) }) else null)
                                     heroKind == HeroKind.GAME && shownSlide?.reason == app.shasha.core.sports.HeroReason.Clash && shownSlide.partner != null -> ClashHero(
                                         shownSlide, slides.filter { it.id != shownSlide.id }, state.follows, time, heroButton,
                                         onMultiview = { audio ->

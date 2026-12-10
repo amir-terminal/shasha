@@ -58,6 +58,10 @@ object ClientModule {
     fun sportsFeed(sports: app.shasha.core.sports.ShashaSports?): app.shasha.core.sports.SportsFeed =
         sports ?: if (BuildConfig.DEBUG) app.shasha.core.sports.FakeSportsFeed() else app.shasha.core.sports.NoSportsFeed
 
+    /** 10.4 The Games: no provider has them yet (ESPN has no Olympics feed); the debug demo shows sample data. */
+    @Provides @Singleton
+    fun gamesFeed(): app.shasha.core.sports.GamesFeed = app.shasha.core.sports.NoGamesFeed
+
     /** League page (table, rounds, scorers) and Team page; without a proxy: a sample league in debug builds. */
     @Provides @Singleton
     fun leagueFeed(sports: app.shasha.core.sports.ShashaSports?): app.shasha.core.sports.LeagueFeed =

@@ -27,6 +27,21 @@ object DesignData {
      */
     @Volatile var demoBout: String? = null
 
+    /** The Games on day 9 following Qatar (HomeTonight.dc.html, olympics): sample data only, no source has them. */
+    fun demoGames(now: Long): app.shasha.core.sports.GamesDay {
+        val min = 60_000L
+        fun e(sport: String, detail: String, inMin: Long, live: Boolean = false, yours: Boolean = false, final: Boolean = false, phrase: String? = null) =
+            app.shasha.core.sports.GamesEvent(sport, detail, now + inMin * min, live = live, yours = yours, final = final, phrase = phrase)
+        return app.shasha.core.sports.GamesDay("The Games", 9, "Qatar", 31, app.shasha.core.sports.MedalCount(1, 1, 2), listOf(
+            e("Athletics", "High jump final", 55, yours = true, final = true, phrase = "men's high jump final"),
+            e("Handball", "Quarter-final", 135, yours = true, phrase = "handball quarter-final"),
+            e("Swimming", "100 m free final", 210, final = true),
+            e("Football", "Men's semi-final", -63, live = true),
+            e("Cycling", "Road race", -40, live = true), e("Rowing", "Heats", -20, live = true), e("Fencing", "Épée", -15, live = true),
+            e("Volleyball", "Pool B", -30, live = true), e("Tennis", "Singles round 3", -50, live = true),
+        ))
+    }
+
     /** The demo fight's card times and tape (no photos: the silhouettes show), or null for a real bout. */
     fun demoFight(g: Game): app.shasha.tv.ui.screens.vod.FightNight? = if (g.id != "demo-fight") null else app.shasha.tv.ui.screens.vod.FightNight(
         mainCardMs = g.kickoffMs, mainEventMs = g.kickoffMs + 90 * 60_000L,
@@ -58,6 +73,7 @@ object DesignData {
                 HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, null),
                 HeroSlide(item(live), EventSkin.MATCH_NIGHT, null),
             )
+            "olympics" -> listOf(HeroSlide.games(demoGames(now), now), HeroSlide(item(a), EventSkin.MATCH_NIGHT, null))
             "fight" -> listOf(
                 HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, HeroReason.YourTeam(fight.home)),
                 HeroSlide(item(a), EventSkin.MATCH_NIGHT, null),

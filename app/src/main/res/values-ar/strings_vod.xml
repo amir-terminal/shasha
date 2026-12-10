@@ -464,4 +464,20 @@
     <string name="fn_height">الطول</string>
     <string name="fn_reach">مدى الذراع</string>
     <string name="fn_stance">الوقفة</string>
+    <!-- 10.4 The Games -->
+    <string name="gm_tab">الألعاب · اليوم %1$d</string>
+    <string name="gm_kicker">الألعاب · اليوم %1$d · تتابع %2$s</string>
+    <string name="gm_title">ليلة الميداليات</string>
+    <string name="gm_line_two">%1$s في %2$s الساعة %3$s، ثم %4$s الساعة %5$s.</string>
+    <string name="gm_line_one">%1$s في %2$s الساعة %3$s.</string>
+    <string name="gm_line_none">لا شيء متبقٍ اليوم لـ %1$s.</string>
+    <string name="gm_watch_final">شاهد النهائي</string>
+    <string name="gm_watch_live">شاهد مباشرة</string>
+    <string name="gm_live_now">مباشر الآن · %1$d</string>
+    <string name="gm_table">جدول الميداليات · بلدك</string>
+    <string name="gm_today">رياضاتك اليوم</string>
+    <string name="gm_now">الآن</string>
+    <string name="gm_final">نهائي</string>
+    <string name="gm_live">مباشر</string>
+    <string name="gm_medals">%1$d ذهبية، %2$d فضية، %3$d برونزية</string>
 </resources>

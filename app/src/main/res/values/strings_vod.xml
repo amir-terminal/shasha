@@ -426,4 +426,20 @@
     <string name="fn_height">HEIGHT</string>
     <string name="fn_reach">REACH</string>
     <string name="fn_stance">STANCE</string>
+    <!-- 10.4 The Games -->
+    <string name="gm_tab">The Games · day %1$d</string>
+    <string name="gm_kicker">The Games · day %1$d · following %2$s</string>
+    <string name="gm_title">Medal night</string>
+    <string name="gm_line_two">%1$s is in the %2$s at %3$s, then %4$s at %5$s.</string>
+    <string name="gm_line_one">%1$s is in the %2$s at %3$s.</string>
+    <string name="gm_line_none">Nothing left today for %1$s.</string>
+    <string name="gm_watch_final">Watch the final</string>
+    <string name="gm_watch_live">Watch live</string>
+    <string name="gm_live_now">Live now · %1$d</string>
+    <string name="gm_table">Medal table · your country</string>
+    <string name="gm_today">Your sports today</string>
+    <string name="gm_now">NOW</string>
+    <string name="gm_final">FINAL</string>
+    <string name="gm_live">LIVE</string>
+    <string name="gm_medals">%1$d gold, %2$d silver, %3$d bronze</string>
 </resources>

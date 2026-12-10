@@ -107,8 +107,21 @@ data class Spotlight(val item: LibraryItem, val plot: String?, val runtimeMin: I
  * One hero slide (10.1): a game with its skin and why it leads; a clash (10.3) carries the other game as [partner].
  * [reason] is null for a live game shown only because Sports leads.
  */
-data class HeroSlide(val item: GameItem, val skin: EventSkin, val reason: HeroReason?, val partner: GameItem? = null) {
+data class HeroSlide(val item: GameItem, val skin: EventSkin, val reason: HeroReason?, val partner: GameItem? = null, val games: app.shasha.core.sports.GamesDay? = null) {
     val id get() = item.game.id
+
+    companion object {
+        /** The Games' green as the stand-in team's colour (ARGB). */
+        private const val GAMES_TONE = 0xFF7FD49BL
+
+        /** 10.4: the Games' slide. Its game stands in for the day (the slide tabs and the carousel key on it). */
+        fun games(day: app.shasha.core.sports.GamesDay, nowMs: Long): HeroSlide {
+            val country = app.shasha.core.sports.Team("games:${day.country}", day.country, day.country.take(3).uppercase(), GAMES_TONE)
+            val next = app.shasha.core.sports.GamesPlan.yoursNext(day, nowMs, 1).firstOrNull()?.startMs ?: nowMs
+            val g = Game("games:${day.name}:${day.day}", app.shasha.core.sports.SportKind.ATHLETICS, day.name, country, country, GameStatus.SCHEDULED, next)
+            return HeroSlide(GameItem(g, emptyList(), followed = true), EventSkin.MATCH_NIGHT, null, games = day)
+        }
+    }
 }
 
 /** One sport's row on Home (10.1): its games in the row's order and the chips over it. */
@@ -165,6 +178,7 @@ class HomeViewModel @Inject constructor(
     private val live: LiveRepository,
     private val db: ShashaDatabase,
     private val feed: SportsFeed,
+    private val gamesFeed: app.shasha.core.sports.GamesFeed,
     private val indexer: ChannelIndexer,
     private val liveSession: app.shasha.tv.data.LiveSession,
     private val gameWatch: app.shasha.tv.playback.GameWatch,
@@ -318,7 +332,9 @@ class HomeViewModel @Inject constructor(
         val boutCard = bout?.let { b -> runCatching { feed.games(b.kickoffMs - 8 * HOUR, b.kickoffMs + HOUR) }.getOrDefault(emptyList()).map { GameItem(it, emptyList(), false) } }.orEmpty()
         val demo = bout?.let { listOf(HeroSlide(GameItem(it, emptyList(), true), EventSkin.FIGHT_NIGHT, HeroReason.YourTeam(it.home))) }
             ?: if (app.shasha.tv.BuildConfig.DEBUG) DesignData.demoSlides(now) else null
-        val heroSlides = demo ?: (slides.mapNotNull { s ->
+        // 10.4: while the Games are on, their slide leads.
+        val gamesDay = if (demo == null) runCatching { gamesFeed.today(now) }.getOrNull() else null
+        val heroSlides = demo ?: (listOfNotNull(gamesDay?.let { HeroSlide.games(it, now) }) + slides.mapNotNull { s ->
             when (s) {
                 is TonightSlide.Single -> byId[s.game.id]?.let { HeroSlide(it, s.skin, EventImportance.reason(s.game, follows)) }
                 is TonightSlide.Clash -> byId[s.first.id]?.let { HeroSlide(it, EventSkin.MATCH_NIGHT, HeroReason.Clash, byId[s.second.id]) }
@@ -342,7 +358,7 @@ class HomeViewModel @Inject constructor(
         val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         // Edit Home › Switch automatically on big nights: a followed event takes the hero even when films lead.
-        val bigNight = demo != null || layout.autoBigNights && slides.isNotEmpty() && heroGame != null
+        val bigNight = demo != null || layout.autoBigNights && (slides.isNotEmpty() || gamesDay != null) && heroGame != null
         val heroKind = if (full) (if (bigNight) HeroKind.GAME else HomeOrderer.hero(chapters, hasGame = heroGame != null)) else _state.value.heroKind
         _state.update {
             it.copy(

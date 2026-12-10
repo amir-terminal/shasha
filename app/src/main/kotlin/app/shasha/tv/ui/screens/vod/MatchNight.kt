@@ -94,6 +94,7 @@ internal val GAME_HERO_HEIGHT = 338.dp
 
 /** The colour of a slide's tab and kicker: gold for football, blue for a clash, orange for a fight. */
 fun HeroSlide.tint(): Color = when {
+    games != null -> ShashaColors.Games
     reason == HeroReason.Clash -> ShashaColors.Accent
     skin == EventSkin.FIGHT_NIGHT -> ShashaColors.SportMma
     else -> ShashaColors.Gold
@@ -124,11 +125,12 @@ fun SlideTabs(slides: List<HeroSlide>, index: Int, time: (Long) -> String, turnM
             val interaction = remember { MutableInteractionSource() }
             val g = s.item.game
             val kicker = when {
+                s.games != null -> stringResource(R.string.gm_tab, s.games.day).uppercase()
                 s.reason == HeroReason.Clash -> stringResource(R.string.mn_tab_clash, time(g.kickoffMs))
                 g.status == GameStatus.LIVE -> listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ")
                 else -> stringResource(sportName(g.sport)).uppercase() + " · " + time(g.kickoffMs)
             }
-            val title = s.partner?.let { p -> g.home.name + " + " + p.game.home.name } ?: (g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name)
+            val title = if (s.games != null) stringResource(R.string.gm_title) else s.partner?.let { p -> g.home.name + " + " + p.game.home.name } ?: (g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name)
             Box(
                 Modifier
                     .weight(1f, fill = false) // more tabs than the header holds at full width: each one shrinks
