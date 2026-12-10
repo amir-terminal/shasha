@@ -403,7 +403,7 @@ fun HomeScreen(
                                         onFullCard = { onNavigate(RailDest.Sports) },
                                         onMore = { openGame(shownSlide.item, HERO_RETURN) },
                                         onNext = if (slides.size > 1) ({ turnSlide((gameIndex + 1) % slides.size) }) else null)
-                                    matchNight && shownSlide != null -> MatchNightHero(shownSlide, time, heroButton,
+                                    matchNight && shownSlide != null -> MatchNightHero(withFacts(shownSlide, state.matchFacts[shownSlide.id]), time, heroButton,
                                         onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
                                         onMore = { openGame(shownSlide.item, HERO_RETURN) },
                                         onPartner = { shownSlide.partner?.let { p -> p.best?.let { watchGame(p, it) } ?: openGame(p, HERO_RETURN) } },
@@ -969,3 +969,17 @@ private fun EmptyHero(onBrowse: () -> Unit) {
 }
 
 
+
+/** The slide with its game's details merged in: positions, form and the last meetings when the details have them. */
+private fun withFacts(slide: HeroSlide, d: app.shasha.core.sports.Game?): HeroSlide {
+    if (d == null) return slide
+    val g = slide.item.game
+    val merged = g.copy(
+        homeSpot = d.homeSpot ?: g.homeSpot, awaySpot = d.awaySpot ?: g.awaySpot,
+        tableGap = d.tableGap ?: g.tableGap,
+        homeForm = d.homeForm ?: g.homeForm, awayForm = d.awayForm ?: g.awayForm,
+        headToHead = d.headToHead ?: g.headToHead,
+        lineups = d.lineups.ifEmpty { g.lineups },
+    )
+    return slide.copy(item = slide.item.copy(game = merged))
+}

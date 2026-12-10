@@ -117,6 +117,33 @@ async function day(p, cfg, deps) {
   return { data: { games, fields }, stale: lists.some((l) => l.stale) };
 }
 
+/** The big leagues whose tables mark a day's games with positions and points ("1st vs 2nd · 2 pts apart"). */
+const TABLE_LEAGUES = new Set(['soccer/eng.1', 'soccer/esp.1', 'soccer/ger.1', 'soccer/ita.1', 'soccer/fra.1', 'soccer/ksa.1', 'soccer/por.1', 'soccer/ned.1', 'soccer/tur.1', 'soccer/sco.1']);
+
+/** A league's table, kept as long as /v2/table keeps it (the same cache). */
+function tableOf(id, cfg, deps) {
+  return cached(`table/${id}`, cfg.slowTtl, deps, async () => ({ rows: espn.table(id, await upstream(`${cfg.upstream}/v2/sports/${id}/standings`, deps)) }));
+}
+
+/** Positions and points for games of the big leagues still to play; a table that can't be had leaves them bare. */
+async function withTables(games, cfg, deps) {
+  const ids = [...new Set(games.filter((g) => TABLE_LEAGUES.has(g.league?.id) && g.status !== 'finished').map((g) => g.league.id))];
+  const tables = await Promise.all(ids.map((id) => tableOf(id, cfg, deps).catch(() => null)));
+  const byLeague = Object.fromEntries(ids.map((id, i) => [id, tables[i]?.data?.rows || []]));
+  for (const g of games) {
+    const rows = byLeague[g.league?.id];
+    if (!rows || g.status === 'finished') continue;
+    const row = (id) => rows.find((r) => r.team?.id === id && !r.group);
+    const h = row(g.home.id);
+    const a = row(g.away.id);
+    if (h?.rank && a?.rank) g.table = { home: drop2({ rank: h.rank, points: h.points }), away: drop2({ rank: a.rank, points: a.points }) };
+  }
+}
+
+function drop2(o) {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));
+}
+
 async function utcDay(d, cfg, deps) {
   const compact = d.replaceAll('-', '');
   const ttl = (body) => ([...(body.games || []), ...(body.fields || [])].some((g) => playing(g) || near(g, deps.now())) ? cfg.liveTtl : cfg.dayTtl);
@@ -147,6 +174,7 @@ async function utcDay(d, cfg, deps) {
     });
     // Only the bouts that start on this UTC day; the card's earlier bouts belong to the day before.
     if (earlierCards) games.push(...espn.scoreboard('mma/ufc', earlierCards).filter((g) => utcDate(g.start) === d && !games.some((x) => x.id === g.id)));
+    await withTables(games, cfg, deps);
     return { games, fields };
   });
 }
@@ -226,7 +254,7 @@ async function leagueAsk(p, what, cfg, deps) {
   const id = league.id;
   switch (what) {
     case 'table':
-      return cached(`table/${id}`, cfg.slowTtl, deps, async () => ({ rows: espn.table(id, await upstream(`${cfg.upstream}/v2/sports/${id}/standings`, deps)) }));
+      return tableOf(id, cfg, deps);
     case 'scorers':
       return cached(`scorers/${id}`, cfg.slowTtl, deps, async () => ({ scorers: espn.scorers(id, await upstream(`${cfg.upstream}/site/v2/sports/${id}/statistics`, deps)) }));
     default: {

@@ -442,4 +442,31 @@
     <string name="gm_final">FINAL</string>
     <string name="gm_live">LIVE</string>
     <string name="gm_medals">%1$d gold, %2$d silver, %3$d bronze</string>
+    <!-- Big games: famous fixtures (core BigGames.Rivalry) and match facts -->
+    <string name="riv_el_clasico">El Clásico</string>
+    <string name="riv_madrid_derby">Madrid derby</string>
+    <string name="riv_seville_derby">Seville derby</string>
+    <string name="riv_north_london_derby">North London derby</string>
+    <string name="riv_manchester_derby">Manchester derby</string>
+    <string name="riv_merseyside_derby">Merseyside derby</string>
+    <string name="riv_north_west_derby">North West derby</string>
+    <string name="riv_der_klassiker">Der Klassiker</string>
+    <string name="riv_revierderby">Revierderby</string>
+    <string name="riv_le_classique">Le Classique</string>
+    <string name="riv_derby_della_madonnina">Derby della Madonnina</string>
+    <string name="riv_derby_d_italia">Derby d\'Italia</string>
+    <string name="riv_derby_della_capitale">Derby della Capitale</string>
+    <string name="riv_riyadh_derby">Riyadh derby</string>
+    <string name="riv_jeddah_derby">Jeddah derby</string>
+    <string name="riv_o_classico">O Clássico</string>
+    <string name="riv_lisbon_derby">Lisbon derby</string>
+    <string name="riv_de_klassieker">De Klassieker</string>
+    <string name="riv_old_firm">Old Firm</string>
+    <string name="riv_intercontinental_derby">Intercontinental derby</string>
+    <string name="riv_superclasico">Superclásico</string>
+    <string name="mn_ranks">%1$s vs %2$s</string>
+    <string name="mn_h2h">Last %1$d: %2$s %3$d · Draw %4$d · %5$s %6$d</string>
+    <string name="form_w">W</string>
+    <string name="form_d">D</string>
+    <string name="form_l">L</string>
 </resources>

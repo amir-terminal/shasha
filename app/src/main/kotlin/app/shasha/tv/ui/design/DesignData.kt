@@ -73,6 +73,16 @@ object DesignData {
                 HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, null),
                 HeroSlide(item(live), EventSkin.MATCH_NIGHT, null),
             )
+            // A famous fixture with positions, form and the last meetings (the board's El Clásico, debug only).
+            "derby" -> {
+                val rm = Team("soccer:86", "Real Madrid", "RMA", 0xFFE0E4EA)
+                val fcb = Team("soccer:83", "Barcelona", "BAR", 0xFFA50044)
+                val g = Game("demo-derby", SportKind.FOOTBALL, "LaLiga", rm, fcb, GameStatus.SCHEDULED, kick, venue = "Santiago Bernabéu",
+                    round = "Regular Season - 17", tags = setOf(app.shasha.core.sports.GameTag.DERBY), rivalry = app.shasha.core.sports.Rivalry.EL_CLASICO,
+                    homeSpot = app.shasha.core.sports.TableSpot(1, 45), awaySpot = app.shasha.core.sports.TableSpot(2, 43), tableGap = 2,
+                    homeForm = "WWDWW", awayForm = "WWWLW", headToHead = app.shasha.core.sports.HeadToHead(2, 1, 2))
+                listOf(HeroSlide(item(g), EventSkin.MATCH_NIGHT, HeroReason.BothTeams), HeroSlide(item(a), EventSkin.MATCH_NIGHT, null))
+            }
             "olympics" -> listOf(HeroSlide.games(demoGames(now), now), HeroSlide(item(a), EventSkin.MATCH_NIGHT, null))
             "fight" -> listOf(
                 HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, HeroReason.YourTeam(fight.home)),

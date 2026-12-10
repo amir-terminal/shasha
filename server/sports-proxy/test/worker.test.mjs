@@ -33,7 +33,7 @@ function world() {
         body = u.searchParams.get('action') === 'wbsearchentities'
           ? (u.searchParams.get('search') === 'Al Hilal' ? fx('wikidata-search-hilal.json') : '{"search":[]}')
           : fx('wikidata-labels-hilal.json');
-      } else if (p.endsWith('/soccer/all/scoreboard')) body = fx('espn-soccer-all.json');
+      } else if (p.endsWith('/soccer/all/scoreboard')) body = state.premier ? premierDay() : fx('espn-soccer-all.json');
       else if (p.endsWith('/basketball/nba/scoreboard')) body = fx('espn-nba-scoreboard.json');
       else if (p.endsWith('/racing/f1/scoreboard') && u.searchParams.get('dates') === '20261206') body = fx('espn-f1-scoreboard.json');
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
@@ -50,6 +50,19 @@ function world() {
     },
   };
   return { deps, calls, state, tick: (ms) => { now += ms; } };
+}
+
+/** The sample day with one Premier League game still to play (Arsenal vs Manchester City), with form. */
+function premierDay() {
+  const day = JSON.parse(fx('espn-soccer-all.json'));
+  const e = JSON.parse(JSON.stringify(day.events.find((x) => x.status.type.state === 'pre')));
+  e.uid = e.uid.replace(/~l:\d+~/, '~l:700~');
+  e.id = '999001';
+  const [h, a] = e.competitions[0].competitors;
+  h.team = { id: '359', displayName: 'Arsenal', abbreviation: 'ARS' }; h.form = 'WWDWW';
+  a.team = { id: '382', displayName: 'Manchester City', abbreviation: 'MNC' }; a.form = 'LWWWW';
+  day.events = [e];
+  return JSON.stringify(day);
 }
 
 const get = async (path, w, env = {}, headers = {}) => {
@@ -231,4 +244,16 @@ test("/v2/athlete serves a fighter's profile and refuses a club", async () => {
   assert.ok(r.body.athlete.photo);
   assert.equal(r.body.athlete.fight.opponent, 'Ian Machado Garry', 'the overview is for 3332412, so the other corner is the opponent');
   assert.equal((await get('/v2/athlete?id=soccer:86', w)).status, 400);
+});
+
+test('a big league game still to play comes with form, positions and points', async () => {
+  const w = world();
+  w.state.premier = true;
+  const r = await get('/v2/day?date=2026-12-08&tz=UTC', w);
+  const g = r.body.games.find((x) => x.league.id === 'soccer/eng.1');
+  assert.ok(g, 'the Premier League game is listed');
+  assert.deepEqual(g.form, { home: 'WWDWW', away: 'LWWWW' });
+  assert.equal(g.table.home.rank, 1);
+  assert.equal(g.table.away.rank, 2);
+  assert.ok(g.table.home.points >= g.table.away.points);
 });

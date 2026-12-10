@@ -206,3 +206,13 @@ test("a fighter's overview gives the last fight with its result, and the belt", 
   assert.equal(other.fight.result, 'L');
   assert.deepEqual(other.belts, []);
 });
+
+test('a football summary gives each side form, position and points, and the last meetings', () => {
+  const f = espn.matchFacts(fx('espn-summary-laliga.json'), 'soccer:1068', 'soccer:94');
+  assert.match(f.form.home, /^[WDL]{5}$/);
+  assert.equal(f.form.home, 'WWLLD', 'oldest first');
+  assert.equal(f.table.home.rank, 3);
+  assert.ok(f.table.away.points >= 0);
+  assert.equal(f.h2h.games, 5);
+  assert.equal(f.h2h.home + f.h2h.draws + f.h2h.away, 5);
+});

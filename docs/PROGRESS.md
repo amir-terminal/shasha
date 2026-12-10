@@ -922,3 +922,21 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - **Open, needs a look before more UI testing on the emulator:** cards and channels opened without an OK press three times today. (1) This afternoon a NEO4K channel (failed, "Not responding"). (2) After a launch with `adb shell monkey -p app.shasha.tv … 1`, Home's game "where to watch" panel was open: monkey sends one random input event, likely the cause there; launch with `am start` instead. (3) With no OK sent: Left on the first game card of Home opened its panel, and Back, Up, Left from there opened the player on an All IPTV channel (no playable link, nothing streamed). Not explained yet.
   - Open: new addons in the Stremio account are not picked up by the scheduled refresh; only the sign-in screen lists them.
 
+
+## Big games on the Match night hero (any big game, not only El Clásico)
+
+- **Rivalries** — `core/sports/BigGames.kt`: 21 famous fixtures keyed by ESPN team ids (El Clásico, Madrid derby, North London derby, Manchester derby, Der Klassiker, Le Classique, Derby della Madonnina, Riyadh derby, Jeddah derby, Old Firm, Superclásico…). Either order matches. A rivalry adds `GameTag.DERBY`, so it counts as big for the hero. Names in EN and AR (`riv_*` in `strings_vod`).
+- **Top-of-the-table games** are big too: both sides in their league's top 4 (`BigGames.TOP`).
+- **Proxy** (not deployed yet, needs go-ahead):
+  - `/v2/day` football games of the 10 big leagues still to play get `table` (rank, points) from the cached standings, and `form` (last five, oldest first) from the scoreboard.
+  - `/v2/game` football summaries add `form`, `table` and `h2h` (last meetings) via `espn.matchFacts`.
+  - Tests: 31 pass.
+- **Core**: `Game.rivalry`, `homeSpot`/`awaySpot`, `homeForm`/`awayForm`, `headToHead`. `tableGap` is set only for a top-4 clash. Tests: `BigGamesTest`, fixture `v2_day_big.json`.
+- **Hero** (`MatchNight.kt`):
+  - the rivalry name is the title, with "Home vs Away" under it;
+  - chips "1st vs 2nd · 2 pts apart" and "Last 5: RMA 2 · Draw 1 · BAR 2";
+  - form under each crest;
+  - no Derby chip when the name already says it.
+  - Home asks each upcoming football slide's details once (`HomeViewModel.matchFacts`) for the last meetings.
+- Debug: `--es demo_hero derby`. Checked on the emulator in English; **Arabic not checked**.
+- Sources research for more precise broadcasters and commentators: `docs/research/SPORTS_SOURCES.md` on branch `claude/pensive-murdock-667da1` (not merged).

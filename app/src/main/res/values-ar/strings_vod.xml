@@ -480,4 +480,31 @@
     <string name="gm_final">نهائي</string>
     <string name="gm_live">مباشر</string>
     <string name="gm_medals">%1$d ذهبية، %2$d فضية، %3$d برونزية</string>
+    <!-- Big games: famous fixtures (core BigGames.Rivalry) and match facts -->
+    <string name="riv_el_clasico">الكلاسيكو</string>
+    <string name="riv_madrid_derby">ديربي مدريد</string>
+    <string name="riv_seville_derby">ديربي إشبيلية</string>
+    <string name="riv_north_london_derby">ديربي شمال لندن</string>
+    <string name="riv_manchester_derby">ديربي مانشستر</string>
+    <string name="riv_merseyside_derby">ديربي ميرسيسايد</string>
+    <string name="riv_north_west_derby">ديربي الشمال الغربي</string>
+    <string name="riv_der_klassiker">الكلاسيكو الألماني</string>
+    <string name="riv_revierderby">ديربي الرور</string>
+    <string name="riv_le_classique">الكلاسيكو الفرنسي</string>
+    <string name="riv_derby_della_madonnina">ديربي ميلانو</string>
+    <string name="riv_derby_d_italia">ديربي إيطاليا</string>
+    <string name="riv_derby_della_capitale">ديربي العاصمة</string>
+    <string name="riv_riyadh_derby">ديربي الرياض</string>
+    <string name="riv_jeddah_derby">ديربي جدة</string>
+    <string name="riv_o_classico">الكلاسيكو البرتغالي</string>
+    <string name="riv_lisbon_derby">ديربي لشبونة</string>
+    <string name="riv_de_klassieker">الكلاسيكو الهولندي</string>
+    <string name="riv_old_firm">ديربي أولد فيرم</string>
+    <string name="riv_intercontinental_derby">ديربي القارتين</string>
+    <string name="riv_superclasico">السوبر كلاسيكو</string>
+    <string name="mn_ranks">%1$s ضد %2$s</string>
+    <string name="mn_h2h">آخر %1$d: %2$s %3$d · تعادل %4$d · %5$s %6$d</string>
+    <string name="form_w">ف</string>
+    <string name="form_d">ت</string>
+    <string name="form_l">خ</string>
 </resources>

@@ -130,7 +130,7 @@ fun SlideTabs(slides: List<HeroSlide>, index: Int, time: (Long) -> String, turnM
                 g.status == GameStatus.LIVE -> listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ")
                 else -> stringResource(sportName(g.sport)).uppercase() + " · " + time(g.kickoffMs)
             }
-            val title = if (s.games != null) stringResource(R.string.gm_title) else s.partner?.let { p -> g.home.name + " + " + p.game.home.name } ?: (g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name)
+            val title = if (s.games != null) stringResource(R.string.gm_title) else g.rivalry?.takeIf { s.partner == null }?.let { stringResource(it.label()) } ?: s.partner?.let { p -> g.home.name + " + " + p.game.home.name } ?: (g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name)
             Box(
                 Modifier
                     .weight(1f, fill = false) // more tabs than the header holds at full width: each one shrinks
@@ -192,6 +192,23 @@ fun MatchNightHero(
                 Text(listOfNotNull(g.leagueName(), day).joinToString(" · "), color = ShashaColors.MatchSub, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
             }
             val vs = stringResource(R.string.game_vs)
+            val named = g.rivalry
+            if (named != null) {
+                // A famous fixture: its name large ("El Clásico"), the teams under it (the board's layout).
+                Box(Modifier.heightIn(min = 100.dp), contentAlignment = Alignment.CenterStart) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val name = stringResource(named.label())
+                        Text(name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = if (name.length > 16) 40.sp else 52.sp, letterSpacing = (-0.03).em))
+                        Text(buildAnnotatedString {
+                            append(g.home.name); append(" ")
+                            withStyle(SpanStyle(color = ShashaColors.MatchVs, fontWeight = FontWeight.Medium)) { append(vs) }
+                            append(" "); append(g.away.name)
+                        }, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp))
+                    }
+                }
+            } else {
             val long = g.home.name.length + g.away.name.length > 22
             // A fixed box: a one-line and a two-line title take the same room, so nothing under them moves.
             Box(Modifier.heightIn(min = 100.dp), contentAlignment = Alignment.CenterStart) {
@@ -206,6 +223,7 @@ fun MatchNightHero(
                     // Without trimming, the font's own top and bottom room pushed a second line out of the box ("Arsenal vs Real …").
                     lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both)),
             )
+            }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -287,7 +305,22 @@ internal fun inWords(ms: Long): String {
 /** Fact chips: what makes it big, points apart, line-ups. No form or head-to-head: the feed doesn't give them. */
 @Composable
 private fun facts(g: Game): List<String> = buildList {
-    g.tags.forEach { t ->
+    // "1st vs 2nd · 2 pts apart": positions when both are known, the points between them near the top.
+    val ordinal = androidx.compose.ui.res.booleanResource(R.bool.tm_rank_ordinal)
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    fun place(n: Int) = if (ordinal) runCatching { android.icu.text.MessageFormat("{0,ordinal}", locale).format(arrayOf<Any>(n)) }.getOrDefault(n.toString()) else n.toString()
+    val hs = g.homeSpot
+    val aw = g.awaySpot
+    if (hs != null && aw != null && app.shasha.core.sports.BigGames.topClash(hs, aw)) {
+        val ranks = stringResource(R.string.mn_ranks, place(hs.rank), place(aw.rank))
+        val gap = g.tableGap?.let { if (it == 0) stringResource(R.string.mn_level) else pluralStringResource(R.plurals.mn_points_apart, it, it) }
+        add(listOfNotNull(ranks, gap).joinToString(" · "))
+    }
+    g.headToHead?.takeIf { it.games > 0 }?.let { h ->
+        add(stringResource(R.string.mn_h2h, h.games, g.home.short.ifBlank { g.home.name }, h.homeWins, h.draws, g.away.short.ifBlank { g.away.name }, h.awayWins))
+    }
+    // A named fixture says it in its title: no "Derby" chip as well.
+    g.tags.filter { !(it == GameTag.DERBY && g.rivalry != null) }.forEach { t ->
         add(stringResource(when (t) {
             GameTag.FINAL -> R.string.mn_tag_final
             GameTag.KNOCKOUT -> R.string.mn_tag_knockout
@@ -295,7 +328,7 @@ private fun facts(g: Game): List<String> = buildList {
             GameTag.TITLE_FIGHT -> R.string.mn_tag_title
         }))
     }
-    g.tableGap?.let { add(if (it == 0) stringResource(R.string.mn_level) else pluralStringResource(R.plurals.mn_points_apart, it, it)) }
+    if (hs == null || aw == null) g.tableGap?.let { add(if (it == 0) stringResource(R.string.mn_level) else pluralStringResource(R.plurals.mn_points_apart, it, it)) }
     if (g.lineups.isNotEmpty()) add(stringResource(R.string.mn_lineups_out))
 }
 
@@ -303,7 +336,7 @@ private fun facts(g: Game): List<String> = buildList {
 @Composable
 private fun FaceOff(g: Game, toGo: Long, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Side(g.home)
+        Side(g.home, g.homeForm)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(R.string.mn_vs), color = ShashaColors.MatchSub, style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp))
             if (toGo in 1 until 60 * 60_000L) {
@@ -312,15 +345,21 @@ private fun FaceOff(g: Game, toGo: Long, modifier: Modifier) {
                     style = TextStyle(fontFamily = BodyFamily, fontSize = 7.sp, letterSpacing = 0.14.em))
             }
         }
-        Side(g.away)
+        Side(g.away, g.awayForm)
     }
 }
 
 @Composable
-private fun Side(team: app.shasha.core.sports.Team) {
+private fun Side(team: app.shasha.core.sports.Team, form: String?) {
     Column(Modifier.width(120.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Crest(team, 100.dp)
         Text(team.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp))
+        // Last five, oldest first: "W W D W W".
+        if (!form.isNullOrBlank()) {
+            val w = stringResource(R.string.form_w); val d = stringResource(R.string.form_d); val l = stringResource(R.string.form_l)
+            Text(form.map { when (it) { 'W' -> w; 'D' -> d; else -> l } }.joinToString(" "), color = ShashaColors.MatchSub, maxLines = 1,
+                style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
+        }
     }
 }
 

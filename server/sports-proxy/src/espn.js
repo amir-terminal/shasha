@@ -268,6 +268,8 @@ export function game(leagueId, league, e, comp, extra) {
     // A fight card names its city ("T-Mobile Arena, Las Vegas"), shown on the Fight night hero.
     venue: sport === 'mma' && c.venue?.fullName ? [c.venue.fullName, c.venue.address?.city].filter(Boolean).join(', ') : c.venue?.fullName || e.venue?.displayName,
     tape: sport === 'mma' ? tapeOf(home, away) : undefined,
+    // Each team's last five league results, oldest first ("DWWWW"), as ESPN's scoreboard gives them.
+    form: sport === 'soccer' && (home.form || away.form) ? drop({ home: formOf(home.form), away: formOf(away.form) }) : undefined,
     round: extra?.round || roundName(slug) || (cup ? note : undefined),
     tags: extra ? tags(true, undefined, extra.round) : tags(cup, slug, note),
     broadcasts,
@@ -394,6 +396,50 @@ const STAT_NAMES = {
  * A summary (one game) → the Game with its events, stats and line-ups. [base] is the game from a scoreboard when
  * the proxy has it (the summary's header carries less).
  */
+/** "DWWWW" → "DWWWW" (only W, D, L, at most five), else undefined. */
+function formOf(s) {
+  const f = String(s || '').toUpperCase().replace(/[^WDL]/g, '').slice(-5);
+  return f || undefined;
+}
+
+/**
+ * A football match's summary → each side's form (last five, oldest first), league position and points, and the
+ * last meetings: { form, table: { home: { rank, points }, away }, h2h: { home, draws, away, games } }.
+ */
+export function matchFacts(body, homeId, awayId) {
+  const espnId = (id) => String(id).split(':').pop();
+  const [h, a] = [espnId(homeId), espnId(awayId)];
+  const five = (id) => {
+    const t = (body?.lastFiveGames || []).find((x) => String(x.team?.id) === id);
+    const f = (t?.events || []).slice().sort((x, y) => Date.parse(x.gameDate) - Date.parse(y.gameDate)).map((e) => String(e.gameResult || '').toUpperCase()).filter((r) => 'WDL'.includes(r) && r).join('');
+    return formOf(f);
+  };
+  const entries = (body?.standings?.groups || []).flatMap((grp) => grp?.standings?.entries || []);
+  const row = (id) => {
+    const e = entries.find((x) => String(x.id ?? x.team?.id) === id);
+    if (!e) return undefined;
+    const s = Object.fromEntries((e.stats || []).map((x) => [x.name, num(x.value ?? x.displayValue)]));
+    return drop({ rank: s.rank, points: s.points });
+  };
+  const series = (body?.seasonseries || []).find((s) => s.type === 'head-to-head');
+  const played = (series?.events || []).filter((e) => e.statusType?.completed);
+  let hw = 0, aw = 0, dr = 0;
+  for (const e of played) {
+    const win = (e.competitors || []).find((c) => c.winner === true);
+    const wid = win && String(win.team?.id ?? win.id);
+    if (!win) dr++;
+    else if (wid === h) hw++;
+    else if (wid === a) aw++;
+  }
+  const form = drop({ home: five(h), away: five(a) });
+  const table = drop({ home: row(h), away: row(a) });
+  return drop({
+    form: Object.keys(form).length ? form : undefined,
+    table: table.home && table.away ? table : undefined,
+    h2h: played.length ? { home: hw, draws: dr, away: aw, games: played.length } : undefined,
+  });
+}
+
 export function summary(leagueId, body, base, compId) {
   // A bout or a tennis match: the competition with that id inside the event.
   const comps = body?.header?.competitions || [];
@@ -406,6 +452,7 @@ export function summary(leagueId, body, base, compId) {
   const sport = sportOf(leagueId);
   const out = { ...g };
   if (sport === 'soccer') {
+    Object.assign(out, matchFacts(body, g.home.id, g.away.id));
     const ev = (body.keyEvents || []).map((k) => {
       const type = (k.type?.type || k.type?.text || '').toLowerCase();
       const m = /^(\d+)'?(?:\s*\+\s*(\d+))?/.exec(String(k.clock?.displayValue || ''));

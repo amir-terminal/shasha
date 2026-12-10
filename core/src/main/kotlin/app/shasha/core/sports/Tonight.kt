@@ -79,7 +79,7 @@ object EventImportance {
     const val CLOSE_POINTS = 3
     const val SLIDES = 3
 
-    fun isBig(g: Game) = g.tags.isNotEmpty()
+    fun isBig(g: Game) = g.tags.isNotEmpty() || BigGames.topClash(g.homeSpot, g.awaySpot)
 
     /** True when the viewer's follows make this game theirs (a team, or a league whose mode lets it in). */
     fun followed(g: Game, f: Follows): Boolean = mine(g, f) || leaguePoints(g, f) > 0

@@ -80,6 +80,16 @@ data class Game(
     val season: Int? = null,
     /** A bout's tale of the tape (records with the card; height, reach and stance with the bout's details). */
     val tape: Tape? = null,
+    /** A famous fixture ("El Clásico"): named on the hero and counted as big. */
+    val rivalry: Rivalry? = null,
+    /** League positions and points (big leagues, games still to play). */
+    val homeSpot: TableSpot? = null,
+    val awaySpot: TableSpot? = null,
+    /** Last five results, oldest first ("WWDLW"). */
+    val homeForm: String? = null,
+    val awayForm: String? = null,
+    /** The last meetings (detail requests only). */
+    val headToHead: HeadToHead? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }

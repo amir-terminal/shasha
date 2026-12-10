@@ -146,6 +146,8 @@ data class HomeUiState(
     val heroSlides: List<HeroSlide> = emptyList(),
     /** 10.2: card times, tale of the tape and photos for fight slides, by game id. */
     val fights: Map<String, FightNight> = emptyMap(),
+    /** Football slides' details (head-to-head, fresher form and positions), by game id. */
+    val matchFacts: Map<String, Game> = emptyMap(),
     /** The Sports chapter: one row per followed sport, the main one first (10.1). */
     val sportRows: List<SportRowUi> = emptyList(),
     /** The profile's follows, for the rows' "My teams" chip. */
@@ -209,6 +211,18 @@ class HomeViewModel @Inject constructor(
     }
 
     private val fightsAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val factsAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** The match night hero's facts: each football slide still to come asks its details once (the last meetings are only there). */
+    private fun matchFacts(slides: List<HeroSlide>) {
+        slides.filter { it.games == null && it.item.game.sport == app.shasha.core.sports.SportKind.FOOTBALL && it.item.game.status == GameStatus.SCHEDULED }
+            .map { it.item.game.id }.filter { factsAsked.add(it) }.forEach { id ->
+                viewModelScope.launch {
+                    val d = runCatching { feed.game(id) }.getOrNull() ?: return@launch
+                    _state.update { it.copy(matchFacts = it.matchFacts + (id to d)) }
+                }
+            }
+    }
 
     /**
      * 10.2: for each fight slide, the main card's start (the card's latest start: prelims come earlier), the main
@@ -371,6 +385,7 @@ class HomeViewModel @Inject constructor(
             )
         }
         fightNights(heroSlides, games + boutCard)
+        matchFacts(heroSlides)
         if (!full) return@coroutineScope
         // Library rows can wait for the index; they fill in as they arrive.
         if (_state.value.newest.isEmpty()) _state.update { it.copy(newestLoading = true) }

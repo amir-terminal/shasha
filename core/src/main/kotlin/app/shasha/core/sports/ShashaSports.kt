@@ -270,6 +270,8 @@ class ShashaSports(
                 } ?: return@mapNotNull null
                 GameEvent(e.minute + (e.extra ?: 0), e.team, e.player, kind, penalty = e.kind == "penalty_goal", ownGoal = e.kind == "own_goal")
             }
+            val homeSpot = g.table?.home?.let { TableSpot(it.rank, it.points) }
+            val awaySpot = g.table?.away?.let { TableSpot(it.rank, it.points) }
             return Game(
                 id = g.id,
                 sport = sport,
@@ -306,7 +308,16 @@ class ShashaSports(
                 lineups = g.lineups.orEmpty().map { l ->
                     Lineup(l.team, l.formation, l.starters.map { LineupPlayer(it.number, it.name, it.position) }, l.bench.map { LineupPlayer(it.number, it.name, it.position) })
                 },
-                tags = g.tags.mapNotNull { t -> when (t) { "final" -> GameTag.FINAL; "knockout" -> GameTag.KNOCKOUT; else -> null } }.toSet(),
+                tags = (g.tags.mapNotNull { t -> when (t) { "final" -> GameTag.FINAL; "knockout" -> GameTag.KNOCKOUT; else -> null } } +
+                    listOfNotNull(GameTag.DERBY.takeIf { BigGames.rivalry(home.id, away.id) != null })).toSet(),
+                rivalry = BigGames.rivalry(home.id, away.id),
+                homeSpot = homeSpot,
+                awaySpot = awaySpot,
+                // "N pts apart" only near the top, where it matters.
+                tableGap = BigGames.gap(homeSpot, awaySpot)?.takeIf { BigGames.topClash(homeSpot, awaySpot) },
+                homeForm = g.form?.home,
+                awayForm = g.form?.away,
+                headToHead = g.h2h?.let { HeadToHead(it.home, it.draws, it.away) },
                 round = g.round,
                 tape = g.tape?.let { t -> Tape(t.home.toTape(), t.away.toTape()) },
             )
@@ -462,7 +473,14 @@ object Teams {
     val stats: List<StatJson>? = null,
     val lineups: List<LineupJson>? = null,
     val tape: TapeJson? = null,
+    val form: FormJson? = null,
+    val table: TableJson? = null,
+    val h2h: H2hJson? = null,
 )
+@Serializable internal data class FormJson(val home: String? = null, val away: String? = null)
+@Serializable internal data class SpotJson(val rank: Int, val points: Int? = null)
+@Serializable internal data class TableJson(val home: SpotJson? = null, val away: SpotJson? = null)
+@Serializable internal data class H2hJson(val home: Int = 0, val draws: Int = 0, val away: Int = 0)
 @Serializable internal data class AthleteJson(
     val id: String, val name: String, val nickname: String? = null, val photo: String? = null, val country: String? = null, val flag: String? = null,
     val age: Int? = null, val height: String? = null, val weight: String? = null, val reach: String? = null, val stance: String? = null,
