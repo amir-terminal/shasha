@@ -102,7 +102,8 @@ internal fun FieldCard(e: FieldEvent, follows: Follows, time: (Long) -> String, 
     val status = when (e.status) {
         GameStatus.LIVE -> stringResource(R.string.home_game_live)
         GameStatus.FINISHED -> stringResource(R.string.field_final)
-        GameStatus.SCHEDULED -> time(e.startMs)
+        // ESPN dates a golf tournament at midnight in the US, not its first tee time.
+        GameStatus.SCHEDULED -> if (e.sport == SportKind.GOLF) stringResource(R.string.field_starts) else time(e.startMs)
     }
     val title = listOfNotNull(e.name, stage(e)).joinToString(" · ")
     val more = ranked && e.entries.size > TOP

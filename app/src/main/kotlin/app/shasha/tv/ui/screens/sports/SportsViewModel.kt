@@ -137,7 +137,7 @@ class SportsViewModel @Inject constructor(
 
     fun selectTab(tab: SportsTab) {
         if (tab == _state.value.tab) return
-        _state.update { it.copy(tab = tab) }
+        _state.update { it.copy(tab = tab, dayLoading = it.day != 0) }
         // Another day holds only the sports asked for; a new tab may need its sport.
         if (_state.value.day != 0) reload(full = false) else publish()
     }
@@ -145,7 +145,9 @@ class SportsViewModel @Inject constructor(
     fun selectDay(day: Int) {
         if (day == _state.value.day || day !in DAYS) return
         _state.update { it.copy(day = day, dayLoading = day != 0) }
-        if (day == 0) { dayItems = todayItems; dayFields = todayFields; publish() } else reload(full = false)
+        // Back to today reloads too (the feed keeps the day): the tabs follow the picked day.
+        if (day == 0) { dayItems = todayItems; dayFields = todayFields; publish() }
+        reload(full = false)
     }
 
     private fun reload(full: Boolean) {
@@ -173,8 +175,13 @@ class SportsViewModel @Inject constructor(
             val teamSports = i.teams.mapNotNullTo(HashSet()) { FollowCatalog.sportOfId(it.teamId) }
             tomorrowGames = if (teamSports.isEmpty()) emptyList() else runCatching { feed.day(today.plusDays(1), zone, teamSports) }.getOrDefault(emptyList())
         }
-        val tabs = SportsBoard.tabs(followedSports, todayGames, todayFields)
         val s = _state.value
+        // A tour or a Grand Prix on the picked day brings its tab, even when nothing of it is on today.
+        dayFields = if (s.day == 0) todayFields else {
+            val (from, to) = dayBounds(today.plusDays(s.day.toLong()), zone)
+            runCatching { feed.fields(from, to) }.getOrDefault(emptyList())
+        }
+        val tabs = SportsBoard.tabs(followedSports, todayGames, todayFields + dayFields)
         val tab = s.tab.takeIf { it in tabs } ?: SportsTab.ForYou
         dayItems = if (s.day == 0) todayItems else {
             val kinds = when (tab) {
@@ -183,10 +190,6 @@ class SportsViewModel @Inject constructor(
             }
             val other = runCatching { feed.day(today.plusDays(s.day.toLong()), zone, kinds) }.getOrDefault(emptyList())
             gameChannels.items(p, i.follows, other)
-        }
-        dayFields = if (s.day == 0) todayFields else {
-            val (from, to) = dayBounds(today.plusDays(s.day.toLong()), zone)
-            runCatching { feed.fields(from, to) }.getOrDefault(emptyList())
         }
         // Each team's game today, else tomorrow's (matched to channels too, so its panel can play it).
         val picks = i.teams.sortedByDescending { it.pinned }.map { t ->
