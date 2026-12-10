@@ -116,8 +116,12 @@ async function utcDay(d, cfg, deps) {
   const ttl = (body) => ((body.games || []).some((g) => playing(g) || near(g, deps.now())) ? cfg.liveTtl : cfg.dayTtl);
   return cached(`day/${d}`, ttl, deps, async () => {
     const others = espn.LEAGUES.filter((l) => espn.sportOf(l.id) !== 'soccer');
-    const [football, ...rest] = await Promise.all([
+    // A UFC card is filed under the day it opens (prelims at 22:00 UTC); its main card runs past midnight, so
+    // the day before is asked too, and each bout is kept by its own start.
+    const before = previousDate(d).replaceAll('-', '');
+    const [football, earlierCards, ...rest] = await Promise.all([
       upstream(`${cfg.upstream}/site/v2/sports/soccer/all/scoreboard?dates=${compact}`, deps),
+      upstream(`${cfg.upstream}/site/v2/sports/mma/ufc/scoreboard?dates=${before}`, deps).catch(() => null),
       ...others.map((l) => upstream(`${cfg.upstream}/site/v2/sports/${l.id}/scoreboard?dates=${compact}`, deps).catch(() => null)),
     ]);
     const games = [];
@@ -130,6 +134,8 @@ async function utcDay(d, cfg, deps) {
       if (g) games.push(g);
     }
     rest.forEach((body, i) => { if (body) games.push(...espn.scoreboard(others[i].id, body)); });
+    // Only the bouts that start on this UTC day; the card's earlier bouts belong to the day before.
+    if (earlierCards) games.push(...espn.scoreboard('mma/ufc', earlierCards).filter((g) => utcDate(g.start) === d && !games.some((x) => x.id === g.id)));
     return { games };
   });
 }
@@ -337,6 +343,10 @@ function utcDate(ms) {
 
 function nextDate(date) {
   return utcDate(Date.parse(`${date}T00:00:00Z`) + 86400000);
+}
+
+function previousDate(date) {
+  return utcDate(Date.parse(`${date}T00:00:00Z`) - 86400000);
 }
 
 /** Epoch ms of 00:00 on [date] in [zone]. */

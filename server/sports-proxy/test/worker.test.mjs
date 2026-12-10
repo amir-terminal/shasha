@@ -35,6 +35,7 @@ function world() {
           : fx('wikidata-labels-hilal.json');
       } else if (p.endsWith('/soccer/all/scoreboard')) body = fx('espn-soccer-all.json');
       else if (p.endsWith('/basketball/nba/scoreboard')) body = fx('espn-nba-scoreboard.json');
+      else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
       else if (p.endsWith('/statistics')) body = fx('espn-statistics.json');
@@ -181,4 +182,14 @@ test('team search also finds UFC fighters and ATP/WTA players, with their flag a
   assert.ok(player, 'tennis player found');
   // A footballer with the same name is not a follow by name.
   assert.ok(!q.body.teams.some((t) => t.name === 'Fränz Sinner'));
+});
+
+test('a UFC main card past midnight UTC shows on the next day, asked from the day the card opens', async () => {
+  const w = world();
+  // UFC 335 is filed under 12 December; its main card starts at 02:00 UTC on the 13th.
+  const r = await get('/v2/day?date=2026-12-13&tz=UTC', w);
+  const bouts = r.body.games.filter((g) => g.league.id === 'mma/ufc');
+  assert.ok(bouts.length > 0, 'main card found');
+  assert.ok(bouts.every((g) => new Date(g.start).toISOString().startsWith('2026-12-13')));
+  assert.ok(w.calls.some((u) => u.includes('mma/ufc/scoreboard?dates=20261212')));
 });
