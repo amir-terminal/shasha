@@ -38,11 +38,16 @@ class AiringsTest {
             ChannelForGame("bare", "beIN SPORTS 1", "Sports", emptyList()),    // no language: maybe
             ChannelForGame("two", "AR| beIN SPORTS 2", "Sports", emptyList()), // beIN said 1, not 2
             ChannelForGame("sky", "UK: Sky Sports Main Event", "Sports", emptyList()),
+            // Seen on a real playlist: beIN's English feed under a UK prefix, and beIN Australia's channel 1.
+            ChannelForGame("uk", "UK: BEIN SP⚽RTS 1 ENGLISH ᴴᴰ", "UK| SPORTS ᴴᴰ", emptyList(), guideId = "beINSports1En.qa"),
+            ChannelForGame("au", "AU: BEIN SPORTS 1 ᴴᴰ", "AU| AUSTRALIA", emptyList(), guideId = "beINSports1.au"),
         )).associate { it.key to it.confidence }
         assertEquals(ChannelConfidence.CONFIRMED, ranked["id"])
         assertEquals(ChannelConfidence.CONFIRMED, ranked["ar"])
         assertEquals(ChannelConfidence.CONFIRMED, ranked["en"])
         assertEquals(ChannelConfidence.LIKELY, ranked["bare"])
+        assertEquals(ChannelConfidence.CONFIRMED, ranked["uk"])
+        assertTrue(ranked["au"] != ChannelConfidence.CONFIRMED, "beIN Australia is another channel")
         assertFalse("fr" in ranked)
         assertFalse("two" in ranked)
         assertEquals(ChannelConfidence.LIKELY, ranked["sky"], "other broadcasters are still guessed")

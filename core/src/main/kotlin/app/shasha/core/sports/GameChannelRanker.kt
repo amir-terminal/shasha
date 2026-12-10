@@ -152,9 +152,14 @@ object GameChannelRanker {
     internal fun aired(airings: List<Airing>, p: PreparedChannel): Boolean? {
         if (airings.isEmpty()) return false
         var maybe = false
+        // The broadcaster's country (beIN MENA: qa), from the airings' guide ids: the English feed has none of its own.
+        val country = airings.firstNotNullOfOrNull { GuideId.parse(it.guideId)?.country }
         for (a in airings) {
             if (a.guideId != null && p.channel.guideId != null && sameGuideId(a.guideId, p.channel.guideId)) return true
             if (!sameChannelName(a.name, p.nameKey)) continue
+            // Same name, another country's channel ("AU: beIN SPORTS 2", beINSports2.au): not this one.
+            val own = GuideId.parse(a.guideId)?.country ?: country
+            if (own != null && p.guide != null && p.guide.country != own) continue
             when {
                 p.language == null -> maybe = true
                 a.language == null || a.language == p.language -> return true

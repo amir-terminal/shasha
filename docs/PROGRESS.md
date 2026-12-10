@@ -950,11 +950,13 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - The channel comes from the logo file: beIN SPORTS 1–9 (Arabic, iptv-org id `beINSportsN.qa`), 1–2 English and French, XTRA, the free channel, 4K and Alkass.
   - A slot joins an ESPN game when both sides match (distinctive words, prefixes like "Lyonnais"/"Lyon", either order for American leagues) and it opens 45 min before to 20 min after kick-off.
   - On 13 Dec real data, every airing whose game ESPN lists matched (19 of 27). The rest were Spain's second division, handball and "TBC" finals.
-  - Deployed 2026-12-10 (version c1b52542). bein.com answers from Cloudflare: 32 games with channels on 10 Dec (Europa League, Conference League), 15 on 13 Dec. Not yet seen in the app on the emulator (the installed build predates it).
+  - Deployed 2026-12-10 (version c1b52542). bein.com answers from Cloudflare: 32 games with channels on 10 Dec (Europa League, Conference League), 15 on 13 Dec.
 - **Core:**
   - `Game.airings` (`Airing(name, guideId, language)`), fetched with each day (fails soft).
   - `ChannelConfidence.CONFIRMED` comes first: the same guide id, or the same channel name and number in the same language ("AR| beIN SPORTS 1 HD"; not "beIN SPORTS 10", "1 MAX" or "FR| beIN SPORTS 1").
   - A bare name with no language is Likely.
+  - Another country's channel of the same name is not Confirmed: the airings' guide ids give the broadcaster's country (`qa`), and a channel whose guide id names another one (`beINSports2.au`) is skipped. Found on the emulator, where beIN Australia 2 showed as Confirmed for a MENA airing.
+  - Checked on the emulator (8 Dec, Villarreal vs Sabah): "✓ Confirmed" on `UK: BEIN SP⚽RTS 2 ENGLISH` (`beINSports2En.qa`), the channel beIN listed. Other broadcasters stay Likely.
   - The family's other channels are no longer guessed for that game (the viewer's own guide still counts).
   - Tests: `AiringsTest`.
 - **App:** "✓ Confirmed" / "✓ مؤكَّد" on game channels.
