@@ -90,9 +90,17 @@ data class Game(
     val awayForm: String? = null,
     /** The last meetings (detail requests only). */
     val headToHead: HeadToHead? = null,
+    /** Channels a broadcaster's own guide lists for the game, live (beIN MENA): exact, not guessed. */
+    val airings: List<Airing> = emptyList(),
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
+
+/**
+ * A channel a broadcaster lists for a game: its [name] ("beIN SPORTS 1", "beIN SPORTS 1 English"), its iptv-org
+ * guide id when known ("beINSports1.qa") and its commentary [language] (ISO 639-1).
+ */
+data class Airing(val name: String, val guideId: String? = null, val language: String? = null)
 
 /** One fighter's line of the tale of the tape, as the provider writes it ("37-11-0", "5'10\"", "74\"", "Orthodox"). */
 data class FighterTape(val record: String? = null, val height: String? = null, val reach: String? = null, val stance: String? = null)

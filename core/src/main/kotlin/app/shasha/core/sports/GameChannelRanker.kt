@@ -5,7 +5,7 @@ import app.shasha.core.service.NameNormalizer
 import app.shasha.core.service.QualityParser
 
 /** How sure we are that a channel shows a game. */
-enum class ChannelConfidence { IN_GUIDE, LIKELY, MIGHT }
+enum class ChannelConfidence { CONFIRMED, IN_GUIDE, LIKELY, MIGHT }
 
 /** A guide entry on a channel; [description] is searched too (guides often title a match "Premier League"). */
 data class GuideSlot(val title: String, val startMs: Long, val stopMs: Long, val description: String? = null)
@@ -41,6 +41,8 @@ internal class PreparedChannel(
 
 /**
  * Ranks the user's channels for a game (ported from Aurora TV's match finder):
+ * - CONFIRMED: the broadcaster's own guide lists this channel for the game ([Game.airings]): the same guide id, or
+ *   the same channel name and number in the same language ("AR| beIN SPORTS 1 HD" for beIN SPORTS 1).
  * - IN_GUIDE: confirmed. A guide entry around kick-off names both teams in its title or description, or the
  *   channel itself is named after the game ("Arsenal vs Chelsea 20:00" event channels).
  * - LIKELY: a guess. The channel's guide id is a family that holds the competition's rights in that id's country
@@ -70,11 +72,11 @@ object GameChannelRanker {
         val ranked = games.associate { it.id to rank(it, channels, prefs) }
         // channel key → games it shows according to the guide
         val shows = HashMap<String, MutableList<Game>>()
-        for (g in games) for (r in ranked[g.id].orEmpty()) if (r.confidence == ChannelConfidence.IN_GUIDE) shows.getOrPut(r.key) { ArrayList() } += g
+        for (g in games) for (r in ranked[g.id].orEmpty()) if (r.confidence <= ChannelConfidence.IN_GUIDE) shows.getOrPut(r.key) { ArrayList() } += g
         if (shows.isEmpty()) return ranked
         return games.associate { g ->
             g.id to ranked[g.id].orEmpty().filter { r ->
-                r.confidence == ChannelConfidence.IN_GUIDE || prefs.gamePicks[g.id] == r.key ||
+                r.confidence <= ChannelConfidence.IN_GUIDE || prefs.gamePicks[g.id] == r.key ||
                     shows[r.key].orEmpty().none { other -> other.id != g.id && Math.abs(other.kickoffMs - g.kickoffMs) < CLASH_MS }
             }
         }
@@ -113,10 +115,15 @@ object GameChannelRanker {
             val c = p.channel
             val verdict = Rights.verdict(game.competitionId, p.guide).also { rights[p] = it }
             val near = c.slots.indices.filter { i -> fits(c.slots[i], game.kickoffMs) }.map { p.slotKeys[it] }
+            val aired = aired(game.airings, p)
+            // beIN listed the game elsewhere: its other channels are not guessed (the viewer's own guide still counts).
+            val ruledOut = aired == false && game.airings.isNotEmpty() && sameFamily(game.airings, p)
             val conf = when {
+                aired == true -> ChannelConfidence.CONFIRMED
+                ruledOut -> if (near.any { t -> names(t, home) && names(t, away) }) ChannelConfidence.IN_GUIDE else null
                 near.any { t -> names(t, home) && names(t, away) } -> ChannelConfidence.IN_GUIDE
                 names(p.nameKey, home) && names(p.nameKey, away) -> ChannelConfidence.IN_GUIDE
-                verdict == Rights.Verdict.YES -> ChannelConfidence.LIKELY
+                verdict == Rights.Verdict.YES || aired == null -> ChannelConfidence.LIKELY
                 verdict == Rights.Verdict.UNKNOWN && hints.any { h -> Broadcasters.matches(h, p.nameKey) || Broadcasters.matches(h, p.groupKey) } ->
                     ChannelConfidence.LIKELY
                 near.any { t -> names(t, home) || names(t, away) } -> ChannelConfidence.MIGHT
@@ -136,6 +143,58 @@ object GameChannelRanker {
                 .thenByDescending { it.first.quality }
                 .thenBy { it.first.order },
         ).map { (p, conf) -> RankedChannel(p.channel.key, conf) }
+    }
+
+    /**
+     * Is [p] one of the [airings]? true: the same guide id, or the same name and number in the same language. null: the
+     * same name and number but the channel says no language (a bare "beIN Sports 1" may be another country's). false: no.
+     */
+    internal fun aired(airings: List<Airing>, p: PreparedChannel): Boolean? {
+        if (airings.isEmpty()) return false
+        var maybe = false
+        for (a in airings) {
+            if (a.guideId != null && p.channel.guideId != null && sameGuideId(a.guideId, p.channel.guideId)) return true
+            if (!sameChannelName(a.name, p.nameKey)) continue
+            when {
+                p.language == null -> maybe = true
+                a.language == null || a.language == p.language -> return true
+            }
+        }
+        return if (maybe) null else false
+    }
+
+    /** Is [p] from the family of the [airings] (beIN): the first word of their names, in its name or guide id? */
+    private fun sameFamily(airings: List<Airing>, p: PreparedChannel): Boolean {
+        val family = airings.mapNotNull { Broadcasters.key(it.name).substringBefore(' ').takeIf { w -> w.length >= 4 } }.toSet()
+        return family.any { f -> p.nameKey.split(' ').any { it.startsWith(f) } || p.channel.guideId?.lowercase()?.startsWith(f) == true }
+    }
+
+    private fun sameGuideId(a: String, b: String) = a.substringBefore('@').equals(b.substringBefore('@'), ignoreCase = true)
+
+    /** Language words a broadcaster puts in a channel's name ("beIN SPORTS 1 English"): the channel's language says it. */
+    private val NAME_LANGUAGES = setOf("english", "french", "arabic", "en", "fr", "ar")
+
+    /**
+     * Does a channel's name (a search key) carry the airing's name, with the same number? "ar bein sports 1 hd" has
+     * "beIN SPORTS 1"; "bein sports 10" and "bein sports 1 max" don't.
+     */
+    internal fun sameChannelName(airing: String, nameKey: String): Boolean {
+        val want = Broadcasters.key(airing).split(' ').filter { it.isNotEmpty() && it !in NAME_LANGUAGES }
+        val words = nameKey.split(' ').filter { it.isNotEmpty() }
+        if (want.isEmpty() || words.size < want.size) return false
+        // A number stuck to the last word counts ("beinsports1", "sports1").
+        val joined = words.joinToString(" ").replace(Regex("([a-z])(\\d)"), "$1 $2").split(' ')
+        for (list in listOf(words, joined).distinct()) {
+            for (i in 0..list.size - want.size) {
+                if (want.indices.all { list[i + it] == want[it] }) {
+                    val next = list.getOrNull(i + want.size)
+                    if (next == null || !(next.all(Char::isDigit) || next in setOf("max", "xtra", "premium", "plus"))) return true
+                }
+            }
+        }
+        // "beinsports 1": the family's words written together.
+        val compact = (listOf(want.dropLast(1).joinToString("")) + want.last()).filter { it.isNotEmpty() }
+        return want.size > 2 && words.windowed(compact.size).any { it == compact }
     }
 
     /** The key a competition's remembered channel is kept under. */

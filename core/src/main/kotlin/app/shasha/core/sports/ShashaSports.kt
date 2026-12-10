@@ -92,13 +92,27 @@ class ShashaSports(
         return got
     }
 
+    /**
+     * Which channels air the local day's games, from the broadcasters' guides (the UTC days it spans). Fails soft:
+     * without them the channels are ranked as before.
+     */
+    private suspend fun airings(date: LocalDate, z: ZoneId): Map<String, List<Airing>> = coroutineScope {
+        val (from, to) = dayBounds(date, z)
+        val utc = listOf(from, to - 1).map { Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate() }.distinct()
+        utc.map { d -> async { runCatching { read<TvAnswer>("v2/tv?date=$d").airings }.getOrDefault(emptyMap()) } }
+            .flatMap { it.await().entries }
+            .groupBy({ it.key }, { it.value })
+            .mapValues { (_, lists) -> lists.flatten().distinctBy { it.name }.map { Airing(it.name, it.id, it.lang) } }
+    }
+
     private suspend fun dayList(date: LocalDate, z: ZoneId): Day {
         val key = "$date|${z.id}"
         val t = now()
         days[key]?.takeIf { t - it.atMs < it.ttlMs }?.let { return it.value }
         val day = try {
             val a = read<DayAnswer>("v2/day?date=$date&tz=${enc(z.id)}")
-            Day(a.games.mapNotNull(::toGame), a.fields.mapNotNull(::toField))
+            val air = airings(date, z)
+            Day(a.games.mapNotNull(::toGame).map { g -> air[g.id]?.let { g.copy(airings = it) } ?: g }, a.fields.mapNotNull(::toField))
         } catch (e: Exception) {
             // Offline or the proxy is down: the last list is better than none.
             days[key]?.let { return it.value }
@@ -426,6 +440,8 @@ object Teams {
 
 // ---- Shasha sports format v2 (the proxy's answers)
 
+@Serializable internal data class AiringJson(val name: String, val id: String? = null, val lang: String? = null)
+@Serializable internal data class TvAnswer(val airings: Map<String, List<AiringJson>> = emptyMap())
 @Serializable internal data class DayAnswer(val games: List<GameJson> = emptyList(), val fields: List<FieldJson> = emptyList())
 @Serializable internal data class EntryJson(
     val id: String, val name: String, val short: String? = null, val crest: String? = null, val pos: Int? = null, val tied: Boolean? = null, val score: String? = null,

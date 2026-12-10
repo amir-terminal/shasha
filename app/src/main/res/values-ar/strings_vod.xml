@@ -271,6 +271,7 @@
     <string name="home_game_live">مباشر</string>
     <string name="home_game_today">اليوم</string>
     <string name="home_game_ft">انتهت</string>
+    <string name="home_conf_confirmed">✓ مؤكَّد</string>
     <string name="home_conf_guide">✓ في الدليل</string>
     <string name="home_conf_likely">مرجّح</string>
     <string name="home_conf_might">ربما</string>

@@ -253,6 +253,7 @@
     <string name="home_game_live">LIVE</string>
     <string name="home_game_today">TODAY</string>
     <string name="home_game_ft">FT</string>
+    <string name="home_conf_confirmed">✓ Confirmed</string>
     <string name="home_conf_guide">✓ In the guide</string>
     <string name="home_conf_likely">Likely</string>
     <string name="home_conf_might">Might be on</string>

@@ -941,3 +941,21 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - Home asks each upcoming football slide's details once (`HomeViewModel.matchFacts`) for the last meetings.
 - Debug: `--es demo_hero derby`. Checked on the emulator in English; **Arabic not checked**.
 - Sources research for more precise broadcasters and commentators: `docs/research/SPORTS_SOURCES.md` on branch `claude/pensive-murdock-667da1` (not merged).
+
+## Exact channel match: beIN's own guide (Confirmed)
+
+- **Source:** the AJAX page behind bein.com's TV guide (MENA), the same one iptv-org/epg reads. It is not an API: the parser is small and fails soft. The Arabic page is used (the English one returned 503 on 2026-12-10); titles are English in both.
+- **Proxy:** `src/bein.js` (+ `test/bein.test.mjs`, fixture `bein-epg.html`), route `/v2/tv?date=YYYY-MM-DD` (UTC day). Its own route because a day's list is near Cloudflare's subrequest limit.
+  - Reads two Qatar dates (cached an hour, `TV_TTL`) and keeps live airings only, not replays.
+  - The channel comes from the logo file: beIN SPORTS 1–9 (Arabic, iptv-org id `beINSportsN.qa`), 1–2 English and French, XTRA, the free channel, 4K and Alkass.
+  - A slot joins an ESPN game when both sides match (distinctive words, prefixes like "Lyonnais"/"Lyon", either order for American leagues) and it opens 45 min before to 20 min after kick-off.
+  - On 13 Dec real data, every airing whose game ESPN lists matched (19 of 27). The rest were Spain's second division, handball and "TBC" finals.
+  - **Not deployed yet.** Whether bein.com answers Cloudflare's IPs is untested.
+- **Core:**
+  - `Game.airings` (`Airing(name, guideId, language)`), fetched with each day (fails soft).
+  - `ChannelConfidence.CONFIRMED` comes first: the same guide id, or the same channel name and number in the same language ("AR| beIN SPORTS 1 HD"; not "beIN SPORTS 10", "1 MAX" or "FR| beIN SPORTS 1").
+  - A bare name with no language is Likely.
+  - The family's other channels are no longer guessed for that game (the viewer's own guide still counts).
+  - Tests: `AiringsTest`.
+- **App:** "✓ Confirmed" / "✓ مؤكَّد" on game channels.
+- **Commentary:** no usable source names commentators (see the research write-up), so they're left out. Language comes from the channel.

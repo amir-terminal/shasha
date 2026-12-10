@@ -28,6 +28,10 @@ function world() {
       const u = new URL(url);
       const p = u.pathname;
       let body = '{}';
+      if (u.hostname === 'www.bein.com') {
+        if (state.beinDown) return new Response('no', { status: 503 });
+        return new Response(fx('bein-epg.html'), { status: 200, headers: { 'content-type': 'text/html' } });
+      }
       if (u.hostname === 'www.wikidata.org') {
         if (state.wikidataDown) return new Response('You are making too many requests', { status: 429 });
         body = u.searchParams.get('action') === 'wbsearchentities'
@@ -255,4 +259,19 @@ test('a football game comes with each side form (positions come with its details
   assert.deepEqual(g.form, { home: 'WWDWW', away: 'LWWWW' });
   assert.equal(g.table, undefined);
   assert.ok(!w.calls.some((u) => u.endsWith('/standings')), 'no table asked for a day');
+});
+
+test('tv joins a day of games with the beIN guide, keeps the guide an hour and fails soft', async () => {
+  const w = world();
+  const r = await get('/v2/tv?date=2026-12-08', w);
+  assert.equal(r.status, 200);
+  assert.equal(typeof r.body.airings, 'object');
+  await get('/v2/tv?date=2026-12-08', w);
+  assert.equal(w.calls.filter((u) => u.includes('bein.com')).length, 2, 'two Qatar dates, read once');
+  const w2 = world();
+  w2.state.beinDown = true;
+  const r2 = await get('/v2/tv?date=2026-12-08', w2);
+  assert.equal(r2.status, 200);
+  assert.deepEqual(r2.body.airings, {});
+  assert.equal((await get('/v2/tv?date=nope', w)).status, 400);
 });

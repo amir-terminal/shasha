@@ -29,6 +29,7 @@
  *
  * No dependencies: runs on Cloudflare Workers and, for tests, on Node 18+.
  */
+import * as bein from './bein.js';
 import * as espn from './espn.js';
 import * as wikidata from './wikidata.js';
 
@@ -59,6 +60,7 @@ export async function handle(request, env, deps) {
     switch (path) {
       case '/v2/day': return answer(await day(p, cfg, deps));
       case '/v2/game': return answer(await oneGame(p, cfg, deps));
+      case '/v2/tv': return answer(await tv(p, cfg, deps));
       case '/v2/table': return answer(await leagueAsk(p, 'table', cfg, deps));
       case '/v2/scorers': return answer(await leagueAsk(p, 'scorers', cfg, deps));
       case '/v2/rounds': return answer(await leagueAsk(p, 'rounds', cfg, deps));
@@ -82,6 +84,7 @@ function settings(env) {
     dayTtl: n(env.DAY_TTL, 600),
     liveTtl: n(env.LIVE_TTL, 30),
     slowTtl: n(env.SLOW_TTL, 3600),
+    tvTtl: n(env.TV_TTL, 3600),
   };
 }
 
@@ -120,6 +123,24 @@ async function day(p, cfg, deps) {
 /** A league's table, kept as long as /v2/table keeps it (the same cache). */
 function tableOf(id, cfg, deps) {
   return cached(`table/${id}`, cfg.slowTtl, deps, async () => ({ rows: espn.table(id, await upstream(`${cfg.upstream}/v2/sports/${id}/standings`, deps)) }));
+}
+
+/**
+ * Which channels air a UTC day's games, from beIN's guide (MENA): { airings: { [gameId]: [{ name, id?, lang? }] } }.
+ * Its own route: a day's list is near the request limit already. A Qatar date runs 21:00–21:00 UTC, so two are read.
+ */
+async function tv(p, cfg, deps) {
+  const date = p.get('date') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('date must be YYYY-MM-DD');
+  const day = await utcDay(date, cfg, deps);
+  if (day.errorStatus) return day;
+  const pages = await Promise.all([date, nextDate(date)].map((q) => cached(`bein/${q}`, cfg.tvTtl, deps, async () => {
+    const r = await deps.fetch(bein.url(q), { headers: { 'user-agent': 'Mozilla/5.0', accept: 'text/html' } });
+    if (!r.ok) throw new Error(`bein ${r.status}`);
+    return { airings: bein.airings(await r.text()) };
+  })));
+  const list = pages.flatMap((pg) => pg.data?.airings || []);
+  return { data: { airings: bein.join(day.data?.games || [], list) }, stale: day.stale || pages.some((pg) => pg.stale || pg.errorStatus) };
 }
 
 async function utcDay(d, cfg, deps) {

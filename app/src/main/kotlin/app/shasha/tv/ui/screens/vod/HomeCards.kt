@@ -139,6 +139,7 @@ private fun DrawnCrest(team: Team, size: Dp) {
 
 @Composable
 fun confidenceLabel(c: ChannelConfidence): Pair<String, Color> = when (c) {
+    ChannelConfidence.CONFIRMED -> stringResource(R.string.home_conf_confirmed) to ShashaColors.Success
     ChannelConfidence.IN_GUIDE -> stringResource(R.string.home_conf_guide) to ShashaColors.Success
     ChannelConfidence.LIKELY -> stringResource(R.string.home_conf_likely) to ShashaColors.Warning
     ChannelConfidence.MIGHT -> stringResource(R.string.home_conf_might) to ShashaColors.TextMuted

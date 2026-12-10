@@ -63,10 +63,10 @@ class ShashaSportsTest {
         val f = feed(h) { t }
         f.day(LocalDate.of(2026, 12, 8), ny, setOf(SportKind.FOOTBALL))
         f.games(now - 60_000, now + 60_000)
-        assertEquals(1, h.requested.size)
+        assertEquals(1, h.requested.count { "v2/day?" in it })
         t += 11 * 60_000
         f.day(LocalDate.of(2026, 12, 8), ny, setOf(SportKind.FOOTBALL))
-        assertEquals(2, h.requested.size)
+        assertEquals(2, h.requested.count { "v2/day?" in it })
     }
 
     @Test
@@ -79,7 +79,7 @@ class ShashaSportsTest {
         up = false
         t += 60 * 60_000
         assertEquals(first, f.day(LocalDate.of(2026, 12, 8), ny, SportKind.entries.toSet()))
-        assertEquals(2, h.requested.size, "asked again, then fell back")
+        assertEquals(2, h.requested.count { "v2/day?" in it }, "asked again, then fell back")
     }
 
     @Test
