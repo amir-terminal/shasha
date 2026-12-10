@@ -806,7 +806,7 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - The Live chip lost its dot.
 - Second and later sports: a compact strip (`StripGameCard`, 170×41.5 dp) with the sport's name and game count beside it. It follows the sport row 12 dp below. Not yet seen on the emulator, because the test profile follows only football.
 - Motion: on each slide, the hero's words fade and rise 4 dp, in time with the backdrop crossfade (nothing moves with reduce motion on). A focused card's league light eases up rather than switching on.
-- Deviation: the board's "Remind" on scheduled games is shown as "Details", which opens the panel where reminders live. A one-press reminder on the card needs a decision.
+- One-press reminder (owner's decision, 2026-12-10): OK on a game that hasn't started and has a channel sets a reminder, or clears it. It is the same reminder as Sports week: it shows a minute before kick-off on the best channel. The card then reads "✓ Reminder on" (on the strip it is added to the kicker). The long-press OK menu has Remind/Remove reminder (blue) and Details, so the panel stays one press away. A game with no channel still opens its panel. Not seen on the emulator: the feed had no upcoming game when checked.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

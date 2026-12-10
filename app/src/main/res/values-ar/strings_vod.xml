@@ -433,4 +433,7 @@
         <item quantity="many">%d مباراة اليوم وما بعده</item>
         <item quantity="other">%d مباراة اليوم وما بعده</item>
     </plurals>
+    <string name="home_game_remind">ذكّرني</string>
+    <string name="home_game_reminded">✓ التذكير مفعّل</string>
+    <string name="home_game_remind_off">إزالة التذكير</string>
 </resources>

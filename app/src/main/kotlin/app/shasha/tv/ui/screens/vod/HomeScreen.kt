@@ -222,6 +222,12 @@ fun HomeScreen(
     val removeLabel = stringResource(R.string.vod_remove_from_list)
     val detailsLabel = stringResource(R.string.vod_details)
     val searchLabel = stringResource(R.string.hint_search)
+    val remindLabel = stringResource(R.string.wk_remind)
+    val remindOffLabel = stringResource(R.string.home_game_remind_off)
+    val gameDetailsLabel = stringResource(R.string.sp_act_details)
+    val reminders by vm.reminders.collectAsStateWithLifecycle()
+    /** 3.3: a game still to come with a channel takes a reminder in one press. */
+    fun remindable(g: GameItem) = g.game.status == app.shasha.core.sports.GameStatus.SCHEDULED && g.best != null
     fun itemOptions(ref: TitleRef, poster: String?) = listOf(
         RemoteOption(if (ref.key in listKeys) removeLabel else addLabel, colorKey = ColorKey.Blue) { vm.toggleList(ref, poster) },
         RemoteOption(detailsLabel) { onDetails(ref) },
@@ -365,7 +371,14 @@ fun HomeScreen(
                         state.chapters.forEach { ch ->
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras,
-                                onGame = { openGame(it, it.game.id) }, gameFocus = { id -> if (id == returnTo) Modifier.focusRequester(gameReturn) else Modifier })
+                                onGame = { g -> if (remindable(g)) vm.toggleReminder(g) else openGame(g, g.game.id) },
+                                gameFocus = { id -> if (id == returnTo) Modifier.focusRequester(gameReturn) else Modifier },
+                                reminded = { g -> if (remindable(g)) vm.reminderKey(g) in reminders else null },
+                                gameOptions = { g -> listOfNotNull(
+                                    // The long-press menu keeps the panel one press away, and the reminder for games still to come.
+                                    if (remindable(g)) RemoteOption(if (vm.reminderKey(g) in reminders) remindOffLabel else remindLabel, colorKey = ColorKey.Blue) { vm.toggleReminder(g) } else null,
+                                    RemoteOption(gameDetailsLabel) { openGame(g, g.game.id) },
+                                ) })
                         }
                         if (strip.rows > 0) item(key = "end") {
                             KeepExploring(onNavigate) { scope.launch { listState.animateScrollToItem(0); runCatching { heroButton.requestFocus() } } }
@@ -620,6 +633,9 @@ private fun LazyListScope.chapter(
     x: HomeExtras,
     onGame: (GameItem) -> Unit,
     gameFocus: (String) -> Modifier,
+    /** Null when the game can't take a reminder (started, or no channel); else whether it has one. */
+    reminded: (GameItem) -> Boolean?,
+    gameOptions: (GameItem) -> List<RemoteOption>,
 ) {
     /** A row: header, then a lazy row of cards; spacing from the board. */
     fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
@@ -690,7 +706,7 @@ private fun LazyListScope.chapter(
                 row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
                     if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
                     items(shown, key = { it.game.id }) { g ->
-                        GameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id))
+                        GameCard(g, time(g.game.kickoffMs), reminded(g), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id).remoteOptions(gameOptions(g)))
                     }
                     item(key = "all") { ViewAllTile(80.dp, SPORT_CARD_H) { onNav(RailDest.Sports) } }
                 }
@@ -705,7 +721,7 @@ private fun LazyListScope.chapter(
                         CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
                             LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                                 items(r.games, key = { it.game.id }) { g ->
-                                    StripGameCard(g, time(g.game.kickoffMs), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id))
+                                    StripGameCard(g, time(g.game.kickoffMs), reminded(g), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id).remoteOptions(gameOptions(g)))
                                 }
                                 item(key = "all") { ViewAllTile(60.dp, STRIP_CARD_H) { onNav(RailDest.Sports) } }
                             }

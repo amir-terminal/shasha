@@ -395,4 +395,7 @@
         <item quantity="one">%d game today and next</item>
         <item quantity="other">%d games today and next</item>
     </plurals>
+    <string name="home_game_remind">Remind</string>
+    <string name="home_game_reminded">✓ Reminder on</string>
+    <string name="home_game_remind_off">Remove reminder</string>
 </resources>

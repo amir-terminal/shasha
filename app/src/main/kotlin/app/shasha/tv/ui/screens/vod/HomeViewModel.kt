@@ -168,7 +168,27 @@ class HomeViewModel @Inject constructor(
     profiles: ProfileRepository,
     profileSession: ProfileSession,
     settingsRepo: SettingsRepo,
+    replays: app.shasha.tv.data.ReplayRepository,
 ) : ViewModel() {
+    /** The profile's reminders (3.3: OK on a game that hasn't started sets one). */
+    val reminders: StateFlow<Set<app.shasha.tv.data.ProgrammeKey>> = profileSession.activeId.flatMapLatest { replays.reminders(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun reminderKey(item: GameItem): app.shasha.tv.data.ProgrammeKey? = item.best?.let { app.shasha.tv.data.ProgrammeKey(it.channel.key, item.game.kickoffMs) }
+
+    /** A reminder on the game's best channel a minute before kick-off (as in Sports week), or off again. */
+    fun toggleReminder(item: GameItem) {
+        val pid = profile.value?.id ?: return
+        val best = item.best ?: return
+        val g = item.game
+        viewModelScope.launch {
+            if (app.shasha.tv.data.ProgrammeKey(best.channel.key, g.kickoffMs) !in reminders.value)
+                db.replay().putReminder(app.shasha.tv.data.db.ReminderEntity(pid, best.channel.key, g.kickoffMs, g.kickoffMs + (g.lengthMin + 30) * 60_000L,
+                    "${g.home.name} – ${g.away.name}", best.channel.name))
+            else db.replay().removeReminder(pid, best.channel.key, g.kickoffMs)
+        }
+    }
+
     val profile: StateFlow<ProfileEntity?> = profileSession.activeId
         .flatMapLatest { id -> id?.let(profiles::observe) ?: flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)

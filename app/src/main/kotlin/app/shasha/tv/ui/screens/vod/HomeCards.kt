@@ -281,7 +281,7 @@ fun GamePill(game: Game, kickoff: String) {
  * (a tick at half-time for football), then the channel and what OK does. Followed games are framed in gold.
  */
 @Composable
-fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
+fun GameCard(item: GameItem, kickoff: String, reminded: Boolean?, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
     val g = item.game
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -322,9 +322,14 @@ fun GameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: ()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(item.best?.channel?.name ?: leagueName(g.competitionId, g), color = ShashaColors.GameCardMeta, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp), modifier = Modifier.weight(1f))
-            // What OK does: a live game plays; any other opens its panel (channels and when).
-            val action = if (g.status == GameStatus.LIVE && item.best != null) R.string.sp_act_watch else R.string.sp_act_details
-            Text(stringResource(action), color = ShashaColors.Accent, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp))
+            // What OK does: a live game plays, one still to come sets (or clears) its reminder, else its panel opens.
+            val action = when {
+                g.status == GameStatus.LIVE && item.best != null -> R.string.sp_act_watch
+                reminded == true -> R.string.home_game_reminded
+                reminded == false -> R.string.home_game_remind
+                else -> R.string.sp_act_details
+            }
+            Text(stringResource(action), color = if (reminded == true) ShashaColors.Success else ShashaColors.Accent, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp))
         }
     }
 }
@@ -349,7 +354,7 @@ private fun CardStatus(g: Game, kickoff: String) {
  * game and one line under it.
  */
 @Composable
-fun StripGameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
+fun StripGameCard(item: GameItem, kickoff: String, reminded: Boolean?, onClick: () -> Unit, onFocused: () -> Unit, modifier: Modifier = Modifier) {
     val g = item.game
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -369,7 +374,8 @@ fun StripGameCard(item: GameItem, kickoff: String, onClick: () -> Unit, onFocuse
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(if (live) ShashaColors.Live else accent, RoundedCornerShape(1.5.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.5.dp)) {
-            val kicker = if (live) listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ") else gameClock(g, kickoff)
+            val kicker = if (live) listOfNotNull(stringResource(R.string.home_game_live), g.clock).joinToString(" ")
+                else gameClock(g, kickoff) + if (reminded == true) " · " + stringResource(R.string.home_game_reminded) else ""
             Text(kicker.uppercase(), color = if (live) ShashaColors.Live else ShashaColors.StripKicker, maxLines = 1,
                 style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp, letterSpacing = 0.08.em, fontFeatureSettings = "tnum"))
             Text(g.home.name + " " + stringResource(R.string.game_vs) + " " + g.away.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
