@@ -313,7 +313,11 @@ class HomeViewModel @Inject constructor(
         // Importance score (sports doc › system 2): the hero is the top slide, a clash is one slide with both games.
         val byId = games.associateBy { it.game.id }
         val slides = EventImportance.slides(games.map { it.game }, follows, now, java.time.ZoneId.systemDefault())
-        val demo = if (app.shasha.tv.BuildConfig.DEBUG) app.shasha.tv.ui.design.DesignData.demoSlides(now) else null
+        // Debug: a real bout by id, with its card (the bouts around it) for the main-card times.
+        val bout = DesignData.demoBout?.takeIf { app.shasha.tv.BuildConfig.DEBUG }?.let { id -> runCatching { feed.game(id) }.getOrNull() }
+        val boutCard = bout?.let { b -> runCatching { feed.games(b.kickoffMs - 8 * HOUR, b.kickoffMs + HOUR) }.getOrDefault(emptyList()).map { GameItem(it, emptyList(), false) } }.orEmpty()
+        val demo = bout?.let { listOf(HeroSlide(GameItem(it, emptyList(), true), EventSkin.FIGHT_NIGHT, HeroReason.YourTeam(it.home))) }
+            ?: if (app.shasha.tv.BuildConfig.DEBUG) DesignData.demoSlides(now) else null
         val heroSlides = demo ?: (slides.mapNotNull { s ->
             when (s) {
                 is TonightSlide.Single -> byId[s.game.id]?.let { HeroSlide(it, s.skin, EventImportance.reason(s.game, follows)) }
@@ -350,7 +354,7 @@ class HomeViewModel @Inject constructor(
                 tonight = tonight.await(), midnightMs = midnight(now),
             )
         }
-        fightNights(heroSlides, games)
+        fightNights(heroSlides, games + boutCard)
         if (!full) return@coroutineScope
         // Library rows can wait for the index; they fill in as they arrive.
         if (_state.value.newest.isEmpty()) _state.update { it.copy(newestLoading = true) }

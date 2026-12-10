@@ -876,7 +876,8 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Main card = the card's latest start among its bouts (prelims start earlier); main event ≈ main card + 25 min per other main-card bout. Shown only for the main event. An estimate: ESPN gives every main-card bout the same start.
 - "Alert me at walkouts" sets the usual reminder on the bout's channel, at the bout's listed start (the main card's start), not at the estimated walkout; it only shows when the bout has a channel. "Full card" opens Sports. The buttons sit at the same height as on every game slide, a little lower than the design, so they don't move when the carousel turns.
 - HomeViewModel asks the bout's details (tape) and both fighters' profiles (photo, belt) once per bout.
-- Seen on the emulator with the debug demo (`--es demo_hero fight`): layout, backdrop, ▶ from the last button turns to the next slide. Not yet seen with a real bout and photos (no followed fighter has a card this week); not yet checked in Arabic.
+- Seen on the emulator with the debug demo (`--es demo_hero fight`): layout, backdrop, ▶ from the last button turns to the next slide.
+- Seen with a real bout through a debug switch, `--es demo_bout mma/ufc:600061401:401913649` (any bout id, whatever the day: the emulator's clock is two days behind, so UFC 335 never reaches Home's 18-hour window): "UFC 335 · MAIN EVENT · LIGHTWEIGHT", Oliveira vs Lopes, main card 2:00, main event ≈ 3:40, T-Mobile Arena, the full tape, both photos and "OLIVEIRA · 37-11-0" / "LOPES · 28-8-0". Photos stand side by side with the corner's light behind them (overlapping, one frame covered the other). Not yet checked in Arabic.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

@@ -158,7 +158,7 @@ private fun TapeGrid(t: Tape) {
     if (rows.isEmpty()) return
     Row(Modifier.widthIn(max = 380.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         rows.forEach { (label, f) ->
-            Column(Modifier.weight(if (label == R.string.fn_stance) 1.35f else 1f).background(ShashaColors.FightTapeTile, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(if (label == R.string.fn_stance || label == R.string.fn_record) 1.3f else 0.85f).background(ShashaColors.FightTapeTile, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(label), color = ShashaColors.FightTapeLabel, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontSize = 6.5.sp, letterSpacing = 0.12.em))
                 Text(buildAnnotatedString {
                     append(f(t.home) ?: "—")
@@ -194,8 +194,10 @@ private fun FightButtons(
 @Composable
 private fun FaceOff(home: Team, away: Team, night: FightNight?, tape: Tape?, modifier: Modifier) {
     Box(modifier.size(380.dp, 280.dp)) {
-        Fighter(night?.homePhoto, red = true, Modifier.align(Alignment.BottomStart).offset(x = 10.dp))
-        Fighter(night?.awayPhoto, red = false, Modifier.align(Alignment.BottomEnd).offset(x = (-10).dp))
+        // Photos stand side by side (overlapping, one frame would cover the other); silhouettes overlap as drawn.
+        val apart = night?.homePhoto != null || night?.awayPhoto != null
+        Fighter(night?.homePhoto, red = true, Modifier.align(Alignment.BottomStart).offset(x = if (apart) 0.dp else 10.dp).then(if (apart) Modifier.width(186.dp) else Modifier))
+        Fighter(night?.awayPhoto, red = false, Modifier.align(Alignment.BottomEnd).offset(x = if (apart) 0.dp else (-10).dp).then(if (apart) Modifier.width(186.dp) else Modifier))
         // The glow behind VS, drawn rather than a text shadow (which was cut off at the text's box).
         Canvas(Modifier.align(Alignment.Center).offset(y = (-15).dp).size(120.dp)) {
             drawCircle(Brush.radialGradient(listOf(ShashaColors.FightVs.copy(alpha = .55f), Color.Transparent), center, size.minDimension / 2))
@@ -227,16 +229,16 @@ private fun Fighter(photo: String?, red: Boolean, modifier: Modifier) {
     }
     Box(modifier.size(200.dp, 280.dp).then(fade)) {
         if (photo != null) {
+            // The corner's light behind the fighter (the photos are cut out), strongest on the side facing the other corner.
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(if (red) size.width * .7f else size.width * .3f, size.height * .45f)
+                drawCircle(Brush.radialGradient(listOf(light.copy(alpha = .45f), dark.copy(alpha = .3f), Color.Transparent), c, size.width * .75f), size.width * .75f, c)
+            }
             val px = with(LocalDensity.current) { 200.dp.roundToPx() }
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(photo).size(px, px * 7 / 5).build(),
                 contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize(),
             )
-            // The corner's light on the inner edge, as on the silhouettes.
-            Canvas(Modifier.fillMaxSize()) {
-                val inner = if (red) size.width else 0f
-                drawRect(Brush.horizontalGradient(listOf(light.copy(alpha = .4f), Color.Transparent), startX = inner, endX = size.width / 2))
-            }
         } else Canvas(Modifier.fillMaxSize()) {
             // The design's 400×560 silhouette, scaled to the slot; lit on the side facing the other corner.
             val fill = if (red) Brush.horizontalGradient(0f to ShashaColors.FightCorner, .7f to dark, 1f to light.copy(alpha = .55f), endX = 400f)

@@ -21,6 +21,12 @@ object DesignData {
      */
     @Volatile var demoHero: String? = null
 
+    /**
+     * Debug builds: a real bout's id (`--es demo_bout mma/ufc:<event>:<bout>`) as the only hero slide, whatever the
+     * day, to see the Fight night hero with the provider's data and photos. Empty turns it off.
+     */
+    @Volatile var demoBout: String? = null
+
     /** The demo fight's card times and tape (no photos: the silhouettes show), or null for a real bout. */
     fun demoFight(g: Game): app.shasha.tv.ui.screens.vod.FightNight? = if (g.id != "demo-fight") null else app.shasha.tv.ui.screens.vod.FightNight(
         mainCardMs = g.kickoffMs, mainEventMs = g.kickoffMs + 90 * 60_000L,
