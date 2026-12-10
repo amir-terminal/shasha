@@ -870,6 +870,14 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Deployed 2026-12-10 (version c79bce0d; profiles cached under a new key `athlete2/` so the day-old ones without the fight don't linger). Seen on the emulator: "LAST FIGHT · 15 AUG 2026 · UFC 330 / Won vs Ian Machado Garry / U Dec · Round 5 · UFC Welterweight Title" with his opponent's photo, and the belt tile. Oliveira's comes as his next fight (UFC 335 vs Diego Lopes).
 - Still to do: the alert pill and options say "goal alerts" on fighter pages. The Fight night hero (10.2) uses the tape next.
 
+### Fight night hero, 10.2 (2026-12-10)
+- `vod/FightNight.kt`: `FightHero` and `FightScene` from HomeTonight.dc.html (isFight): kicker pill with the fighter you follow, the card line in gold ("UFC 335 · MAIN EVENT · LIGHTWEIGHT", from the feed's `round`), "Oliveira vs Lopes" with surnames, "Main card 03:00 · Main event ≈ 04:30 your time · venue", the tale of the tape (record, height, reach, stance; only the ones known), and Watch on <channel> / Alert me at walkouts / Full card. Right: the fighters facing off with a glowing VS and "OLIVEIRA · CHAMPION" (or their record) under each, over a red glow and the octagon's outline.
+- Deviation: the design's silhouettes are replaced by the provider's photos when ESPN has them (owner allowed athlete photos 2026-12-10); the silhouettes stay as the fallback (and in the demo).
+- Main card = the card's latest start among its bouts (prelims start earlier); main event ≈ main card + 25 min per other main-card bout. Shown only for the main event. An estimate: ESPN gives every main-card bout the same start.
+- "Alert me at walkouts" sets the usual reminder on the bout's channel, at the bout's listed start (the main card's start), not at the estimated walkout; it only shows when the bout has a channel. "Full card" opens Sports. The buttons sit at the same height as on every game slide, a little lower than the design, so they don't move when the carousel turns.
+- HomeViewModel asks the bout's details (tape) and both fighters' profiles (photo, belt) once per bout.
+- Seen on the emulator with the debug demo (`--es demo_hero fight`): layout, backdrop, ▶ from the last button turns to the next slide. Not yet seen with a real bout and photos (no followed fighter has a card this week); not yet checked in Arabic.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

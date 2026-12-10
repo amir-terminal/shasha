@@ -99,7 +99,7 @@ fun HeroSlide.tint(): Color = when {
     else -> ShashaColors.Gold
 }
 
-private fun HeroSlide.soft(): Pair<Color, Color> = when {
+internal fun HeroSlide.soft(): Pair<Color, Color> = when {
     reason == HeroReason.Clash -> ShashaColors.ClashSoft to ShashaColors.ClashLine
     skin == EventSkin.FIGHT_NIGHT -> ShashaColors.FightSoft to ShashaColors.FightLine
     else -> ShashaColors.GoldSoft to ShashaColors.GoldLine
@@ -258,7 +258,7 @@ private fun Buttons(slide: HeroSlide, mainButton: FocusRequester, onWatch: () ->
 
 /** The kicker: why this game leads ("Tonight for you · both your teams"). */
 @Composable
-private fun kicker(slide: HeroSlide, time: (Long) -> String): String {
+internal fun kicker(slide: HeroSlide, time: (Long) -> String): String {
     val g = slide.item.game
     val why = when (val r = slide.reason) {
         HeroReason.BothTeams -> stringResource(R.string.mn_why_both)

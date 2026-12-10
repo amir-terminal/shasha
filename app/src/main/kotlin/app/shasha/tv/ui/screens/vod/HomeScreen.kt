@@ -306,7 +306,8 @@ fun HomeScreen(
                         top && heroKind == HeroKind.GAME && shownGame != null -> Crossfade(shownGame.game.id, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "scene") { id ->
                             val s = slides.firstOrNull { it.id == id }
                             val g = s?.item ?: shownGame
-                            if (s != null && s.matchNight() && s.skin == EventSkin.MATCH_NIGHT) MatchNightScene(EventImportance.mood(g.game, java.time.ZoneId.systemDefault()), Modifier.fillMaxSize())
+                            if (s != null && s.matchNight() && s.skin == EventSkin.FIGHT_NIGHT) FightScene(Modifier.fillMaxSize())
+                            else if (s != null && s.matchNight() && s.skin == EventSkin.MATCH_NIGHT) MatchNightScene(EventImportance.mood(g.game, java.time.ZoneId.systemDefault()), Modifier.fillMaxSize())
                             else SportScene(g.game.sport, g.game.home.tone(), g.game.away.tone(), Modifier.fillMaxSize())
                         }
                         top -> Crossfade(hero?.ref?.key, animationSpec = tween(Tokens.Motion.BackdropFadeMs), label = "home-backdrop") { key ->
@@ -388,6 +389,14 @@ fun HomeScreen(
                                         },
                                         onOnly = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
                                         onPin = vm::pinTeam,
+                                        onNext = if (slides.size > 1) ({ turnSlide((gameIndex + 1) % slides.size) }) else null)
+                                    matchNight && shownSlide != null && shownSlide.skin == EventSkin.FIGHT_NIGHT -> FightHero(
+                                        shownSlide, state.fights[shownSlide.id], time, heroButton,
+                                        reminded = if (remindable(shownSlide.item)) vm.reminderKey(shownSlide.item) in reminders else null,
+                                        onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },
+                                        onRemind = { vm.toggleReminder(shownSlide.item) },
+                                        onFullCard = { onNavigate(RailDest.Sports) },
+                                        onMore = { openGame(shownSlide.item, HERO_RETURN) },
                                         onNext = if (slides.size > 1) ({ turnSlide((gameIndex + 1) % slides.size) }) else null)
                                     matchNight && shownSlide != null -> MatchNightHero(shownSlide, time, heroButton,
                                         onWatch = { shownSlide.item.best?.let { watchGame(shownSlide.item, it) } ?: openGame(shownSlide.item, HERO_RETURN) },

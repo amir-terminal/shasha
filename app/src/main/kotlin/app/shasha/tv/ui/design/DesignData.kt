@@ -21,6 +21,16 @@ object DesignData {
      */
     @Volatile var demoHero: String? = null
 
+    /** The demo fight's card times and tape (no photos: the silhouettes show), or null for a real bout. */
+    fun demoFight(g: Game): app.shasha.tv.ui.screens.vod.FightNight? = if (g.id != "demo-fight") null else app.shasha.tv.ui.screens.vod.FightNight(
+        mainCardMs = g.kickoffMs, mainEventMs = g.kickoffMs + 90 * 60_000L,
+        tape = app.shasha.core.sports.Tape(
+            app.shasha.core.sports.FighterTape("24-2-0", "5'10\"", "72\"", "Orthodox"),
+            app.shasha.core.sports.FighterTape("19-4-0", "5'11\"", "74\"", "Southpaw"),
+        ),
+        homeChampion = true,
+    )
+
     /** The hero slides for [demoHero] (HomeTonight.dc.html), or null to use the feed's. No channels: nothing can play. */
     fun demoSlides(now: Long): List<HeroSlide>? {
         val min = 60_000L
@@ -34,13 +44,17 @@ object DesignData {
         val b = Game("demo-b", SportKind.FOOTBALL, "Euro Cup", lakeside, oldtown, GameStatus.SCHEDULED, kick, venue = "Lakeside Stadium")
         val live = Game("demo-live", SportKind.FOOTBALL, "City Cup", Team("harbor", "Harbor City", "HC", 0xFF2E9E5B), Team("capital", "Capital", "CAP", 0xFFD6A419),
             GameStatus.LIVE, now - 76 * min, minute = 71, clock = "71′", homeScore = 1, awayScore = 0)
-        val fight = Game("demo-fight", SportKind.FIGHT, "Fight Night 312", Team("haddad", "Haddad", "HAD", 0xFFFF5A3C), Team("morrow", "Morrow", "MOR", 0xFF4C8DFF),
-            GameStatus.SCHEDULED, now + 6 * 60 * min, lengthMin = 300)
+        val fight = Game("demo-fight", SportKind.FIGHT, "Fight Night 312", Team("haddad", "Karim Haddad", "HAD", 0xFFFF5A3C), Team("morrow", "Jake Morrow", "MOR", 0xFF4C8DFF),
+            GameStatus.SCHEDULED, now + 6 * 60 * min, lengthMin = 300, venue = "Arena, Abu Dhabi", round = "Fight Night 312 · Lightweight title", tags = setOf(app.shasha.core.sports.GameTag.TITLE_FIGHT))
         return when (demoHero) {
             "clash" -> listOf(
                 HeroSlide(item(a), EventSkin.MATCH_NIGHT, HeroReason.Clash, item(b)),
                 HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, null),
                 HeroSlide(item(live), EventSkin.MATCH_NIGHT, null),
+            )
+            "fight" -> listOf(
+                HeroSlide(item(fight), EventSkin.FIGHT_NIGHT, HeroReason.YourTeam(fight.home)),
+                HeroSlide(item(a), EventSkin.MATCH_NIGHT, null),
             )
             else -> null
         }

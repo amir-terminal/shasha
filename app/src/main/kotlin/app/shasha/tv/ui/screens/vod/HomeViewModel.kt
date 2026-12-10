@@ -25,6 +25,7 @@ import app.shasha.core.sports.ChannelConfidence
 import app.shasha.core.sports.Game
 import app.shasha.core.sports.GameStatus
 import app.shasha.core.sports.SportsFeed
+import app.shasha.tv.ui.design.DesignData
 import app.shasha.tv.data.ChannelIndexer
 import app.shasha.tv.data.ContinueItem
 import app.shasha.tv.data.LibraryItem
@@ -130,6 +131,8 @@ data class HomeUiState(
     val heroGame: GameItem? = null,
     /** Slides the hero turns through: the importance score's slides, then live games when Sports leads. */
     val heroSlides: List<HeroSlide> = emptyList(),
+    /** 10.2: card times, tale of the tape and photos for fight slides, by game id. */
+    val fights: Map<String, FightNight> = emptyMap(),
     /** The Sports chapter: one row per followed sport, the main one first (10.1). */
     val sportRows: List<SportRowUi> = emptyList(),
     /** The profile's follows, for the rows' "My teams" chip. */
@@ -188,6 +191,39 @@ class HomeViewModel @Inject constructor(
                 db.replay().putReminder(app.shasha.tv.data.db.ReminderEntity(pid, best.channel.key, g.kickoffMs, g.kickoffMs + (g.lengthMin + 30) * 60_000L,
                     "${g.home.name} – ${g.away.name}", best.channel.name))
             else db.replay().removeReminder(pid, best.channel.key, g.kickoffMs)
+        }
+    }
+
+    private val fightsAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * 10.2: for each fight slide, the main card's start (the card's latest start: prelims come earlier), the main
+     * event's walkout (about 25 min per main-card bout before it), then the full tale of the tape and both fighters'
+     * photos and belts, asked once per bout.
+     */
+    private fun fightNights(slides: List<HeroSlide>, games: List<GameItem>) {
+        slides.filter { it.skin == EventSkin.FIGHT_NIGHT }.forEach { s ->
+            val g = s.item.game
+            DesignData.demoFight(g)?.let { d -> _state.update { it.copy(fights = it.fights + (g.id to d)) }; return@forEach }
+            val card = g.id.substringBeforeLast(':') + ":"
+            val bouts = games.map { it.game }.filter { it.id.startsWith(card) }.ifEmpty { listOf(g) }
+            val mainCard = bouts.maxOf { it.kickoffMs }.coerceAtLeast(g.kickoffMs)
+            val onMain = bouts.count { it.kickoffMs == mainCard }
+            val main = g.round?.contains("Main event", ignoreCase = true) == true
+            val mainEvent = if (main && onMain > 1) mainCard + (onMain - 1) * 25 * 60_000L else null
+            _state.update { st -> st.copy(fights = st.fights + (g.id to (st.fights[g.id] ?: FightNight(mainCard)).copy(mainCardMs = mainCard, mainEventMs = mainEvent))) }
+            if (!fightsAsked.add(g.id)) return@forEach
+            viewModelScope.launch {
+                val tape = async { runCatching { feed.game(g.id)?.tape }.getOrNull() }
+                val home = async { runCatching { feed.athlete(g.home.id) }.getOrNull() }
+                val away = async { runCatching { feed.athlete(g.away.id) }.getOrNull() }
+                val t = tape.await(); val h = home.await(); val a = away.await()
+                _state.update { st ->
+                    val f = st.fights[g.id] ?: FightNight(mainCard)
+                    st.copy(fights = st.fights + (g.id to f.copy(tape = t ?: f.tape, homePhoto = h?.photoUrl, awayPhoto = a?.photoUrl,
+                        homeChampion = h?.belts.orEmpty().isNotEmpty(), awayChampion = a?.belts.orEmpty().isNotEmpty())))
+                }
+            }
         }
     }
 
@@ -314,6 +350,7 @@ class HomeViewModel @Inject constructor(
                 tonight = tonight.await(), midnightMs = midnight(now),
             )
         }
+        fightNights(heroSlides, games)
         if (!full) return@coroutineScope
         // Library rows can wait for the index; they fill in as they arrive.
         if (_state.value.newest.isEmpty()) _state.update { it.copy(newestLoading = true) }

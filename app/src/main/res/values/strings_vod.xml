@@ -413,4 +413,17 @@
     <string name="clash_sound_hint">OK on a side to move the sound there</string>
     <string name="clash_audio">AUDIO</string>
     <string name="clash_audio_desc">sound plays here in Multiview</string>
+    <!-- 10.2 Fight night -->
+    <string name="fn_main_card">Main card %1$s</string>
+    <string name="fn_main_event">Main event ≈ %1$s your time</string>
+    <string name="fn_starts">Starts %1$s</string>
+    <string name="fn_alert">Alert me at walkouts</string>
+    <string name="fn_alert_on">Walkout alert on</string>
+    <string name="fn_full_card">Full card</string>
+    <string name="fn_champion">CHAMPION</string>
+    <string name="fn_vs">VS</string>
+    <string name="fn_record">RECORD</string>
+    <string name="fn_height">HEIGHT</string>
+    <string name="fn_reach">REACH</string>
+    <string name="fn_stance">STANCE</string>
 </resources>

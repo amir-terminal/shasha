@@ -451,4 +451,17 @@
     <string name="clash_sound_hint">اضغط OK على جهة لنقل الصوت إليها</string>
     <string name="clash_audio">الصوت</string>
     <string name="clash_audio_desc">الصوت هنا في العرض المتعدد</string>
+    <!-- 10.2 Fight night -->
+    <string name="fn_main_card">البطاقة الرئيسية %1$s</string>
+    <string name="fn_main_event">النزال الرئيسي ≈ %1$s بتوقيتك</string>
+    <string name="fn_starts">يبدأ %1$s</string>
+    <string name="fn_alert">نبّهني عند دخول المقاتلين</string>
+    <string name="fn_alert_on">التنبيه مفعّل</string>
+    <string name="fn_full_card">البطاقة كاملة</string>
+    <string name="fn_champion">البطل</string>
+    <string name="fn_vs">ضد</string>
+    <string name="fn_record">السجل</string>
+    <string name="fn_height">الطول</string>
+    <string name="fn_reach">مدى الذراع</string>
+    <string name="fn_stance">الوقفة</string>
 </resources>
