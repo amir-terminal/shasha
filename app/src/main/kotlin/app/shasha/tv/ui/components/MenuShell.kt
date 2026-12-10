@@ -46,6 +46,8 @@ fun MenuShell(
     /** Live TV panels run down behind the hint bar. */
     contentBottom: Dp = Tokens.Space.HintBarHeight,
     solidHints: Boolean = true,
+    /** Drawn over everything, the rail and hint bar too (a side panel's scrim quiets the whole screen). */
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val contentFocus = remember { FocusRequester() }
@@ -69,5 +71,6 @@ fun MenuShell(
             contentFocus = contentFocus,
             modifier = Modifier.align(Alignment.TopStart),
         )
+        overlay?.invoke(this)
     }
 }

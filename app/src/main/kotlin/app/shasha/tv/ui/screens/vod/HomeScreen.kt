@@ -48,6 +48,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.focus.FocusRequester
@@ -249,6 +252,19 @@ fun HomeScreen(
 
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     MenuShell(
+        // The match panel sits over the rail and hint bar, so its scrim quiets the whole screen.
+        overlay = {
+            panelGame?.let { g ->
+                GamePanel(g, time(g.game.kickoffMs), paused(g.game), onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
+                    onClose = {
+                        panelGameId = null
+                        scope.launch {
+                            kotlinx.coroutines.delay(32)
+                            runCatching { if (returnTo == HERO_RETURN) heroButton.requestFocus() else gameReturn.requestFocus() }
+                        }
+                    })
+            }
+        },
         active = RailDest.Home,
         backdrop = PlaceholderArt.backdropFor("home"),
         hints = listOf(
@@ -398,16 +414,6 @@ fun HomeScreen(
                 ClockText(settings?.clock ?: ClockFormat.AUTO)
                 profile?.let { p -> val (tone, ink) = profileColors(p.colorIndex); ProfileDot(profileInitial(p.name), tone, ink) }
             }
-        }
-        panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), paused(g.game), onWatch = { c -> panelGameId = null; watchGame(g, c) }, onAllSports = { panelGameId = null; onNavigate(RailDest.Sports) },
-                onClose = {
-                    panelGameId = null
-                    scope.launch {
-                        kotlinx.coroutines.delay(32)
-                        runCatching { if (returnTo == HERO_RETURN) heroButton.requestFocus() else gameReturn.requestFocus() }
-                    }
-                })
         }
     }
     // A new slide may bring other buttons: keep focus on the hero's main button (not when choosing on the tabs).
@@ -597,6 +603,16 @@ private fun Modifier.bleedStart(by: Dp): Modifier = layout { m, c ->
     layout((p.width - extra).coerceAtLeast(0), p.height) { p.placeRelative(-extra, 0) }
 }
 
+/**
+ * Past a row's last card, Right (Left in Arabic) stays put: otherwise focus search finds the nearest thing that
+ * way, often a hero button far above, and the page leaps up. Toward the rail and up or down still leave.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.holdRowEnd(): Modifier = composed {
+    val end = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Right else FocusDirection.Left
+    focusProperties { onExit = { if (requestedFocusDirection == end) cancelFocusChange() } }
+}
+
 private class Strip(var rows: Int = 0, var afterSport: Boolean = false) {
     /** Space above the next row: none for the first, 6 dp for a sport strip under a sport row (12 dp with its card margin), else 32 dp. */
     fun nextTop(strip: Boolean = false): Dp = (if (rows == 0) 0.dp else if (afterSport && strip) 6.dp else 32.dp).also { afterSport = false }
@@ -656,7 +672,7 @@ private fun LazyListScope.chapter(
             Column(Modifier.padding(top = top).rowFocus(key, x), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 header()
                 CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
-                    LazyRow(Modifier.bleedStart(ROW_BLEED).focusRestorer(), horizontalArrangement = Arrangement.spacedBy(gap), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
+                    LazyRow(Modifier.bleedStart(ROW_BLEED).holdRowEnd().focusRestorer(), horizontalArrangement = Arrangement.spacedBy(gap), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
                 }
             }
         }
@@ -730,7 +746,7 @@ private fun LazyListScope.chapter(
                     Row(Modifier.padding(top = top).rowFocus(key, x), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SportStripLabel(r)
                         CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
-                            LazyRow(Modifier.bleedStart(ROW_BLEED).focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                            LazyRow(Modifier.bleedStart(ROW_BLEED).holdRowEnd().focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                                 items(r.games, key = { it.game.id }) { g ->
                                     StripGameCard(g, time(g.game.kickoffMs), reminded(g), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id).remoteOptions(gameOptions(g)))
                                 }

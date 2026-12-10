@@ -811,6 +811,8 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - Rows give the focus ring and its 1.05 zoom 12 dp of room on the start side; the first card's ring was clipped there.
   - Only a sport strip follows a sport row closely; Continue watching and other rows keep the 32 dp gap.
   - Game cards are 8 dp apart, as on the board.
+  - Right past a row's last card stays put. Before, focus jumped up to the hero's last button and the page scrolled up and back down.
+  - The match panel (Home, Sports, Sports week, team and league pages) now draws over the rail and hint bar, so its scrim dims the whole screen. Before, the rail and the strip beside it stayed bright. Not yet seen open on the emulator: opening it needs OK on a card.
 - One-press reminder (owner's decision, 2026-12-10): OK on a game that hasn't started and has a channel sets a reminder, or clears it. It is the same reminder as Sports week: it shows a minute before kick-off on the best channel. The card then reads "✓ Reminder on" (on the strip it is added to the kicker). The long-press OK menu has Remind/Remove reminder (blue) and Details, so the panel stays one press away. A game with no channel still opens its panel. Not seen on the emulator: the feed had no upcoming game when checked.
 
 ## Decided

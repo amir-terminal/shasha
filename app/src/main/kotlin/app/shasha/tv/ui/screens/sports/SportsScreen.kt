@@ -159,6 +159,17 @@ fun SportsScreen(
     )
 
     MenuShell(
+        // The match panel sits over the rail and hint bar, so its scrim quiets the whole screen.
+        overlay = {
+            panelGame?.let { g ->
+                GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.sport)?.let(clockTime),
+                    onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
+                    onClose = {
+                        panelGameId = null
+                        scope.launch { kotlinx.coroutines.delay(32); runCatching { returnFocus.requestFocus() } }
+                    })
+            }
+        },
         active = RailDest.Sports,
         backdrop = PlaceholderArt.backdropFor("sports"),
         hints = listOf(
@@ -186,14 +197,6 @@ fun SportsScreen(
                 DayList(state, time, firstFocus.takeIf { state.live.isEmpty() }, ::returnMod, { id -> returnKey = "league:$id"; onLeague(id) }) { open(it, "row:" + it.game.id) }
                 Yours(state, time, ::returnMod, onMySports, onTeam = { t -> returnKey = "teamtile:" + t.id; onTeam(t) }) { open(it, "team:" + it.game.id) }
             }
-        }
-        panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.sport)?.let(clockTime),
-                onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
-                onClose = {
-                    panelGameId = null
-                    scope.launch { kotlinx.coroutines.delay(32); runCatching { returnFocus.requestFocus() } }
-                })
         }
     }
     // First focus: the first live card (drawn with the ring on the board), else the first game, else the tabs.

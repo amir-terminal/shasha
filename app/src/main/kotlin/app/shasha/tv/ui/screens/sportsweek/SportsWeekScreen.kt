@@ -127,6 +127,17 @@ fun SportsWeekScreen(
 
     val remindLabel = stringResource(R.string.wk_remind)
     MenuShell(
+        // The match panel sits over the rail and hint bar, so its scrim quiets the whole screen.
+        overlay = {
+            panelGame?.let { g ->
+                GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.id)?.let(clockTime),
+                    onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
+                    onClose = {
+                        panelGameId = null
+                        scope.launch { delay(32); runCatching { returnFocus.requestFocus() } }
+                    })
+            }
+        },
         active = RailDest.Sports,
         backdrop = PlaceholderArt.backdropFor("sports"),
         hints = listOf(
@@ -172,14 +183,6 @@ fun SportsWeekScreen(
                     board.clashes.firstOrNull { c -> c.games.any { it.status != GameStatus.FINISHED } }?.let { ClashBar(it, time) }
                 }
             }
-        }
-        panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.id)?.let(clockTime),
-                onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
-                onClose = {
-                    panelGameId = null
-                    scope.launch { delay(32); runCatching { returnFocus.requestFocus() } }
-                })
         }
     }
     // First focus: the first game of the week once it is known (the shell may have put focus on the back link

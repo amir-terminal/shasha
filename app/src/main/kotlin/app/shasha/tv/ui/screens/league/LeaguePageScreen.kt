@@ -135,6 +135,17 @@ fun LeaguePageScreen(
     )
 
     MenuShell(
+        // The match panel sits over the rail and hint bar, so its scrim quiets the whole screen.
+        overlay = {
+            panelGame?.let { g ->
+                GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.id)?.let(clockTime),
+                    onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
+                    onClose = {
+                        panelGameId = null
+                        scope.launch { delay(32); runCatching { returnFocus.requestFocus() } }
+                    })
+            }
+        },
         active = RailDest.Sports,
         backdrop = PlaceholderArt.backdropFor("sports"),
         hints = listOfNotNull(
@@ -167,14 +178,6 @@ fun LeaguePageScreen(
                     first = firstFocus.takeIf { state.table !is LeagueAnswer.Ok && state.fixtures.isNotEmpty() }, returnMod = ::returnMod,
                     onOpen = { open(it, "fx:" + it.game.id) })
             }
-        }
-        panelGame?.let { g ->
-            GamePanel(g, time(g.game.kickoffMs), vm.pausedUntil(g.game.id)?.let(clockTime),
-                onWatch = { c -> panelGameId = null; vm.watchGame(g, c); onChannel(c.channel.key) }, onAllSports = null,
-                onClose = {
-                    panelGameId = null
-                    scope.launch { delay(32); runCatching { returnFocus.requestFocus() } }
-                })
         }
     }
     // First focus: the table's first row (drawn with the ring on the board), else the first game, else Back; then,
