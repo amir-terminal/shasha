@@ -129,7 +129,7 @@ fun FollowList(picker: FollowPicker, firstTile: FocusRequester, modifier: Modifi
         if (searching) {
             val found = s.competitionResults.orEmpty()
             if (found.isNotEmpty()) { out += FollowLine.Heading("hc", R.string.follow_found, null); tiles("c", found) }
-            out += FollowLine.Heading("ht", R.string.follow_teams, null)
+            out += FollowLine.Heading("ht", R.string.follow_teams_people, null)
             val status = teamStatus(t)
             if (status != null) out += FollowLine.Status("st", status)
             if (!t.searching) tiles("t", t.results.orEmpty())
@@ -222,7 +222,7 @@ private fun teamStatus(t: TeamPickerState): Int? = when {
     t.problem == TeamProblem.BUSY -> R.string.teams_busy
     t.problem == TeamProblem.FAILED -> R.string.teams_failed
     t.query.isNotBlank() && t.query.trim().length < 3 -> R.string.teams_short
-    t.results?.isEmpty() == true -> R.string.ob_sports_none
+    t.results?.isEmpty() == true -> R.string.follow_none
     else -> null
 }
 

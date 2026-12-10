@@ -84,4 +84,6 @@
     <string name="field_yours">تتابعه</string>
     <string name="field_order_later">يظهر الترتيب عند البدء</string>
     <string name="field_starts">يبدأ</string>
+    <string name="follow_teams_people">الفرق واللاعبون</string>
+    <string name="follow_none">لا يوجد فريق أو مقاتل أو لاعب أو سائق أو لاعب غولف بهذا الاسم</string>
 </resources>

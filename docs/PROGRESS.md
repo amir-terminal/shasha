@@ -850,6 +850,7 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Deployed 2026-12-10 (version dcbe519b). Checked live: Makhachev, Sinner and Swiatek found by search; UFC 335 listed as 13 bouts with the main event named; ATP Next Gen Finals matches listed.
 - App: the MMA tab shows UFC (every card) and your fighters; a new Tennis tab shows ATP, WTA and your players. Both say to search by name, since there is no popular list. `SportKind.TENNIS` maps from the proxy's "tennis".
 - Not yet: popular fighters or players without a search, title-fight tags, fighter records for the tale of the tape (3.2).
+- Fixed 2026-12-10 (owner: "still nothing" for "Islam"): the Follow screen kept only football and basketball from search answers, so fighters, players, drivers and golfers the proxy found were dropped. It now keeps every sport; the results heading reads "Teams and players" and the empty line names fighters, players, drivers and golfers. Checked on the emulator: "islam" lists Makhachev, Dulatov, Omarov, Reda (UFC) and Orynbasar (ATP).
 
 ### Formula 1 and golf (2026-12-10)
 - These are a field (a grid, a leaderboard), not two sides, so they are a new kind: `FieldEvent` with `FieldEntry` (position, tie, golf score to par, flag) in core, `SportsFeed.fields(from, to)` (other feeds have none), `SportKind.GOLF` new.

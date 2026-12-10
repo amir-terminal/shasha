@@ -77,4 +77,6 @@
     <string name="field_yours">YOURS</string>
     <string name="field_order_later">The order shows once it starts</string>
     <string name="field_starts">Starts</string>
+    <string name="follow_teams_people">Teams and players</string>
+    <string name="follow_none">No team, fighter, player, driver or golfer matches that search</string>
 </resources>

@@ -47,7 +47,7 @@ class FollowPicker(val teams: TeamPicker, private val regionCode: () -> String?)
             mutedTeams = teamRows.filterNot { it.alerts }.mapTo(HashSet()) { it.teamId },
         )
         // Search and popular cover every sport with teams on the provider; each tab shows its own.
-        teams.setSports(setOf(SportKind.FOOTBALL, SportKind.BASKETBALL))
+        teams.setSports(SportKind.entries.toSet())
         teams.start(teamRows.map { TeamDirectory.saved(it.teamId, it.name, it.competition) })
     }
 
