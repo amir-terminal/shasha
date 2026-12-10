@@ -208,6 +208,8 @@ data class ProfileEntity(
     val interests: String? = null,
     /** Home may suggest moving a chapter up when viewing disagrees with [interests]; it never reorders on its own. */
     @ColumnInfo(defaultValue = "1") val homeSuggest: Boolean = true,
+    /** 10.5 Edit Home: row order and modes and the hero switches ([app.shasha.core.service.HomeLayout.encode]); null = Home's own. */
+    val homeLayout: String? = null,
 ) {
     val start: StartScreen get() = runCatching { StartScreen.valueOf(startScreen) }.getOrDefault(StartScreen.HOME)
 }

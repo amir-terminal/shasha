@@ -315,8 +315,12 @@ private fun AppNavHost(
                 onPlay = playVod, onDetails = openDetails,
                 onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
                 onSearch = openSearch,
+                onEditHome = { nav.navigate(EditHomeRoute) { launchSingleTop = true } },
             )
             BackHandler(onBack = onStartScreenBack)
+        }
+        composable<EditHomeRoute> {
+            app.shasha.tv.ui.screens.edithome.EditHomeScreen(hiltViewModel(), onDone = { nav.popBackStack() })
         }
         RailDest.entries.filter { it != RailDest.Home }.forEach { dest ->
             when (dest) {

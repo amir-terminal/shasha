@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 10.5 Edit Home -->
+    <string name="eh_kicker">ملفك الشخصي</string>
+    <string name="eh_title">تعديل الرئيسية</string>
+    <string name="eh_intro">صف لكل رياضة. رتّب الصفوف واختر متى تظهر وما يتصدّر الواجهة.</string>
+    <string name="eh_reset">إعادة الضبط</string>
+    <string name="eh_done">تم</string>
+    <string name="eh_hero_row">الواجهة · الليلة لك</string>
+    <string name="eh_hero_row_line">دائمًا في الأعلى · الليالي الكبيرة من أي رياضة تتابعها</string>
+    <string name="eh_fixed">ثابت</string>
+    <string name="eh_main_sport">الرياضة الرئيسية</string>
+    <string name="eh_mode_always">دائمًا</string>
+    <string name="eh_mode_when_on">عندما يُعرض شيء</string>
+    <string name="eh_mode_during">أثناء الحدث</string>
+    <string name="eh_mode_hidden">مخفي</string>
+    <string name="eh_the_hero">الواجهة</string>
+    <string name="eh_auto">التبديل تلقائيًا في الليالي الكبيرة</string>
+    <string name="eh_auto_line">تتحول الواجهة إلى أكبر حدث يهمك، بأسلوبه الخاص</string>
+    <string name="eh_intro_sweep">مقدمة الحدث</string>
+    <string name="eh_intro_sweep_line">ومضة ضوء لثانيتين عند أول فتح للتطبيق في ليلة كبيرة</string>
+    <string name="eh_tint">ألوان الفريق يوم المباراة</string>
+    <string name="eh_tint_line">التحديد والأزرار بألوان فريقك</string>
+    <string name="eh_spoil">إخفاء النتائج</string>
+    <string name="eh_spoil_line">للمباريات التي ستشاهدها لاحقًا · تبقى النتائج مخفية حتى تشاهد</string>
+    <string name="eh_pinned">الفريق المثبّت</string>
+    <string name="eh_pinned_line">يتصدّر الواجهة عند تزامن مبارياتك</string>
+    <string name="eh_pinned_none">لا شيء</string>
+    <string name="eh_footer">اضغط مطولًا على OK في صف، ثم ▲ ▼ لنقله · OK على صف يغيّر متى يظهر · القائمة › رياضاتي لإضافة متابعات</string>
+    <string name="eh_moving">▲ ▼ للنقل · OK عندما يصبح في مكانه</string>
+    <string name="eh_move">نقل</string>
+    <string name="eh_no_follows">لا متابعات بعد</string>
+    <string name="eh_follows_all_games">%1$s · كل المباريات</string>
+    <plurals name="eh_more_teams">
+        <item quantity="zero">%1$s</item>
+        <item quantity="one">%1$s + فريق واحد</item>
+        <item quantity="two">%1$s + فريقان</item>
+        <item quantity="few">%1$s + %2$d فرق</item>
+        <item quantity="many">%1$s + %2$d فريقًا</item>
+        <item quantity="other">%1$s + %2$d فريق</item>
+    </plurals>
+    <plurals name="eh_teams">
+        <item quantity="zero">لا فرق</item>
+        <item quantity="one">فريق واحد</item>
+        <item quantity="two">فريقان</item>
+        <item quantity="few">%d فرق</item>
+        <item quantity="many">%d فريقًا</item>
+        <item quantity="other">%d فريق</item>
+    </plurals>
+    <string name="eh_row_continue">متابعة المشاهدة</string>
+    <string name="eh_row_continue_line">أفلام ومسلسلات وإعادة المشاهدة</string>
+    <string name="eh_row_live">قنواتك</string>
+    <string name="eh_row_live_line">المفضلة مع معاينة مباشرة</string>
+    <string name="eh_row_movies">أفلام لك</string>
+    <string name="eh_row_movies_line">من مصادرك وإضافاتك</string>
+    <string name="eh_row_series">مسلسلات لك</string>
+    <string name="eh_row_series_line">حلقات ومواسم جديدة</string>
+    <string name="eh_row_popular">أفضل 10</string>
+    <string name="eh_row_popular_line">الأعلى تقييمًا في مصادرك</string>
+    <string name="eh_row_addons">من إضافاتك</string>
+    <string name="eh_row_addons_line">كتالوجات Stremio</string>
+    <string name="eh_row_kids">للأطفال</string>
+    <string name="eh_row_kids_line">ضمن الحد العمري لهذا الملف</string>
+    <string name="home_opt_edit_home">تعديل الرئيسية</string>
+    <string name="home_hint_hold_ok">اضغط مطولًا OK</string>
+</resources>

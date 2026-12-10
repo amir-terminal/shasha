@@ -179,6 +179,9 @@ interface ProfileDao {
 
     @Update suspend fun update(profile: ProfileEntity)
 
+    @Query("UPDATE profiles SET homeLayout = :layout WHERE id = :id")
+    suspend fun setHomeLayout(id: Long, layout: String?)
+
     @Query("DELETE FROM profiles WHERE id = :id")
     suspend fun delete(id: Long)
 

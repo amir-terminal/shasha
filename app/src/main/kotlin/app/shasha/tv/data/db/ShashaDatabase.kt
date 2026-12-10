@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
         WatchProgressEntity::class, PlaybackPrefsEntity::class, WatchlistEntity::class, CatalogItemEntity::class,
         FavouriteListEntity::class, FavouriteListItemEntity::class, RecentSearchEntity::class, FollowedCompetitionEntity::class, WatchedGameEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 abstract class ShashaDatabase : RoomDatabase() {
@@ -149,6 +149,13 @@ val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
         db.execSQL("UPDATE followed_teams SET alertLevel = 'OFF' WHERE alerts = 0")
         db.execSQL("CREATE TABLE IF NOT EXISTS `watched_games` (`profileId` INTEGER NOT NULL, `gameId` TEXT NOT NULL, `homeId` TEXT NOT NULL, `awayId` TEXT NOT NULL, `kickoffMs` INTEGER NOT NULL, `watchedAtMs` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `gameId`))")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_watched_games_profileId_kickoffMs` ON `watched_games` (`profileId`, `kickoffMs`)")
+    }
+}
+
+/** 11 → 12 (Edit Home): each profile's row order, row modes and hero switches. */
+val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE profiles ADD COLUMN homeLayout TEXT")
     }
 }
 

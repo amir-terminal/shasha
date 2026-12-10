@@ -214,6 +214,24 @@ object ShashaColors {
     val StripCardBg = Color(0xD9140A0C)
     val StripKicker = Color(0xFFE8C27A)
     val StripLine = Color(0xFFA8979A)
+    /** 10.5 Edit Home: page scrim rgba(5,7,10,.78), the fixed hero card's gradient, gold, row lines. */
+    val EditHomeScrim = Color(0xC705070A)
+    val EditHomeHeroStart = Color(0xE60B1A44)
+    val EditHomeHeroEnd = Color(0xD93A0F14)
+    val EditHomeGold = Color(0xFFF2C14E)
+    val EditHomeHeroLine = Color(0xFFC6D3E6)
+    val EditHomeChevron = Color(0xFF8A96A3)
+    val EditHomeIntro = Color(0xFFC9D2DB)
+    val EditHomeRowOn = Color(0x244CC2FF)
+    val EditHomeRow = Color(0x0DFFFFFF)
+    val EditHomeRowBorder = Color(0x14FFFFFF)
+    /** Row colour bars (EditHome.dc.html): MMA, The Games, Continue watching, Your channels, Films, other sports. */
+    val RowFight = Color(0xFFFF7A5C)
+    val RowGames = Color(0xFF7FD49B)
+    val RowContinue = Color(0xFFC3A8FF)
+    val RowChannels = Color(0xFFFF8A3D)
+    val RowFilms = Color(0xFF6FD6E0)
+    val RowOther = Color(0xFFFF9F43)
 
     // 1.6 What gets you excited? (ObFollow) and section 10: one colour per sport tab
     val SportFootball = Tokens.Colors.Accent

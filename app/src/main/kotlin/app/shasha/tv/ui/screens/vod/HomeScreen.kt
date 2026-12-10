@@ -154,6 +154,7 @@ fun HomeScreen(
     onDetails: (TitleRef) -> Unit,
     onChannel: (String) -> Unit,
     onSearch: () -> Unit,
+    onEditHome: () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val details by vm.details.collectAsStateWithLifecycle()
@@ -226,6 +227,7 @@ fun HomeScreen(
     val removeLabel = stringResource(R.string.vod_remove_from_list)
     val detailsLabel = stringResource(R.string.vod_details)
     val searchLabel = stringResource(R.string.hint_search)
+    val editHomeLabel = stringResource(R.string.home_opt_edit_home)
     val remindLabel = stringResource(R.string.wk_remind)
     val remindOffLabel = stringResource(R.string.home_game_remind_off)
     val gameDetailsLabel = stringResource(R.string.sp_act_details)
@@ -240,6 +242,8 @@ fun HomeScreen(
         options = listOfNotNull(
             hero?.takeIf { heroKind == HeroKind.TITLE }?.let { h -> RemoteOption(if (h.ref.key in listKeys) removeLabel else addLabel, colorKey = ColorKey.Blue) { vm.toggleList(h.ref, h.poster) } },
             RemoteOption(searchLabel, colorKey = ColorKey.Yellow, onSelect = onSearch),
+            // 10.5: Hold OK › Edit Home (Menu key too); kids profiles keep Home as it is.
+            RemoteOption(editHomeLabel, onSelect = onEditHome).takeIf { profile?.kids != true },
         ),
         onAction = { a ->
             keyTick++
@@ -276,6 +280,8 @@ fun HomeScreen(
         ) + listOf(
             Hint(HintKey.Mic, searchLabel),
             Hint(HintKey.Pill(if (ltr) "◀" else "▶"), stringResource(R.string.hint_menu)),
+        ) + listOfNotNull(
+            Hint(HintKey.Pill(stringResource(R.string.home_hint_hold_ok)), editHomeLabel).takeIf { profile?.kids != true },
         ),
         onNavigate = onNavigate,
         onProfiles = onProfiles,
@@ -385,12 +391,16 @@ fun HomeScreen(
                         }
                         val strip = Strip()
                         val extras = HomeExtras(tonightDay, { tonightDay = it }, listKeys, vm::toggleList, { onPlay(it, -1, -1) }, focusedRow, rowFilters)
-                        state.chapters.forEach { ch ->
+                        // 10.5: the profile's row order; the first sport row is the full one, later ones are strips.
+                        val firstSport = state.rows.firstOrNull { it is app.shasha.core.service.HomeRowId.Sport }
+                        state.rows.forEach { id ->
+                            val ch = when (id) { is app.shasha.core.service.HomeRowId.Chapter -> id.chapter; is app.shasha.core.service.HomeRowId.Sport -> HomeChapter.SPORTS }
                             chapter(ch, state, strip, outerSpec, time, onFocus = { ambient = it }, keyTick = { keyTick++ }, onNav = onNavigate,
                                 onPlay = play2(onPlay), onDetails = onDetails, onChannel = onChannel, options = ::itemOptions, x = extras,
                                 onGame = { g -> if (remindable(g)) vm.toggleReminder(g) else openGame(g, g.game.id) },
-                                gameFocus = { id -> if (id == returnTo) Modifier.focusRequester(gameReturn) else Modifier },
+                                gameFocus = { gid -> if (gid == returnTo) Modifier.focusRequester(gameReturn) else Modifier },
                                 reminded = { g -> if (remindable(g)) vm.reminderKey(g) in reminders else null },
+                                sport = (id as? app.shasha.core.service.HomeRowId.Sport)?.sport, firstSport = id == firstSport,
                                 gameOptions = { g -> listOfNotNull(
                                     // The long-press menu keeps the panel one press away, and the reminder for games still to come.
                                     if (remindable(g)) RemoteOption(if (vm.reminderKey(g) in reminders) remindOffLabel else remindLabel, colorKey = ColorKey.Blue) { vm.toggleReminder(g) } else null,
@@ -663,6 +673,9 @@ private fun LazyListScope.chapter(
     /** Null when the game can't take a reminder (started, or no channel); else whether it has one. */
     reminded: (GameItem) -> Boolean?,
     gameOptions: (GameItem) -> List<RemoteOption>,
+    /** For the Sports chapter: the one sport's row to lay out (null = all), and whether it is Home's first sport row. */
+    sport: app.shasha.core.sports.SportKind? = null,
+    firstSport: Boolean = true,
 ) {
     /** A row: header, then a lazy row of cards; spacing from the board. */
     fun row(key: String, header: @Composable () -> Unit, gap: Dp = 11.dp, cards: LazyListScope.() -> Unit) {
@@ -724,7 +737,8 @@ private fun LazyListScope.chapter(
             }
         }
         // 10.1: one row per followed sport, each with its chips; a card opens its panel with every channel showing it.
-        HomeChapter.SPORTS -> s.sportRows.forEachIndexed { i, r ->
+        HomeChapter.SPORTS -> s.sportRows.filter { sport == null || it.sport == sport }.forEachIndexed { n, r ->
+            val i = if (firstSport) n else n + 1
             val focusGame = { g: GameItem -> keyTick(); onFocus(Ambient("game-" + g.game.id, null, title = false)) }
             if (i == 0) {
                 val selected = x.filters[r.sport]?.takeIf { it in r.filters } ?: RowFilter.All

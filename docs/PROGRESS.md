@@ -812,8 +812,19 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - Only a sport strip follows a sport row closely; Continue watching and other rows keep the 32 dp gap.
   - Game cards are 8 dp apart, as on the board.
   - Right past a row's last card stays put. Before, focus jumped up to the hero's last button and the page scrolled up and back down.
-  - The match panel (Home, Sports, Sports week, team and league pages) now draws over the rail and hint bar, so its scrim dims the whole screen. Before, the rail and the strip beside it stayed bright. Not yet seen open on the emulator: opening it needs OK on a card.
+  - The match panel (Home, Sports, Sports week, team and league pages) now draws over the rail and hint bar, so its scrim dims the whole screen. Before, the rail and the strip beside it stayed bright. Checked open on the emulator.
 - One-press reminder (owner's decision, 2026-12-10): OK on a game that hasn't started and has a channel sets a reminder, or clears it. It is the same reminder as Sports week: it shows a minute before kick-off on the best channel. The card then reads "✓ Reminder on" (on the strip it is added to the kicker). The long-press OK menu has Remind/Remove reminder (blue) and Details, so the panel stays one press away. A game with no channel still opens its panel. Not seen on the emulator: the feed had no upcoming game when checked.
+
+
+### Edit Home, board 3.5 (2026-12-10)
+- Opened from Home's long-press OK menu ("Edit Home"; not on Kids profiles). The hint bar shows "Hold OK · Edit Home".
+- One row per sport (Football, Basketball, Combat sports) plus Home's own rows, in Home's order. The hero is pinned on top and marked FIXED.
+- OK on a row changes when it shows. Sports cycle Always → When something's on → During the event → Hidden. Other rows switch between Always and Hidden. A sport with no follows starts Hidden.
+- Hold OK on a row starts moving it; ▲▼ move it, and OK or Back puts it down. Up from the first row goes to Reset and Done.
+- The hero column: Switch automatically on big nights, Event intro, Team colours on matchday, Hide scores, and Pinned team (OK steps through your followed teams).
+- Stored per profile in `profiles.homeLayout` (Room v12, `MIGRATION_11_12`), encoded by `HomeLayout` in core (tests in `HomeLayoutTest`). Home reads it: row order, Hidden rows, When something's on (only with a game to show), and the big-night switch.
+- Stored but not built yet: Event intro (the light sweep), Team colours on matchday, Hide scores (the spoiler shield isn't wired), Pinned team winning a clash (the clash hero comes next). "During the event" shows the row only while one of its games is live; it doesn't yet know about whole events such as a tournament.
+- Checked on the emulator: open, change a mode, move a row (Home followed the new order), Reset.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

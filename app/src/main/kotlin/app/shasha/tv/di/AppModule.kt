@@ -28,7 +28,7 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): ShashaDatabase =
-        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, app.shasha.tv.data.db.MIGRATION_10_11).build()
+        Room.databaseBuilder(context, ShashaDatabase::class.java, "shasha.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, app.shasha.tv.data.db.MIGRATION_10_11, app.shasha.tv.data.db.MIGRATION_11_12).build()
 
     /** Shared client. No logging interceptor: request URLs can contain credentials. */
     @Provides @Singleton
