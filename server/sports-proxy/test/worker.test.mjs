@@ -38,6 +38,8 @@ function world() {
       else if (p.endsWith('/racing/f1/scoreboard') && u.searchParams.get('dates') === '20261206') body = fx('espn-f1-scoreboard.json');
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
+      else if (u.hostname === 'sports.core.api.espn.com' && p.includes('/mma/leagues/ufc/events/')) body = JSON.stringify({ date: '2026-12-12T22:00Z' });
+      else if (p.includes('/mma/ufc/athletes/')) body = fx('espn-ufc-athlete.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
       else if (p.endsWith('/statistics')) body = fx('espn-statistics.json');
       else if (p.endsWith('/schedule')) body = fx('espn-schedule.json');
@@ -205,4 +207,26 @@ test('search finds F1 drivers and golfers too; a day lists F1 sessions as fields
   const race = d.body.fields.find((f) => f.session === 'race');
   assert.ok(race, 'the race is listed');
   assert.ok(!d.body.games.some((g) => g.league.id === 'racing/f1'), 'not as a game');
+});
+
+test("a UFC bout comes from its card's day, with both fighters' tale of the tape", async () => {
+  const w = world();
+  const day = await get('/v2/day?date=2026-12-12&tz=America/New_York', w);
+  const main = day.body.games.filter((g) => g.league.id === 'mma/ufc').find((g) => /Main event/.test(g.round));
+  const r = await get(`/v2/game?id=${main.id}`, w);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.game.id, main.id);
+  assert.equal(r.body.game.tape.home.record, '37-11-0');
+  assert.equal(r.body.game.tape.home.reach, '74"');
+  assert.equal(r.body.game.tape.away.stance, 'Orthodox');
+  assert.ok(!w.calls.some((u) => u.includes('/mma/ufc/summary')), 'no summary for fights');
+});
+
+test("/v2/athlete serves a fighter's profile and refuses a club", async () => {
+  const w = world();
+  const r = await get('/v2/athlete?id=mma/ufc:2504169', w);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.athlete.id, 'mma/ufc:2504169');
+  assert.ok(r.body.athlete.photo);
+  assert.equal((await get('/v2/athlete?id=soccer:86', w)).status, 400);
 });

@@ -73,6 +73,15 @@ class ShashaSports(
     override suspend fun day(date: LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> =
         dayList(date, zone).games.filter { it.sport in kinds }
 
+    /** Kept for the slow time (a day on the proxy): a profile hardly changes. */
+    override suspend fun athlete(id: String): Athlete? {
+        if (!PERSON.matches(id)) return null
+        val got = slowly("athlete|$id") { read<AthleteAnswer>("v2/athlete?id=${enc(id)}").athlete ?: error("no athlete") }
+        return (got as? LeagueAnswer.Ok)?.value?.let { a ->
+            Athlete(a.id, a.name, a.nickname, a.photo, a.country, a.flag, a.age, a.height, a.weight, a.reach, a.stance, a.division, a.gym, a.record, a.ko, a.sub)
+        }
+    }
+
     override suspend fun game(id: String): Game? {
         val t = now()
         details[id]?.takeIf { t - it.atMs < it.ttlMs }?.let { return it.value }
@@ -215,6 +224,9 @@ class ShashaSports(
         const val NAMES_PER_CALL = 10
         private const val MAX_CACHED_DAYS = 12
         private const val MAX_RESULTS = 12
+        /** Ids of people (fighters, tennis players, golfers, drivers): they have a profile. */
+        private val PERSON = Regex("^(mma/ufc|tennis/atp|tennis/wta|golf|racing):\\d{1,12}$")
+
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
 
         fun viaProxy(http: OkHttpClient, url: String, appToken: String, zone: () -> ZoneId = ZoneId::systemDefault, now: () -> Long = System::currentTimeMillis) =
@@ -298,6 +310,7 @@ class ShashaSports(
                 },
                 tags = g.tags.mapNotNull { t -> when (t) { "final" -> GameTag.FINAL; "knockout" -> GameTag.KNOCKOUT; else -> null } }.toSet(),
                 round = g.round,
+                tape = g.tape?.let { t -> Tape(t.home.toTape(), t.away.toTape()) },
             )
         }
 
@@ -328,6 +341,8 @@ class ShashaSports(
                 entries = f.entries.map { e -> FieldEntry(e.id, e.name, e.short, e.crest, e.pos, e.tied == true, e.score) },
             )
         }
+
+        private fun FighterJson.toTape() = FighterTape(record, height, reach, stance)
 
         internal fun toTeam(t: TeamJson): Team {
             val color = t.color?.removePrefix("#")?.toLongOrNull(16)?.let { 0xFF000000 or it }
@@ -448,7 +463,16 @@ object Teams {
     val events: List<EventJson> = emptyList(),
     val stats: List<StatJson>? = null,
     val lineups: List<LineupJson>? = null,
+    val tape: TapeJson? = null,
 )
+@Serializable internal data class AthleteJson(
+    val id: String, val name: String, val nickname: String? = null, val photo: String? = null, val country: String? = null, val flag: String? = null,
+    val age: Int? = null, val height: String? = null, val weight: String? = null, val reach: String? = null, val stance: String? = null,
+    val division: String? = null, val gym: String? = null, val record: String? = null, val ko: Int? = null, val sub: Int? = null,
+)
+@Serializable internal data class AthleteAnswer(val athlete: AthleteJson? = null)
+@Serializable internal data class FighterJson(val record: String? = null, val height: String? = null, val reach: String? = null, val stance: String? = null)
+@Serializable internal data class TapeJson(val home: FighterJson = FighterJson(), val away: FighterJson = FighterJson())
 @Serializable internal data class RowJson(
     val rank: Int? = null, val team: TeamJson, val group: String? = null, val played: Int? = null, val won: Int? = null, val drawn: Int? = null,
     val lost: Int? = null, val goalsFor: Int? = null, val goalsAgainst: Int? = null, val points: Int? = null, val form: String? = null, val note: String? = null,

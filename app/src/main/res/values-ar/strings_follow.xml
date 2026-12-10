@@ -86,4 +86,19 @@
     <string name="field_starts">يبدأ</string>
     <string name="follow_teams_people">الفرق واللاعبون</string>
     <string name="follow_none">لا يوجد فريق أو مقاتل أو لاعب أو سائق أو لاعب غولف بهذا الاسم</string>
+    <string name="ath_record">السجل</string>
+    <string name="ath_ko">فوز بالضربة القاضية</string>
+    <string name="ath_sub">فوز بالإخضاع</string>
+    <string name="ath_height">الطول</string>
+    <string name="ath_reach">مدى الذراع</string>
+    <string name="ath_stance">الوقفة</string>
+    <string name="ath_gym">الفريق</string>
+    <plurals name="ath_age">
+        <item quantity="zero">%d سنة</item>
+        <item quantity="one">سنة واحدة</item>
+        <item quantity="two">سنتان</item>
+        <item quantity="few">%d سنوات</item>
+        <item quantity="many">%d سنة</item>
+        <item quantity="other">%d سنة</item>
+    </plurals>
 </resources>

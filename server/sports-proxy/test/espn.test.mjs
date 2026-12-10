@@ -117,6 +117,12 @@ test('a UFC card becomes one game per bout, the main event named, fighters as si
   assert.equal(main.home.name, 'Charles Oliveira');
   assert.match(main.home.id, /^mma\/ufc:\d+$/);
   assert.match(main.home.crest, /countries/);
+  assert.equal(main.tape.home.record, '37-11-0', 'records come with the card');
+  assert.equal(main.venue, 'T-Mobile Arena, Las Vegas');
+});
+
+test('a fighter page gives height, reach and stance', () => {
+  assert.deepEqual(espn.fighter(fx('espn-ufc-athlete.json')), { height: "5'10\"", reach: '74"', stance: 'Orthodox' });
 });
 
 test('a tennis tournament becomes one game per singles match, scored in sets; doubles left out', () => {
@@ -169,4 +175,18 @@ test('a playoff winner is first, not tied; no round before the start', () => {
   const early = structuredClone(body);
   early.events[0].competitions[0].status = { period: 0, type: { name: 'STATUS_SCHEDULED', state: 'pre' } };
   assert.equal(espn.fields('golf/lpga', early)[0].round, undefined);
+});
+
+test('an athlete page gives the profile with the photo; ids map to ESPN league paths', () => {
+  const a = espn.athlete(fx('espn-ufc-athlete.json'));
+  assert.equal(a.name, 'Charles Oliveira');
+  assert.match(a.photo, /^https:\/\/a\.espncdn\.com\/i\/headshots\/mma\//);
+  assert.equal(a.record, '37-11-0');
+  assert.equal(a.ko, 10);
+  assert.equal(a.sub, 22);
+  assert.equal(a.division, 'Lightweight');
+  assert.equal(espn.athletePath('mma/ufc:2504169'), 'mma/ufc/athletes/2504169');
+  assert.equal(espn.athletePath('golf:9478'), 'golf/pga/athletes/9478');
+  assert.equal(espn.athletePath('racing:4665'), 'racing/f1/athletes/4665');
+  assert.equal(espn.athletePath('soccer:86'), null, 'clubs have no athlete page');
 });

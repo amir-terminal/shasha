@@ -188,5 +188,18 @@ class ShashaSportsTest {
         assertEquals("T4", golf.place(golf.entries[3]))
         assertEquals(SportKind.GOLF, FollowCatalog.sportOfId(golf.entries.first().id))
     }
+
+    @Test
+    fun `a fighter's profile with the photo, clubs have none`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.route("v2/athlete?", "sports/v2_athlete.json")))
+        val feed = feed(h)
+        val a = assertNotNull(feed.athlete("mma/ufc:2504169"))
+        assertEquals("Charles Oliveira", a.name)
+        assertTrue(a.photoUrl!!.startsWith("https://"))
+        assertEquals("37-11-0", a.record)
+        assertEquals(22, a.subWins)
+        assertEquals(null, feed.athlete("soccer:86"))
+        assertEquals(1, h.requested.size, "a club isn't asked")
+    }
 }
 

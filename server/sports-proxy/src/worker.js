@@ -33,6 +33,8 @@ import * as espn from './espn.js';
 import * as wikidata from './wikidata.js';
 
 const DEFAULT_UPSTREAM = 'https://site.api.espn.com/apis';
+// ESPN's core API: a UFC card's date (its summary page doesn't exist).
+const CORE = 'https://sports.core.api.espn.com/v2/sports';
 // site.web.api.espn.com answers 403 to Cloudflare Workers; site.api.espn.com serves the same search.
 const DEFAULT_SEARCH = 'https://site.api.espn.com/apis/common/v3/search';
 const KEEP_SECONDS = 3 * 24 * 3600; // stale answers to fall back on
@@ -65,6 +67,7 @@ export async function handle(request, env, deps) {
       case '/v2/round': return answer(await round(p, cfg, deps));
       case '/v2/team': return answer(await teamGames(p, cfg, deps));
       case '/v2/teams': return answer(await teams(p, cfg, deps));
+      case '/v2/athlete': return answer(await athleteAsk(p, cfg, deps));
       case '/v2/names': return answer(await otherNames(p, deps));
       default: return json({ error: 'not found' }, 404);
     }
@@ -159,10 +162,38 @@ async function oneGame(p, cfg, deps) {
   const [, leagueId, event, comp] = m;
   const ttl = (body) => (body.game?.status === 'finished' ? FOREVER : body.game?.status === 'live' || near(body.game || {}, deps.now()) ? cfg.liveTtl : cfg.dayTtl);
   return cached(`game/${leagueId}/${event}${comp ? `/${comp}` : ''}`, ttl, deps, async () => {
-    const body = await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/summary?event=${event}`, deps);
-    const g = espn.summary(leagueId, body, null, comp);
+    let g;
+    if (espn.sportOf(leagueId) === 'mma') {
+      // No summary for a fight card: its date from the core API, then the bout from that day's scoreboard.
+      const ev = await upstream(`${CORE}/mma/leagues/ufc/events/${event}?lang=en&region=us`, deps);
+      const day = utcDate(Date.parse(ev.date)).replace(/-/g, '');
+      const board = await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/scoreboard?dates=${day}`, deps);
+      g = espn.scoreboard(leagueId, board).find((x) => x.id === id);
+    } else {
+      const body = await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/summary?event=${event}`, deps);
+      g = espn.summary(leagueId, body, null, comp);
+    }
     if (!g) throw new Error('no such game');
+    // A bout: both fighters' height, reach and stance (their pages are kept a day; a failed one leaves the tape short).
+    if (espn.sportOf(leagueId) === 'mma') {
+      const ids = [g.home.id, g.away.id].map((t) => t.split(':').pop());
+      const pages = await Promise.all(ids.map((a) => cached(`fighter/${a}`, cfg.slowTtl, deps, async () => espn.fighter(await upstream(`${cfg.upstream}/common/v3/sports/mma/ufc/athletes/${a}`, deps)))));
+      const [h, w] = pages.map((p) => p.data || {});
+      g.tape = { home: { ...(g.tape?.home || {}), ...h }, away: { ...(g.tape?.away || {}), ...w } };
+    }
     return { game: g };
+  });
+}
+
+/** A fighter's, player's, driver's or golfer's profile (photo, record, measures), kept a day. */
+async function athleteAsk(p, cfg, deps) {
+  const id = p.get('id') || '';
+  const path = espn.athletePath(id);
+  if (!path) return bad('unknown athlete');
+  return cached(`athlete/${path}`, cfg.slowTtl, deps, async () => {
+    const a = espn.athlete(await upstream(`${cfg.upstream}/common/v3/sports/${path}`, deps));
+    if (!a) throw new Error('no such athlete');
+    return { athlete: { id, ...a } };
   });
 }
 

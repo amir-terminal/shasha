@@ -79,6 +79,8 @@ data class TeamUiState(
     /** The season's games couldn't be asked (yet): only yesterday to tomorrow is known. */
     val partial: Boolean = false,
     val watched: Int = 0,
+    /** A fighter's, player's, driver's or golfer's profile, with their photo. */
+    val athlete: app.shasha.core.sports.Athlete? = null,
 ) {
     val alertLevel: AlertLevel? get() = follow?.let { f -> runCatching { AlertLevel.valueOf(f.alertLevel) }.getOrNull() ?: if (f.alerts) AlertLevel.GOALS else AlertLevel.OFF }
 }
@@ -169,6 +171,8 @@ class TeamPageViewModel @Inject constructor(
     private var seasonGames: List<Game> = emptyList()
 
     private suspend fun load() {
+        // A person's page: their profile and photo, asked alongside the games.
+        viewModelScope.launch { feed.athlete(teamId)?.let { a -> _state.update { it.copy(athlete = a) } } }
         val today = LocalDate.now(zone)
         recent = recentGames(today)
         // The team's name, short name and crest as the provider has them (the opener may have known less).

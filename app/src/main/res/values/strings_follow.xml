@@ -79,4 +79,15 @@
     <string name="field_starts">Starts</string>
     <string name="follow_teams_people">Teams and players</string>
     <string name="follow_none">No team, fighter, player, driver or golfer matches that search</string>
+    <string name="ath_record">Record</string>
+    <string name="ath_ko">KO wins</string>
+    <string name="ath_sub">Sub wins</string>
+    <string name="ath_height">Height</string>
+    <string name="ath_reach">Reach</string>
+    <string name="ath_stance">Stance</string>
+    <string name="ath_gym">Team</string>
+    <plurals name="ath_age">
+        <item quantity="one">%d year old</item>
+        <item quantity="other">%d years old</item>
+    </plurals>
 </resources>

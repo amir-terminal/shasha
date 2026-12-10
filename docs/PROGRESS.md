@@ -860,6 +860,12 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Not yet: F1 and golf on Home, channels for a session (no match against the guide yet), alerts for a followed driver or golfer, the Race weekend hero. Checked on the emulator (2026-12-10): the Golf tab appears for Thu 10 Dec with the PGA Tour Q-School and the Mauritius Open under their tour headers ("Starts", "The order shows once it starts"), focus ring on the card; the Follow screen's seven tabs fit, Motorsport shows Formula 1 and Drivers, Golf the four tours and Golfers. A card with a leaderboard is not yet seen (no tournament had started; the emulator's clock is two days behind). Fixed on the way: the tabs follow the picked day (Golf appears on a day with golf even when today has none); a tab change on another day shows "Loading the day…", not "Nothing on this day"; golf before its start shows "Starts", since ESPN dates tournaments at midnight in the US, not the first tee time.
 - Deployed 2026-12-10 (version ed7b5277). Checked live: 10 Dec lists the PGA Q-School and the Mauritius Open (not started: no order yet); 6 Dec lists the Abu Dhabi race (Verstappen, Piastri, Antonelli) and three finished golf events with ties; search finds Scheffler (`golf:9478`). Fixed on the way: a playoff winner showed as tied for 1st, and a golf round showed 0 before the start and 5 in a playoff.
 
+### Athlete profiles and the tale of the tape (2026-12-10)
+- Proxy: `/v2/athlete?id=` for a fighter, tennis player, golfer or driver (ESPN's athlete page, kept a day): photo, nickname, country, age, and for fighters record, KO and submission wins, height, weight, reach, stance, division and gym. Tennis players have no photo on ESPN.
+- Proxy: UFC bouts carry each fighter's record (`tape`) and the card's city in the venue ("T-Mobile Arena, Las Vegas"). `/v2/game` for a bout adds height, reach and stance. ESPN has no summary for fight cards (it answered 404, so bout details never loaded): a bout now comes from its card's day, found through ESPN's core API.
+- Team page for a person: the photo instead of the crest (also large and faint behind), "“Do Bronxs” · Lightweight · Brazil · 37 years old", and a row of facts (record, KO wins, sub wins, height, reach, stance, team).
+- Not yet deployed; not yet seen on the emulator. The Fight night hero (10.2) uses the tape next.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
@@ -874,6 +880,7 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Home news hero: CH ± switches news channel (Left / Right stay for the buttons and the menu)
 - Home: chapters follow the profile's interests (asked once, editable), never reordered silently; Continue watching 1st or 2nd; news built from playlist groups and the guide only
 - M2: fonts bundled; type scale from 09-01; Compose UI tests not added (focus checked by hand on the emulator)
+- Athlete photos (the sports provider's headshots of fighters, players, drivers and golfers) allowed (2026-12-10, owner: "i want to get the profile of the fighter his picture"), a third exception after channel logos and crests
 - Team crests from the sports provider allowed (2026-12-04), a second exception to "no copyrighted logos" after iptv-org channel logos
 - Sports data (2026-12-04): **API-Football** behind the **Shasha sports proxy** (`server/sports-proxy`, a Cloudflare Worker with no dependencies). The provider key lives only on the proxy as a secret; the app holds none. This replaces the same day's "key built into the app" choice, so "secrets only in encrypted storage" holds again. The app reads the proxy address from `local.properties` (`shasha.sportsProxyUrl`, optional `shasha.sportsAppToken`). New top-level folder `server/`.
 

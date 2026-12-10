@@ -265,7 +265,9 @@ export function game(leagueId, league, e, comp, extra) {
     away: a,
     homeScore: scored ? score(home) : undefined,
     awayScore: scored ? score(away) : undefined,
-    venue: c.venue?.fullName || e.venue?.displayName,
+    // A fight card names its city ("T-Mobile Arena, Las Vegas"), shown on the Fight night hero.
+    venue: sport === 'mma' && c.venue?.fullName ? [c.venue.fullName, c.venue.address?.city].filter(Boolean).join(', ') : c.venue?.fullName || e.venue?.displayName,
+    tape: sport === 'mma' ? tapeOf(home, away) : undefined,
     round: extra?.round || roundName(slug) || (cup ? note : undefined),
     tags: extra ? tags(true, undefined, extra.round) : tags(cup, slug, note),
     broadcasts,
@@ -299,6 +301,56 @@ export function scoreboard(leagueId, body) {
     }
     return [game(leagueId, league, e)];
   }).filter(Boolean);
+}
+
+/** Each fighter's record ("37-11-0") from the card; the rest of the tale of the tape comes with the bout's details. */
+function tapeOf(home, away) {
+  const rec = (x) => drop({ record: (x?.records || []).find((r) => r.type === 'total' || r.name === 'overall')?.summary });
+  const h = rec(home);
+  const a = rec(away);
+  return h.record || a.record ? { home: h, away: a } : undefined;
+}
+
+/** A fighter's page → height, reach and stance for the tale of the tape. */
+export function fighter(body) {
+  const a = athlete(body) || {};
+  return drop({ height: a.height, reach: a.reach, stance: a.stance });
+}
+
+/** The league path of a person's id ("mma/ufc:2504169", "golf:9478", "racing:4665") for ESPN's athlete page. */
+export function athletePath(id) {
+  const m = /^(mma\/ufc|tennis\/atp|tennis\/wta|golf|racing):(\d{1,12})$/.exec(String(id || ''));
+  if (!m) return null;
+  const league = m[1] === 'golf' ? 'golf/pga' : m[1] === 'racing' ? 'racing/f1' : m[1];
+  return `${league}/athletes/${m[2]}`;
+}
+
+/**
+ * An athlete's page → their profile: photo (the provider's headshot, allowed by the owner 2026-12-10), nickname,
+ * country, age, and for fighters record, KO and submission wins, height, reach, stance, weight class and gym.
+ */
+export function athlete(body) {
+  const a = body?.athlete;
+  if (!a?.displayName) return null;
+  const stat = (name) => (a.statsSummary?.statistics || []).find((s) => s.name === name)?.displayValue;
+  const wins = (v) => num(String(v || '').split('-')[0]);
+  return drop({
+    name: a.displayName,
+    nickname: str(a.nickname),
+    photo: https(a.headshot?.href),
+    country: str(a.citizenship),
+    flag: https(a.flag?.href),
+    age: num(a.age),
+    height: str(a.displayHeight)?.replace(/\s+/g, ''),
+    weight: str(a.displayWeight),
+    reach: str(a.displayReach),
+    stance: str(a.stance?.text),
+    division: str(a.weightClass?.text),
+    gym: str(a.association?.name),
+    record: stat('wins-losses-draws'),
+    ko: wins(stat('tkos-tkoLosses')),
+    sub: wins(stat('submissions-submissionLosses')),
+  });
 }
 
 const STAT_NAMES = {

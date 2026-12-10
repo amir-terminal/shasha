@@ -78,9 +78,39 @@ data class Game(
     val round: String? = null,
     /** The provider's season (start year: 2025 for 2025/26), when it says. */
     val season: Int? = null,
+    /** A bout's tale of the tape (records with the card; height, reach and stance with the bout's details). */
+    val tape: Tape? = null,
 ) {
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
+
+/** One fighter's line of the tale of the tape, as the provider writes it ("37-11-0", "5'10\"", "74\"", "Orthodox"). */
+data class FighterTape(val record: String? = null, val height: String? = null, val reach: String? = null, val stance: String? = null)
+
+data class Tape(val home: FighterTape, val away: FighterTape)
+
+/**
+ * A fighter's, player's, driver's or golfer's profile. [photoUrl] is the provider's headshot (allowed by the
+ * owner, 2026-12-10); fighters also have their record, KO and submission wins, measures and gym.
+ */
+data class Athlete(
+    val id: String,
+    val name: String,
+    val nickname: String? = null,
+    val photoUrl: String? = null,
+    val country: String? = null,
+    val flagUrl: String? = null,
+    val age: Int? = null,
+    val height: String? = null,
+    val weight: String? = null,
+    val reach: String? = null,
+    val stance: String? = null,
+    val division: String? = null,
+    val gym: String? = null,
+    val record: String? = null,
+    val koWins: Int? = null,
+    val subWins: Int? = null,
+)
 
 /** An F1 session; golf tournaments have rounds instead. */
 enum class FieldSession { PRACTICE_1, PRACTICE_2, PRACTICE_3, SPRINT_QUALIFYING, SPRINT, QUALIFYING, RACE }
@@ -130,6 +160,9 @@ data class FieldEvent(
 /** Scores and fixtures: [ShashaSports] (ESPN through the Shasha sports proxy); [FakeSportsFeed] in debug builds without a proxy. */
 interface SportsFeed {
     suspend fun games(fromMs: Long, toMs: Long): List<Game>
+
+    /** A person's profile (fighters, players, drivers, golfers); null for clubs, unknown ids or feeds without them. */
+    suspend fun athlete(id: String): Athlete? = null
 
     /** F1 sessions and golf tournaments that overlap [fromMs]..[toMs]. Feeds without them have none. */
     suspend fun fields(fromMs: Long, toMs: Long): List<FieldEvent> = emptyList()

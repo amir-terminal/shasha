@@ -158,7 +158,7 @@ fun TeamPageScreen(
         onNavigate = onNavigate,
         onProfiles = onProfiles,
         contentStart = 76.dp,
-        background = { Scene(teamColor) { Crest(state.team, 380.dp) } },
+        background = { Scene(teamColor) { state.athlete?.photoUrl?.let { Headshot(it, 380.dp) } ?: Crest(state.team, 380.dp) } },
     ) {
         Column(Modifier.fillMaxSize().padding(top = 18.dp, end = 48.dp, bottom = 10.dp).onFocusChanged { contentFocused = it.hasFocus }) {
             val toPill = Modifier.focusProperties { right = if (state.kids) FocusRequester.Default else pillFocus }
@@ -184,6 +184,7 @@ fun TeamPageScreen(
                 }
                 ComingUp(state, reminders, time, remindLabel, vm, Modifier.weight(1f), ::focusFor, onOpen = ::open)
             }
+            state.athlete?.let { AthleteFacts(it, Modifier.padding(top = 10.dp)) }
             Results(state, Modifier.padding(top = 10.dp))
             Stats(state, Modifier.padding(top = 14.dp))
         }
@@ -234,14 +235,17 @@ private fun Header(state: TeamUiState, vm: TeamPageViewModel, pillFocus: FocusRe
     }
     val ordinal = booleanResource(R.bool.tm_rank_ordinal)
     val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
-    val sub = listOfNotNull(
+    val a = state.athlete
+    val sub = if (a != null) listOfNotNull(
+        a.nickname?.let { "“$it”" }, a.division ?: state.leagueName, a.country, a.age?.let { pluralStringResource(R.plurals.ath_age, it, it) },
+    ).joinToString(" · ") else listOfNotNull(
         state.leagueName,
         state.row?.let { r -> stringResource(R.string.tm_rank, if (ordinal) ordinalOf(r.rank, locale) else r.rank.toString()) },
         state.row?.let { r -> pluralStringResource(R.plurals.tm_points, r.points, r.points) },
         state.summary?.venue,
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Crest(state.team, 62.dp)
+        if (a?.photoUrl != null) Headshot(a.photoUrl!!, 62.dp, framed = true) else Crest(state.team, 62.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (kicker != null) Text(kicker, color = ShashaColors.Gold, maxLines = 1,
                 style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp, letterSpacing = 0.14.em))
@@ -533,3 +537,42 @@ private fun ordinalOf(n: Int, locale: java.util.Locale): String =
     runCatching { android.icu.text.MessageFormat("{0,ordinal}", locale).format(arrayOf<Any>(n)) }.getOrDefault(n.toString())
 
 private fun body(size: TextUnit, weight: FontWeight = FontWeight.Normal) = TextStyle(fontFamily = BodyFamily, fontWeight = weight, fontSize = size)
+
+/** The provider's photo of a fighter, player, driver or golfer, sized to its slot; nothing while it loads or fails. */
+@Composable
+private fun Headshot(url: String, size: androidx.compose.ui.unit.Dp, framed: Boolean = false) {
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { size.roundToPx() }
+    val shape = RoundedCornerShape(if (framed) 10.dp else 0.dp)
+    coil3.compose.AsyncImage(
+        model = coil3.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(url).size(px, px)
+            .precision(coil3.size.Precision.INEXACT).build(),
+        contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = Modifier.size(size).clip(shape).then(if (framed) Modifier.background(ShashaColors.White10).border(0.5.dp, ShashaColors.White12, shape) else Modifier),
+    )
+}
+
+/** Record, KO and submission wins, height, reach, stance and gym: whatever the provider has for this person. */
+@Composable
+private fun AthleteFacts(a: app.shasha.core.sports.Athlete, modifier: Modifier) {
+    val facts = listOfNotNull(
+        a.record?.let { R.string.ath_record to it },
+        a.koWins?.let { R.string.ath_ko to it.toString() },
+        a.subWins?.let { R.string.ath_sub to it.toString() },
+        a.height?.let { R.string.ath_height to it },
+        a.reach?.let { R.string.ath_reach to it },
+        a.stance?.let { R.string.ath_stance to it },
+        a.gym?.let { R.string.ath_gym to it },
+    )
+    if (facts.isEmpty()) return
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        facts.forEach { (label, value) ->
+            Column(Modifier.background(ShashaColors.White10, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 6.dp)
+                .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(label).uppercase(), color = ShashaColors.TeamSub, maxLines = 1,
+                    style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp, letterSpacing = 0.12.em))
+                Text(value, color = ShashaColors.TextPrimary, maxLines = 1, style = body(9.sp, FontWeight.Bold))
+            }
+        }
+    }
+}

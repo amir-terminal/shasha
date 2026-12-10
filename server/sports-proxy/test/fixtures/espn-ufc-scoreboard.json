@@ -45,7 +45,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "12-3-0"
+        }
+       ]
       },
       {
        "id": "5399264",
@@ -61,7 +69,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "9-1-0"
+        }
+       ]
       }
      ],
      "status": {
@@ -113,7 +129,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "21-3-0"
+        }
+       ]
       },
       {
        "id": "4705658",
@@ -129,7 +153,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "13-4-0"
+        }
+       ]
       }
      ],
      "status": {
@@ -181,7 +213,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "37-11-0"
+        }
+       ]
       },
       {
        "id": "4881999",
@@ -197,7 +237,15 @@
           "country-flag"
          ]
         }
-       }
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "TOT",
+         "type": "total",
+         "summary": "28-8-0"
+        }
+       ]
       }
      ],
      "status": {
