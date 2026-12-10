@@ -35,6 +35,7 @@ function world() {
           : fx('wikidata-labels-hilal.json');
       } else if (p.endsWith('/soccer/all/scoreboard')) body = fx('espn-soccer-all.json');
       else if (p.endsWith('/basketball/nba/scoreboard')) body = fx('espn-nba-scoreboard.json');
+      else if (p.endsWith('/racing/f1/scoreboard') && u.searchParams.get('dates') === '20261206') body = fx('espn-f1-scoreboard.json');
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
@@ -192,4 +193,16 @@ test('a UFC main card past midnight UTC shows on the next day, asked from the da
   assert.ok(bouts.length > 0, 'main card found');
   assert.ok(bouts.every((g) => new Date(g.start).toISOString().startsWith('2026-12-13')));
   assert.ok(w.calls.some((u) => u.includes('mma/ufc/scoreboard?dates=20261212')));
+});
+
+test('search finds F1 drivers and golfers too; a day lists F1 sessions as fields', async () => {
+  const w = world();
+  const q = await get('/v2/teams?q=verstappen', w);
+  assert.ok(q.body.teams.some((t) => t.id === 'racing:4665' && t.league === 'racing/f1'));
+  assert.ok(q.body.teams.some((t) => t.id === 'golf:9478' && t.league === 'golf/pga'));
+  assert.ok(!q.body.teams.some((t) => t.name === 'Storm Verstappen'), 'a footballer is not followed by name');
+  const d = await get('/v2/day?date=2026-12-06&tz=UTC', w);
+  const race = d.body.fields.find((f) => f.session === 'race');
+  assert.ok(race, 'the race is listed');
+  assert.ok(!d.body.games.some((g) => g.league.id === 'racing/f1'), 'not as a game');
 });

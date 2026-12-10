@@ -206,4 +206,5 @@
     <string name="a11y_on">On</string>
     <string name="a11y_off">Off</string>
     <string name="a11y_qr_placeholder">QR code placeholder</string>
+    <string name="sport_golf">Golf</string>
 </resources>

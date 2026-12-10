@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /** Sports with their own drawn scene behind the hero. */
-enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING, BASEBALL, HANDBALL, VOLLEYBALL, RUGBY, AMERICAN_FOOTBALL }
+enum class SportKind { FOOTBALL, BASKETBALL, MOTORSPORT, TENNIS, FIGHT, HORSE_RACING, ATHLETICS, ICE_HOCKEY, CRICKET, BOXING, BASEBALL, HANDBALL, VOLLEYBALL, RUGBY, AMERICAN_FOOTBALL, GOLF }
 
 enum class GameStatus { SCHEDULED, LIVE, FINISHED }
 
@@ -82,9 +82,57 @@ data class Game(
     fun involves(teamIds: Collection<String>) = home.id in teamIds || away.id in teamIds
 }
 
+/** An F1 session; golf tournaments have rounds instead. */
+enum class FieldSession { PRACTICE_1, PRACTICE_2, PRACTICE_3, SPRINT_QUALIFYING, SPRINT, QUALIFYING, RACE }
+
+/** A driver or a golfer in a field event: [position] once it has started ([tied]: golf's "T4"), golf's score to par. */
+data class FieldEntry(
+    val id: String,
+    val name: String,
+    val short: String? = null,
+    val flagUrl: String? = null,
+    val position: Int? = null,
+    val tied: Boolean = false,
+    val score: String? = null,
+)
+
+/**
+ * An event with a field instead of two sides: an F1 session of a Grand Prix weekend, or a golf tournament (four
+ * days, [round] the current one). [entries] are in order once it has started.
+ */
+data class FieldEvent(
+    val id: String,
+    val sport: SportKind,
+    val competition: String,
+    val competitionId: String,
+    /** "Abu Dhabi Grand Prix", "CME Group Tour Championship". */
+    val name: String,
+    val session: FieldSession? = null,
+    val round: Int? = null,
+    val status: GameStatus,
+    val startMs: Long,
+    /** When it ends: a golf tournament's last day; a session is [startMs] plus [lengthMin]. */
+    val endMs: Long? = null,
+    val lengthMin: Int = 120,
+    val venue: String? = null,
+    val broadcasterHints: List<String> = emptyList(),
+    val entries: List<FieldEntry> = emptyList(),
+) {
+    val untilMs: Long get() = endMs ?: (startMs + lengthMin * 60_000L)
+
+    /** Where [ids] (followed drivers or golfers) stand, best first. */
+    fun followed(ids: Set<String>): List<FieldEntry> = entries.filter { it.id in ids }
+
+    /** "1", "T4": a position as a board shows it. */
+    fun place(e: FieldEntry): String? = e.position?.let { if (e.tied) "T$it" else "$it" }
+}
+
 /** Scores and fixtures: [ShashaSports] (ESPN through the Shasha sports proxy); [FakeSportsFeed] in debug builds without a proxy. */
 interface SportsFeed {
     suspend fun games(fromMs: Long, toMs: Long): List<Game>
+
+    /** F1 sessions and golf tournaments that overlap [fromMs]..[toMs]. Feeds without them have none. */
+    suspend fun fields(fromMs: Long, toMs: Long): List<FieldEvent> = emptyList()
 
     /** While scores are frozen (the provider's requests for the day are used up): when they update again. */
     val resumeAtMs: Long? get() = null

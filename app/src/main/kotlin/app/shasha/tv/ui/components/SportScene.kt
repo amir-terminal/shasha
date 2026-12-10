@@ -130,6 +130,8 @@ private fun lookOf(sport: SportKind): Look {
         // No scene of their own yet: the nearest venue (indoor court, ball park, field).
         SportKind.HANDBALL, SportKind.VOLLEYBALL -> lookOf(SportKind.BASKETBALL)
         SportKind.BASEBALL -> lookOf(SportKind.CRICKET)
+        // A golf course: the cricket ground's open grass is the nearest.
+        SportKind.GOLF -> lookOf(SportKind.CRICKET)
         SportKind.RUGBY, SportKind.AMERICAN_FOOTBALL -> lookOf(SportKind.FOOTBALL)
         SportKind.FOOTBALL -> Look(Color(0xFF04060A), Color(0xFF06120D), Color(0xFF0A2418), Color(0xFF0E3523), bands = Brush.linearGradient(listOf(Color(0x09FFFFFF), Color(0x09FFFFFF)))) { f ->
             val s = size.height * 0.004f

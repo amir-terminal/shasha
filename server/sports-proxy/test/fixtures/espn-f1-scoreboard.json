@@ -1,0 +1,194 @@
+{
+ "events": [
+  {
+   "id": "600057451",
+   "name": "Etihad Airways Abu Dhabi Grand Prix",
+   "date": "2026-12-04T09:30Z",
+   "endDate": "2026-12-06T13:00Z",
+   "competitions": [
+    {
+     "id": "401839146",
+     "date": "2026-12-05T14:00Z",
+     "type": {
+      "id": "2",
+      "abbreviation": "Qual"
+     },
+     "competitors": [
+      {
+       "id": "5790",
+       "order": 1,
+       "winner": false,
+       "athlete": {
+        "displayName": "Isack Hadjar",
+        "shortName": "I. Hadjar",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+         "alt": "France",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      },
+      {
+       "id": "5829",
+       "order": 2,
+       "winner": false,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "shortName": "K. Antonelli",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+         "alt": "Italy",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      },
+      {
+       "id": "5503",
+       "order": 3,
+       "winner": false,
+       "athlete": {
+        "displayName": "George Russell",
+        "shortName": "G. Russell",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/gbr.png",
+         "alt": "Britain",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 15,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "401839147",
+     "date": "2026-12-06T13:00Z",
+     "type": {
+      "id": "3",
+      "abbreviation": "Race"
+     },
+     "competitors": [
+      {
+       "id": "4665",
+       "order": 1,
+       "winner": true,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "shortName": "M. Verstappen",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+         "alt": "Netherlands",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      },
+      {
+       "id": "5752",
+       "order": 2,
+       "winner": false,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "shortName": "O. Piastri",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+         "alt": "Australia",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      },
+      {
+       "id": "5829",
+       "order": 3,
+       "winner": false,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "shortName": "K. Antonelli",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+         "alt": "Italy",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       }
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 58,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ]
+    }
+   ],
+   "circuit": {
+    "id": "744",
+    "fullName": "Yas Marina Circuit",
+    "address": {
+     "city": "Abu Dhabi",
+     "country": "United Arab Emirates"
+    }
+   },
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 25,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ]
+}

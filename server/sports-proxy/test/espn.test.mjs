@@ -129,3 +129,30 @@ test('a tennis tournament becomes one game per singles match, scored in sets; do
   assert.equal(g.status, 'finished');
   assert.equal(g.homeScore + g.awayScore, 5, 'five sets played');
 });
+
+test('an F1 weekend becomes a field event per session, drivers ranked, one id per driver', () => {
+  const body = fx('espn-f1-scoreboard.json');
+  assert.deepEqual(espn.scoreboard('racing/f1', body), [], 'no two-sided games');
+  const fields = espn.fields('racing/f1', body);
+  assert.deepEqual(fields.map((f) => f.session), ['qualifying', 'race']);
+  const race = fields[1];
+  assert.equal(race.sport, 'motorsport');
+  assert.match(race.id, /^racing\/f1:\d+:\d+$/);
+  assert.match(race.name, /Abu Dhabi Grand Prix/);
+  assert.equal(race.venue, 'Yas Marina Circuit');
+  assert.equal(race.entries[0].pos, 1);
+  assert.equal(race.entries[0].name, 'Max Verstappen');
+  assert.match(race.entries[0].id, /^racing:\d+$/, 'a driver keeps one id');
+  assert.match(race.entries[0].crest, /countries/);
+});
+
+test('a golf tournament is one field event over its days, ties share a position', () => {
+  const [t] = espn.fields('golf/lpga', fx('espn-lpga-scoreboard.json'));
+  assert.equal(t.sport, 'golf');
+  assert.ok(t.end > t.start, 'four days');
+  assert.equal(t.round, 4);
+  assert.deepEqual(t.entries.map((e) => e.pos), [1, 2, 3, 4, 4, 4]);
+  assert.equal(t.entries[3].tied, true);
+  assert.equal(t.entries[0].score, '-24');
+  assert.match(t.entries[0].id, /^golf:\d+$/);
+});

@@ -49,6 +49,60 @@
      "country-flag"
     ]
    }
+  },
+  {
+   "id": "4665",
+   "displayName": "Max Verstappen",
+   "shortName": "M. Verstappen",
+   "type": "player",
+   "sport": "racing",
+   "league": "f1",
+   "defaultLeagueSlug": "f1",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+    "alt": "Netherlands",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3137231",
+   "displayName": "Storm Verstappen",
+   "shortName": "S. Verstappen",
+   "type": "player",
+   "sport": "soccer",
+   "league": "ned.cup",
+   "defaultLeagueSlug": "NED.CUP",
+   "isRetired": false
+  },
+  {
+   "id": "9478",
+   "displayName": "Scottie Scheffler",
+   "shortName": "S. Scheffler",
+   "type": "player",
+   "sport": "golf",
+   "league": "pga",
+   "defaultLeagueSlug": "pga",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3116147",
+   "displayName": "Ian Werner Scheffler",
+   "shortName": "I. Scheffler",
+   "type": "player",
+   "sport": "soccer",
+   "league": "club.friendly",
+   "defaultLeagueSlug": "CLUB.FRIENDLY",
+   "isRetired": false
   }
  ]
 }

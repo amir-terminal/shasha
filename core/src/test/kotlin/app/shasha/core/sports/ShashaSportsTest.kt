@@ -154,5 +154,39 @@ class ShashaSportsTest {
         val g2 = g.copy(home = hilal.copy(names = names.getValue("Al Hilal")), away = nassr.copy(names = names.getValue("Al Nassr")))
         assertEquals(listOf("ssc" to ChannelConfidence.IN_GUIDE), GameChannelRanker.rank(g2, guide).map { it.key to it.confidence })
     }
+
+    @Test
+    fun `F1 sessions and golf tournaments come as field events, ranked, with one id per driver or golfer`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.route("v2/day?", "sports/v2_day_fields.json")))
+        val utc = ZoneId.of("UTC")
+        val feed = ShashaSports(h.client, "https://proxy.test", emptyMap(), { utc }, { now })
+        val day = java.time.Instant.parse("2026-12-06T00:00:00Z").toEpochMilli()
+        val fields = feed.fields(day, day + 24 * 3_600_000L)
+        val race = fields.single { it.session == FieldSession.RACE }
+        assertEquals(SportKind.MOTORSPORT, race.sport)
+        assertEquals("racing/f1", race.competitionId)
+        assertEquals(GameStatus.FINISHED, race.status)
+        assertEquals("Max Verstappen", race.entries.first().name)
+        assertEquals("1", race.place(race.entries.first()))
+        assertEquals(listOf(race.entries.first()), race.followed(setOf(race.entries.first().id)))
+        assertEquals(SportKind.MOTORSPORT, FollowCatalog.sportOfId(race.entries.first().id))
+        // The LPGA final round was in November: not on this day.
+        assertTrue(fields.none { it.sport == SportKind.GOLF })
+        assertTrue(feed.games(day, day + 24 * 3_600_000L).isEmpty(), "fields are not games")
+    }
+
+    @Test
+    fun `a golf tournament spans its days and shows ties`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.route("v2/day?", "sports/v2_day_fields.json")))
+        val utc = ZoneId.of("UTC")
+        val feed = ShashaSports(h.client, "https://proxy.test", emptyMap(), { utc }, { now })
+        val sat = java.time.Instant.parse("2026-11-21T00:00:00Z").toEpochMilli()
+        val golf = feed.fields(sat, sat + 24 * 3_600_000L).single()
+        assertEquals(SportKind.GOLF, golf.sport)
+        assertEquals(4, golf.round)
+        assertEquals("-24", golf.entries.first().score)
+        assertEquals("T4", golf.place(golf.entries[3]))
+        assertEquals(SportKind.GOLF, FollowCatalog.sportOfId(golf.entries.first().id))
+    }
 }
 

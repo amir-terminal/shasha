@@ -64,4 +64,12 @@
     <string name="follow_players">اللاعبون</string>
     <string name="follow_players_d">كل مباراة فردية يلعبونها</string>
     <string name="follow_players_none">ابحث عن لاعب باسمه في الأعلى لمتابعته.</string>
+    <string name="follow_tab_motorsport">رياضة السيارات</string>
+    <string name="follow_tab_golf">الغولف</string>
+    <string name="follow_drivers">السائقون</string>
+    <string name="follow_drivers_d">كل جلسة يقودون فيها</string>
+    <string name="follow_drivers_none">ابحث عن سائق باسمه في الأعلى لمتابعته.</string>
+    <string name="follow_golfers">لاعبو الغولف</string>
+    <string name="follow_golfers_d">كل بطولة يلعبونها، في أي جولة</string>
+    <string name="follow_golfers_none">ابحث عن لاعب غولف باسمه في الأعلى لمتابعته.</string>
 </resources>

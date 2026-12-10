@@ -108,12 +108,17 @@ async function day(p, cfg, deps) {
   const games = lists.flatMap((l) => l.data?.games || [])
     .filter((g) => g.start >= start && g.start < end && !seen.has(g.id) && seen.add(g.id))
     .sort((a, b) => a.start - b.start);
-  return { data: { games }, stale: lists.some((l) => l.stale) };
+  // A golf tournament runs four days, an F1 session a couple of hours: kept when it overlaps the day.
+  const seenFields = new Set();
+  const fields = lists.flatMap((l) => l.data?.fields || [])
+    .filter((f) => f.start < end && (f.end || f.start + f.length * 60000) > start && !seenFields.has(f.id) && seenFields.add(f.id))
+    .sort((a, b) => a.start - b.start);
+  return { data: { games, fields }, stale: lists.some((l) => l.stale) };
 }
 
 async function utcDay(d, cfg, deps) {
   const compact = d.replaceAll('-', '');
-  const ttl = (body) => ((body.games || []).some((g) => playing(g) || near(g, deps.now())) ? cfg.liveTtl : cfg.dayTtl);
+  const ttl = (body) => ([...(body.games || []), ...(body.fields || [])].some((g) => playing(g) || near(g, deps.now())) ? cfg.liveTtl : cfg.dayTtl);
   return cached(`day/${d}`, ttl, deps, async () => {
     const others = espn.LEAGUES.filter((l) => espn.sportOf(l.id) !== 'soccer');
     // A UFC card is filed under the day it opens (prelims at 22:00 UTC); its main card runs past midnight, so
@@ -133,10 +138,15 @@ async function utcDay(d, cfg, deps) {
       const g = espn.game(league.id, { name: league.name, abbreviation: league.short }, e);
       if (g) games.push(g);
     }
-    rest.forEach((body, i) => { if (body) games.push(...espn.scoreboard(others[i].id, body)); });
+    const fields = [];
+    rest.forEach((body, i) => {
+      if (!body) return;
+      games.push(...espn.scoreboard(others[i].id, body));
+      fields.push(...espn.fields(others[i].id, body));
+    });
     // Only the bouts that start on this UTC day; the card's earlier bouts belong to the day before.
     if (earlierCards) games.push(...espn.scoreboard('mma/ufc', earlierCards).filter((g) => utcDate(g.start) === d && !games.some((x) => x.id === g.id)));
-    return { games };
+    return { games, fields };
   });
 }
 

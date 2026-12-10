@@ -851,6 +851,12 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - App: the MMA tab shows UFC (every card) and your fighters; a new Tennis tab shows ATP, WTA and your players. Both say to search by name, since there is no popular list. `SportKind.TENNIS` maps from the proxy's "tennis".
 - Not yet: popular fighters or players without a search, title-fight tags, fighter records for the tale of the tape (3.2).
 
+### Formula 1 and golf (2026-12-10)
+- These are a field (a grid, a leaderboard), not two sides, so they are a new kind: `FieldEvent` with `FieldEntry` (position, tie, golf score to par, flag) in core, `SportsFeed.fields(from, to)` (other feeds have none), `SportKind.GOLF` new.
+- Proxy: `/v2/day` gains `fields` next to `games` (older apps ignore it). Formula 1 is a field per session of a Grand Prix weekend (practice 1–3, sprint qualifying, sprint, qualifying, race; `racing/f1:<event>:<session>`); golf is one field per tournament over its days (PGA Tour, DP World Tour, LPGA, LIV), its current round, ties sharing a position ("T4"). A day keeps a tournament while it overlaps it. Drivers and golfers have one id across competitions (`racing:<id>`, `golf:<id>`) and are found by name search. 5 more ESPN calls a UTC day (22).
+- App: Follow screen tabs Motorsport (Formula 1, your drivers) and Golf (the four tours, your golfers); the tab row scrolls. Golf scenes borrow the cricket ground's grass.
+- Not yet: F1 and golf on the Sports screen and Home (no card for a field in the design: asked the owner), alerts for a followed driver or golfer, the Race weekend hero. Proxy not yet deployed with this.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

@@ -1,5 +1,9 @@
 package app.shasha.tv.ui.screens.teams
 
+import androidx.compose.foundation.rememberScrollState
+
+import androidx.compose.foundation.horizontalScroll
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,6 +83,8 @@ fun FollowTab.color(): Color = when (this) {
     FollowTab.MMA -> ShashaColors.SportMma
     FollowTab.BASKETBALL -> ShashaColors.SportBasketball
     FollowTab.TENNIS -> ShashaColors.SportTennis
+    FollowTab.MOTORSPORT -> ShashaColors.SportMotorsport
+    FollowTab.GOLF -> ShashaColors.SportGolf
     FollowTab.EVENTS -> ShashaColors.SportEvents
 }
 
@@ -87,6 +93,8 @@ private fun FollowTab.label() = when (this) {
     FollowTab.MMA -> R.string.follow_tab_mma
     FollowTab.BASKETBALL -> R.string.follow_tab_basketball
     FollowTab.TENNIS -> R.string.follow_tab_tennis
+    FollowTab.MOTORSPORT -> R.string.follow_tab_motorsport
+    FollowTab.GOLF -> R.string.follow_tab_golf
     FollowTab.EVENTS -> R.string.follow_tab_events
 }
 
@@ -127,13 +135,19 @@ fun FollowList(picker: FollowPicker, firstTile: FocusRequester, modifier: Modifi
             if (!t.searching) tiles("t", t.results.orEmpty())
         } else when (s.tab) {
             // Fighters and tennis players: no popular list, they're found by name in the search above.
-            FollowTab.MMA, FollowTab.TENNIS -> {
-                val mma = s.tab == FollowTab.MMA
+            FollowTab.MMA, FollowTab.TENNIS, FollowTab.MOTORSPORT, FollowTab.GOLF -> {
+                // Heading, its note and the empty line for the people of each sport.
+                val (title, note, none) = when (s.tab) {
+                    FollowTab.MMA -> Triple(R.string.follow_fighters, R.string.follow_fighters_d, R.string.follow_fighters_none)
+                    FollowTab.MOTORSPORT -> Triple(R.string.follow_drivers, R.string.follow_drivers_d, R.string.follow_drivers_none)
+                    FollowTab.GOLF -> Triple(R.string.follow_golfers, R.string.follow_golfers_d, R.string.follow_golfers_none)
+                    else -> Triple(R.string.follow_players, R.string.follow_players_d, R.string.follow_players_none)
+                }
                 out += FollowLine.Heading("hl", R.string.follow_leagues, R.string.follow_leagues_d)
                 tiles("l", picker.leagues(s.tab))
-                out += FollowLine.Heading("hp", if (mma) R.string.follow_fighters else R.string.follow_players, if (mma) R.string.follow_fighters_d else R.string.follow_players_d)
+                out += FollowLine.Heading("hp", title, note)
                 val people = t.picked.filter { FollowCatalog.tabOf(it.sport) == s.tab }
-                if (people.isEmpty()) out += FollowLine.Status("pn", if (mma) R.string.follow_fighters_none else R.string.follow_players_none)
+                if (people.isEmpty()) out += FollowLine.Status("pn", none)
                 tiles("p", people)
             }
             FollowTab.EVENTS -> { out += FollowLine.Heading("he", R.string.follow_events, R.string.follow_events_d); tiles("e", picker.leagues(FollowTab.EVENTS)) }
@@ -166,7 +180,8 @@ fun FollowList(picker: FollowPicker, firstTile: FocusRequester, modifier: Modifi
             t.query, { q -> picker.setQuery(q.take(30)) }, "",
             placeholder = stringResource(R.string.follow_search), keyboardType = KeyboardType.Text, gap = 0.dp, fieldPadding = 9.dp,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        // Seven sports don't fit the half screen: the row scrolls as focus moves along it.
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             FollowTab.entries.forEach { tab -> TabChip(tab, tab == s.tab && !searching, picker.count(tab)) { picker.setTab(tab) } }
         }
         LazyColumn(

@@ -57,4 +57,12 @@
     <string name="follow_players">Players</string>
     <string name="follow_players_d">every singles match they play</string>
     <string name="follow_players_none">Search a player by name above to follow them.</string>
+    <string name="follow_tab_motorsport">Motorsport</string>
+    <string name="follow_tab_golf">Golf</string>
+    <string name="follow_drivers">Drivers</string>
+    <string name="follow_drivers_d">every session they drive</string>
+    <string name="follow_drivers_none">Search a driver by name above to follow them.</string>
+    <string name="follow_golfers">Golfers</string>
+    <string name="follow_golfers_d">every tournament they play, on any tour</string>
+    <string name="follow_golfers_none">Search a golfer by name above to follow them.</string>
 </resources>

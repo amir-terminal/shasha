@@ -580,6 +580,7 @@ internal fun sportName(kind: app.shasha.core.sports.SportKind): Int = when (kind
     app.shasha.core.sports.SportKind.VOLLEYBALL -> R.string.sport_volleyball
     app.shasha.core.sports.SportKind.RUGBY -> R.string.sport_rugby
     app.shasha.core.sports.SportKind.AMERICAN_FOOTBALL -> R.string.sport_american_football
+    app.shasha.core.sports.SportKind.GOLF -> R.string.sport_golf
 }
 
 /** Crest 64×72 px, name 84 px, score 96 px right after the name (not in a column). */

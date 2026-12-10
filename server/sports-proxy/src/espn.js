@@ -27,6 +27,8 @@ export const SPORTS = {
   rugby: { kind: 'rugby', length: 80 },
   mma: { kind: 'fight', length: 30 },
   tennis: { kind: 'tennis', length: 150 },
+  racing: { kind: 'motorsport', length: 120 },
+  golf: { kind: 'golf', length: 600 },
 };
 
 /**
@@ -89,6 +91,11 @@ export const LEAGUES = [
   { id: 'mma/ufc', name: 'UFC', short: 'UFC' },
   { id: 'tennis/atp', name: 'ATP', short: 'ATP' },
   { id: 'tennis/wta', name: 'WTA', short: 'WTA' },
+  { id: 'racing/f1', name: 'Formula 1', short: 'F1' },
+  { id: 'golf/pga', name: 'PGA Tour', short: 'PGA' },
+  { id: 'golf/eur', name: 'DP World Tour', short: 'DPWT' },
+  { id: 'golf/lpga', name: 'LPGA Tour', short: 'LPGA' },
+  { id: 'golf/liv', name: 'LIV Golf', short: 'LIV' },
 ];
 export const LEAGUE_IDS = new Set(LEAGUES.map((l) => l.id));
 
@@ -105,8 +112,16 @@ export function sportOf(leagueId) {
   return leagueId.split('/')[0];
 }
 
+/** Sports whose events are a field (a grid, a leaderboard), not two sides: sent as `fields`, not games. */
+export const FIELD_SPORTS = new Set(['racing', 'golf']);
+
+/**
+ * Football clubs, drivers and golfers have one id across all their competitions (a golfer plays the PGA and the
+ * DP World Tour); other teams are per league.
+ */
 export function teamId(leagueId, espnTeamId) {
-  return sportOf(leagueId) === 'soccer' ? `soccer:${espnTeamId}` : `${leagueId}:${espnTeamId}`;
+  const sport = sportOf(leagueId);
+  return sport === 'soccer' || FIELD_SPORTS.has(sport) ? `${sport}:${espnTeamId}` : `${leagueId}:${espnTeamId}`;
 }
 
 /** An ESPN team (from a scoreboard, a summary or a teams list) → Team. */
@@ -266,6 +281,7 @@ export function game(leagueId, league, e, comp, extra) {
 export function scoreboard(leagueId, body) {
   const league = body?.leagues?.[0];
   const sport = sportOf(leagueId);
+  if (FIELD_SPORTS.has(sport)) return [];
   return (body?.events || []).flatMap((e) => {
     if (sport === 'mma') {
       const bouts = e.competitions || [];
@@ -452,10 +468,15 @@ export function rounds(body) {
   return out.map((r) => ({ id: `${r.from.replaceAll('-', '')}-${r.to.replaceAll('-', '')}`, from: r.from, to: r.to }));
 }
 
-/** A search result's league when it is a UFC fighter or an ATP/WTA player; anyone else isn't followed by name. */
+/** A search result's league when it is a UFC fighter, an ATP/WTA player, an F1 driver or a golfer; anyone else isn't followed by name. */
 export function athleteLeague(a) {
   if (a?.type !== 'player') return null;
   if (a.sport === 'mma') return 'mma/ufc';
+  if (a.sport === 'racing') return String(a.league || a.defaultLeagueSlug || '').toLowerCase() === 'f1' ? 'racing/f1' : null;
+  if (a.sport === 'golf') {
+    const slug = String(a.league || a.defaultLeagueSlug || '').toLowerCase();
+    return ['pga', 'eur', 'lpga', 'liv'].includes(slug) ? `golf/${slug}` : null;
+  }
   if (a.sport === 'tennis') {
     const slug = String(a.league || a.defaultLeagueSlug || '').toLowerCase();
     return slug === 'atp' || slug === 'wta' ? `tennis/${slug}` : null;
@@ -466,4 +487,72 @@ export function athleteLeague(a) {
 /** "Islam Makhachev" → "IM" (the tile's letters when the flag doesn't load). */
 export function initials(name) {
   return String(name || '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase() || undefined;
+}
+
+/** ESPN's F1 session abbreviations → ours (the app names them in the viewer's language). */
+const SESSIONS = { fp1: 'practice1', fp2: 'practice2', fp3: 'practice3', qual: 'qualifying', ss: 'sprint_qualifying', sprint: 'sprint', race: 'race' };
+
+/**
+ * A league's scoreboard → field events: each F1 session of a Grand Prix weekend, each golf tournament (its current
+ * round). Entries are the drivers or players ranked once it has started: position (ties share it in golf, "T3"),
+ * golf's score to par, the flag as their crest.
+ */
+export function fields(leagueId, body) {
+  const sport = sportOf(leagueId);
+  if (!FIELD_SPORTS.has(sport)) return [];
+  const known = LEAGUES.find((l) => l.id === leagueId);
+  const league = drop({ id: leagueId, name: known?.name, short: known?.short });
+  return (body?.events || []).flatMap((e) => {
+    if (sport === 'racing') {
+      return (e.competitions || []).map((c) => field(leagueId, league, e, c, SESSIONS[String(c.type?.abbreviation || '').toLowerCase()] || c.type?.abbreviation));
+    }
+    const c = e.competitions?.[0];
+    return c ? [field(leagueId, league, e, c, undefined)] : [];
+  }).filter(Boolean);
+}
+
+function field(leagueId, league, e, c, session) {
+  const sport = sportOf(leagueId);
+  const meta = SPORTS[sport];
+  const st = status(c.status || e.status);
+  if (st === 'cancelled' || st === 'postponed') return null;
+  const golf = sport === 'golf';
+  const ranked = st !== 'scheduled';
+  const entries = (c.competitors || []).map((x) => {
+    const a = x.athlete;
+    if (!a) return null;
+    const t = team(leagueId, { id: a.id || x.id, displayName: a.displayName, shortDisplayName: a.shortName, abbreviation: initials(a.displayName), logo: a.flag?.href });
+    return t && { ...t, order: num(x.order), score: golf ? str(x.score) : undefined };
+  }).filter(Boolean);
+  if (ranked) entries.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+  const out = entries.map((x, i) => {
+    let pos = ranked ? x.order ?? i + 1 : undefined;
+    let tied;
+    if (ranked && golf && x.score) {
+      const first = entries.findIndex((y) => y.score === x.score);
+      pos = first + 1;
+      tied = entries.filter((y) => y.score === x.score).length > 1 || undefined;
+    }
+    const { order, ...rest } = x;
+    return drop({ ...rest, pos, tied });
+  });
+  const broadcasts = [...new Set([
+    ...(c.broadcasts || []).flatMap((b) => b.names || []),
+    ...(c.geoBroadcasts || []).map((b) => b.media?.shortName).filter(Boolean),
+  ])].slice(0, 12);
+  return drop({
+    id: `${leagueId}:${e.id}:${c.id}`,
+    sport: meta.kind,
+    league,
+    name: e.name,
+    session,
+    round: golf ? num(c.status?.period) : undefined,
+    status: st,
+    start: Date.parse(c.date || e.date) || 0,
+    end: golf ? Date.parse(e.endDate) || undefined : undefined,
+    length: meta.length,
+    venue: c.venue?.fullName || e.circuit?.fullName || e.venue?.displayName,
+    broadcasts,
+    entries: out,
+  });
 }

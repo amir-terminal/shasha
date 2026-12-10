@@ -1,7 +1,7 @@
 package app.shasha.core.sports
 
 /** The sport tabs of 1.6, in the design's order. */
-enum class FollowTab { FOOTBALL, MMA, BASKETBALL, TENNIS, EVENTS }
+enum class FollowTab { FOOTBALL, MMA, BASKETBALL, TENNIS, MOTORSPORT, GOLF, EVENTS }
 
 /**
  * A competition the viewer can follow on 1.6: a league (every game, or the big ones) or a tournament that takes
@@ -65,6 +65,19 @@ object FollowCatalog {
         CompetitionChoice("tennis/wta", "WTA", "Women's singles", "WTA", FollowTab.TENNIS, SportKind.TENNIS, 0xFF3A1A5C, W, accent = 0xFFC9A2FF),
     )
 
+    /** Formula 1: every session of every Grand Prix weekend. Drivers are followed by name (search). */
+    val MOTORSPORT = listOf(
+        CompetitionChoice("racing/f1", "Formula 1", "Every Grand Prix", "F1", FollowTab.MOTORSPORT, SportKind.MOTORSPORT, 0xFF5C0B0B, W, accent = 0xFFFF6A5C),
+    )
+
+    /** Golf tours: their tournaments. Golfers are followed by name (search), across every tour. */
+    val GOLF = listOf(
+        CompetitionChoice("golf/pga", "PGA Tour", "USA", "PGA", FollowTab.GOLF, SportKind.GOLF, 0xFF0B2A4A, W, accent = 0xFF7FB2FF),
+        CompetitionChoice("golf/eur", "DP World Tour", "Europe and beyond", "DPWT", FollowTab.GOLF, SportKind.GOLF, 0xFF0B3D2E, W, accent = 0xFF7FD49B),
+        CompetitionChoice("golf/lpga", "LPGA Tour", "Women's golf", "LPGA", FollowTab.GOLF, SportKind.GOLF, 0xFF3A1A5C, W, accent = 0xFFC9A2FF),
+        CompetitionChoice("golf/liv", "LIV Golf", "Team events", "LIV", FollowTab.GOLF, SportKind.GOLF, 0xFF1A1A1A, W, accent = 0xFFE0E4EA),
+    )
+
     /** Tournaments: every game while they're on (Festival skin in phase 5). */
     val EVENTS = listOf(
         football("fifa.world", "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS, accent = 0xFFF2C14E),
@@ -73,7 +86,7 @@ object FollowCatalog {
         football("caf.nations", "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS, accent = 0xFF7FD49B),
     )
 
-    val ALL = FOOTBALL + BASKETBALL + MMA + TENNIS + EVENTS
+    val ALL = FOOTBALL + BASKETBALL + MMA + TENNIS + MOTORSPORT + GOLF + EVENTS
 
     /**
      * Competition ids from the first sports provider (API-Sports), for converting follows saved before the move to
@@ -102,6 +115,8 @@ object FollowCatalog {
         SportKind.BASKETBALL -> FollowTab.BASKETBALL
         SportKind.FIGHT, SportKind.BOXING -> FollowTab.MMA
         SportKind.TENNIS -> FollowTab.TENNIS
+        SportKind.MOTORSPORT -> FollowTab.MOTORSPORT
+        SportKind.GOLF -> FollowTab.GOLF
         else -> FollowTab.EVENTS
     }
 
@@ -132,6 +147,8 @@ object FollowCatalog {
         "rugby" -> SportKind.RUGBY
         "mma" -> SportKind.FIGHT
         "tennis" -> SportKind.TENNIS
+        "racing" -> SportKind.MOTORSPORT
+        "golf" -> SportKind.GOLF
         else -> null
     }
 

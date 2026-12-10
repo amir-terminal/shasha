@@ -36,7 +36,9 @@ class ShashaSports(
 
     private class Timed<T>(val value: T, val atMs: Long, val ttlMs: Long)
 
-    private val days = ConcurrentHashMap<String, Timed<List<Game>>>()
+    private class Day(val games: List<Game>, val fields: List<FieldEvent>)
+
+    private val days = ConcurrentHashMap<String, Timed<Day>>()
     private val details = ConcurrentHashMap<String, Timed<Game>>()
     private val slow = ConcurrentHashMap<String, Timed<Any>>()
 
@@ -48,15 +50,28 @@ class ShashaSports(
         val first = Instant.ofEpochMilli(fromMs).atZone(z).toLocalDate()
         val last = Instant.ofEpochMilli((toMs - 1).coerceAtLeast(fromMs)).atZone(z).toLocalDate()
         val dates = generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.take(MAX_DAYS).toList()
-        dates.map { d -> async { runCatching { dayList(d, z) }.getOrDefault(emptyList()) } }
+        dates.map { d -> async { runCatching { dayList(d, z).games }.getOrDefault(emptyList()) } }
             .flatMap { it.await() }
             .filter { it.kickoffMs in fromMs until toMs || it.status == GameStatus.LIVE }
             .distinctBy { it.id }
             .sortedWith(compareBy<Game> { it.kickoffMs }.thenBy { priority(it) })
     }
 
+    /** The same days as [games]: sessions and tournaments that overlap the span. */
+    override suspend fun fields(fromMs: Long, toMs: Long): List<FieldEvent> = coroutineScope {
+        val z = zone()
+        val first = Instant.ofEpochMilli(fromMs).atZone(z).toLocalDate()
+        val last = Instant.ofEpochMilli((toMs - 1).coerceAtLeast(fromMs)).atZone(z).toLocalDate()
+        val dates = generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.take(MAX_DAYS).toList()
+        dates.map { d -> async { runCatching { dayList(d, z).fields }.getOrDefault(emptyList()) } }
+            .flatMap { it.await() }
+            .filter { it.startMs < toMs && it.untilMs > fromMs }
+            .distinctBy { it.id }
+            .sortedBy { it.startMs }
+    }
+
     override suspend fun day(date: LocalDate, zone: ZoneId, kinds: Set<SportKind>): List<Game> =
-        dayList(date, zone).filter { it.sport in kinds }
+        dayList(date, zone).games.filter { it.sport in kinds }
 
     override suspend fun game(id: String): Game? {
         val t = now()
@@ -67,21 +82,24 @@ class ShashaSports(
         return got
     }
 
-    private suspend fun dayList(date: LocalDate, z: ZoneId): List<Game> {
+    private suspend fun dayList(date: LocalDate, z: ZoneId): Day {
         val key = "$date|${z.id}"
         val t = now()
         days[key]?.takeIf { t - it.atMs < it.ttlMs }?.let { return it.value }
-        val list = try {
-            read<DayAnswer>("v2/day?date=$date&tz=${enc(z.id)}").games.mapNotNull(::toGame)
+        val day = try {
+            val a = read<DayAnswer>("v2/day?date=$date&tz=${enc(z.id)}")
+            Day(a.games.mapNotNull(::toGame), a.fields.mapNotNull(::toField))
         } catch (e: Exception) {
             // Offline or the proxy is down: the last list is better than none.
             days[key]?.let { return it.value }
             throw e
         }
-        val busy = list.any { it.status == GameStatus.LIVE || (it.status == GameStatus.SCHEDULED && Math.abs(it.kickoffMs - t) < 3 * HOUR) }
-        days[key] = Timed(list, t, if (busy) ttl.liveMs else ttl.dayMs)
+        val list = day.games
+        val busy = list.any { it.status == GameStatus.LIVE || (it.status == GameStatus.SCHEDULED && Math.abs(it.kickoffMs - t) < 3 * HOUR) } ||
+            day.fields.any { it.status == GameStatus.LIVE || (it.status == GameStatus.SCHEDULED && Math.abs(it.startMs - t) < 3 * HOUR) }
+        days[key] = Timed(day, t, if (busy) ttl.liveMs else ttl.dayMs)
         if (days.size > MAX_CACHED_DAYS) days.keys.minByOrNull { days[it]?.atMs ?: 0 }?.let(days::remove)
-        return list
+        return day
     }
 
     // ---- LeagueFeed (ESPN has the current season only: [season] is not asked)
@@ -216,6 +234,8 @@ class ShashaSports(
             "rugby" -> SportKind.RUGBY
             "fight" -> SportKind.FIGHT
             "tennis" -> SportKind.TENNIS
+            "motorsport" -> SportKind.MOTORSPORT
+            "golf" -> SportKind.GOLF
             else -> null
         }
 
@@ -278,6 +298,34 @@ class ShashaSports(
                 },
                 tags = g.tags.mapNotNull { t -> when (t) { "final" -> GameTag.FINAL; "knockout" -> GameTag.KNOCKOUT; else -> null } }.toSet(),
                 round = g.round,
+            )
+        }
+
+        /** A v2 field (an F1 session, a golf tournament) as a [FieldEvent]; unknown sports and statuses are left out. */
+        internal fun toField(f: FieldJson): FieldEvent? {
+            val sport = sportKind(f.sport) ?: return null
+            val status = when (f.status) {
+                "scheduled" -> GameStatus.SCHEDULED
+                "live" -> GameStatus.LIVE
+                "finished" -> GameStatus.FINISHED
+                else -> return null
+            }
+            val session = when (f.session) {
+                "practice1" -> FieldSession.PRACTICE_1
+                "practice2" -> FieldSession.PRACTICE_2
+                "practice3" -> FieldSession.PRACTICE_3
+                "sprint_qualifying" -> FieldSession.SPRINT_QUALIFYING
+                "sprint" -> FieldSession.SPRINT
+                "qualifying" -> FieldSession.QUALIFYING
+                "race" -> FieldSession.RACE
+                else -> null
+            }
+            return FieldEvent(
+                id = f.id, sport = sport, competition = f.league.name ?: f.league.short ?: "", competitionId = f.league.id,
+                name = f.name, session = session, round = f.round, status = status, startMs = f.start, endMs = f.end,
+                lengthMin = f.length ?: 120, venue = f.venue,
+                broadcasterHints = (Broadcasters.forLeague(f.league.id) + f.broadcasts.map(Broadcasters::key)).filter { it.isNotBlank() }.distinct(),
+                entries = f.entries.map { e -> FieldEntry(e.id, e.name, e.short, e.crest, e.pos, e.tied == true, e.score) },
             )
         }
 
@@ -354,7 +402,15 @@ object Teams {
 
 // ---- Shasha sports format v2 (the proxy's answers)
 
-@Serializable internal data class DayAnswer(val games: List<GameJson> = emptyList())
+@Serializable internal data class DayAnswer(val games: List<GameJson> = emptyList(), val fields: List<FieldJson> = emptyList())
+@Serializable internal data class EntryJson(
+    val id: String, val name: String, val short: String? = null, val crest: String? = null, val pos: Int? = null, val tied: Boolean? = null, val score: String? = null,
+)
+@Serializable internal data class FieldJson(
+    val id: String, val sport: String, val league: LeagueJson, val name: String, val session: String? = null, val round: Int? = null,
+    val status: String, val start: Long, val end: Long? = null, val length: Int? = null, val venue: String? = null,
+    val broadcasts: List<String> = emptyList(), val entries: List<EntryJson> = emptyList(),
+)
 @Serializable internal data class GameAnswer(val game: GameJson? = null)
 @Serializable internal data class TableAnswer(val rows: List<RowJson> = emptyList())
 @Serializable internal data class ScorersAnswer(val scorers: List<ScorerJson> = emptyList())
