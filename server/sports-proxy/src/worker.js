@@ -198,7 +198,7 @@ async function athleteAsk(p, cfg, deps) {
   const id = p.get('id') || '';
   const path = espn.athletePath(id);
   if (!path) return bad('unknown athlete');
-  return cached(`athlete/${path}`, cfg.slowTtl, deps, async () => {
+  return cached(`athlete2/${path}`, cfg.slowTtl, deps, async () => {
     const fighter = id.startsWith('mma/');
     const [page, overview] = await Promise.all([
       upstream(`${cfg.upstream}/common/v3/sports/${path}`, deps),
