@@ -16,7 +16,6 @@
     <string name="follow_events">تتصدّر الرئيسية طوال إقامتها</string>
     <string name="follow_events_d">كل مباريات البطولة</string>
     <string name="follow_found">الدوريات والأحداث</string>
-    <string name="follow_mma_none">المقاتلون وبطاقات النزالات تأتي مع نتائج الفنون القتالية، وهي غير متصلة بعد.</string>
     <string name="follow_mode_all">كل المباريات</string>
     <string name="follow_mode_big">المباريات الكبيرة فقط</string>
     <string name="follow_mode_mine">فرقي فقط</string>
@@ -58,4 +57,11 @@
     <string name="follow_alerts_off">تنبيهات الأهداف: متوقفة</string>
     <string name="follow_follow">متابعة</string>
     <string name="follow_unfollow">إلغاء المتابعة</string>
+    <string name="follow_tab_tennis">التنس</string>
+    <string name="follow_fighters">المقاتلون</string>
+    <string name="follow_fighters_d">كل نزال لهم على البطاقة</string>
+    <string name="follow_fighters_none">ابحث عن مقاتل باسمه في الأعلى لمتابعته.</string>
+    <string name="follow_players">اللاعبون</string>
+    <string name="follow_players_d">كل مباراة فردية يلعبونها</string>
+    <string name="follow_players_none">ابحث عن لاعب باسمه في الأعلى لمتابعته.</string>
 </resources>

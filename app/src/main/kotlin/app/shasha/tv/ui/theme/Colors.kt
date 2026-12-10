@@ -238,6 +238,7 @@ object ShashaColors {
     val SportMma = Color(0xFFFF7A5C)
     val SportBasketball = Color(0xFFFF9F43)
     val SportEvents = Color(0xFF7FD49B)
+    val SportTennis = Color(0xFFD7F25C)
     val FollowKicker = Color(0xFFFF8A3D)
     val FollowScrimTop = Color(0xCC040816)
     val FollowScrimMid = Color(0xED05070A)

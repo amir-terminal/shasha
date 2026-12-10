@@ -80,7 +80,8 @@ class FollowPicker(val teams: TeamPicker, private val regionCode: () -> String?)
         FollowTab.FOOTBALL -> FollowCatalog.football(TeamDirectory.region(regionCode()))
         FollowTab.BASKETBALL -> FollowCatalog.BASKETBALL
         FollowTab.EVENTS -> FollowCatalog.EVENTS
-        FollowTab.MMA -> emptyList()
+        FollowTab.MMA -> FollowCatalog.MMA
+        FollowTab.TENNIS -> FollowCatalog.TENNIS
     }
 
     /** How many follows a tab holds (its badge). */

@@ -1,0 +1,453 @@
+{
+ "leagues": [
+  {
+   "abbreviation": "ATP",
+   "name": "ATP"
+  }
+ ],
+ "events": [
+  {
+   "id": "865-2026",
+   "name": "Next Gen ATP Finals",
+   "date": "2026-12-09T05:00Z",
+   "groupings": [
+    {
+     "grouping": {
+      "id": "1",
+      "slug": "mens-singles",
+      "displayName": "Men's Singles"
+     },
+     "competitions": [
+      {
+       "id": "187758",
+       "date": "2026-12-09T13:10Z",
+       "startDate": "2026-12-09T13:10Z",
+       "status": {
+        "period": 5,
+        "type": {
+         "id": "3",
+         "name": "STATUS_FINAL",
+         "state": "post",
+         "completed": true,
+         "description": "Final",
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       },
+       "venue": {
+        "fullName": "Reggio Calabria, Italy",
+        "court": "Centre Court"
+       },
+       "competitors": [
+        {
+         "id": "15203",
+         "order": 2,
+         "homeAway": "away",
+         "winner": false,
+         "linescores": [
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 3.0,
+           "tiebreak": 9,
+           "winner": false
+          },
+          {
+           "value": 3.0,
+           "tiebreak": 7,
+           "winner": false
+          }
+         ],
+         "athlete": {
+          "displayName": "Pierluigi Basile",
+          "shortName": "P. Basile",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+           "alt": "Italy",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        },
+        {
+         "id": "15473",
+         "order": 1,
+         "homeAway": "home",
+         "winner": true,
+         "linescores": [
+          {
+           "value": 2.0,
+           "winner": false
+          },
+          {
+           "value": 2.0,
+           "winner": false
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "tiebreak": 11,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "tiebreak": 9,
+           "winner": true
+          }
+         ],
+         "athlete": {
+          "displayName": "Moise Kouame",
+          "shortName": "M. Kouame",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+           "alt": "France",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        }
+       ],
+       "type": {
+        "id": "1",
+        "text": "Men's Singles",
+        "slug": "mens-singles"
+       },
+       "round": {
+        "id": "15",
+        "displayName": "Group Stage"
+       }
+      },
+      {
+       "id": "187759",
+       "date": "2026-12-09T15:45Z",
+       "startDate": "2026-12-09T15:45Z",
+       "status": {
+        "period": 3,
+        "type": {
+         "id": "3",
+         "name": "STATUS_FINAL",
+         "state": "post",
+         "completed": true,
+         "description": "Final",
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       },
+       "venue": {
+        "fullName": "Reggio Calabria, Italy",
+        "court": "Centre Court"
+       },
+       "competitors": [
+        {
+         "id": "10640",
+         "order": 2,
+         "homeAway": "away",
+         "winner": true,
+         "linescores": [
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          }
+         ],
+         "athlete": {
+          "displayName": "Jan Kumstat",
+          "shortName": "J. Kumstat",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/cze.png",
+           "alt": "Czechia",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        },
+        {
+         "id": "13871",
+         "order": 1,
+         "homeAway": "home",
+         "winner": false,
+         "linescores": [
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          }
+         ],
+         "athlete": {
+          "displayName": "Rei Sakamoto",
+          "shortName": "R. Sakamoto",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
+           "alt": "Japan",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        }
+       ],
+       "type": {
+        "id": "1",
+        "text": "Men's Singles",
+        "slug": "mens-singles"
+       },
+       "round": {
+        "id": "15",
+        "displayName": "Group Stage"
+       }
+      }
+     ]
+    },
+    {
+     "grouping": {
+      "slug": "mens-doubles",
+      "displayName": "Men's Doubles"
+     },
+     "competitions": [
+      {
+       "id": "187758",
+       "date": "2026-12-09T13:10Z",
+       "startDate": "2026-12-09T13:10Z",
+       "status": {
+        "period": 5,
+        "type": {
+         "id": "3",
+         "name": "STATUS_FINAL",
+         "state": "post",
+         "completed": true,
+         "description": "Final",
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       },
+       "venue": {
+        "fullName": "Reggio Calabria, Italy",
+        "court": "Centre Court"
+       },
+       "competitors": [
+        {
+         "id": "15203",
+         "order": 2,
+         "homeAway": "away",
+         "winner": false,
+         "linescores": [
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 3.0,
+           "tiebreak": 9,
+           "winner": false
+          },
+          {
+           "value": 3.0,
+           "tiebreak": 7,
+           "winner": false
+          }
+         ],
+         "athlete": {
+          "displayName": "Pierluigi Basile",
+          "shortName": "P. Basile",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+           "alt": "Italy",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        },
+        {
+         "id": "15473",
+         "order": 1,
+         "homeAway": "home",
+         "winner": true,
+         "linescores": [
+          {
+           "value": 2.0,
+           "winner": false
+          },
+          {
+           "value": 2.0,
+           "winner": false
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "tiebreak": 11,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "tiebreak": 9,
+           "winner": true
+          }
+         ],
+         "athlete": {
+          "displayName": "Moise Kouame",
+          "shortName": "M. Kouame",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+           "alt": "France",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        }
+       ],
+       "type": {
+        "id": "1",
+        "text": "Men's Singles",
+        "slug": "mens-singles"
+       },
+       "round": {
+        "id": "15",
+        "displayName": "Group Stage"
+       }
+      },
+      {
+       "id": "187759",
+       "date": "2026-12-09T15:45Z",
+       "startDate": "2026-12-09T15:45Z",
+       "status": {
+        "period": 3,
+        "type": {
+         "id": "3",
+         "name": "STATUS_FINAL",
+         "state": "post",
+         "completed": true,
+         "description": "Final",
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       },
+       "venue": {
+        "fullName": "Reggio Calabria, Italy",
+        "court": "Centre Court"
+       },
+       "competitors": [
+        {
+         "id": "10640",
+         "order": 2,
+         "homeAway": "away",
+         "winner": true,
+         "linescores": [
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          },
+          {
+           "value": 4.0,
+           "winner": true
+          }
+         ],
+         "athlete": {
+          "displayName": "Jan Kumstat",
+          "shortName": "J. Kumstat",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/cze.png",
+           "alt": "Czechia",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        },
+        {
+         "id": "13871",
+         "order": 1,
+         "homeAway": "home",
+         "winner": false,
+         "linescores": [
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          },
+          {
+           "value": 1.0,
+           "winner": false
+          }
+         ],
+         "athlete": {
+          "displayName": "Rei Sakamoto",
+          "shortName": "R. Sakamoto",
+          "flag": {
+           "href": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
+           "alt": "Japan",
+           "rel": [
+            "country-flag"
+           ]
+          }
+         }
+        }
+       ],
+       "type": {
+        "id": "1",
+        "text": "Men's Singles",
+        "slug": "mens-singles"
+       },
+       "round": {
+        "id": "15",
+        "displayName": "Group Stage"
+       }
+      }
+     ]
+    }
+   ],
+   "venue": {
+    "displayName": "Centre Court, Reggio Calabria, Italy"
+   }
+  }
+ ]
+}

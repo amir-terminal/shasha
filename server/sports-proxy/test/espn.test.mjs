@@ -105,3 +105,27 @@ test('every football league has its ESPN number, a name and a short name', () =>
     if (l.id.startsWith('soccer/')) assert.match(l.espn, /^\d+$/, l.id);
   }
 });
+
+test('a UFC card becomes one game per bout, the main event named, fighters as sides', () => {
+  const games = espn.scoreboard('mma/ufc', fx('espn-ufc-scoreboard.json'));
+  assert.equal(games.length, 3);
+  assert.ok(games.every((g) => g.sport === 'fight'));
+  assert.equal(new Set(games.map((g) => g.id)).size, 3, 'each bout has its own id');
+  assert.match(games[0].id, /^mma\/ufc:\d+:\d+$/);
+  const main = games[games.length - 1];
+  assert.match(main.round, /Main event/);
+  assert.equal(main.home.name, 'Charles Oliveira');
+  assert.match(main.home.id, /^mma\/ufc:\d+$/);
+  assert.match(main.home.crest, /countries/);
+});
+
+test('a tennis tournament becomes one game per singles match, scored in sets; doubles left out', () => {
+  const games = espn.scoreboard('tennis/atp', fx('espn-atp-scoreboard.json'));
+  assert.equal(games.length, 2);
+  const g = games[0];
+  assert.equal(g.sport, 'tennis');
+  assert.match(g.id, /^tennis\/atp:[\d-]+:\d+$/, 'tournament ids look like 865-2026');
+  assert.match(g.round, /Next Gen ATP Finals · Group Stage/);
+  assert.equal(g.status, 'finished');
+  assert.equal(g.homeScore + g.awayScore, 5, 'five sets played');
+});

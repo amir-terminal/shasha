@@ -1,0 +1,54 @@
+{
+ "items": [
+  {
+   "id": "3332412",
+   "displayName": "Islam Makhachev",
+   "shortName": "I. Makhachev",
+   "type": "player",
+   "sport": "mma",
+   "defaultLeagueSlug": "mma",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
+    "alt": "Russia",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3623",
+   "displayName": "Jannik Sinner",
+   "shortName": "J. Sinner",
+   "type": "player",
+   "sport": "tennis",
+   "league": "atp",
+   "defaultLeagueSlug": "atp",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+    "alt": "Italy",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "326515",
+   "displayName": "Fr\u00e4nz Sinner",
+   "shortName": "F. Sinner",
+   "type": "player",
+   "sport": "soccer",
+   "league": "club.friendly",
+   "defaultLeagueSlug": "CLUB.FRIENDLY",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/lux.png",
+    "alt": "Luxembourg",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  }
+ ]
+}

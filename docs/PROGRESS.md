@@ -838,6 +838,17 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Checked on the emulator with the sample: layout, focus tab → buttons → tiles, and the slide turning with focus kept. Not checked: OK on a tile (audio badge) and Watch both (it would open streams).
 - Deviation: the board names the game ("Only El Clásico"); the app names the followed team ("Only Real Madrid"), because the feed has no nicknames for games.
 
+
+### Follow UFC fighters and tennis players (2026-12-10)
+- The owner couldn't find UFC fighters or tennis players on Sports you follow. Causes: the proxy searched ESPN for teams only (`type=team`), had no tennis leagues, and kept only the first bout of a UFC card; the app's MMA tab still said scores "aren't connected yet" and there was no Tennis tab.
+- Proxy (`server/sports-proxy`, not deployed yet):
+  - search also asks ESPN for people (`type=player`) and keeps UFC fighters and ATP/WTA players; they stand in for teams (`mma/ufc:<id>`, `tennis/atp:<id>`), with their country flag as the crest (no photos). Search answers are cached under a new key so old team-only answers don't hide them;
+  - a UFC card is now a game per bout (`mma/ufc:<event>:<bout>`), named "UFC 335 · Main event · Lightweight" for the last bout; bouts last 30 min;
+  - ATP and WTA: a game per singles match (`tennis/atp:<tournament>:<match>`), scored in sets, round "Tournament · Round"; doubles are left out;
+  - `/v2/game` takes the bout or match id. Tennis match details through ESPN's summary are untested.
+- App: the MMA tab shows UFC (every card) and your fighters; a new Tennis tab shows ATP, WTA and your players. Both say to search by name, since there is no popular list. `SportKind.TENNIS` maps from the proxy's "tennis".
+- Not yet: popular fighters or players without a search, title-fight tags, fighter records for the tale of the tape (3.2).
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

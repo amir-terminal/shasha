@@ -215,6 +215,7 @@ class ShashaSports(
             "american_football" -> SportKind.AMERICAN_FOOTBALL
             "rugby" -> SportKind.RUGBY
             "fight" -> SportKind.FIGHT
+            "tennis" -> SportKind.TENNIS
             else -> null
         }
 

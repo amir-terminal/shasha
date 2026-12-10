@@ -1,7 +1,7 @@
 package app.shasha.core.sports
 
 /** The sport tabs of 1.6, in the design's order. */
-enum class FollowTab { FOOTBALL, MMA, BASKETBALL, EVENTS }
+enum class FollowTab { FOOTBALL, MMA, BASKETBALL, TENNIS, EVENTS }
 
 /**
  * A competition the viewer can follow on 1.6: a league (every game, or the big ones) or a tournament that takes
@@ -54,6 +54,17 @@ object FollowCatalog {
         basketball("euroleague", "EuroLeague", "Europe", "EL", 0xFFE35205, accent = 0xFFFF9F43),
     )
 
+    /** UFC: every card. Fighters are followed by name (search). */
+    val MMA = listOf(
+        CompetitionChoice("mma/ufc", "UFC", "Every card", "UFC", FollowTab.MMA, SportKind.FIGHT, 0xFF2A0A0A, W, accent = 0xFFFF7A5C),
+    )
+
+    /** ATP and WTA singles. Players are followed by name (search). */
+    val TENNIS = listOf(
+        CompetitionChoice("tennis/atp", "ATP", "Men's singles", "ATP", FollowTab.TENNIS, SportKind.TENNIS, 0xFF0B2A5C, W, accent = 0xFF7FB2FF),
+        CompetitionChoice("tennis/wta", "WTA", "Women's singles", "WTA", FollowTab.TENNIS, SportKind.TENNIS, 0xFF3A1A5C, W, accent = 0xFFC9A2FF),
+    )
+
     /** Tournaments: every game while they're on (Festival skin in phase 5). */
     val EVENTS = listOf(
         football("fifa.world", "World Cup", "Every match", "WC", 0xFF5A0F1E, 0xFFF2C14E, tab = FollowTab.EVENTS, accent = 0xFFF2C14E),
@@ -62,7 +73,7 @@ object FollowCatalog {
         football("caf.nations", "Africa Cup of Nations", "Every match", "AFC", 0xFF0B3D2E, 0xFF7FD49B, tab = FollowTab.EVENTS, accent = 0xFF7FD49B),
     )
 
-    val ALL = FOOTBALL + BASKETBALL + EVENTS
+    val ALL = FOOTBALL + BASKETBALL + MMA + TENNIS + EVENTS
 
     /**
      * Competition ids from the first sports provider (API-Sports), for converting follows saved before the move to
@@ -90,6 +101,7 @@ object FollowCatalog {
         SportKind.FOOTBALL -> FollowTab.FOOTBALL
         SportKind.BASKETBALL -> FollowTab.BASKETBALL
         SportKind.FIGHT, SportKind.BOXING -> FollowTab.MMA
+        SportKind.TENNIS -> FollowTab.TENNIS
         else -> FollowTab.EVENTS
     }
 
@@ -119,6 +131,7 @@ object FollowCatalog {
         "football" -> SportKind.AMERICAN_FOOTBALL
         "rugby" -> SportKind.RUGBY
         "mma" -> SportKind.FIGHT
+        "tennis" -> SportKind.TENNIS
         else -> null
     }
 

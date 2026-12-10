@@ -78,6 +78,7 @@ fun FollowTab.color(): Color = when (this) {
     FollowTab.FOOTBALL -> ShashaColors.SportFootball
     FollowTab.MMA -> ShashaColors.SportMma
     FollowTab.BASKETBALL -> ShashaColors.SportBasketball
+    FollowTab.TENNIS -> ShashaColors.SportTennis
     FollowTab.EVENTS -> ShashaColors.SportEvents
 }
 
@@ -85,6 +86,7 @@ private fun FollowTab.label() = when (this) {
     FollowTab.FOOTBALL -> R.string.follow_tab_football
     FollowTab.MMA -> R.string.follow_tab_mma
     FollowTab.BASKETBALL -> R.string.follow_tab_basketball
+    FollowTab.TENNIS -> R.string.follow_tab_tennis
     FollowTab.EVENTS -> R.string.follow_tab_events
 }
 
@@ -124,7 +126,16 @@ fun FollowList(picker: FollowPicker, firstTile: FocusRequester, modifier: Modifi
             if (status != null) out += FollowLine.Status("st", status)
             if (!t.searching) tiles("t", t.results.orEmpty())
         } else when (s.tab) {
-            FollowTab.MMA -> out += FollowLine.Status("mma", R.string.follow_mma_none)
+            // Fighters and tennis players: no popular list, they're found by name in the search above.
+            FollowTab.MMA, FollowTab.TENNIS -> {
+                val mma = s.tab == FollowTab.MMA
+                out += FollowLine.Heading("hl", R.string.follow_leagues, R.string.follow_leagues_d)
+                tiles("l", picker.leagues(s.tab))
+                out += FollowLine.Heading("hp", if (mma) R.string.follow_fighters else R.string.follow_players, if (mma) R.string.follow_fighters_d else R.string.follow_players_d)
+                val people = t.picked.filter { FollowCatalog.tabOf(it.sport) == s.tab }
+                if (people.isEmpty()) out += FollowLine.Status("pn", if (mma) R.string.follow_fighters_none else R.string.follow_players_none)
+                tiles("p", people)
+            }
             FollowTab.EVENTS -> { out += FollowLine.Heading("he", R.string.follow_events, R.string.follow_events_d); tiles("e", picker.leagues(FollowTab.EVENTS)) }
             else -> {
                 out += FollowLine.Heading("hl", R.string.follow_leagues, R.string.follow_leagues_d)

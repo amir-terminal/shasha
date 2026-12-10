@@ -39,7 +39,7 @@ function world() {
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
       else if (p.endsWith('/statistics')) body = fx('espn-statistics.json');
       else if (p.endsWith('/schedule')) body = fx('espn-schedule.json');
-      else if (p.endsWith('/search')) body = fx('espn-search.json');
+      else if (p.endsWith('/search')) body = fx(u.searchParams.get('type') === 'player' ? 'espn-search-players.json' : 'espn-search.json');
       else if (p.endsWith('/eng.1/scoreboard') && !u.searchParams.has('dates')) body = fx('espn-calendar.json');
       return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
     },
@@ -168,3 +168,17 @@ test('names: at most ten teams, 3 to 60 letters', async () => {
   assert.equal((await get('/v2/names?q=ab', w)).status, 400);
 });
 
+
+test('team search also finds UFC fighters and ATP/WTA players, with their flag as crest', async () => {
+  const w = world();
+  const q = await get('/v2/teams?q=makhachev', w);
+  const fighter = q.body.teams.find((t) => t.id === 'mma/ufc:3332412');
+  assert.ok(fighter, 'fighter found');
+  assert.equal(fighter.name, 'Islam Makhachev');
+  assert.equal(fighter.league, 'mma/ufc');
+  assert.match(fighter.crest, /countries/);
+  const player = q.body.teams.find((t) => t.id === 'tennis/atp:3623');
+  assert.ok(player, 'tennis player found');
+  // A footballer with the same name is not a follow by name.
+  assert.ok(!q.body.teams.some((t) => t.name === 'Fränz Sinner'));
+});

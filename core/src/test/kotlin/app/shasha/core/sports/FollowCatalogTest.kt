@@ -73,4 +73,14 @@ class FollowCatalogTest {
         assertTrue(FollowCatalog.isOldId("af:541") && FollowCatalog.isOldId("as-hockey:57") && !FollowCatalog.isOldId("soccer:359"))
         assertEquals(null, FollowCatalog.sportOfId("riverside"))
     }
+
+    @Test
+    fun `fighters and tennis players have their own tabs and sports`() {
+        assertEquals(SportKind.FIGHT, FollowCatalog.sportOfId("mma/ufc:3332412"))
+        assertEquals(SportKind.TENNIS, FollowCatalog.sportOfId("tennis/atp:3623"))
+        assertEquals(FollowTab.MMA, FollowCatalog.tabOf(SportKind.FIGHT))
+        assertEquals(FollowTab.TENNIS, FollowCatalog.tabOf(SportKind.TENNIS))
+        assertEquals(listOf("tennis/atp", "tennis/wta"), FollowCatalog.TENNIS.map { it.id })
+        assertEquals(SportKind.FIGHT, FollowCatalog.byId("mma/ufc")!!.sport)
+    }
 }

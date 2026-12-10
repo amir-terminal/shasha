@@ -25,7 +25,8 @@ export const SPORTS = {
   baseball: { kind: 'baseball', length: 180 },
   football: { kind: 'american_football', length: 60 },
   rugby: { kind: 'rugby', length: 80 },
-  mma: { kind: 'fight', length: 180 },
+  mma: { kind: 'fight', length: 30 },
+  tennis: { kind: 'tennis', length: 150 },
 };
 
 /**
@@ -86,6 +87,8 @@ export const LEAGUES = [
   { id: 'rugby/270559', name: 'Top 14', short: 'T14' },
   { id: 'rugby/244293', name: 'The Rugby Championship', short: 'TRC', cup: true },
   { id: 'mma/ufc', name: 'UFC', short: 'UFC' },
+  { id: 'tennis/atp', name: 'ATP', short: 'ATP' },
+  { id: 'tennis/wta', name: 'WTA', short: 'WTA' },
 ];
 export const LEAGUE_IDS = new Set(LEAGUES.map((l) => l.id));
 
@@ -203,10 +206,10 @@ export function scoreboardEvents(leagueId, details) {
 }
 
 /** One scoreboard event → Game (no stats or line-ups: those come with [summary]). */
-export function game(leagueId, league, e) {
+export function game(leagueId, league, e, comp, extra) {
   const sport = sportOf(leagueId);
   const meta = SPORTS[sport];
-  const c = e?.competitions?.[0];
+  const c = comp || e?.competitions?.[0];
   if (!meta || !c) return null;
   const competitors = c.competitors || [];
   const home = competitors.find((x) => x.homeAway === 'home') || competitors[0];
@@ -216,9 +219,11 @@ export function game(leagueId, league, e) {
   const h = side(home);
   const a = side(away);
   if (!h || !a) return null;
-  const st = status(e.status || c.status);
+  // A bout or a match has its own status; a team game's is the event's.
+  const stat = comp ? c.status : e.status || c.status;
+  const st = status(stat);
   const live = st === 'live';
-  const cl = live ? clock(sport, e.status || c.status) : {};
+  const cl = live ? clock(sport, stat) : {};
   const slug = e.season?.slug;
   const note = (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · ') || undefined;
   const known = LEAGUES.find((l) => l.id === leagueId);
@@ -228,33 +233,56 @@ export function game(leagueId, league, e) {
     ...(c.geoBroadcasts || []).map((b) => b.media?.shortName).filter(Boolean),
   ])].slice(0, 12);
   const scored = st !== 'scheduled' && st !== 'postponed' && st !== 'cancelled';
+  // Tennis: sets won (ESPN gives no total score).
+  const sets = (x) => (Array.isArray(x?.linescores) ? x.linescores.filter((l) => l.winner).length : undefined);
+  const score = (x) => (sport === 'tennis' ? sets(x) : num(x.score));
   return drop({
-    id: `${leagueId}:${e.id}`,
+    id: comp ? `${leagueId}:${e.id}:${c.id}` : `${leagueId}:${e.id}`,
     sport: meta.kind,
     league: drop({ id: leagueId, name: known?.name || league?.name, short: known?.short || league?.abbreviation }),
     status: st,
-    start: Date.parse(e.date || c.date) || 0,
+    start: Date.parse(comp ? c.date || c.startDate || e.date : e.date || c.date) || 0,
     clock: cl.clock,
     minute: cl.minute,
-    period: live ? num((e.status || c.status)?.period) : undefined,
-    detail: !live && st !== 'finished' && st !== 'scheduled' ? (e.status || c.status)?.type?.shortDetail : undefined,
+    period: live ? num(stat?.period) : undefined,
+    detail: !live && st !== 'finished' && st !== 'scheduled' ? stat?.type?.shortDetail : undefined,
     home: h,
     away: a,
-    homeScore: scored ? num(home.score) : undefined,
-    awayScore: scored ? num(away.score) : undefined,
-    venue: c.venue?.fullName,
-    round: roundName(slug) || (cup ? note : undefined),
-    tags: tags(cup, slug, note),
+    homeScore: scored ? score(home) : undefined,
+    awayScore: scored ? score(away) : undefined,
+    venue: c.venue?.fullName || e.venue?.displayName,
+    round: extra?.round || roundName(slug) || (cup ? note : undefined),
+    tags: extra ? tags(true, undefined, extra.round) : tags(cup, slug, note),
     broadcasts,
     length: meta.length,
     events: sport === 'soccer' ? scoreboardEvents(leagueId, c.details) : [],
   });
 }
 
-/** A league's scoreboard for one day → Games. */
+/**
+ * A league's scoreboard for one day → Games. A UFC card is one event with a bout per competition (the main event
+ * last): each bout is a game. A tennis tournament groups its matches by draw: each singles match is a game.
+ */
 export function scoreboard(leagueId, body) {
   const league = body?.leagues?.[0];
-  return (body?.events || []).map((e) => game(leagueId, league, e)).filter(Boolean);
+  const sport = sportOf(leagueId);
+  return (body?.events || []).flatMap((e) => {
+    if (sport === 'mma') {
+      const bouts = e.competitions || [];
+      const card = e.shortName || e.name || '';
+      return bouts.map((c, i) => {
+        const weight = c.type?.abbreviation;
+        const round = [card, i === bouts.length - 1 ? 'Main event' : undefined, weight].filter(Boolean).join(' · ');
+        return game(leagueId, league, e, c, { round });
+      });
+    }
+    if (sport === 'tennis') {
+      return (e.groupings || [])
+        .filter((g) => /singles/.test(g.grouping?.slug || ''))
+        .flatMap((g) => (g.competitions || []).map((c) => game(leagueId, league, e, c, { round: [e.name, c.round?.displayName].filter(Boolean).join(' · ') })));
+    }
+    return [game(leagueId, league, e)];
+  }).filter(Boolean);
 }
 
 const STAT_NAMES = {
@@ -265,11 +293,14 @@ const STAT_NAMES = {
  * A summary (one game) → the Game with its events, stats and line-ups. [base] is the game from a scoreboard when
  * the proxy has it (the summary's header carries less).
  */
-export function summary(leagueId, body, base) {
-  const comp = body?.header?.competitions?.[0];
+export function summary(leagueId, body, base, compId) {
+  // A bout or a tennis match: the competition with that id inside the event.
+  const comps = body?.header?.competitions || [];
+  const comp = compId ? comps.find((c) => String(c.id) === String(compId)) : comps[0];
   const league = body?.header?.league;
   let g = base;
-  if (!g && comp) g = game(leagueId, league, { ...comp, id: body.header.id, date: comp.date, status: comp.status, season: body.header.season, competitions: [comp] });
+  if (!g && comp && compId) g = game(leagueId, league, { id: body.header.id, date: comp.date, season: body.header.season, competitions: comps }, comp, {});
+  if (!g && comp && !compId) g = game(leagueId, league, { ...comp, id: body.header.id, date: comp.date, status: comp.status, season: body.header.season, competitions: [comp] });
   if (!g) return null;
   const sport = sportOf(leagueId);
   const out = { ...g };
@@ -419,4 +450,20 @@ export function rounds(body) {
     else out.push({ block: b, from: d, to: d });
   }
   return out.map((r) => ({ id: `${r.from.replaceAll('-', '')}-${r.to.replaceAll('-', '')}`, from: r.from, to: r.to }));
+}
+
+/** A search result's league when it is a UFC fighter or an ATP/WTA player; anyone else isn't followed by name. */
+export function athleteLeague(a) {
+  if (a?.type !== 'player') return null;
+  if (a.sport === 'mma') return 'mma/ufc';
+  if (a.sport === 'tennis') {
+    const slug = String(a.league || a.defaultLeagueSlug || '').toLowerCase();
+    return slug === 'atp' || slug === 'wta' ? `tennis/${slug}` : null;
+  }
+  return null;
+}
+
+/** "Islam Makhachev" → "IM" (the tile's letters when the flag doesn't load). */
+export function initials(name) {
+  return String(name || '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase() || undefined;
 }

@@ -137,13 +137,14 @@ async function utcDay(d, cfg, deps) {
 /** One game: ESPN's summary, merged into the game from the day list when the proxy has it. */
 async function oneGame(p, cfg, deps) {
   const id = p.get('id') || '';
-  const m = /^([a-z]+\/[a-z0-9._]+):(\d{1,12})$/.exec(id);
+  // "soccer/eng.1:401915290"; a UFC bout or tennis match adds its competition: "mma/ufc:600056789:401913649", "tennis/atp:865-2026:187758".
+  const m = /^([a-z]+\/[a-z0-9._]+):(\d{1,12}(?:-\d{4})?)(?::(\d{1,12}))?$/.exec(id);
   if (!m || !espn.LEAGUE_IDS.has(m[1])) return bad('unknown game');
-  const [, leagueId, event] = m;
+  const [, leagueId, event, comp] = m;
   const ttl = (body) => (body.game?.status === 'finished' ? FOREVER : body.game?.status === 'live' || near(body.game || {}, deps.now()) ? cfg.liveTtl : cfg.dayTtl);
-  return cached(`game/${leagueId}/${event}`, ttl, deps, async () => {
+  return cached(`game/${leagueId}/${event}${comp ? `/${comp}` : ''}`, ttl, deps, async () => {
     const body = await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/summary?event=${event}`, deps);
-    const g = espn.summary(leagueId, body, null);
+    const g = espn.summary(leagueId, body, null, comp);
     if (!g) throw new Error('no such game');
     return { game: g };
   });
@@ -228,8 +229,11 @@ async function teams(p, cfg, deps) {
   }
   const q = String(p.get('q') || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (q.length < 3 || q.length > 30) return bad('q must be 3 to 30 letters');
-  return cached(`teams/q/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
-    const body = await upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=team`, deps);
+  return cached(`teams/q2/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
+    const [body, people] = await Promise.all([
+      upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=team`, deps),
+      upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=player`, deps).catch(() => null),
+    ]);
     const found = (body?.items || []).map((t) => {
       const league = t.sport && (t.defaultLeagueSlug || t.league) ? `${t.sport}/${t.defaultLeagueSlug || t.league}` : null;
       // Teams of sports and leagues the app shows; football clubs from any league (their games come through cups).
@@ -238,7 +242,15 @@ async function teams(p, cfg, deps) {
       const known = espn.LEAGUES.find((l) => l.id === league);
       return team && { ...team, league: league, leagueName: known?.name };
     }).filter(Boolean);
-    return { teams: found };
+    // Fighters and tennis players stand in for teams (as on their fight cards and matches): the flag is their crest.
+    const athletes = (people?.items || []).map((a) => {
+      const league = espn.athleteLeague(a);
+      if (!league || a.isRetired) return null;
+      const t = espn.team(league, { id: a.id, displayName: a.displayName, shortDisplayName: a.shortName, abbreviation: espn.initials(a.displayName), logo: a.flag?.href });
+      const known = espn.LEAGUES.find((l) => l.id === league);
+      return t && { ...t, league, leagueName: known?.name };
+    }).filter(Boolean);
+    return { teams: [...found, ...athletes] };
   });
 }
 

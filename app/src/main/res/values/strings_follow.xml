@@ -17,7 +17,6 @@
     <string name="follow_events">Take over Home while they’re on</string>
     <string name="follow_events_d">every match of the tournament</string>
     <string name="follow_found">Leagues &amp; events</string>
-    <string name="follow_mma_none">Fighters and fight cards arrive with MMA scores, which aren’t connected yet.</string>
     <string name="follow_mode_all">All games</string>
     <string name="follow_mode_big">Big games only</string>
     <string name="follow_mode_mine">My teams only</string>
@@ -51,4 +50,11 @@
     <string name="follow_alerts_off">Goal alerts: off</string>
     <string name="follow_follow">Follow</string>
     <string name="follow_unfollow">Unfollow</string>
+    <string name="follow_tab_tennis">Tennis</string>
+    <string name="follow_fighters">Fighters</string>
+    <string name="follow_fighters_d">every fight they’re on the card</string>
+    <string name="follow_fighters_none">Search a fighter by name above to follow them.</string>
+    <string name="follow_players">Players</string>
+    <string name="follow_players_d">every singles match they play</string>
+    <string name="follow_players_none">Search a player by name above to follow them.</string>
 </resources>
