@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -126,9 +127,9 @@ private data class Ambient(val key: String, val image: String?, val title: Boole
 private val PivotSpec = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val pivot = containerSize * 0.3f
-        // Fully visible and starting above the first row (the hero's buttons sit low in the tall hero): stay put,
-        // so the page never jumps on first focus. Anything lower, or cut off, moves up to the pivot.
-        return if (offset >= 0f && offset <= containerSize * 0.7f && offset + size <= containerSize) 0f else offset - pivot
+        // Fully in view (above the hint bar): stay put, so the page never moves for a row the eye can already
+        // see, as on board 3.3 where the first row and the strip sit under the hero. Cut off: up to the pivot.
+        return if (offset >= 0f && offset + size <= containerSize) 0f else offset - pivot
     }
 }
 
@@ -586,9 +587,19 @@ private fun Timeline(g: Game, modifier: Modifier) {
 
 /** Running layout state while the strip is built: how many rows are in it so far. */
 /** Rows laid so far; [afterSport] = the last one was a sport row (3.3: the next one follows it closely). */
+/** Room left of a row's first card for its focus ring and 1.05 scale, which the row would otherwise clip. */
+private val ROW_BLEED = 12.dp
+
+/** Widens a row by [by] on the start side without moving it, so content padding of [by] keeps the cards in place. */
+private fun Modifier.bleedStart(by: Dp): Modifier = layout { m, c ->
+    val extra = by.roundToPx()
+    val p = m.measure(if (c.hasBoundedWidth) c.copy(minWidth = c.minWidth + extra, maxWidth = c.maxWidth + extra) else c)
+    layout((p.width - extra).coerceAtLeast(0), p.height) { p.placeRelative(-extra, 0) }
+}
+
 private class Strip(var rows: Int = 0, var afterSport: Boolean = false) {
-    /** Space above the next row: none for the first, 6 dp after a sport row (12 dp with its card margin), else 32 dp. */
-    fun nextTop(): Dp = (if (rows == 0) 0.dp else if (afterSport) 6.dp else 32.dp).also { afterSport = false }
+    /** Space above the next row: none for the first, 6 dp for a sport strip under a sport row (12 dp with its card margin), else 32 dp. */
+    fun nextTop(strip: Boolean = false): Dp = (if (rows == 0) 0.dp else if (afterSport && strip) 6.dp else 32.dp).also { afterSport = false }
 }
 
 /** What the newer rows need from the screen: the day chip, My list, play and back to top. */
@@ -638,14 +649,14 @@ private fun LazyListScope.chapter(
     gameOptions: (GameItem) -> List<RemoteOption>,
 ) {
     /** A row: header, then a lazy row of cards; spacing from the board. */
-    fun row(key: String, header: @Composable () -> Unit, cards: LazyListScope.() -> Unit) {
+    fun row(key: String, header: @Composable () -> Unit, gap: Dp = 11.dp, cards: LazyListScope.() -> Unit) {
         val top = strip.nextTop()
         strip.rows++
         item(key = key) {
             Column(Modifier.padding(top = top).rowFocus(key, x), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 header()
                 CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
-                    LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
+                    LazyRow(Modifier.bleedStart(ROW_BLEED).focusRestorer(), horizontalArrangement = Arrangement.spacedBy(gap), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp), content = cards)
                 }
             }
         }
@@ -703,7 +714,7 @@ private fun LazyListScope.chapter(
                 val selected = x.filters[r.sport]?.takeIf { it in r.filters } ?: RowFilter.All
                 val ids = RowFilters.apply(r.games.map { it.game }, selected, s.follows).mapTo(HashSet()) { it.id }
                 val shown = r.games.filter { it.game.id in ids }
-                row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }) {
+                row("sport-" + r.sport.name, { SportRowHeader(r, selected) { x.filters[r.sport] = it } }, gap = 8.dp) {
                     if (shown.isEmpty()) item(key = "none") { SportRowEmpty() }
                     items(shown, key = { it.game.id }) { g ->
                         GameCard(g, time(g.game.kickoffMs), reminded(g), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id).remoteOptions(gameOptions(g)))
@@ -712,14 +723,14 @@ private fun LazyListScope.chapter(
                 }
             } else {
                 // 3.3: every later sport is a compact strip, its name on the start side, no chips.
-                val top = strip.nextTop()
+                val top = strip.nextTop(strip = true)
                 strip.rows++
                 val key = "sport-" + r.sport.name
                 item(key = key) {
                     Row(Modifier.padding(top = top).rowFocus(key, x), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SportStripLabel(r)
                         CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
-                            LazyRow(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                            LazyRow(Modifier.bleedStart(ROW_BLEED).focusRestorer(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = ROW_BLEED, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                                 items(r.games, key = { it.game.id }) { g ->
                                     StripGameCard(g, time(g.game.kickoffMs), reminded(g), onClick = { onGame(g) }, onFocused = { focusGame(g) }, modifier = gameFocus(g.game.id).remoteOptions(gameOptions(g)))
                                 }
