@@ -2,6 +2,7 @@ package app.shasha.tv.ui.screens.sports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.shasha.core.sports.FieldEvent
 import app.shasha.core.sports.FollowCatalog
 import app.shasha.core.sports.FollowMode
 import app.shasha.core.sports.Follows
@@ -67,6 +68,8 @@ data class SportsUiState(
     val dayLoading: Boolean = false,
     val live: List<GameItem> = emptyList(),
     val groups: List<GroupUi> = emptyList(),
+    /** F1 sessions and golf tournaments on the picked day, as leaderboards. */
+    val fields: List<FieldEvent> = emptyList(),
     val teams: List<TeamTile> = emptyList(),
     val follows: Follows = Follows(),
     val today: LocalDate = LocalDate.now(),
@@ -108,6 +111,8 @@ class SportsViewModel @Inject constructor(
     private var todayItems: List<GameItem> = emptyList()
     private var dayItems: List<GameItem> = emptyList()
     private var tomorrowGames: List<Game> = emptyList()
+    private var todayFields: List<FieldEvent> = emptyList()
+    private var dayFields: List<FieldEvent> = emptyList()
 
     init {
         viewModelScope.launch {
@@ -140,7 +145,7 @@ class SportsViewModel @Inject constructor(
     fun selectDay(day: Int) {
         if (day == _state.value.day || day !in DAYS) return
         _state.update { it.copy(day = day, dayLoading = day != 0) }
-        if (day == 0) { dayItems = todayItems; publish() } else reload(full = false)
+        if (day == 0) { dayItems = todayItems; dayFields = todayFields; publish() } else reload(full = false)
     }
 
     private fun reload(full: Boolean) {
@@ -152,7 +157,7 @@ class SportsViewModel @Inject constructor(
     private suspend fun load(i: Inputs, full: Boolean) {
         val p = i.p
         if (p?.kids == true) {
-            _state.update { it.copy(loading = false, kids = true, live = emptyList(), groups = emptyList(), teams = emptyList()) }
+            _state.update { it.copy(loading = false, kids = true, live = emptyList(), groups = emptyList(), fields = emptyList(), teams = emptyList()) }
             return
         }
         val zone = ZoneId.systemDefault()
@@ -162,12 +167,13 @@ class SportsViewModel @Inject constructor(
         // Today: what kicks off today, and a game still live from last night.
         val todayGames = feed.games(start, end).filter { it.kickoffMs >= start || it.status == GameStatus.LIVE }
         todayItems = gameChannels.items(p, i.follows, todayGames)
+        todayFields = runCatching { feed.fields(start, end) }.getOrDefault(emptyList())
         val followedSports = followedSports(i.follows)
         if (full) {
             val teamSports = i.teams.mapNotNullTo(HashSet()) { FollowCatalog.sportOfId(it.teamId) }
             tomorrowGames = if (teamSports.isEmpty()) emptyList() else runCatching { feed.day(today.plusDays(1), zone, teamSports) }.getOrDefault(emptyList())
         }
-        val tabs = SportsBoard.tabs(followedSports, todayGames)
+        val tabs = SportsBoard.tabs(followedSports, todayGames, todayFields)
         val s = _state.value
         val tab = s.tab.takeIf { it in tabs } ?: SportsTab.ForYou
         dayItems = if (s.day == 0) todayItems else {
@@ -177,6 +183,10 @@ class SportsViewModel @Inject constructor(
             }
             val other = runCatching { feed.day(today.plusDays(s.day.toLong()), zone, kinds) }.getOrDefault(emptyList())
             gameChannels.items(p, i.follows, other)
+        }
+        dayFields = if (s.day == 0) todayFields else {
+            val (from, to) = dayBounds(today.plusDays(s.day.toLong()), zone)
+            runCatching { feed.fields(from, to) }.getOrDefault(emptyList())
         }
         // Each team's game today, else tomorrow's (matched to channels too, so its panel can play it).
         val picks = i.teams.sortedByDescending { it.pinned }.map { t ->
@@ -200,7 +210,7 @@ class SportsViewModel @Inject constructor(
         val live = SportsBoard.live(todayItems.map { it.game }, s.tab, f, s.nowMs).mapNotNull { byId[it.id] }
         val except = if (s.day == 0) live.mapTo(HashSet()) { it.game.id } else emptySet()
         val groups = SportsBoard.groups(dayItems.map { it.game }, s.tab, f, except).map { g -> GroupUi(g, g.games.mapNotNull { byId[it.id] }) }
-        _state.update { it.copy(live = live, groups = groups) }
+        _state.update { it.copy(live = live, groups = groups, fields = SportsBoard.fields(dayFields, s.tab, f)) }
     }
 
     private fun followedSports(f: Follows): List<SportKind> =

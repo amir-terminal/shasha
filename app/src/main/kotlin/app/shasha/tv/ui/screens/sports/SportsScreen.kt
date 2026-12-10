@@ -187,7 +187,7 @@ fun SportsScreen(
         },
     ) {
         Box(Modifier.fillMaxSize().onFocusChanged { contentFocused = it.hasFocus }) {
-            Header(state, firstFocus.takeIf { state.live.isEmpty() && state.groups.isEmpty() }, vm::selectTab, vm::selectDay, settings?.matchDayAutoSwitch == true, onMatchDay, onWeek)
+            Header(state, firstFocus.takeIf { state.live.isEmpty() && state.groups.isEmpty() && state.fields.isEmpty() }, vm::selectTab, vm::selectDay, settings?.matchDayAutoSwitch == true, onMatchDay, onWeek)
             if (state.kids) {
                 Text(stringResource(R.string.sp_kids), color = ShashaColors.TextSecondary, style = body(9.sp), modifier = Modifier.padding(top = 70.dp))
                 return@Box
@@ -358,10 +358,10 @@ private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRe
         }
         val empty = when {
             state.loading || state.dayLoading -> R.string.sp_list_loading
-            state.groups.isEmpty() && state.tab == SportsTab.ForYou && !state.follows.isEmpty -> R.string.sp_list_empty_follow
-            state.groups.isEmpty() && state.tabs.size == 1 -> R.string.sp_no_games
-            state.groups.isEmpty() -> R.string.sp_list_empty
-            else -> null
+            state.groups.isNotEmpty() || state.fields.isNotEmpty() -> null
+            state.tab == SportsTab.ForYou && !state.follows.isEmpty -> R.string.sp_list_empty_follow
+            state.tabs.size == 1 -> R.string.sp_no_games
+            else -> R.string.sp_list_empty
         }
         if (empty != null) {
             Text(stringResource(empty), color = ShashaColors.TextSecondary, style = body(8.5.sp), modifier = Modifier.padding(top = 4.dp))
@@ -369,8 +369,18 @@ private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRe
         }
         val list = rememberLazyListState()
         LaunchedEffect(state.tab, state.day) { list.scrollToItem(0) }
-        val firstId = state.groups.first().games.firstOrNull()?.game?.id
+        // Leaderboards with your driver or golfer come before the games; the others after them.
+        val (mineFields, otherFields) = state.fields.partition { e -> e.entries.any { it.id in state.follows.teams } }
+        val firstField = (mineFields.firstOrNull() ?: otherFields.firstOrNull().takeIf { state.groups.isEmpty() })?.id
+        val firstId = if (firstField != null) null else state.groups.firstOrNull()?.games?.firstOrNull()?.game?.id
+        fun androidx.compose.foundation.lazy.LazyListScope.fields(list: List<app.shasha.core.sports.FieldEvent>) = list.forEach { e ->
+            item(key = "fh:" + e.id) { FieldHeader(e) }
+            item(key = "f:" + e.id) {
+                FieldCard(e, state.follows, time, Modifier.then(if (e.id == firstField && first != null) Modifier.focusRequester(first) else Modifier).then(returnMod("field:" + e.id)))
+            }
+        }
         LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
+            fields(mineFields)
             state.groups.forEach { gu ->
                 item(key = "h:" + (gu.group.competitionId ?: gu.group.competition)) { GroupHeader(gu, returnMod, onLeague) }
                 items(gu.games, key = { "r:" + it.game.id }) { item ->
@@ -378,6 +388,7 @@ private fun DayList(state: SportsUiState, time: (Long) -> String, first: FocusRe
                     GameRow(item, state.follows, time, Modifier.then(if (item.game.id == firstId && first != null) Modifier.focusRequester(first) else Modifier).then(returnMod(key))) { onClick(item) }
                 }
             }
+            fields(otherFields)
             item { Spacer(Modifier.height(8.dp)) }
         }
     }

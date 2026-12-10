@@ -72,4 +72,15 @@
     <string name="follow_golfers">لاعبو الغولف</string>
     <string name="follow_golfers_d">كل بطولة يلعبونها، في أي جولة</string>
     <string name="follow_golfers_none">ابحث عن لاعب غولف باسمه في الأعلى لمتابعته.</string>
+    <string name="field_practice">التجارب الحرة %1$d</string>
+    <string name="field_sprint_qualifying">تصفيات السباق القصير</string>
+    <string name="field_sprint">السباق القصير</string>
+    <string name="field_qualifying">التصفيات</string>
+    <string name="field_race">السباق</string>
+    <string name="field_round">الجولة %1$d</string>
+    <string name="field_final">انتهى</string>
+    <string name="field_top10">أفضل 10</string>
+    <string name="field_less">أفضل 3</string>
+    <string name="field_yours">تتابعه</string>
+    <string name="field_order_later">يظهر الترتيب عند البدء</string>
 </resources>

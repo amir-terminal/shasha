@@ -65,4 +65,15 @@
     <string name="follow_golfers">Golfers</string>
     <string name="follow_golfers_d">every tournament they play, on any tour</string>
     <string name="follow_golfers_none">Search a golfer by name above to follow them.</string>
+    <string name="field_practice">Practice %1$d</string>
+    <string name="field_sprint_qualifying">Sprint qualifying</string>
+    <string name="field_sprint">Sprint</string>
+    <string name="field_qualifying">Qualifying</string>
+    <string name="field_race">Race</string>
+    <string name="field_round">Round %1$d</string>
+    <string name="field_final">Final</string>
+    <string name="field_top10">Top 10</string>
+    <string name="field_less">Top 3</string>
+    <string name="field_yours">YOURS</string>
+    <string name="field_order_later">The order shows once it starts</string>
 </resources>

@@ -19,10 +19,26 @@ object SportsBoard {
     private const val MIN = 60_000L
 
     /** For you, then the followed sports (main sport first), then other sports with games, most games first. */
-    fun tabs(followed: List<SportKind>, games: List<Game>): List<SportsTab> {
+    fun tabs(followed: List<SportKind>, games: List<Game>, fields: List<FieldEvent> = emptyList()): List<SportsTab> {
         val withGames = games.groupingBy { it.sport }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
-        return listOf(SportsTab.ForYou) + (followed + withGames).distinct().take(SPORT_TABS).map { SportsTab.Of(it) }
+        return listOf(SportsTab.ForYou) + (followed + withGames + fields.map { it.sport }).distinct().take(SPORT_TABS).map { SportsTab.Of(it) }
     }
+
+    /** Whether the profile follows [e]: its tour or championship, or one of its drivers or golfers. */
+    fun followed(e: FieldEvent, f: Follows): Boolean = e.competitionId in f.competitions || e.entries.any { it.id in f.teams }
+
+    /**
+     * Leaderboards for the day list: F1 sessions and golf tournaments in the tab. For you keeps the ones you follow
+     * (all while you follow nothing). Ones with your driver or golfer first, then live, then by start.
+     */
+    fun fields(events: List<FieldEvent>, tab: SportsTab, f: Follows): List<FieldEvent> = when (tab) {
+        SportsTab.ForYou -> if (f.isEmpty) events else events.filter { followed(it, f) }
+        is SportsTab.Of -> events.filter { it.sport == tab.sport }
+    }.sortedWith(
+        compareByDescending<FieldEvent> { e -> e.entries.any { it.id in f.teams } }
+            .thenByDescending { it.status == GameStatus.LIVE }
+            .thenBy { it.startMs },
+    )
 
     /** For you is what the profile follows (everything while it follows nothing); a sport tab is all of that sport. */
     fun inTab(games: List<Game>, tab: SportsTab, f: Follows): List<Game> = when (tab) {

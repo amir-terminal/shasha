@@ -67,4 +67,19 @@ class SportsBoardTest {
         assertEquals("clasico", SportsBoard.gameFor("rma", all + later, now)?.id)
         assertNull(SportsBoard.gameFor("juv", all, now))
     }
+
+    @Test
+    fun `leaderboards - your driver or golfer first, live next, For you keeps what you follow`() {
+        fun field(id: String, sport: SportKind, league: String, inMin: Long, status: GameStatus, vararg who: String) =
+            FieldEvent(id, sport, league, league, id, status = status, startMs = now + inMin * min, entries = who.map { FieldEntry(it, it) })
+        val race = field("race", SportKind.MOTORSPORT, "racing/f1", 60, GameStatus.SCHEDULED, "racing:1", "racing:2")
+        val quali = field("quali", SportKind.MOTORSPORT, "racing/f1", -120, GameStatus.FINISHED, "racing:1")
+        val golf = field("golf", SportKind.GOLF, "golf/pga", -300, GameStatus.LIVE, "golf:9")
+        val events = listOf(race, quali, golf)
+        val fan = Follows(teams = setOf("racing:2"), competitions = mapOf("golf/pga" to FollowMode.ALL))
+        assertEquals(listOf("race", "golf"), SportsBoard.fields(events, SportsTab.ForYou, fan).map { it.id })
+        assertEquals(listOf("golf", "quali", "race"), SportsBoard.fields(events, SportsTab.ForYou, Follows()).map { it.id })
+        assertEquals(listOf("quali", "race"), SportsBoard.fields(events, SportsTab.Of(SportKind.MOTORSPORT), Follows()).map { it.id })
+        assertEquals(listOf(SportsTab.ForYou, SportsTab.Of(SportKind.MOTORSPORT), SportsTab.Of(SportKind.GOLF)), SportsBoard.tabs(emptyList(), emptyList(), events))
+    }
 }
