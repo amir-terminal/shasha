@@ -246,14 +246,13 @@ test("/v2/athlete serves a fighter's profile and refuses a club", async () => {
   assert.equal((await get('/v2/athlete?id=soccer:86', w)).status, 400);
 });
 
-test('a big league game still to play comes with form, positions and points', async () => {
+test('a football game comes with each side form (positions come with its details: a day stays within the request limit)', async () => {
   const w = world();
   w.state.premier = true;
   const r = await get('/v2/day?date=2026-12-08&tz=UTC', w);
   const g = r.body.games.find((x) => x.league.id === 'soccer/eng.1');
   assert.ok(g, 'the Premier League game is listed');
   assert.deepEqual(g.form, { home: 'WWDWW', away: 'LWWWW' });
-  assert.equal(g.table.home.rank, 1);
-  assert.equal(g.table.away.rank, 2);
-  assert.ok(g.table.home.points >= g.table.away.points);
+  assert.equal(g.table, undefined);
+  assert.ok(!w.calls.some((u) => u.endsWith('/standings')), 'no table asked for a day');
 });

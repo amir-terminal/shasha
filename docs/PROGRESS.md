@@ -927,9 +927,10 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 
 - **Rivalries** — `core/sports/BigGames.kt`: 21 famous fixtures keyed by ESPN team ids (El Clásico, Madrid derby, North London derby, Manchester derby, Der Klassiker, Le Classique, Derby della Madonnina, Riyadh derby, Jeddah derby, Old Firm, Superclásico…). Either order matches. A rivalry adds `GameTag.DERBY`, so it counts as big for the hero. Names in EN and AR (`riv_*` in `strings_vod`).
 - **Top-of-the-table games** are big too: both sides in their league's top 4 (`BigGames.TOP`).
-- **Proxy** (not deployed yet, needs go-ahead):
-  - `/v2/day` football games of the 10 big leagues still to play get `table` (rank, points) from the cached standings, and `form` (last five, oldest first) from the scoreboard.
-  - `/v2/game` football summaries add `form`, `table` and `h2h` (last meetings) via `espn.matchFacts`.
+- **Proxy** (deployed 2026-12-10, version 727e1830):
+  - `/v2/day` football games carry `form` (last five, oldest first) from the scoreboard.
+  - `/v2/game` football summaries add `form`, `table` (rank, points) and `h2h` (last meetings) via `espn.matchFacts`.
+  - Tables are **not** added to the day list: a day already makes about 22 upstream requests per UTC day, and 10 more tables went over Cloudflare's per-call subrequest limit (the first deploy, a5a140b4, failed that way and was replaced within minutes). So a top-4 clash counts as big only once its details are loaded, which Home does for its hero slides.
   - Tests: 31 pass.
 - **Core**: `Game.rivalry`, `homeSpot`/`awaySpot`, `homeForm`/`awayForm`, `headToHead`. `tableGap` is set only for a top-4 clash. Tests: `BigGamesTest`, fixture `v2_day_big.json`.
 - **Hero** (`MatchNight.kt`):
