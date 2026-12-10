@@ -532,6 +532,9 @@ function field(leagueId, league, e, c, session) {
       const first = entries.findIndex((y) => y.score === x.score);
       pos = first + 1;
       tied = entries.filter((y) => y.score === x.score).length > 1 || undefined;
+      // A tie for the lead after the last round goes to a playoff: ESPN's order has the winner first.
+      if (st === 'finished' && pos === 1 && i > 0) { pos = 2; tied = entries.filter((y) => y.score === x.score).length > 2 || undefined; }
+      if (st === 'finished' && i === 0) tied = undefined;
     }
     const { order, ...rest } = x;
     return drop({ ...rest, pos, tied });
@@ -546,7 +549,8 @@ function field(leagueId, league, e, c, session) {
     league,
     name: e.name,
     session,
-    round: golf ? num(c.status?.period) : undefined,
+    // ESPN's period is 0 before the first round and 5 in a playoff.
+    round: golf && num(c.status?.period) > 0 ? Math.min(num(c.status.period), 4) : undefined,
     status: st,
     start: Date.parse(c.date || e.date) || 0,
     end: golf ? Date.parse(e.endDate) || undefined : undefined,

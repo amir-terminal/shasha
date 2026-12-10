@@ -156,3 +156,17 @@ test('a golf tournament is one field event over its days, ties share a position'
   assert.equal(t.entries[0].score, '-24');
   assert.match(t.entries[0].id, /^golf:\d+$/);
 });
+
+test('a playoff winner is first, not tied; no round before the start', () => {
+  const body = fx('espn-lpga-scoreboard.json');
+  const c = body.events[0].competitions[0];
+  const tie = structuredClone(body);
+  tie.events[0].competitions[0].competitors[1].score = c.competitors[0].score;
+  tie.events[0].competitions[0].status.period = 5;
+  const [t] = espn.fields('golf/lpga', tie);
+  assert.deepEqual(t.entries.slice(0, 3).map((e) => [e.pos, e.tied]), [[1, undefined], [2, undefined], [3, undefined]]);
+  assert.equal(t.round, 4);
+  const early = structuredClone(body);
+  early.events[0].competitions[0].status = { period: 0, type: { name: 'STATUS_SCHEDULED', state: 'pre' } };
+  assert.equal(espn.fields('golf/lpga', early)[0].round, undefined);
+});
