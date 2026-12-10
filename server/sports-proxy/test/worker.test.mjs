@@ -38,7 +38,7 @@ function world() {
       else if (p.endsWith('/racing/f1/scoreboard') && u.searchParams.get('dates') === '20261206') body = fx('espn-f1-scoreboard.json');
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
-      else if (u.hostname === 'sports.core.api.espn.com' && p.includes('/mma/leagues/ufc/events/')) body = JSON.stringify({ date: '2026-12-12T22:00Z' });
+      else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '2026') body = JSON.stringify({ events: [{ id: JSON.parse(fx('espn-ufc-scoreboard.json')).events[0].id, date: '2026-12-12T22:00Z' }] });
       else if (p.includes('/mma/ufc/athletes/')) body = fx('espn-ufc-athlete.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
       else if (p.endsWith('/statistics')) body = fx('espn-statistics.json');

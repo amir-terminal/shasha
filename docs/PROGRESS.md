@@ -864,7 +864,9 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Proxy: `/v2/athlete?id=` for a fighter, tennis player, golfer or driver (ESPN's athlete page, kept a day): photo, nickname, country, age, and for fighters record, KO and submission wins, height, weight, reach, stance, division and gym. Tennis players have no photo on ESPN.
 - Proxy: UFC bouts carry each fighter's record (`tape`) and the card's city in the venue ("T-Mobile Arena, Las Vegas"). `/v2/game` for a bout adds height, reach and stance. ESPN has no summary for fight cards (it answered 404, so bout details never loaded): a bout now comes from its card's day, found through ESPN's core API.
 - Team page for a person: the photo instead of the crest (also large and faint behind), "“Do Bronxs” · Lightweight · Brazil · 37 years old", and a row of facts (record, KO wins, sub wins, height, reach, stance, team).
-- Not yet deployed; not yet seen on the emulator. The Fight night hero (10.2) uses the tape next.
+- Deployed 2026-12-10 (version d3ba3ba5). ESPN's core API answers 403 to the Worker, so a card's date comes from the year's UFC scoreboard (`?dates=<year>`, kept a day). Live: Oliveira vs Lopes (UFC 335) comes with T-Mobile Arena, Las Vegas and both fighters' record, height, reach and stance.
+- Seen on the emulator: Islam Makhachev's page shows his photo, "Welterweight · Russia · 35 years old" and 29-1-0, 5 KO, 13 sub, 5'10", 70.5", Southpaw, Eagles MMA.
+- Still to do: a person's page keeps the football cards (Top scorer, Goals), and the "Yours" tile on Sports still shows the drawn shield, not the photo. The Fight night hero (10.2) uses the tape next.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

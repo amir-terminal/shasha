@@ -33,8 +33,6 @@ import * as espn from './espn.js';
 import * as wikidata from './wikidata.js';
 
 const DEFAULT_UPSTREAM = 'https://site.api.espn.com/apis';
-// ESPN's core API: a UFC card's date (its summary page doesn't exist).
-const CORE = 'https://sports.core.api.espn.com/v2/sports';
 // site.web.api.espn.com answers 403 to Cloudflare Workers; site.api.espn.com serves the same search.
 const DEFAULT_SEARCH = 'https://site.api.espn.com/apis/common/v3/search';
 const KEEP_SECONDS = 3 * 24 * 3600; // stale answers to fall back on
@@ -164,9 +162,19 @@ async function oneGame(p, cfg, deps) {
   return cached(`game/${leagueId}/${event}${comp ? `/${comp}` : ''}`, ttl, deps, async () => {
     let g;
     if (espn.sportOf(leagueId) === 'mma') {
-      // No summary for a fight card: its date from the core API, then the bout from that day's scoreboard.
-      const ev = await upstream(`${CORE}/mma/leagues/ufc/events/${event}?lang=en&region=us`, deps);
-      const day = utcDate(Date.parse(ev.date)).replace(/-/g, '');
+      // No summary for a fight card: its date from the year's cards (kept a while; ESPN's core API refuses the
+      // proxy), then the bout from that day's scoreboard, which has the live status.
+      const year = new Date(deps.now()).getUTCFullYear();
+      let date;
+      for (const y of [year, year - 1, year + 1]) {
+        const cards = await cached(`ufc-cards/${y}`, cfg.slowTtl, deps, async () => ({
+          cards: ((await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/scoreboard?dates=${y}`, deps)).events || []).map((e) => ({ id: String(e.id), date: e.date })),
+        }));
+        date = cards.data?.cards?.find((c) => c.id === event)?.date;
+        if (date) break;
+      }
+      if (!date) throw new Error('no such card');
+      const day = utcDate(Date.parse(date)).replace(/-/g, '');
       const board = await upstream(`${cfg.upstream}/site/v2/sports/${leagueId}/scoreboard?dates=${day}`, deps);
       g = espn.scoreboard(leagueId, board).find((x) => x.id === id);
     } else {
