@@ -38,12 +38,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         watchNext.value = WatchNextLink.from(intent)
+        demo(intent)
         setContent { ShashaApp(host = actions, onExit = ::finish, watchNext = watchNext.value, onWatchNextHandled = { watchNext.value = null }) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         WatchNextLink.from(intent)?.let { watchNext.value = it }
+        demo(intent)
+    }
+
+    /** Debug builds: `--es demo_hero clash` shows a sample big-night hero on Home (DesignData). */
+    private fun demo(intent: Intent) {
+        if (BuildConfig.DEBUG && intent.hasExtra("demo_hero")) app.shasha.tv.ui.design.DesignData.demoHero = intent.getStringExtra("demo_hero")?.ifBlank { null }
     }
 
     /** Free the decoder and the stream connection in the background; screens start playback again on return. */

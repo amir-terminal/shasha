@@ -191,6 +191,12 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** 3.3 clash: pin [teamId] so it wins the hero when games clash, or unpin with null (one pin per profile). */
+    fun pinTeam(teamId: String?) {
+        val pid = profile.value?.id ?: return
+        viewModelScope.launch { if (teamId == null) db.teams().unpinAll(pid) else db.teams().pinOnly(pid, teamId) }
+    }
+
     val profile: StateFlow<ProfileEntity?> = profileSession.activeId
         .flatMapLatest { id -> id?.let(profiles::observe) ?: flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -271,7 +277,8 @@ class HomeViewModel @Inject constructor(
         // Importance score (sports doc › system 2): the hero is the top slide, a clash is one slide with both games.
         val byId = games.associateBy { it.game.id }
         val slides = EventImportance.slides(games.map { it.game }, follows, now, java.time.ZoneId.systemDefault())
-        val heroSlides = (slides.mapNotNull { s ->
+        val demo = if (app.shasha.tv.BuildConfig.DEBUG) app.shasha.tv.ui.design.DesignData.demoSlides(now) else null
+        val heroSlides = demo ?: (slides.mapNotNull { s ->
             when (s) {
                 is TonightSlide.Single -> byId[s.game.id]?.let { HeroSlide(it, s.skin, EventImportance.reason(s.game, follows)) }
                 is TonightSlide.Clash -> byId[s.first.id]?.let { HeroSlide(it, EventSkin.MATCH_NIGHT, HeroReason.Clash, byId[s.second.id]) }
@@ -295,7 +302,7 @@ class HomeViewModel @Inject constructor(
         val tonight = async { runCatching { tonight(mine, now) }.getOrDefault(emptyList()) }
         // The hero kind is chosen once per load; the minute refresh never swaps it under the user.
         // Edit Home › Switch automatically on big nights: a followed event takes the hero even when films lead.
-        val bigNight = layout.autoBigNights && slides.isNotEmpty() && heroGame != null
+        val bigNight = demo != null || layout.autoBigNights && slides.isNotEmpty() && heroGame != null
         val heroKind = if (full) (if (bigNight) HeroKind.GAME else HomeOrderer.hero(chapters, hasGame = heroGame != null)) else _state.value.heroKind
         _state.update {
             it.copy(

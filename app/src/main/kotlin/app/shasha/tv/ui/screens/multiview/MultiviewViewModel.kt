@@ -102,7 +102,9 @@ class MultiviewViewModel @Inject constructor(
             val pid = profileSession.activeId.value
             val gameKeys = matchDay.games.value.filter { it.followed && it.game.status == GameStatus.LIVE }.mapNotNull { it.best?.channel?.key }
             val favs = runCatching { live.favouriteKeys(pid).first() }.getOrDefault(emptyList())
-            val channels = Multiview.fill(start?.key, gameKeys, favs).mapNotNull { live.channel(it) }
+            // A clash from Home: just its two games. Otherwise the one playing, live followed games, favourites.
+            val channels = if (route.second != null) listOfNotNull(start, live.channel(route.second))
+                else Multiview.fill(start?.key, gameKeys, favs).mapNotNull { live.channel(it) }
             val sources = db.sources().all()
             limits = sources.filter { it.kind == SourceKind.XTREAM.name }.mapNotNull { s -> s.maxConnections?.let { s.id to it } }.toMap()
             names = sources.associate { it.id to it.name }
@@ -124,8 +126,9 @@ class MultiviewViewModel @Inject constructor(
 
     private fun begin(channels: List<LiveChannel>) {
         if (channels.size <= 2 && _layout.value != MultiviewLayout.SIDE) _layout.value = MultiviewLayout.SIDE
-        session = controller.open(channels, _layout.value, audio = 0)
-        _selected.value = 0
+        val audio = route.audio.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
+        session = controller.open(channels, _layout.value, audio = audio)
+        _selected.value = audio
         _ready.value = true
     }
 

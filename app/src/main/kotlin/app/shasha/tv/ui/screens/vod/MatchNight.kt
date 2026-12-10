@@ -273,7 +273,7 @@ private fun kicker(slide: HeroSlide, time: (Long) -> String): String {
 
 /** "in 14 min", "in 2 h 5 min", "now". */
 @Composable
-private fun inWords(ms: Long): String {
+internal fun inWords(ms: Long): String {
     val min = ((ms + 59_999) / 60_000).toInt()
     return when {
         min <= 0 -> stringResource(R.string.mn_now)

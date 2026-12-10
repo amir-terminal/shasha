@@ -826,6 +826,18 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Stored but not built yet: Event intro (the light sweep), Team colours on matchday, Hide scores (the spoiler shield isn't wired), Pinned team winning a clash (the clash hero comes next). "During the event" shows the row only while one of its games is live; it doesn't yet know about whole events such as a tournament.
 - Checked on the emulator: open, change a mode, move a row (Home followed the new order), Reset.
 
+
+### Clash hero, board 3.3 top half (2026-12-10)
+- When two of the profile's teams play at the same time (core `TonightSlide.Clash`), the hero shows the board's clash layout (`ClashHero.kt`) instead of a single match hero:
+  - left: the "Clash · two of your teams at 21:00" kicker, "Big <weekday>", what clashes, chips for what else is on tonight (live first), then Watch both in Multiview / Only <team> / Pin <team> and the pin rule;
+  - right: the two games as tiles, crests facing each other (the score once a game is on). OK on a tile moves the AUDIO badge there, and Multiview opens with that tile's sound on. Under them: "Kick-off for both in …" and the hint.
+- Watch both opens Multiview with just those two channels side by side (`MultiviewRoute.second` / `audio`). A game with no channel opens its panel instead.
+- Pin <team> pins the followed team of the leading game (one pin per profile, as in Edit Home); once it is pinned the button reads Unpin.
+- Focus fixes for every game hero: Down from any slide tab goes to the hero's main button, and when a slide of another kind replaces the focused button (clash ↔ match night), focus moves to the new main button instead of falling to the rail.
+- Debug builds only: `adb shell am start -n app.shasha.tv/.MainActivity --es demo_hero clash` shows sample slides from `DesignData` (a clash, a fight and a live game), because the feed has no clash most days. The sample games have no channels, so nothing can play.
+- Checked on the emulator with the sample: layout, focus tab → buttons → tiles, and the slide turning with focus kept. Not checked: OK on a tile (audio badge) and Watch both (it would open streams).
+- Deviation: the board names the game ("Only El Clásico"); the app names the followed team ("Only Real Madrid"), because the feed has no nicknames for games.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)

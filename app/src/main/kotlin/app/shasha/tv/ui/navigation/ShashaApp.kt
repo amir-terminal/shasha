@@ -316,6 +316,7 @@ private fun AppNavHost(
                 onChannel = { key -> nav.navigate(PlayerRoute(key)) { launchSingleTop = true } },
                 onSearch = openSearch,
                 onEditHome = { nav.navigate(EditHomeRoute) { launchSingleTop = true } },
+                onMultiview = { a, b, audio -> nav.navigate(MultiviewRoute(a, b, audio)) { launchSingleTop = true } },
             )
             BackHandler(onBack = onStartScreenBack)
         }

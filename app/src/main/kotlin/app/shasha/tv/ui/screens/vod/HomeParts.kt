@@ -70,7 +70,7 @@ import app.shasha.tv.ui.theme.ShashaColors
  */
 
 /** Leading icon of a Home pill button. */
-enum class PillIcon { Play, Sound }
+enum class PillIcon { Play, Sound, Multiview }
 
 /** White pill (Play 68 px / Watch live 60 px tall). */
 @Composable
@@ -100,6 +100,14 @@ private fun RowScope.PillGlyph(icon: PillIcon, color: Color, size: Dp) {
                 val h = this.size.height
                 drawPath(Path().apply { moveTo(0f, h * 0.36f); lineTo(w * 0.28f, h * 0.36f); lineTo(w * 0.55f, h * 0.12f); lineTo(w * 0.55f, h * 0.88f); lineTo(w * 0.28f, h * 0.64f); lineTo(0f, h * 0.64f); close() }, color)
                 drawArc(color, -50f, 100f, false, topLeft = Offset(w * 0.45f, h * 0.22f), size = androidx.compose.ui.geometry.Size(w * 0.45f, h * 0.56f), style = Stroke(w * 0.1f, cap = StrokeCap.Round))
+            }
+            PillIcon.Multiview -> {
+                // Two screens side by side (the board's 3/13 × 5 rects in a 24 box).
+                val u = this.size.width / 24f
+                val st = Stroke(2.4f * u)
+                listOf(3f, 13f).forEach { x ->
+                    drawRoundRect(color, Offset(x * u, 5 * u), androidx.compose.ui.geometry.Size(8 * u, 14 * u), androidx.compose.ui.geometry.CornerRadius(2 * u), style = st)
+                }
             }
         }
     }

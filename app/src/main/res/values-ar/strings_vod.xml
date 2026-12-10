@@ -436,4 +436,19 @@
     <string name="home_game_remind">ذكّرني</string>
     <string name="home_game_reminded">✓ التذكير مفعّل</string>
     <string name="home_game_remind_off">إزالة التذكير</string>
+    <!-- 3.3 clash hero -->
+    <string name="clash_title">%1$s الكبير</string>
+    <string name="clash_body_together">%1$s و%2$s تبدآن معًا. شاهد المباراتين جنبًا إلى جنب، وتظهر أهداف المباراة الأخرى كتنبيهات.</string>
+    <string name="clash_body_overlap">%1$s و%2$s تتزامنان الليلة. شاهد المباراتين جنبًا إلى جنب، وتظهر أهداف المباراة الأخرى كتنبيهات.</string>
+    <string name="clash_also_live">الليلة أيضًا: %1$s، مباشر الآن</string>
+    <string name="clash_also_at">%1$s الساعة %2$s</string>
+    <string name="clash_multiview">شاهد الاثنتين في العرض المتعدد</string>
+    <string name="clash_only">%1$s فقط</string>
+    <string name="clash_pin">ثبّت %1$s</string>
+    <string name="clash_unpin">ألغِ تثبيت %1$s</string>
+    <string name="clash_note">الفرق المثبّتة تتصدّر دائمًا عند تزامن المباريات.</string>
+    <string name="clash_kickoff_both">انطلاق المباراتين %1$s</string>
+    <string name="clash_sound_hint">اضغط OK على جهة لنقل الصوت إليها</string>
+    <string name="clash_audio">الصوت</string>
+    <string name="clash_audio_desc">الصوت هنا في العرض المتعدد</string>
 </resources>

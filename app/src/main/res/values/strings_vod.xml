@@ -398,4 +398,19 @@
     <string name="home_game_remind">Remind</string>
     <string name="home_game_reminded">✓ Reminder on</string>
     <string name="home_game_remind_off">Remove reminder</string>
+    <!-- 3.3 clash hero -->
+    <string name="clash_title">Big %1$s</string>
+    <string name="clash_body_together">%1$s and %2$s kick off together. Watch both side by side; goals from the other game pop up as alerts.</string>
+    <string name="clash_body_overlap">%1$s and %2$s overlap tonight. Watch both side by side; goals from the other game pop up as alerts.</string>
+    <string name="clash_also_live">Also tonight: %1$s, live now</string>
+    <string name="clash_also_at">%1$s at %2$s</string>
+    <string name="clash_multiview">Watch both in Multiview</string>
+    <string name="clash_only">Only %1$s</string>
+    <string name="clash_pin">Pin %1$s</string>
+    <string name="clash_unpin">Unpin %1$s</string>
+    <string name="clash_note">Pinned teams always win the hero when games clash.</string>
+    <string name="clash_kickoff_both">Kick-off for both %1$s</string>
+    <string name="clash_sound_hint">OK on a side to move the sound there</string>
+    <string name="clash_audio">AUDIO</string>
+    <string name="clash_audio_desc">sound plays here in Multiview</string>
 </resources>

@@ -14,7 +14,13 @@ import kotlinx.serialization.Serializable
 /** 05-01 full-screen player on a channel (merge key); [replayStartMs] > 0 replays that programme from its archive. */
 @Serializable data class PlayerRoute(val channelKey: String, val replayStartMs: Long = 0L)
 /** Multiview (05-06), opened from the player on [channelKey]. */
-@Serializable data class MultiviewRoute(val channelKey: String? = null)
+@Serializable data class MultiviewRoute(
+    val channelKey: String? = null,
+    /** 3.3 clash: the other game's channel. With it, Multiview opens just these two side by side. */
+    val second: String? = null,
+    /** The tile that plays sound first. */
+    val audio: Int = 0,
+)
 /** 04-03 Catch-up, opened on a channel (merge key) or the last focused one. */
 @Serializable data class CatchupRoute(val channelKey: String? = null)
 /** 03-04 Details of a movie or series ([ref] = encoded TitleRef). */
