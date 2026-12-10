@@ -56,7 +56,8 @@ import javax.inject.Inject
 data class GroupUi(val group: LeagueGroup, val games: List<GameItem>)
 
 /** A followed team's tile under Yours: its live, next or last game, when one is known (today or tomorrow). */
-data class TeamTile(val team: Team, val game: GameItem?)
+/** [photo]: a followed fighter's, player's, driver's or golfer's photo, once known. */
+data class TeamTile(val team: Team, val game: GameItem?, val photo: String? = null)
 
 /** What the Sports screen (6.1) shows. [day] is days from today, -1 to 3. */
 data class SportsUiState(
@@ -94,6 +95,8 @@ class SportsViewModel @Inject constructor(
     profileSession: ProfileSession,
     settingsRepo: SettingsRepo,
 ) : ViewModel() {
+    private val photos = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val photosAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     val profile: StateFlow<ProfileEntity?> = profileSession.activeId
         .flatMapLatest { id -> id?.let(profiles::observe) ?: flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -199,10 +202,18 @@ class SportsViewModel @Inject constructor(
         val tiles = picks.map { (t, g) ->
             val item = g?.let { x -> todayItems.firstOrNull { it.game.id == x.id } ?: later.firstOrNull { it.game.id == x.id } }
             val team = g?.let { if (it.home.id == t.teamId) it.home else it.away } ?: TeamDirectory.saved(t.teamId, t.name, t.competition).asTeam()
-            TeamTile(team, item)
+            TeamTile(team, item, photos[t.teamId])
         }
         _state.update { it.copy(loading = false, kids = false, tabs = tabs, tab = tab, teams = tiles, follows = i.follows, today = today, nowMs = now, dayLoading = false) }
         publish()
+        // People's photos, asked once each (the feed keeps profiles a day).
+        tiles.map { it.team.id }.filter { FollowCatalog.isPerson(it) && photosAsked.add(it) }.forEach { id ->
+            viewModelScope.launch {
+                val url = runCatching { feed.athlete(id)?.photoUrl }.getOrNull() ?: return@launch
+                photos[id] = url
+                _state.update { s -> s.copy(teams = s.teams.map { if (it.team.id == id) it.copy(photo = url) else it }) }
+            }
+        }
     }
 
     /** Live cards and the day list for the chosen tab, from the games already loaded. */

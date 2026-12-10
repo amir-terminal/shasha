@@ -75,10 +75,11 @@ class ShashaSports(
 
     /** Kept for the slow time (a day on the proxy): a profile hardly changes. */
     override suspend fun athlete(id: String): Athlete? {
-        if (!PERSON.matches(id)) return null
+        if (!FollowCatalog.isPerson(id)) return null
         val got = slowly("athlete|$id") { read<AthleteAnswer>("v2/athlete?id=${enc(id)}").athlete ?: error("no athlete") }
         return (got as? LeagueAnswer.Ok)?.value?.let { a ->
-            Athlete(a.id, a.name, a.nickname, a.photo, a.country, a.flag, a.age, a.height, a.weight, a.reach, a.stance, a.division, a.gym, a.record, a.ko, a.sub)
+            Athlete(a.id, a.name, a.nickname, a.photo, a.country, a.flag, a.age, a.height, a.weight, a.reach, a.stance, a.division, a.gym, a.record, a.ko, a.sub,
+                a.fight?.let { f -> AthleteFight(f.next, f.card, f.start, f.opponent, f.opponentId, f.opponentPhoto, f.result, f.method, f.round, f.title) }, a.belts)
         }
     }
 
@@ -224,9 +225,6 @@ class ShashaSports(
         const val NAMES_PER_CALL = 10
         private const val MAX_CACHED_DAYS = 12
         private const val MAX_RESULTS = 12
-        /** Ids of people (fighters, tennis players, golfers, drivers): they have a profile. */
-        private val PERSON = Regex("^(mma/ufc|tennis/atp|tennis/wta|golf|racing):\\d{1,12}$")
-
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
 
         fun viaProxy(http: OkHttpClient, url: String, appToken: String, zone: () -> ZoneId = ZoneId::systemDefault, now: () -> Long = System::currentTimeMillis) =
@@ -469,6 +467,11 @@ object Teams {
     val id: String, val name: String, val nickname: String? = null, val photo: String? = null, val country: String? = null, val flag: String? = null,
     val age: Int? = null, val height: String? = null, val weight: String? = null, val reach: String? = null, val stance: String? = null,
     val division: String? = null, val gym: String? = null, val record: String? = null, val ko: Int? = null, val sub: Int? = null,
+    val fight: FightJson? = null, val belts: List<String> = emptyList(),
+)
+@Serializable internal data class FightJson(
+    val next: Boolean = false, val card: String? = null, val start: Long? = null, val opponent: String? = null, val opponentId: String? = null,
+    val opponentPhoto: String? = null, val result: String? = null, val method: String? = null, val round: Int? = null, val title: String? = null,
 )
 @Serializable internal data class AthleteAnswer(val athlete: AthleteJson? = null)
 @Serializable internal data class FighterJson(val record: String? = null, val height: String? = null, val reach: String? = null, val stance: String? = null)

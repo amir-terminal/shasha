@@ -190,3 +190,19 @@ test('an athlete page gives the profile with the photo; ids map to ESPN league p
   assert.equal(espn.athletePath('racing:4665'), 'racing/f1/athletes/4665');
   assert.equal(espn.athletePath('soccer:86'), null, 'clubs have no athlete page');
 });
+
+test("a fighter's overview gives the last fight with its result, and the belt", () => {
+  const f = espn.fightOf(fx('espn-ufc-overview.json'), '3332412');
+  assert.equal(f.fight.next, false);
+  assert.equal(f.fight.card, 'UFC 330');
+  assert.equal(f.fight.opponent, 'Ian Machado Garry');
+  assert.equal(f.fight.opponentId, 'mma/ufc:4738092');
+  assert.equal(f.fight.result, 'W');
+  assert.equal(f.fight.method, 'U Dec');
+  assert.equal(f.fight.round, 5);
+  assert.equal(f.fight.title, 'UFC Welterweight Title');
+  assert.deepEqual(f.belts, ['UFC Welterweight Title']);
+  const other = espn.fightOf(fx('espn-ufc-overview.json'), '4738092');
+  assert.equal(other.fight.result, 'L');
+  assert.deepEqual(other.belts, []);
+});

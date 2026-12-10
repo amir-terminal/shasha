@@ -102,6 +102,11 @@ object FollowCatalog {
     /** Saved with the first provider's ids ("af:541", "as-hockey:57"): to be converted. */
     fun isOldId(id: String) = id.startsWith("af:") || id.startsWith("as-")
 
+    private val PERSON = Regex("^(mma/ufc|tennis/atp|tennis/wta|golf|racing):\\d{1,12}$")
+
+    /** A fighter, tennis player, golfer or driver: they have a profile, not a team's season. */
+    fun isPerson(id: String) = PERSON.matches(id)
+
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
 
     /** Football leagues with the viewer's own league first (Saudi Pro League for a TV set to Saudi Arabia). */

@@ -326,6 +326,39 @@ export function athletePath(id) {
 }
 
 /**
+ * A fighter's overview → their next fight, or their last one with its result: { next, card, start, opponent,
+ * opponentId, result ("W", "L" or "D"), method ("U Dec", "KO/TKO"), round, title (the belt at stake) }; and the
+ * belts they hold.
+ */
+export function fightOf(body, espnId) {
+  const u = body?.upcomingFight;
+  const e = u?.league?.events?.[0];
+  if (!e) return null;
+  const cs = e.competitors || [];
+  const me = cs.find((c) => String(c.id) === String(espnId));
+  const them = cs.find((c) => c !== me);
+  if (!me || !them) return null;
+  const done = e.status === 'post' || e.fullStatus?.type?.completed === true;
+  const result = !done ? undefined : me.winner === true ? 'W' : them.winner === true ? 'L' : 'D';
+  const start = Date.parse(e.date);
+  return {
+    fight: drop({
+      next: !done,
+      card: str(e.shortName) || str(e.name),
+      start: Number.isFinite(start) ? start : undefined,
+      opponent: str(them.displayName),
+      opponentId: `mma/ufc:${them.id}`,
+      opponentPhoto: https(them.headshot),
+      result,
+      method: done ? str(e.fullStatus?.result?.shortDisplayName) || str(e.fullStatus?.result?.displayName) : undefined,
+      round: done ? num(e.period) || undefined : undefined,
+      title: str(e.types?.[0]?.text),
+    }),
+    belts: (me.accolades || []).filter((a) => a.type === 'Belt').map((a) => str(a.name)).filter(Boolean),
+  };
+}
+
+/**
  * An athlete's page → their profile: photo (the provider's headshot, allowed by the owner 2026-12-10), nickname,
  * country, age, and for fighters record, KO and submission wins, height, reach, stance, weight class and gym.
  */

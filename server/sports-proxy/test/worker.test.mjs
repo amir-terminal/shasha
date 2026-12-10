@@ -39,6 +39,7 @@ function world() {
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '20261212') body = fx('espn-ufc-scoreboard.json');
       else if (p.endsWith('/soccer/uefa.champions/summary')) body = fx('espn-summary.json');
       else if (p.endsWith('/mma/ufc/scoreboard') && u.searchParams.get('dates') === '2026') body = JSON.stringify({ events: [{ id: JSON.parse(fx('espn-ufc-scoreboard.json')).events[0].id, date: '2026-12-12T22:00Z' }] });
+      else if (p.includes('/mma/ufc/athletes/') && p.endsWith('/overview')) body = fx('espn-ufc-overview.json');
       else if (p.includes('/mma/ufc/athletes/')) body = fx('espn-ufc-athlete.json');
       else if (p.endsWith('/standings')) body = fx('espn-standings.json');
       else if (p.endsWith('/statistics')) body = fx('espn-statistics.json');
@@ -224,9 +225,10 @@ test("a UFC bout comes from its card's day, with both fighters' tale of the tape
 
 test("/v2/athlete serves a fighter's profile and refuses a club", async () => {
   const w = world();
-  const r = await get('/v2/athlete?id=mma/ufc:2504169', w);
+  const r = await get('/v2/athlete?id=mma/ufc:3332412', w);
   assert.equal(r.status, 200);
-  assert.equal(r.body.athlete.id, 'mma/ufc:2504169');
+  assert.equal(r.body.athlete.id, 'mma/ufc:3332412');
   assert.ok(r.body.athlete.photo);
+  assert.equal(r.body.athlete.fight.opponent, 'Ian Machado Garry', 'the overview is for 3332412, so the other corner is the opponent');
   assert.equal((await get('/v2/athlete?id=soccer:86', w)).status, 400);
 });

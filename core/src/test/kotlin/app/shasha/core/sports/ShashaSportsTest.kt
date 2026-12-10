@@ -198,6 +198,9 @@ class ShashaSportsTest {
         assertTrue(a.photoUrl!!.startsWith("https://"))
         assertEquals("37-11-0", a.record)
         assertEquals(22, a.subWins)
+        assertEquals("W", a.fight?.result)
+        assertEquals("mma/ufc:4738092", a.fight?.opponentId)
+        assertEquals(listOf("UFC Welterweight Title"), a.belts)
         assertEquals(null, feed.athlete("soccer:86"))
         assertEquals(1, h.requested.size, "a club isn't asked")
     }

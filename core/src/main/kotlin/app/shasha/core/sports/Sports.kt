@@ -110,6 +110,24 @@ data class Athlete(
     val record: String? = null,
     val koWins: Int? = null,
     val subWins: Int? = null,
+    /** A fighter's next fight, or their last one with its result. */
+    val fight: AthleteFight? = null,
+    /** Belts a fighter holds ("UFC Welterweight Title"). */
+    val belts: List<String> = emptyList(),
+)
+
+/** [result] is "W", "L" or "D" once fought; [method] like "U Dec" or "KO/TKO"; [title] the belt at stake. */
+data class AthleteFight(
+    val next: Boolean,
+    val card: String?,
+    val startMs: Long?,
+    val opponent: String?,
+    val opponentId: String?,
+    val opponentPhotoUrl: String?,
+    val result: String? = null,
+    val method: String? = null,
+    val round: Int? = null,
+    val title: String? = null,
 )
 
 /** An F1 session; golf tournaments have rounds instead. */

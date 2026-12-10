@@ -199,9 +199,15 @@ async function athleteAsk(p, cfg, deps) {
   const path = espn.athletePath(id);
   if (!path) return bad('unknown athlete');
   return cached(`athlete/${path}`, cfg.slowTtl, deps, async () => {
-    const a = espn.athlete(await upstream(`${cfg.upstream}/common/v3/sports/${path}`, deps));
+    const fighter = id.startsWith('mma/');
+    const [page, overview] = await Promise.all([
+      upstream(`${cfg.upstream}/common/v3/sports/${path}`, deps),
+      fighter ? upstream(`${cfg.upstream}/common/v3/sports/${path}/overview`, deps).catch(() => null) : null,
+    ]);
+    const a = espn.athlete(page);
     if (!a) throw new Error('no such athlete');
-    return { athlete: { id, ...a } };
+    const f = overview && espn.fightOf(overview, id.split(':')[1]);
+    return { athlete: { id, ...a, ...(f?.fight ? { fight: f.fight } : {}), ...(f?.belts?.length ? { belts: f.belts } : {}) } };
   });
 }
 

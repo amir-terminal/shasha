@@ -90,4 +90,13 @@
         <item quantity="one">%d year old</item>
         <item quantity="other">%d years old</item>
     </plurals>
+    <string name="ath_yours">YOU FOLLOW</string>
+    <string name="ath_yours_pinned">YOU FOLLOW · PINNED</string>
+    <string name="ath_belt">Belt</string>
+    <string name="ath_last_fight">Last fight</string>
+    <string name="ath_next_fight">Next fight</string>
+    <string name="ath_won">Won vs %s</string>
+    <string name="ath_lost">Lost to %s</string>
+    <string name="ath_draw">Draw with %s</string>
+    <string name="ath_round">Round %d</string>
 </resources>

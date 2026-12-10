@@ -81,6 +81,8 @@ data class TeamUiState(
     val watched: Int = 0,
     /** A fighter's, player's, driver's or golfer's profile, with their photo. */
     val athlete: app.shasha.core.sports.Athlete? = null,
+    /** A fighter, player, driver or golfer: no table, scorers or goals. */
+    val person: Boolean = false,
 ) {
     val alertLevel: AlertLevel? get() = follow?.let { f -> runCatching { AlertLevel.valueOf(f.alertLevel) }.getOrNull() ?: if (f.alerts) AlertLevel.GOALS else AlertLevel.OFF }
 }
@@ -119,7 +121,7 @@ class TeamPageViewModel @Inject constructor(
     val reminders: StateFlow<Set<ProgrammeKey>> = profileSession.activeId.flatMapLatest { replays.reminders(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    private val _state = MutableStateFlow(TeamUiState(Team(teamId, route.name, route.short, route.color, route.crest), sport))
+    private val _state = MutableStateFlow(TeamUiState(Team(teamId, route.name, route.short, route.color, route.crest), sport, person = FollowCatalog.isPerson(teamId)))
     val state: StateFlow<TeamUiState> = _state.asStateFlow()
 
     private val _message = MutableStateFlow<Pair<WeekMessage, Long>?>(null)
@@ -184,7 +186,7 @@ class TeamPageViewModel @Inject constructor(
         val season = Seasons.current(leagueGuess ?: "", today, recent.firstNotNullOfOrNull { it.season })
         _state.update { it.copy(season = season) }
         publish(partial = true)
-        if (FollowCatalog.isOldId(teamId)) {
+        if (FollowCatalog.isOldId(teamId) || FollowCatalog.isPerson(teamId)) {
             publish(partial = false)
             return
         }

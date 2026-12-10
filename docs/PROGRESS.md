@@ -866,7 +866,8 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Team page for a person: the photo instead of the crest (also large and faint behind), "“Do Bronxs” · Lightweight · Brazil · 37 years old", and a row of facts (record, KO wins, sub wins, height, reach, stance, team).
 - Deployed 2026-12-10 (version d3ba3ba5). ESPN's core API answers 403 to the Worker, so a card's date comes from the year's UFC scoreboard (`?dates=<year>`, kept a day). Live: Oliveira vs Lopes (UFC 335) comes with T-Mobile Arena, Las Vegas and both fighters' record, height, reach and stance.
 - Seen on the emulator: Islam Makhachev's page shows his photo, "Welterweight · Russia · 35 years old" and 29-1-0, 5 KO, 13 sub, 5'10", 70.5", Southpaw, Eagles MMA.
-- Still to do: a person's page keeps the football cards (Top scorer, Goals), and the "Yours" tile on Sports still shows the drawn shield, not the photo. The Fight night hero (10.2) uses the tape next.
+- Tidied (2026-12-10): a person's page no longer asks for a season, table or scorers (ESPN has no team schedule for a person, so it used to retry for three minutes); the Form/Top scorer/Goals/Watched row is gone, Recent results shows only when there are some, the kicker reads "YOU FOLLOW". Fighters get a belt tile ("UFC Welterweight Title") and, in place of "No game coming up", their last or next fight: "LAST FIGHT · 15 AUG 2026 · UFC 330", "Won vs Ian Machado Garry", "U Dec · Round 5 · UFC Welterweight Title", with the opponent's photo (proxy: ESPN's fighter overview, inside `/v2/athlete` as `fight` and `belts`). The "Yours" tile on Sports shows a followed person's photo (asked once per person; the feed keeps profiles a day).
+- The fight and belt need the proxy deployed. The Fight night hero (10.2) uses the tape next.
 
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`

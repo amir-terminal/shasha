@@ -508,7 +508,7 @@ private fun TeamTileCard(t: TeamTile, state: SportsUiState, time: (Long) -> Stri
             .padding(horizontal = 7.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Crest(t.team, 17.dp)
+        if (t.photo != null) app.shasha.tv.ui.screens.team.Headshot(t.photo, 17.dp, round = true) else Crest(t.team, 17.dp)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(t.team.name, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(8.sp, FontWeight.Bold))
             Text(line, color = if (live) ShashaColors.FollowKicker else ShashaColors.SportsNote, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(6.5.sp))

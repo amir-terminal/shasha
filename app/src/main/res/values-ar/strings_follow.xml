@@ -101,4 +101,13 @@
         <item quantity="many">%d سنة</item>
         <item quantity="other">%d سنة</item>
     </plurals>
+    <string name="ath_yours">تتابعه</string>
+    <string name="ath_yours_pinned">تتابعه · مثبّت</string>
+    <string name="ath_belt">الحزام</string>
+    <string name="ath_last_fight">آخر نزال</string>
+    <string name="ath_next_fight">النزال القادم</string>
+    <string name="ath_won">فاز على %s</string>
+    <string name="ath_lost">خسر أمام %s</string>
+    <string name="ath_draw">تعادل مع %s</string>
+    <string name="ath_round">الجولة %d</string>
 </resources>

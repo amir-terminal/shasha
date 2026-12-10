@@ -28,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -174,7 +176,8 @@ fun TeamPageScreen(
                     val next = summary?.next?.let { state.items[it.id] ?: GameItem(it, emptyList(), true) }
                     if (next != null) {
                         NextCard(next, state, reminders, time, remindLabel, vm::reminderKey, focusFor(next.game.id, true).focusProperties { up = pillFocus }, onOpen = ::open, onRemind = vm::toggleReminder)
-                    } else EmptyCard(if (state.loading) stringResource(R.string.tm_loading) else stringResource(R.string.tm_no_next))
+                    } else if (state.athlete?.fight != null) FightCard(state.athlete?.fight!!)
+                    else EmptyCard(if (state.loading) stringResource(R.string.tm_loading) else stringResource(R.string.tm_no_next))
                     Box(Modifier.heightIn(min = 10.dp)) {
                         said?.first?.let { m ->
                             Text(stringResource(when (m) { WeekMessage.REMINDER_ON -> R.string.wk_msg_on; WeekMessage.REMINDER_OFF -> R.string.wk_msg_off; WeekMessage.NO_CHANNEL -> R.string.wk_msg_no_channel }),
@@ -185,8 +188,9 @@ fun TeamPageScreen(
                 ComingUp(state, reminders, time, remindLabel, vm, Modifier.weight(1f), ::focusFor, onOpen = ::open)
             }
             state.athlete?.let { AthleteFacts(it, Modifier.padding(top = 10.dp)) }
-            Results(state, Modifier.padding(top = 10.dp))
-            Stats(state, Modifier.padding(top = 14.dp))
+            // A person's page: their profile stands in for the table, scorers and goals; recent results only when there are some.
+            if (!state.person || state.summary?.results.orEmpty().isNotEmpty()) Results(state, Modifier.padding(top = 10.dp))
+            if (!state.person) Stats(state, Modifier.padding(top = 14.dp))
         }
     }
     // First focus: the next game (drawn with the ring on the board), else Back; then what opened the panel.
@@ -229,8 +233,8 @@ private fun BackLink(modifier: Modifier, onBack: () -> Unit) {
 private fun Header(state: TeamUiState, vm: TeamPageViewModel, pillFocus: FocusRequester, onAlertSettings: (() -> Unit)?) {
     val f = state.follow
     val kicker = when {
-        f != null && f.pinned -> stringResource(R.string.tm_yours_pinned)
-        f != null -> stringResource(R.string.tm_yours)
+        f != null && f.pinned -> stringResource(if (state.person) R.string.ath_yours_pinned else R.string.tm_yours_pinned)
+        f != null -> stringResource(if (state.person) R.string.ath_yours else R.string.tm_yours)
         else -> state.leagueName?.uppercase() ?: state.sport?.let { stringResource(app.shasha.tv.ui.screens.vod.sportName(it)).uppercase() }
     }
     val ordinal = booleanResource(R.bool.tm_rank_ordinal)
@@ -540,15 +544,22 @@ private fun body(size: TextUnit, weight: FontWeight = FontWeight.Normal) = TextS
 
 /** The provider's photo of a fighter, player, driver or golfer, sized to its slot; nothing while it loads or fails. */
 @Composable
-private fun Headshot(url: String, size: androidx.compose.ui.unit.Dp, framed: Boolean = false) {
+internal fun Headshot(url: String, size: androidx.compose.ui.unit.Dp, framed: Boolean = false, round: Boolean = false) {
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { size.roundToPx() }
-    val shape = RoundedCornerShape(if (framed) 10.dp else 0.dp)
+    val shape = if (round) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(if (framed) 10.dp else 0.dp)
     coil3.compose.AsyncImage(
         model = coil3.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current).data(url).size(px, px)
             .precision(coil3.size.Precision.INEXACT).build(),
         contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-        modifier = Modifier.size(size).clip(shape).then(if (framed) Modifier.background(ShashaColors.White10).border(0.5.dp, ShashaColors.White12, shape) else Modifier),
+        modifier = Modifier.size(size).clip(shape).then(
+            if (framed || round) Modifier.background(ShashaColors.White10).border(0.5.dp, ShashaColors.White12, shape)
+            // Large behind the page: fade out downwards so the photo has no hard bottom edge (an alpha mask, not a colour).
+            else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }
+        ),
     )
 }
 
@@ -556,6 +567,7 @@ private fun Headshot(url: String, size: androidx.compose.ui.unit.Dp, framed: Boo
 @Composable
 private fun AthleteFacts(a: app.shasha.core.sports.Athlete, modifier: Modifier) {
     val facts = listOfNotNull(
+        a.belts.firstOrNull()?.let { R.string.ath_belt to it },
         a.record?.let { R.string.ath_record to it },
         a.koWins?.let { R.string.ath_ko to it.toString() },
         a.subWins?.let { R.string.ath_sub to it.toString() },
@@ -574,5 +586,39 @@ private fun AthleteFacts(a: app.shasha.core.sports.Athlete, modifier: Modifier) 
                 Text(value, color = ShashaColors.TextPrimary, maxLines = 1, style = body(9.sp, FontWeight.Bold))
             }
         }
+    }
+}
+
+/** "LAST FIGHT · 15 AUG 2026 · UFC 330", "Won vs Ian Machado Garry", "U Dec · Round 5 · UFC Welterweight Title", the opponent's photo. */
+@Composable
+private fun FightCard(f: app.shasha.core.sports.AthleteFight) {
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    val date = f.startMs?.let { ms ->
+        java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern(if (f.next) "EEE d MMM" else "d MMM yyyy", locale))
+    }
+    val kicker = listOfNotNull(stringResource(if (f.next) R.string.ath_next_fight else R.string.ath_last_fight), date, f.card).joinToString(" · ").uppercase(locale)
+    val who = f.opponent ?: "—"
+    val title = when (f.result) {
+        "W" -> stringResource(R.string.ath_won, who)
+        "L" -> stringResource(R.string.ath_lost, who)
+        "D" -> stringResource(R.string.ath_draw, who)
+        else -> stringResource(R.string.tm_vs, who)
+    }
+    val sub = listOfNotNull(f.method, f.round?.let { stringResource(R.string.ath_round, it) }, f.title).joinToString(" · ")
+    val accent = when (f.result) { "W" -> ShashaColors.Gold; "L" -> ShashaColors.TextSecondary; else -> ShashaColors.LeagueKicker }
+    Row(
+        Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(11.dp)).background(ShashaColors.TeamTile)
+            .border(0.5.dp, ShashaColors.LeagueFixtureLine, RoundedCornerShape(11.dp)).semantics(mergeDescendants = true) {}.padding(horizontal = 17.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(kicker, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp, letterSpacing = 0.14.em))
+            Text(title, color = ShashaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp))
+            if (sub.isNotEmpty()) Text(sub, color = ShashaColors.TeamSub, maxLines = 1, overflow = TextOverflow.Ellipsis, style = body(8.sp))
+        }
+        f.opponentPhotoUrl?.let { Headshot(it, 66.dp, framed = true) }
     }
 }
