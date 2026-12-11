@@ -957,6 +957,7 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - A bare name with no language is Likely.
   - Another country's channel of the same name is not Confirmed: the airings' guide ids give the broadcaster's country (`qa`), and a channel whose guide id names another one (`beINSports2.au`) is skipped. Found on the emulator, where beIN Australia 2 showed as Confirmed for a MENA airing.
   - Checked on the emulator (8 Dec, Villarreal vs Sabah): "✓ Confirmed" on `UK: BEIN SP⚽RTS 2 ENGLISH` (`beINSports2En.qa`), the channel beIN listed. Other broadcasters stay Likely.
+  - Only the best guesses are listed: every Confirmed and In-the-guide channel and the viewer's own pick, then two Likely channels when nothing is confirmed, one beside a confirmed channel. Might only when there is nothing better (`GameChannelRanker.shortlist`). Checked on the emulator (11 Dec, Elche vs Sevilla): three In the guide and one Likely.
   - The family's other channels are no longer guessed for that game (the viewer's own guide still counts).
   - Tests: `AiringsTest`.
 - **App:** "✓ Confirmed" / "✓ مؤكَّد" on game channels.

@@ -101,6 +101,19 @@ class SportsTest {
     }
 
     @Test
+    fun `only the best guesses are shown`() {
+        fun r(key: String, c: ChannelConfidence) = RankedChannel(key, c)
+        val L = ChannelConfidence.LIKELY
+        val guesses = listOf(r("l1", L), r("l2", L), r("l3", L), r("m1", ChannelConfidence.MIGHT))
+        assertEquals(listOf("l1", "l2"), GameChannelRanker.shortlist(guesses, null).map { it.key }, "two guesses, no Might beside a Likely")
+        val sure = listOf(r("c", ChannelConfidence.CONFIRMED), r("g", ChannelConfidence.IN_GUIDE)) + guesses
+        assertEquals(listOf("c", "g", "l1"), GameChannelRanker.shortlist(sure, null).map { it.key }, "one guess beside confirmed ones")
+        assertEquals(listOf("c", "g", "l1", "l3"), GameChannelRanker.shortlist(sure, "l3").map { it.key }, "the viewer's pick stays")
+        val weak = listOf(r("m1", ChannelConfidence.MIGHT), r("m2", ChannelConfidence.MIGHT), r("m3", ChannelConfidence.MIGHT))
+        assertEquals(listOf("m1", "m2"), GameChannelRanker.shortlist(weak, null).map { it.key }, "Might when nothing better")
+    }
+
+    @Test
     fun `a channel named after the game is confirmed`() {
         val ranked = GameChannelRanker.rank(game, listOf(
             ch("ev", "EVENT | Riverside vs Northgate 20:00", "PPV Events"),

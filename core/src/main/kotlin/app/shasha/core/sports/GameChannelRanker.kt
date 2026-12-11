@@ -53,7 +53,8 @@ internal class PreparedChannel(
  * Channels with none of these are left out. Order: the viewer's own pick for this game, then confidence; within a
  * level the channel they settled on for this competition before, then their languages (unknown before other
  * languages), then picture quality, then channel order.
- * [rankAll] ranks a day's games together: a channel confirmed for one game is not offered for another at the same time.
+ * [rankAll] ranks a day's games together: a channel confirmed for one game is not offered for another at the same time,
+ * and keeps only the best guesses ([shortlist]).
  */
 object GameChannelRanker {
     /** A guide entry counts when it starts up to [BEFORE_MS] before kick-off or [AFTER_MS] after, or is on at kick-off. */
@@ -63,6 +64,9 @@ object GameChannelRanker {
     /** Games this close in time compete for the same channel. */
     private const val CLASH_MS = 2 * 60 * 60_000L
     private const val DESCRIPTION_CHARS = 300
+    /** Guesses shown for a game: with nothing confirmed, and beside a confirmed channel. */
+    private const val GUESSES = 2
+    private const val GUESSES_BESIDE_SURE = 1
 
     fun rank(game: Game, channels: List<ChannelForGame>, prefs: ChannelPrefs = ChannelPrefs()): List<RankedChannel> =
         rank(game, prepare(channels), prefs)
@@ -73,11 +77,29 @@ object GameChannelRanker {
         // channel key → games it shows according to the guide
         val shows = HashMap<String, MutableList<Game>>()
         for (g in games) for (r in ranked[g.id].orEmpty()) if (r.confidence <= ChannelConfidence.IN_GUIDE) shows.getOrPut(r.key) { ArrayList() } += g
-        if (shows.isEmpty()) return ranked
         return games.associate { g ->
-            g.id to ranked[g.id].orEmpty().filter { r ->
+            g.id to shortlist(ranked[g.id].orEmpty().filter { r ->
                 r.confidence <= ChannelConfidence.IN_GUIDE || prefs.gamePicks[g.id] == r.key ||
                     shows[r.key].orEmpty().none { other -> other.id != g.id && Math.abs(other.kickoffMs - g.kickoffMs) < CLASH_MS }
+            }, prefs.gamePicks[g.id])
+        }
+    }
+
+    /**
+     * Every channel the guide or the broadcaster confirms, and the viewer's own pick, but only the best guesses: two
+     * when nothing is confirmed, one beside a confirmed channel. "Might" (a guide entry naming one team) only when
+     * there is nothing better.
+     */
+    internal fun shortlist(ranked: List<RankedChannel>, picked: String?): List<RankedChannel> {
+        val sure = ranked.count { it.confidence <= ChannelConfidence.IN_GUIDE }
+        val likely = ranked.any { it.confidence == ChannelConfidence.LIKELY }
+        var room = if (sure > 0) GUESSES_BESIDE_SURE else GUESSES
+        return ranked.filter { r ->
+            when {
+                r.confidence <= ChannelConfidence.IN_GUIDE || r.key == picked -> true
+                r.confidence == ChannelConfidence.MIGHT && (sure > 0 || likely) -> false
+                room > 0 -> { room--; true }
+                else -> false
             }
         }
     }
