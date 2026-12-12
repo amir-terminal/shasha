@@ -206,5 +206,12 @@
     <string name="a11y_on">On</string>
     <string name="a11y_off">Off</string>
     <string name="a11y_qr_placeholder">QR code placeholder</string>
+    <!-- Set up from my phone (CastServer, phone companion) -->
+    <string name="a11y_qr_phone">QR code: scan with your phone to set up from it</string>
+    <string name="a11y_pairing_code">Pairing code %1$s</string>
+    <string name="phone_file_on_tv">Choose the file with the TV remote</string>
+    <string name="phone_kids_profile">Kids profile</string>
+    <string name="phone_add_profile">Add a profile</string>
+    <string name="phone_sports_on_tv">Pick leagues and teams on the TV — this list needs the big screen.</string>
     <string name="sport_golf">Golf</string>
 </resources>

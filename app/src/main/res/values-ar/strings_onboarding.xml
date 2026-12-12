@@ -232,5 +232,12 @@
     <string name="a11y_on">مفعّل</string>
     <string name="a11y_off">متوقف</string>
     <string name="a11y_qr_placeholder">مكان رمز QR</string>
+    <!-- الإعداد من الهاتف -->
+    <string name="a11y_qr_phone">رمز QR: امسحه بهاتفك لتكمل الإعداد منه</string>
+    <string name="a11y_pairing_code">رمز الربط %1$s</string>
+    <string name="phone_file_on_tv">اختر الملف بجهاز تحكم التلفاز</string>
+    <string name="phone_kids_profile">ملف للأطفال</string>
+    <string name="phone_add_profile">إضافة ملف</string>
+    <string name="phone_sports_on_tv">اختر الدوريات والفرق على التلفاز — هذه القائمة تحتاج الشاشة الكبيرة.</string>
     <string name="sport_golf">الغولف</string>
 </resources>

@@ -1,5 +1,11 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.core.cast.PhoneAction
+import app.shasha.core.cast.PhoneActions
+import app.shasha.core.cast.PhoneEvent
+import app.shasha.core.cast.PhoneForm
+import app.shasha.core.cast.PhoneStatus
+import app.shasha.tv.ui.components.PhoneMirror
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -116,6 +122,12 @@ fun BuildingStep(status: SyncStatusViewModel, onBack: () -> Unit, onNext: () -> 
         primaryLabel = stringResource(R.string.ob_continue),
         onPrimary = onNext,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            status = PhoneStatus(
+                "$pct% · " + stringResource(if (snap?.finished == true || pct >= 85) R.string.ob_build_ready else R.string.ob_build_eta),
+                if (snap?.finished == true) PhoneStatus.OK else PhoneStatus.BUSY,
+            ),
+        ),
         leftExtras = {
             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 ProgressRing(fraction, 46.dp)
@@ -172,6 +184,18 @@ fun DoneStep(status: SyncStatusViewModel, onStart: () -> Unit, onTour: () -> Uni
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val nf = remember { NumberFormat.getIntegerInstance() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    PhoneMirror(
+        PhoneForm(
+            screen = "setup", step = ObStep.DONE.number, steps = ObStep.entries.size, stepLabel = stringResource(ObStep.DONE.label),
+            title = stringResource(R.string.ob_done_title), body = stringResource(R.string.ob_done_body),
+            actions = listOf(
+                PhoneAction("tour", stringResource(R.string.ob_done_tour)),
+                PhoneAction(PhoneActions.NEXT, stringResource(R.string.ob_done_start), primary = true),
+            ),
+        ),
+    ) { e ->
+        if (e is PhoneEvent.Action) when (e.id) { PhoneActions.NEXT -> onStart(); "tour" -> onTour() }
+    }
 
     Box(Modifier.fillMaxSize().background(ShashaColors.Bg)) {
         Image(painterResource(ObStep.DONE.backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

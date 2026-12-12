@@ -67,7 +67,8 @@ import app.shasha.tv.ui.components.RemoteOption
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.components.focusRing
 import app.shasha.tv.ui.components.remoteOptions
-import app.shasha.tv.ui.screens.onboarding.QrPlaceholder
+import app.shasha.tv.ui.components.PhoneQrCode
+import app.shasha.tv.ui.components.phonePairingCode
 import app.shasha.tv.ui.screens.onboarding.TestUi
 import app.shasha.tv.ui.screens.onboarding.TvTextField
 import app.shasha.tv.ui.theme.BodyFamily
@@ -371,7 +372,7 @@ private fun Note(text: String) {
     Text(text, color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp, lineHeight = 12.sp))
 }
 
-/** Phone companion card; the code and QR arrive with the cast server (milestone 12). */
+/** Phone companion card: QR and pairing code from the cast server. A paired phone types into the focused field. */
 @Composable
 private fun PhoneCard() {
     Column(
@@ -379,11 +380,12 @@ private fun PhoneCard() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.src_phone), color = ShashaColors.TextRail, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp))
-        QrPlaceholder(126.dp)
+        PhoneQrCode(126.dp)
         Text(stringResource(R.string.src_phone_d), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.sp))
-        val later = stringResource(R.string.src_phone_later)
+        val code = phonePairingCode()
+        val described = stringResource(R.string.a11y_pairing_code, code)
         Text(
-            "––––", color = ShashaColors.Accent, modifier = Modifier.semantics { contentDescription = later },
+            code, color = ShashaColors.Accent, modifier = Modifier.semantics { contentDescription = described },
             style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = .2.em),
         )
     }

@@ -68,7 +68,6 @@
     <string name="src_cta_addon">Install addon</string>
     <string name="src_phone">Type it on your phone</string>
     <string name="src_phone_d">Scan, or open the local address shown here and enter code</string>
-    <string name="src_phone_later">Phone pairing arrives in a later update</string>
     <string name="src_added">Added %1$s — refreshing now</string>
     <string name="src_refresh_busy">A refresh is already running</string>
     <string name="src_remove_title">Remove %1$s?</string>

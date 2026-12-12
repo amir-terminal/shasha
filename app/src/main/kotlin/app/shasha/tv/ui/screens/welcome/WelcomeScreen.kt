@@ -46,7 +46,14 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import app.shasha.tv.R
+import app.shasha.core.cast.PhoneAction
+import app.shasha.core.cast.PhoneActions
+import app.shasha.core.cast.PhoneEvent
+import app.shasha.core.cast.PhoneForm
 import app.shasha.tv.ui.components.ButtonKind
+import app.shasha.tv.ui.components.PhoneMirror
+import app.shasha.tv.ui.components.PhoneQrCode
+import app.shasha.tv.ui.components.phonePairingCode
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
@@ -54,7 +61,8 @@ import app.shasha.tv.ui.theme.ShashaColors
 
 /**
  * 01-01 Welcome (first run). Design: design/source/Welcome.dc.html, px ÷ 2.
- * Get started leads to onboarding in milestone 3; until then it opens Home. Restore reports "not ready".
+ * Get started opens onboarding. Restore reports "not ready". The phone panel's QR pairs a phone (CastServer),
+ * which then shows each setup step's form (PhoneMirror).
  */
 @Composable
 fun WelcomeScreen(onGetStarted: () -> Unit, onNotReady: () -> Unit) {
@@ -166,6 +174,17 @@ fun WelcomeScreen(onGetStarted: () -> Unit, onNotReady: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { getStarted.requestFocus() }
+
+    // "Set up from my phone": the phone shows the same welcome and starts setup from there.
+    PhoneMirror(
+        PhoneForm(
+            screen = "welcome",
+            kicker = stringResource(R.string.welcome_kicker),
+            title = stringResource(R.string.welcome_title).replace('\n', ' '),
+            body = stringResource(R.string.welcome_body),
+            actions = listOf(PhoneAction(PhoneActions.NEXT, stringResource(R.string.welcome_get_started), primary = true)),
+        ),
+    ) { e -> if (e is PhoneEvent.Action && e.id == PhoneActions.NEXT) onGetStarted() }
 }
 
 @Composable
@@ -183,13 +202,7 @@ private fun PhonePanel(modifier: Modifier) {
             color = ShashaColors.Cast,
             style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 7.sp, letterSpacing = .12.em),
         )
-        // QR placeholder until the cast server exists (milestone 12).
-        Box(
-            Modifier.size(120.dp).background(ShashaColors.TextPrimary, RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(stringResource(R.string.qr_placeholder), color = ShashaColors.Bg, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 8.sp))
-        }
+        PhoneQrCode(120.dp)
         Text(
             stringResource(R.string.welcome_phone_body),
             color = ShashaColors.TextBody,
@@ -198,7 +211,7 @@ private fun PhonePanel(modifier: Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.welcome_phone_code), color = ShashaColors.TextMuted, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp))
             Text(
-                "[4829]",
+                "[${phonePairingCode()}]",
                 color = ShashaColors.Accent,
                 style = TextStyle(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = .2.em),
             )

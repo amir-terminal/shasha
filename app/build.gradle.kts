@@ -19,6 +19,11 @@ val localProps = Properties().apply { rootProject.file("local.properties").takeI
 fun buildSetting(prop: String, env: String): String = (localProps.getProperty(prop) ?: System.getenv(env)).orEmpty().trim().replace("\\", "").replace("\"", "")
 val sportsProxyUrl = buildSetting("shasha.sportsProxyUrl", "SHASHA_SPORTS_PROXY_URL")
 val sportsAppToken = buildSetting("shasha.sportsAppToken", "SHASHA_SPORTS_APP_TOKEN")
+/**
+ * Debug builds only: the address the casting QR code shows instead of the TV's own (`shasha.castHost` or
+ * SHASHA_CAST_HOST), e.g. the Mac's LAN address when the emulator's port is relayed for a real phone.
+ */
+val castHost = buildSetting("shasha.castHost", "SHASHA_CAST_HOST")
 
 room {
     // Schemas are checked in so migrations can be tested.
@@ -52,7 +57,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "CAST_HOST", "\"$castHost\"")
+        }
         release {
+            buildConfigField("String", "CAST_HOST", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -125,6 +134,9 @@ dependencies {
     implementation(libs.media3.exoplayer.dash)
     implementation(libs.media3.datasource.okhttp)
     implementation(libs.media3.ui.compose)
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.cio)
+    implementation(libs.ktor.server.websockets)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(platform(libs.junit.bom))
