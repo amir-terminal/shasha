@@ -25,6 +25,8 @@ data class PhoneForm(
     val step: Int = 0,
     val steps: Int = 0,
     val stepLabel: String = "",
+    /** Every step's name in order, for the phone's progress bar and Welcome's outline. */
+    val stepLabels: List<String> = emptyList(),
     val kicker: String = "",
     val title: String = "",
     val body: String = "",
@@ -61,10 +63,12 @@ data class PhoneField(
     val placeholder: String = "",
     val options: List<PhoneOption> = emptyList(),
     val selected: List<String> = emptyList(),
+    /** Fields with the same non-empty group share one card titled with it (one card per profile, say). */
+    val group: String = "",
 )
 
 @Serializable
-data class PhoneOption(val id: String, val label: String)
+data class PhoneOption(val id: String, val label: String, val sub: String = "")
 
 @Serializable
 data class PhoneAction(val id: String, val label: String, val primary: Boolean = false, val enabled: Boolean = true)

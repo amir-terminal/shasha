@@ -906,6 +906,16 @@ Replaces the placeholder QR on Welcome (01-01). The phone scans, pairs and then 
 - Both flavors build; lint passes.
 - **Not checked:** a real phone (needs the relay, see above); the remote form (Sources and other screens after setup); Preferences, Setting up and Done from the phone (Finish setup would have completed setup on the emulator).
 
+**Phone pages, second pass (2026-12-13)**
+- Layout: a sticky top bar (Back arrow · the TV · Skip), the step, and a sticky dock with the primary button in thumb reach (Done: Take the tour beside Start watching). Step buttons (Test connection, Sign in, Add a profile) sit under their fields, with the TV's status line right after them (a spinner while it works).
+- Progress: one segment per step with "Step n of 9 · name" and "Next: …". Welcome lists the seven steps; Done shows a check.
+- Cards: fields can share a titled card (`PhoneField.group`): one card per profile, with stable labels (Name, Opens on), so typing a name no longer rebuilds the page. Choices can carry a description (`PhoneOption.sub`): the source kinds show the TV's descriptions as a radio list. Labels: "How did your provider give you access?" (new string, EN/AR).
+- Each text field shows "✓ On the TV" once the TV has it (secrets: once filled). A Paste button on empty non-password fields where the browser allows it (a secure page, so not on the plain-HTTP LAN page yet). Multi-choices are chips with a check. Pairing code shown as digit tiles, still bracketed.
+- The remote gained Home (08-03's four keys). Step changes fade in (off with reduced motion); Back flips in Arabic.
+- Fix: if the form rebuilt during a step, text typed on the phone was lost; it and the caret are now kept.
+- Core: `PhoneForm.stepLabels`, `PhoneField.group`, `PhoneOption.sub`, sent only when set. 1 test.
+- Checked in a 390 × 844 browser against a mock TV (all steps, Arabic, pairing, remote); not yet on the emulator.
+
 **Deviations / decisions to confirm**
 - No design exists for the phone's setup pages: they follow 08-03's look. Please review.
 - The code keeps the design's brackets, “[0978]” (owner's choice).

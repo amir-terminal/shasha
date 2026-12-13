@@ -212,6 +212,8 @@
     <string name="phone_file_on_tv">Choose the file with the TV remote</string>
     <string name="phone_kids_profile">Kids profile</string>
     <string name="phone_add_profile">Add a profile</string>
+    <string name="phone_opens_on">Opens on</string>
+    <string name="phone_source_kind">How did your provider give you access?</string>
     <string name="phone_sports_on_tv">Pick leagues and teams on the TV — this list needs the big screen.</string>
     <string name="sport_golf">Golf</string>
 </resources>

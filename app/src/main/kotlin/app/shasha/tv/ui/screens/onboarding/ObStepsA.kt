@@ -215,7 +215,10 @@ fun SourcesStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit)
         primaryFocus = focus,
         phone = ObPhoneSpec(
             fields = buildList {
-                add(phoneChoice("kind", stringResource(R.string.ob_src_title), form.choice.name, SourceKinds.map { it.choice.name to stringResource(it.title) }))
+                add(
+                    phoneChoice("kind", stringResource(R.string.phone_source_kind), form.choice.name, SourceKinds.map { it.choice.name to stringResource(it.title) })
+                        .let { f -> f.copy(options = f.options.mapIndexed { n, o -> o.copy(sub = stringResource(SourceKinds[n].desc)) }) },
+                )
                 when (form.choice) {
                     SourceChoice.XTREAM -> {
                         add(phoneText("server", FieldKind.URL, stringResource(R.string.ob_f_server), form.server, placeholder = "http://server.example:8080"))

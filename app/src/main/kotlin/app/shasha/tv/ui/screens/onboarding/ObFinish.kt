@@ -187,6 +187,7 @@ fun DoneStep(status: SyncStatusViewModel, onStart: () -> Unit, onTour: () -> Uni
     PhoneMirror(
         PhoneForm(
             screen = "setup", step = ObStep.DONE.number, steps = ObStep.entries.size, stepLabel = stringResource(ObStep.DONE.label),
+            stepLabels = obStepLabels(),
             title = stringResource(R.string.ob_done_title), body = stringResource(R.string.ob_done_body),
             actions = listOf(
                 PhoneAction("tour", stringResource(R.string.ob_done_tour)),

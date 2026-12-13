@@ -51,6 +51,7 @@ internal fun ObPhone(
         step = step.number,
         steps = ObStep.entries.size,
         stepLabel = stringResource(step.label),
+        stepLabels = obStepLabels(),
         kicker = kicker,
         title = title,
         body = body,
@@ -71,6 +72,11 @@ internal fun ObPhone(
         }
     }
 }
+
+/** Every step's name, for the phone's progress bar ([upTo] limits it, as on Welcome's outline). */
+@Composable
+internal fun obStepLabels(upTo: ObStep = ObStep.DONE): List<String> =
+    ObStep.entries.filter { it <= upTo }.map { stringResource(it.label) }
 
 /** A text field for the phone. Secrets ([echo] false) only say whether they are filled. */
 internal fun phoneText(id: String, kind: FieldKind, label: String, value: String, echo: Boolean = true, placeholder: String = "") =

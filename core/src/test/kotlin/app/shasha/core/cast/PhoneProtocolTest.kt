@@ -52,4 +52,21 @@ class PhoneProtocolTest {
         assertTrue(""""filled":true""" in s)
         assertFalse(""""placeholder"""" in s)
     }
+
+    @Test
+    fun `groups, option descriptions and step names are sent only when set`() {
+        val plain = PhoneProtocol.state(PhoneForm(screen = "setup", fields = listOf(PhoneField("a", FieldKind.CHOICE, "A", options = listOf(PhoneOption("x", "X"))))))
+        assertFalse(""""group"""" in plain)
+        assertFalse(""""sub"""" in plain)
+        assertFalse(""""stepLabels"""" in plain)
+        val rich = PhoneProtocol.state(
+            PhoneForm(
+                screen = "setup", stepLabels = listOf("Language", "Sources"),
+                fields = listOf(PhoneField("name:0", FieldKind.TEXT, "Name", group = "Profile 1", options = listOf(PhoneOption("x", "X", sub = "Most providers")))),
+            ),
+        )
+        assertTrue(""""stepLabels":["Language","Sources"]""" in rich)
+        assertTrue(""""group":"Profile 1"""" in rich)
+        assertTrue(""""sub":"Most providers"""" in rich)
+    }
 }

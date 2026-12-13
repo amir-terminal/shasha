@@ -103,12 +103,14 @@ fun ProfilesStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit
         primaryFocus = focus,
         phone = ObPhoneSpec(
             fields = draft.profiles.flatMapIndexed { i, p ->
+                // One card per profile. Labels stay put while the name is typed, so the phone keeps its keyboard.
+                val group = stringResource(R.string.ob_profile_new, i + 1).let { if (p.owner) "$it · ${stringResource(R.string.ob_profile_owner)}" else it }
                 buildList {
-                    add(phoneText("name:$i", FieldKind.TEXT, stringResource(R.string.ob_profile_new, i + 1), p.name))
+                    add(phoneText("name:$i", FieldKind.TEXT, stringResource(R.string.ob_f_name), p.name))
                     if (!p.owner) add(phoneToggle("kids:$i", stringResource(R.string.phone_kids_profile), p.kids, sub = stringResource(R.string.ob_profile_kids_sub)))
-                    add(phoneChoice("start:$i", stringResource(R.string.ob_profile_opens_on_label, p.name), p.start.name, SetupStartScreens.map { it.name to stringResource(it.label()) }))
+                    add(phoneChoice("start:$i", stringResource(R.string.phone_opens_on), p.start.name, SetupStartScreens.map { it.name to stringResource(it.label()) }))
                     add(phoneToggle("pin:$i", stringResource(R.string.ob_profile_pin), p.pin))
-                }
+                }.map { it.copy(group = group) }
             },
             actions = if (draft.profiles.size < MAX_PROFILES) listOf(PhoneAction("add", stringResource(R.string.phone_add_profile))) else emptyList(),
             onField = { id, v ->

@@ -238,6 +238,8 @@
     <string name="phone_file_on_tv">اختر الملف بجهاز تحكم التلفاز</string>
     <string name="phone_kids_profile">ملف للأطفال</string>
     <string name="phone_add_profile">إضافة ملف</string>
+    <string name="phone_opens_on">يفتح على</string>
+    <string name="phone_source_kind">كيف منحك مزوّدك الوصول؟</string>
     <string name="phone_sports_on_tv">اختر الدوريات والفرق على التلفاز — هذه القائمة تحتاج الشاشة الكبيرة.</string>
     <string name="sport_golf">الغولف</string>
 </resources>

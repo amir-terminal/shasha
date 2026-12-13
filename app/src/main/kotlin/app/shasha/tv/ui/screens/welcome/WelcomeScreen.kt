@@ -45,16 +45,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
-import app.shasha.tv.R
 import app.shasha.core.cast.PhoneAction
 import app.shasha.core.cast.PhoneActions
 import app.shasha.core.cast.PhoneEvent
 import app.shasha.core.cast.PhoneForm
+import app.shasha.tv.R
 import app.shasha.tv.ui.components.ButtonKind
 import app.shasha.tv.ui.components.PhoneMirror
 import app.shasha.tv.ui.components.PhoneQrCode
-import app.shasha.tv.ui.components.phonePairingCode
 import app.shasha.tv.ui.components.ShashaButton
+import app.shasha.tv.ui.components.phonePairingCode
+import app.shasha.tv.ui.screens.onboarding.ObStep
+import app.shasha.tv.ui.screens.onboarding.obStepLabels
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
 import app.shasha.tv.ui.theme.ShashaColors
@@ -182,6 +184,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit, onNotReady: () -> Unit) {
             kicker = stringResource(R.string.welcome_kicker),
             title = stringResource(R.string.welcome_title).replace('\n', ' '),
             body = stringResource(R.string.welcome_body),
+            stepLabels = obStepLabels(upTo = ObStep.PREFERENCES),
             actions = listOf(PhoneAction(PhoneActions.NEXT, stringResource(R.string.welcome_get_started), primary = true)),
         ),
     ) { e -> if (e is PhoneEvent.Action && e.id == PhoneActions.NEXT) onGetStarted() }
