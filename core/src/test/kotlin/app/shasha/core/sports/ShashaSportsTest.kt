@@ -190,6 +190,17 @@ class ShashaSportsTest {
     }
 
     @Test
+    fun `a boxer's profile with his photo and next fight`() = runBlocking {
+        val h = FakeHttp(listOf(FakeHttp.route("v2/athlete?", "sports/v2_athlete_boxer.json")))
+        val a = assertNotNull(feed(h).athlete("boxing/pro:devin-haney-q64009596"))
+        assertEquals("Devin Haney", a.name)
+        assertTrue(a.photoUrl!!.startsWith("https://commons.wikimedia.org/"))
+        assertEquals("33-0-0", a.record)
+        assertEquals(true, a.fight?.next)
+        assertEquals("Liam Paro", a.fight?.opponent)
+    }
+
+    @Test
     fun `a fighter's profile with the photo, clubs have none`() = runBlocking {
         val h = FakeHttp(listOf(FakeHttp.route("v2/athlete?", "sports/v2_athlete.json")))
         val feed = feed(h)

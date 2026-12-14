@@ -14,8 +14,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Moves follows saved with the old API-Sports ids ("af:541", "as-hockey:57") to the ESPN ids the sports feed uses
- * now. Competitions convert through [FollowCatalog.FROM_API_SPORTS] (the dropped leagues are removed); teams are
+ * Moves follows saved with old ids to the ones the sports feed uses now: API-Sports ids ("af:541", "as-hockey:57")
+ * to ESPN's, and boxers by Boxerbook number to their slug. Competitions convert through [FollowCatalog.FROM_API_SPORTS] (the dropped leagues are removed); teams are
  * looked up by name. A team the search can't place is removed and its name lands in [unmatched], so the app can
  * ask the viewer to pick it again. A failed search (offline, proxy down) keeps the row for the next start.
  */
@@ -50,7 +50,9 @@ class FollowMigration @Inject constructor(
             val current = teams.of(p.id)
             val have = current.map { it.teamId }.toMutableSet()
             for (t in current.filter { FollowCatalog.isOldId(it.teamId) }) {
+                val boxer = t.teamId.startsWith("boxing/")
                 val found = try { directory.search(t.name, oldSport(t.teamId)) } catch (e: Exception) { continue } // retry next start
+                    .filter { !boxer || it.id.startsWith("boxing/") } // a boxer stays a boxer (Adesanya also fights in the UFC)
                 val hit = TeamDirectory.match(t.name, found)
                 teams.removeTeam(p.id, t.teamId)
                 if (hit == null) { lost += t.name; continue }
@@ -72,6 +74,7 @@ class FollowMigration @Inject constructor(
             "as-hockey" -> app.shasha.core.sports.SportKind.ICE_HOCKEY
             "as-handball" -> app.shasha.core.sports.SportKind.HANDBALL
             "as-volleyball" -> app.shasha.core.sports.SportKind.VOLLEYBALL
+            "boxing/pro" -> app.shasha.core.sports.SportKind.FIGHT
             else -> null
         }
     }

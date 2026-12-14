@@ -379,7 +379,7 @@ async function teams(p, cfg, deps) {
   }
   const q = String(p.get('q') || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (q.length < 3 || q.length > 30) return bad('q must be 3 to 30 letters');
-  return cached(`teams/q3/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
+  return cached(`teams/q4/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
     const [body, people, boxers] = await Promise.all([
       upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=team`, deps),
       upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=player`, deps).catch(() => null),

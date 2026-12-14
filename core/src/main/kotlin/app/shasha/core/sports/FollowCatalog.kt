@@ -99,12 +99,17 @@ object FollowCatalog {
         "as-basketball:12" to "basketball/nba", "as-basketball:120" to "basketball/euroleague",
     )
 
-    /** Saved with the first provider's ids ("af:541", "as-hockey:57"): to be converted. */
-    fun isOldId(id: String) = id.startsWith("af:") || id.startsWith("as-")
+    /**
+     * Saved with an older provider id, to be converted: the first provider's ("af:541", "as-hockey:57") and boxers
+     * by Boxerbook number ("boxing/pro:13936", 14 Dec 2026 only; now by slug).
+     */
+    fun isOldId(id: String) = id.startsWith("af:") || id.startsWith("as-") || OLD_BOXER.matches(id)
+
+    private val OLD_BOXER = Regex("^boxing/pro:\\d{1,12}$")
 
     private val PERSON = Regex("^(mma/ufc|tennis/atp|tennis/wta|golf|racing):\\d{1,12}$")
     /** Boxers are known by their Boxerbook slug ("boxing/pro:anthony-joshua-q573463"). */
-    private val BOXER = Regex("^boxing/pro:[a-z0-9-]{1,80}$")
+    private val BOXER = Regex("^boxing/pro:(?=[a-z0-9-]*[a-z])[a-z0-9-]{1,80}$")
 
     /** A fighter, boxer, tennis player, golfer or driver: they have a profile, not a team's season. */
     fun isPerson(id: String) = PERSON.matches(id) || BOXER.matches(id)
