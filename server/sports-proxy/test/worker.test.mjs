@@ -34,7 +34,7 @@ function world() {
       }
       if (u.hostname === 'boxerbook.com') {
         if (state.boxingDown) return new Response('{"title":"Too Many Requests"}', { status: 429 });
-        body = p.endsWith('/schedule') ? fx('boxerbook-schedule.json') : fx('boxerbook-results.json');
+        body = p.endsWith('/schedule') ? fx('boxerbook-schedule.json') : p.endsWith('/boxers/search') ? fx('boxerbook-search.json') : fx('boxerbook-results.json');
         return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
       }
       if (u.hostname === 'www.wikidata.org') {
@@ -310,4 +310,18 @@ test('the key goes in a header, and boxing failing leaves the rest of the day', 
   assert.ok(r.body.games.length > 0);
   assert.equal(r.body.credits, undefined);
   assert.ok(seen.length > 0 && seen.every((k) => k === 'k'));
+});
+
+test('boxers are found by name, and a boxer\'s fights come from the boxing answer', async () => {
+  const w = world();
+  const r = await get('/v2/teams?q=joshua', w);
+  const aj = r.body.teams.find((t) => t.name === 'Anthony Joshua');
+  assert.deepEqual(aj, { id: 'boxing/pro:13936', name: 'Anthony Joshua', short: 'JOS', names: ['Anthony Joshua'], league: 'boxing/pro', leagueName: 'Boxing · Heavyweight' });
+  const ball = await get('/v2/team?id=boxing/pro:' + encodeURIComponent('1'), w);
+  assert.equal(ball.status, 200);
+  assert.deepEqual(ball.body.games, []);
+  const day = await get('/v2/day?date=2026-12-19&tz=UTC', w);
+  const home = day.body.games.find((g) => g.id === 'boxing/pro:192178').home.id;
+  const team = await get(`/v2/team?id=${home}`, w);
+  assert.deepEqual(team.body.games.map((g) => g.id), ['boxing/pro:192178']);
 });

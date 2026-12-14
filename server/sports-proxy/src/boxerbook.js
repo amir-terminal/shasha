@@ -122,3 +122,11 @@ export function games(scheduleBody, resultsBody, starts = {}) {
   const fought = new Set(done.map((g) => g.id));
   return { games: [...s.games.filter((g) => !fought.has(g.id)), ...done], starts: s.starts };
 }
+
+/** Boxerbook's boxer search → Teams, as the follow search lists them (active boxers with a record). */
+export function search(body) {
+  return (body?.results || []).map((r) => {
+    const t = boxer({ id: r.id, name: r.name });
+    return t && { ...t, league: LEAGUE.id, leagueName: [LEAGUE.name, division(r.division)].filter(Boolean).join(' · ') };
+  }).filter(Boolean).slice(0, 10);
+}

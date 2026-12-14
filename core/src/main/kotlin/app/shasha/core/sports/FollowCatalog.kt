@@ -150,7 +150,7 @@ object FollowCatalog {
         "baseball" -> SportKind.BASEBALL
         "football" -> SportKind.AMERICAN_FOOTBALL
         "rugby" -> SportKind.RUGBY
-        "mma" -> SportKind.FIGHT
+        "mma", "boxing" -> SportKind.FIGHT
         "tennis" -> SportKind.TENNIS
         "racing" -> SportKind.MOTORSPORT
         "golf" -> SportKind.GOLF

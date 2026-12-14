@@ -139,16 +139,18 @@ async function boxing(cfg, deps) {
     // Starts older than the results window are of no more use.
     const kept = old ? (await old.json())?.starts || {} : {};
     const starts = Object.fromEntries(Object.entries(kept).filter(([, t]) => t > deps.now() - 16 * 24 * 3600 * 1000));
-    const headers = { accept: 'application/json', 'user-agent': 'ShashaSportsProxy/2', ...(cfg.boxerbookKey ? { 'x-api-key': cfg.boxerbookKey } : {}) };
-    const ask = async (path) => {
-      const r = await deps.fetch(`${boxerbook.BASE}${path}`, { headers });
-      if (!r.ok) throw new Error(`boxerbook ${r.status}`);
-      return r.json();
-    };
+    const ask = (path) => fetchBoxerbook(path, cfg, deps);
     const [sched, res] = await Promise.all([ask('/schedule?when=30d'), ask('/results?days=14').catch(() => null)]);
     return boxerbook.games(sched, res, starts);
   });
   return got.errorStatus ? { data: { games: [] } } : got;
+}
+
+async function fetchBoxerbook(path, cfg, deps) {
+  const headers = { accept: 'application/json', 'user-agent': 'ShashaSportsProxy/2', ...(cfg.boxerbookKey ? { 'x-api-key': cfg.boxerbookKey } : {}) };
+  const r = await deps.fetch(`${boxerbook.BASE}${path}`, { headers });
+  if (!r.ok) throw new Error(`boxerbook ${r.status}`);
+  return r.json();
 }
 
 /** A league's table, kept as long as /v2/table keeps it (the same cache). */
@@ -323,6 +325,11 @@ async function round(p, cfg, deps) {
 /** A team's last results and next games. Football clubs: every competition; other sports: their league. */
 async function teamGames(p, cfg, deps) {
   const id = p.get('id') || '';
+  // A boxer: his bouts in Boxerbook's 30 days ahead and 14 days back (the answer the day lists use).
+  if (/^boxing\/pro:[\p{L}\p{N}-]{1,60}$/u.test(id)) {
+    const box = await boxing(cfg, deps);
+    return { data: { games: (box.data?.games || []).filter((g) => g.home.id === id || g.away.id === id).sort((a, b) => a.start - b.start) }, stale: box.stale };
+  }
   const m = /^(soccer|[a-z]+\/[a-z0-9._]+):(\d{1,10})$/.exec(id);
   if (!m || (m[1] !== 'soccer' && !espn.LEAGUE_IDS.has(m[1]))) return bad('unknown team');
   const base = m[1] === 'soccer' ? 'soccer/all' : m[1];
@@ -351,10 +358,12 @@ async function teams(p, cfg, deps) {
   }
   const q = String(p.get('q') || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (q.length < 3 || q.length > 30) return bad('q must be 3 to 30 letters');
-  return cached(`teams/q2/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
-    const [body, people] = await Promise.all([
+  return cached(`teams/q3/${encodeURIComponent(q)}`, 7 * 24 * 3600, deps, async () => {
+    const [body, people, boxers] = await Promise.all([
       upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=team`, deps),
       upstream(`${cfg.search}?query=${encodeURIComponent(q)}&limit=25&type=player`, deps).catch(() => null),
+      // Boxers from Boxerbook (ESPN has no boxing); a refusal leaves the rest of the search.
+      fetchBoxerbook(`/boxers/search?q=${encodeURIComponent(q)}`, cfg, deps).catch(() => null),
     ]);
     const found = (body?.items || []).map((t) => {
       const league = t.sport && (t.defaultLeagueSlug || t.league) ? `${t.sport}/${t.defaultLeagueSlug || t.league}` : null;
@@ -372,7 +381,7 @@ async function teams(p, cfg, deps) {
       const known = espn.LEAGUES.find((l) => l.id === league);
       return t && { ...t, league, leagueName: known?.name };
     }).filter(Boolean);
-    return { teams: [...found, ...athletes] };
+    return { teams: [...found, ...athletes, ...boxerbook.search(boxers)] };
   });
 }
 
