@@ -327,13 +327,13 @@ test('boxers are found by name, and a boxer\'s fights come from the boxing answe
   assert.deepEqual(team.body.games.map((g) => g.id), ['boxing/pro:192178']);
 });
 
-test('a boxer\'s profile: photo, age and height from Wikidata, record from Boxerbook, his next fight', async () => {
+test('a boxer\'s profile: no photo, age and height from Wikidata, record from Boxerbook, his next fight', async () => {
   const w = world();
   const r = await get('/v2/athlete?id=boxing/pro:anthony-joshua-q573463', w);
   assert.equal(r.status, 200);
   const a = r.body.athlete;
   assert.equal(a.name, 'Anthony Joshua');
-  assert.equal(a.photo, 'https://commons.wikimedia.org/wiki/Special:FilePath/Anthony_Joshua_2017.png?width=400');
+  assert.equal(a.photo, undefined, 'Commons snapshots look out of place: initials instead');
   assert.equal(a.age, 37);
   assert.equal(a.height, `6'7"`);
   assert.equal(a.record, '31-4-0');

@@ -96,6 +96,8 @@ fun PulseDot(size: Dp = 5.dp, color: Color = ShashaColors.Live) {
 @Composable
 fun Crest(team: Team, size: Dp, modifier: Modifier = Modifier) {
     val url = team.crestUrl
+    // A fighter without a photo: a circle with their initials, not a club's shield.
+    if (url == null && app.shasha.core.sports.FollowCatalog.isPerson(team.id)) return Initials(team, size, modifier)
     var state by remember(url) { mutableStateOf(if (url == null) CrestState.NONE else CrestState.LOADING) }
     Box(modifier.size(size, size * 1.12f), contentAlignment = Alignment.Center) {
         if (state != CrestState.SHOWN) DrawnCrest(team, size)
@@ -114,6 +116,17 @@ fun Crest(team: Team, size: Dp, modifier: Modifier = Modifier) {
 }
 
 private enum class CrestState { NONE, LOADING, SHOWN }
+
+/** A person without a photo: a circle in their colour with the first letters of their first and last name. */
+@Composable
+private fun Initials(team: Team, size: Dp, modifier: Modifier) {
+    val words = team.name.split(' ', '-').filter { it.isNotBlank() }
+    val letters = (listOfNotNull(words.firstOrNull(), words.drop(1).lastOrNull()).joinToString("") { it.take(1) }).uppercase().ifEmpty { team.short }
+    Box(modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(team.tone())
+        .border(size * 0.035f, Color.White.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        Text(letters, color = ShashaColors.TextPrimary, maxLines = 1, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.4f).sp))
+    }
+}
 
 @Composable
 private fun DrawnCrest(team: Team, size: Dp) {

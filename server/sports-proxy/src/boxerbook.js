@@ -38,7 +38,7 @@ export function division(code) {
 
 /**
  * One side of a bout → Team. The id is Boxerbook's slug ("anthony-joshua-q573463"): it ends with the boxer's Wikidata
- * id, where his photo, age and height are. Boxers without a page have no slug: their name stands in.
+ * id, where his age and height are. Boxers without a page have no slug: their name stands in.
  */
 export function boxer(side) {
   const name = (side?.name || '').trim();
@@ -150,27 +150,26 @@ const CM = 'http://www.wikidata.org/entity/Q174728';
 const M = 'http://www.wikidata.org/entity/Q11573';
 
 /**
- * A Wikidata entity → the boxer's photo (Wikimedia Commons, freely licensed), age and height. [now] for the age.
+ * A Wikidata entity → the boxer's age and height. [now] for the age. No photo: Commons has snapshots, not
+ * headshots, and they looked out of place beside ESPN's cut-outs (owner, 2026-12-14); the app shows initials.
  */
 export function wikiProfile(body, qid, now) {
   const e = body?.entities?.[qid];
   if (!e) return {};
   const claim = (p) => (e.claims?.[p] || []).find((c) => c.rank !== 'deprecated')?.mainsnak?.datavalue?.value;
-  const file = claim('P18');
   const born = Date.parse(String(claim('P569')?.time || '').replace(/^\+/, ''));
   const h = claim('P2048');
   const cm = h ? Number(h.amount) * (h.unit === M ? 100 : h.unit === CM ? 1 : NaN) : NaN;
   const inches = Math.round(cm / 2.54);
   const age = Number.isFinite(born) ? Math.floor((now - born) / (365.2425 * 24 * 3600 * 1000)) : undefined;
   return drop({
-    photo: typeof file === 'string' ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}?width=400` : undefined,
     age: age > 0 && age < 100 ? age : undefined,
     height: Number.isFinite(inches) && inches > 48 ? `${Math.floor(inches / 12)}'${inches % 12}"` : undefined,
   });
 }
 
 /**
- * A boxer's profile in the Shasha athlete format: his name, record, division and country from the search, photo,
+ * A boxer's profile in the Shasha athlete format: his name, record, division and country from the search,
  * age and height from Wikidata, and his next fight (or his last one, with its result) from the boxing answer.
  */
 export function athlete(id, { found, wiki, games = [], now }) {
@@ -200,7 +199,8 @@ export function athlete(id, { found, wiki, games = [], now }) {
   return drop({
     id,
     name,
-    ...wiki,
+    age: wiki?.age,
+    height: wiki?.height,
     country: countryName(found?.country),
     division: division(found?.division),
     record: found?.record || undefined,
