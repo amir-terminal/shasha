@@ -10,6 +10,7 @@ The emulator's address (10.0.2.15) is private to the Mac, so:
 Stop it with Ctrl-C when done: while it runs, anyone on the Wi-Fi can open the pairing page (pairing still
 needs the code on the TV). It copies bytes only and logs nothing but connection counts.
 """
+import os
 import socket
 import sys
 import threading
@@ -45,7 +46,8 @@ def pipe(src, dst):
 
 
 def main():
-    host = lan_ip()
+    # The address the QR shows (shasha.castHost); a VPN can make the guess below pick the wrong network.
+    host = os.environ.get("SHASHA_CAST_HOST") or lan_ip()
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((host, LISTEN_PORT))
