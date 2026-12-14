@@ -32,6 +32,11 @@ function world() {
         if (state.beinDown) return new Response('no', { status: 503 });
         return new Response(fx('bein-epg.html'), { status: 200, headers: { 'content-type': 'text/html' } });
       }
+      if (u.hostname === 'boxerbook.com') {
+        if (state.boxingDown) return new Response('{"title":"Too Many Requests"}', { status: 429 });
+        body = p.endsWith('/schedule') ? fx('boxerbook-schedule.json') : fx('boxerbook-results.json');
+        return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
       if (u.hostname === 'www.wikidata.org') {
         if (state.wikidataDown) return new Response('You are making too many requests', { status: 429 });
         body = u.searchParams.get('action') === 'wbsearchentities'
@@ -274,4 +279,35 @@ test('tv joins a day of games with the beIN guide, keeps the guide an hour and f
   assert.equal(r2.status, 200);
   assert.deepEqual(r2.body.airings, {});
   assert.equal((await get('/v2/tv?date=nope', w)).status, 400);
+});
+
+test('boxing comes from Boxerbook, credited, and one bout opens by id', async () => {
+  const w = world();
+  const r = await get('/v2/day?date=2026-12-19&tz=UTC', w, { BOXERBOOK_KEY: 'k' });
+  assert.equal(r.status, 200);
+  const box = r.body.games.filter((g) => g.league.id === 'boxing/pro');
+  assert.deepEqual(box.map((g) => g.id).sort(), ['boxing/pro:192178', 'boxing/pro:204197', 'boxing/pro:204198', 'boxing/pro:204199']);
+  assert.deepEqual(r.body.credits, [{ source: 'Boxerbook', url: 'https://boxerbook.com' }]);
+  // Haney vs Paro is on the 20th in UTC.
+  const next = await get('/v2/day?date=2026-12-20&tz=UTC', w);
+  assert.ok(next.body.games.some((g) => g.id === 'boxing/pro:204154'));
+  // One answer for every day and the game route: asked once.
+  assert.equal(w.calls.filter((u) => u.includes('boxerbook.com/v1/schedule')).length, 1);
+  const one = await get('/v2/game?id=boxing/pro:192178', w);
+  assert.equal(one.status, 200);
+  assert.equal(one.body.game.home.name, 'Nick Ball');
+  assert.equal((await get('/v2/game?id=boxing/pro:1', w)).status, 404);
+});
+
+test('the key goes in a header, and boxing failing leaves the rest of the day', async () => {
+  const w = world();
+  const seen = [];
+  const f = w.deps.fetch;
+  w.deps.fetch = async (url, init) => { if (String(url).includes('boxerbook')) seen.push(init?.headers?.['x-api-key']); return f(url, init); };
+  w.state.boxingDown = true;
+  const r = await get('/v2/day?date=2026-12-08&tz=UTC', w, { BOXERBOOK_KEY: 'k' });
+  assert.equal(r.status, 200);
+  assert.ok(r.body.games.length > 0);
+  assert.equal(r.body.credits, undefined);
+  assert.ok(seen.length > 0 && seen.every((k) => k === 'k'));
 });

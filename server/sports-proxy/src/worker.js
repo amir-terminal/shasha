@@ -26,10 +26,12 @@
  *   DAY_TTL     seconds a day with nothing on stays fresh  (default 600)
  *   LIVE_TTL    seconds anything being played stays fresh (default 30)
  *   SLOW_TTL    seconds tables, scorers, rounds and team lists stay fresh (default 3600; team lists 7 days)
+ *   BOXERBOOK_KEY  optional secret: Boxerbook API key (boxing; without one Boxerbook may refuse a cloud network)
  *
  * No dependencies: runs on Cloudflare Workers and, for tests, on Node 18+.
  */
 import * as bein from './bein.js';
+import * as boxerbook from './boxerbook.js';
 import * as espn from './espn.js';
 import * as wikidata from './wikidata.js';
 
@@ -85,6 +87,7 @@ function settings(env) {
     liveTtl: n(env.LIVE_TTL, 30),
     slowTtl: n(env.SLOW_TTL, 3600),
     tvTtl: n(env.TV_TTL, 3600),
+    boxerbookKey: env.BOXERBOOK_KEY || '',
   };
 }
 
@@ -105,11 +108,12 @@ async function day(p, cfg, deps) {
   const start = zonedMidnight(date, zone);
   const end = zonedMidnight(nextDate(date), zone);
   const utcDays = [...new Set([utcDate(start), utcDate(end - 1)])];
-  const lists = await Promise.all(utcDays.map((d) => utcDay(d, cfg, deps)));
+  const [box, ...lists] = await Promise.all([boxing(cfg, deps), ...utcDays.map((d) => utcDay(d, cfg, deps))]);
   const failed = lists.find((l) => l.errorStatus);
   if (failed && lists.every((l) => l.errorStatus)) return failed;
   const seen = new Set();
-  const games = lists.flatMap((l) => l.data?.games || [])
+  const boxingGames = box.data?.games || [];
+  const games = [...lists.flatMap((l) => l.data?.games || []), ...boxingGames]
     .filter((g) => g.start >= start && g.start < end && !seen.has(g.id) && seen.add(g.id))
     .sort((a, b) => a.start - b.start);
   // A golf tournament runs four days, an F1 session a couple of hours: kept when it overlaps the day.
@@ -117,7 +121,34 @@ async function day(p, cfg, deps) {
   const fields = lists.flatMap((l) => l.data?.fields || [])
     .filter((f) => f.start < end && (f.end || f.start + f.length * 60000) > start && !seenFields.has(f.id) && seenFields.add(f.id))
     .sort((a, b) => a.start - b.start);
-  return { data: { games, fields }, stale: lists.some((l) => l.stale) };
+  // Boxerbook's terms ask for a credit wherever its data is shown.
+  const credits = games.some((g) => g.league?.id === boxerbook.LEAGUE.id) ? [boxerbook.CREDIT] : undefined;
+  return { data: { games, fields, ...(credits ? { credits } : {}) }, stale: lists.some((l) => l.stale) };
+}
+
+/**
+ * Boxing from Boxerbook (ESPN has none): the next 30 days and the last 14 days' results in one answer for everyone,
+ * kept an hour (15 minutes on a fight night). Its free quota is small, so it is asked at most that often. A bout
+ * keeps the start the schedule gave it once it has moved to the results. Fails soft: no boxing, the rest stands.
+ */
+async function boxing(cfg, deps) {
+  const name = 'boxerbook/v1';
+  const ttl = (body) => ((body.games || []).some((g) => g.status === 'scheduled' && Math.abs(g.start - deps.now()) < 12 * 3600 * 1000) ? 900 : cfg.slowTtl);
+  const got = await cached(name, ttl, deps, async () => {
+    const old = await deps.cache.match(cacheKey(name));
+    // Starts older than the results window are of no more use.
+    const kept = old ? (await old.json())?.starts || {} : {};
+    const starts = Object.fromEntries(Object.entries(kept).filter(([, t]) => t > deps.now() - 16 * 24 * 3600 * 1000));
+    const headers = { accept: 'application/json', 'user-agent': 'ShashaSportsProxy/2', ...(cfg.boxerbookKey ? { 'x-api-key': cfg.boxerbookKey } : {}) };
+    const ask = async (path) => {
+      const r = await deps.fetch(`${boxerbook.BASE}${path}`, { headers });
+      if (!r.ok) throw new Error(`boxerbook ${r.status}`);
+      return r.json();
+    };
+    const [sched, res] = await Promise.all([ask('/schedule?when=30d'), ask('/results?days=14').catch(() => null)]);
+    return boxerbook.games(sched, res, starts);
+  });
+  return got.errorStatus ? { data: { games: [] } } : got;
 }
 
 /** A league's table, kept as long as /v2/table keeps it (the same cache). */
@@ -181,6 +212,10 @@ async function utcDay(d, cfg, deps) {
 async function oneGame(p, cfg, deps) {
   const id = p.get('id') || '';
   // "soccer/eng.1:401915290"; a UFC bout or tennis match adds its competition: "mma/ufc:600056789:401913649", "tennis/atp:865-2026:187758".
+  if (/^boxing\/pro:\d{1,12}$/.test(id)) {
+    const g = (await boxing(cfg, deps)).data?.games?.find((x) => x.id === id);
+    return g ? { data: { game: g } } : { errorStatus: 404, data: { error: 'no such game' } };
+  }
   const m = /^([a-z]+\/[a-z0-9._]+):(\d{1,12}(?:-\d{4})?)(?::(\d{1,12}))?$/.exec(id);
   if (!m || !espn.LEAGUE_IDS.has(m[1])) return bad('unknown game');
   const [, leagueId, event, comp] = m;

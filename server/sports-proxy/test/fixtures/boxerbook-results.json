@@ -1,0 +1,77 @@
+{
+ "days": 14,
+ "from": "2026-12-01",
+ "to": "2026-12-14",
+ "country": null,
+ "division": null,
+ "truncated": false,
+ "bouts": [
+  {
+   "id": 210105,
+   "date": "2026-12-12",
+   "a": {
+    "name": "Isaias Lucero Gonzalez",
+    "record": null
+   },
+   "b": {
+    "id": 17155,
+    "name": "Hebert Conceição",
+    "slug": "hebert-conceicao-q68101629",
+    "record": "12-0-0",
+    "country": "BR"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "b",
+   "method": "TKO",
+   "round": 8,
+   "time": "2:51",
+   "confirmation": "single_source",
+   "division": "mid",
+   "title_text": null,
+   "event_id": null,
+   "url": "https://boxerbook.com/bouts/210105/isaias-lucero-gonzalez-vs-hebert-conceicao"
+  },
+  {
+   "id": 192177,
+   "date": "2026-12-12",
+   "a": {
+    "id": 6568,
+    "name": "Callum Smith",
+    "slug": "callum-smith-q16233579",
+    "record": "32-2-0",
+    "country": "GB"
+   },
+   "b": {
+    "id": 7313,
+    "name": "Dmitry Bivol",
+    "slug": "dmitry-bivol-q18236558",
+    "record": "25-1-0",
+    "country": "KG"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "b",
+   "method": "UD",
+   "round": 12,
+   "time": null,
+   "confirmation": "reciprocal",
+   "division": "lhea",
+   "title_text": "WBA, IBF and WBO light heavyweight titles",
+   "event_id": 11874,
+   "url": "https://boxerbook.com/bouts/192177/callum-smith-vs-dmitry-bivol"
+  }
+ ],
+ "url": "https://boxerbook.com/results",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/results"
+ },
+ "as_of": "2026-12-14T03:32:01Z"
+}

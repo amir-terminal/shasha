@@ -1,0 +1,663 @@
+{
+ "when": "30d",
+ "from": "2026-12-14",
+ "to": "2027-01-12",
+ "country": null,
+ "division": null,
+ "truncated": false,
+ "events": [
+  {
+   "id": 11920,
+   "date": "2026-12-14",
+   "venue": "Korakuen Hall",
+   "city": null,
+   "country": "JP",
+   "promoter": "戸髙秀樹プロモーション",
+   "broadcasts": [
+    {
+     "platform": "BOXING RAISE",
+     "region": "JP",
+     "url": null
+    }
+   ],
+   "url": "https://boxerbook.com/events/11920/2026-12-14",
+   "bouts": [
+    {
+     "id": 210064,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "川村 空",
+      "record": null
+     },
+     "b": {
+      "name": "Chihiro Tanaka",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 4,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210064/boxer-vs-chihiro-tanaka"
+    },
+    {
+     "id": 210065,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "山崎 大典",
+      "record": null
+     },
+     "b": {
+      "name": "武田 大知",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 4,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210065"
+    },
+    {
+     "id": 210066,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "本多 大翼",
+      "record": null
+     },
+     "b": {
+      "name": "上村 健介",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 4,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210066"
+    },
+    {
+     "id": 210067,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "Taiki Watanabe",
+      "record": null
+     },
+     "b": {
+      "name": "Shota Takeshi",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 4,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210067/taiki-watanabe-vs-shota-takeshi"
+    },
+    {
+     "id": 210068,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "井上 偉心",
+      "record": null
+     },
+     "b": {
+      "name": "Tiraphat Kunsuunnun",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 6,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210068/boxer-vs-tiraphat-kunsuunnun"
+    },
+    {
+     "id": 210069,
+     "date": "2026-12-14",
+     "status": "scheduled",
+     "a": {
+      "name": "Takeshi Wada",
+      "record": null
+     },
+     "b": {
+      "name": "Rikito Hirayama",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 6,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210069/takeshi-wada-vs-rikito-hirayama"
+    }
+   ]
+  },
+  {
+   "id": 11875,
+   "date": "2026-12-19",
+   "start_utc": "2026-12-19T21:00Z",
+   "venue": "O2 Arena",
+   "city": "Belfast",
+   "country": "GB",
+   "promoter": "Queensberry Promotions",
+   "broadcasts": [
+    {
+     "platform": "DAZN",
+     "region": "US",
+     "url": "https://boxerbook.com/go/dazn?s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "ES",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-ES%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "MX",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-MX%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "US-es",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-US%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "UK",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-GB%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "IE",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-IE%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "CA",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-CA%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "DE",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fde-DE%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "IT",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fit-IT%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "FR",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Ffr-FR%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "BR",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fpt-BR%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "AU",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-AU%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "JP",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fja-JP%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "NZ",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-NZ%2Fschedule&s=ai",
+     "partner": true
+    }
+   ],
+   "url": "https://boxerbook.com/events/11875/2026-12-19-belfast",
+   "bouts": [
+    {
+     "id": 192178,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 20490,
+      "name": "Anthony Cacace",
+      "slug": "anthony-cacace-q83947153",
+      "record": "26-1-0",
+      "country": "GB"
+     },
+     "b": {
+      "id": 2692,
+      "name": "Nick Ball",
+      "slug": "nick-ball-q124805598",
+      "record": "23-1-1",
+      "country": "GB"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "sfea",
+     "scheduled_rounds": 12,
+     "title_text": "WBA junior lightweight title",
+     "url": "https://boxerbook.com/bouts/192178/anthony-cacace-vs-nick-ball"
+    },
+    {
+     "id": 204197,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 19227,
+      "name": "Lewis Crocker",
+      "slug": "lewis-crocker-q95686762",
+      "record": "22-1-0",
+      "country": "GB"
+     },
+     "b": {
+      "id": 3646,
+      "name": "Owen Cooper",
+      "slug": "owen-cooper-q133162057",
+      "record": "12-2-0"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "wel",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204197/lewis-crocker-vs-owen-cooper"
+    },
+    {
+     "id": 204198,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 20857,
+      "name": "Henry Turner",
+      "slug": "henry-turner-b20857",
+      "record": "0-1-0"
+     },
+     "b": {
+      "id": 4266,
+      "name": "Tyrone McKenna",
+      "slug": "tyrone-mckenna-q136306990",
+      "record": "5-7-0",
+      "country": "GB"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "wel",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204198/henry-turner-vs-tyrone-mckenna"
+    },
+    {
+     "id": 204199,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 20978,
+      "name": "Steven Cairns",
+      "slug": "steven-cairns-b20978",
+      "record": "2-0-0"
+     },
+     "b": {
+      "id": 20991,
+      "name": "Josh Blenkiron",
+      "slug": "josh-blenkiron-b20991",
+      "record": "2-1-0"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "lig",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204199/steven-cairns-vs-josh-blenkiron"
+    },
+    {
+     "id": 204200,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 20942,
+      "name": "Eoghan Lavin",
+      "slug": "eoghan-lavin-b20942",
+      "record": "3-0-0"
+     },
+     "b": {
+      "id": 21194,
+      "name": "Graham McCormack",
+      "slug": "graham-mccormack-b21194",
+      "record": "0-1-1"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "mid",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204200/eoghan-lavin-vs-graham-mccormack"
+    },
+    {
+     "id": 209623,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-19T21:00Z",
+     "status": "scheduled",
+     "a": {
+      "name": "Paddy Walsh",
+      "record": null
+     },
+     "b": {
+      "id": 567,
+      "name": "Reese Lynch",
+      "slug": "reese-lynch-q109424022",
+      "record": "4-0-0",
+      "country": "GB"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "other",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/209623/paddy-walsh-vs-reese-lynch"
+    }
+   ]
+  },
+  {
+   "id": 21043,
+   "date": "2026-12-19",
+   "start_utc": "2026-12-20T01:05Z",
+   "venue": null,
+   "city": "San Francisco",
+   "country": null,
+   "promoter": null,
+   "broadcasts": [
+    {
+     "platform": "DAZN PPV",
+     "region": "worldwide",
+     "url": "https://boxerbook.com/go/dazn-ppv?s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "US",
+     "url": "https://boxerbook.com/go/dazn?s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "MX",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-MX%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "US-es",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-US%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "CA",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-CA%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "BR",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fpt-BR%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "ES",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-ES%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "UK",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-GB%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "IE",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-IE%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "IT",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fit-IT%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "FR",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Ffr-FR%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "JP",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fja-JP%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "NZ",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-NZ%2Fschedule&s=ai",
+     "partner": true
+    }
+   ],
+   "url": "https://boxerbook.com/events/21043/2026-12-19-san-francisco",
+   "bouts": [
+    {
+     "id": 204154,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "id": 16520,
+      "name": "Devin Haney",
+      "slug": "devin-haney-q64009596",
+      "record": "33-0-0",
+      "country": "US"
+     },
+     "b": {
+      "id": 703,
+      "name": "Liam Paro",
+      "slug": "liam-paro-q110191903",
+      "record": "28-1-0",
+      "country": "AU"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "wel",
+     "scheduled_rounds": 12,
+     "title_text": "WBO welterweight title and Paro's IBF welterweight title",
+     "main_event": true,
+     "url": "https://boxerbook.com/bouts/204154/devin-haney-vs-liam-paro"
+    },
+    {
+     "id": 204155,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "id": 19834,
+      "name": "Abel Ramos",
+      "slug": "abel-ramos-q131226064",
+      "record": "33-6-3",
+      "country": "US"
+     },
+     "b": {
+      "id": 2860,
+      "name": "Brian Norman Jr.",
+      "slug": "brian-norman-jr-q125975589",
+      "record": "30-1-0",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "wel",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204155/abel-ramos-vs-brian-norman-jr"
+    },
+    {
+     "id": 209622,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "name": "Francis Hogan",
+      "record": null
+     },
+     "b": {
+      "id": 20839,
+      "name": "Jesus Alejandro Ramos",
+      "slug": "jesus-alejandro-ramos-b20839",
+      "record": "12-1-0"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "mid",
+     "scheduled_rounds": 12,
+     "title_text": "WBC interim middleweight title",
+     "url": "https://boxerbook.com/bouts/209622/francis-hogan-vs-jesus-alejandro-ramos"
+    },
+    {
+     "id": 209870,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "id": 19475,
+      "name": "Delante Johnson",
+      "slug": "delante-johnson-q97996543",
+      "record": "18-0-0",
+      "country": "US"
+     },
+     "b": {
+      "id": 20993,
+      "name": "Julio Luna Avila",
+      "slug": "julio-luna-avila-b20993",
+      "record": "1-1-0"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "wel",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/209870/delante-johnson-vs-julio-luna-avila"
+    },
+    {
+     "id": 209871,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "name": "Benjamin Johnson",
+      "record": null
+     },
+     "b": {
+      "name": "Juan Aranda",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/209871/benjamin-johnson-vs-juan-aranda"
+    },
+    {
+     "id": 209872,
+     "date": "2026-12-19",
+     "start_utc": "2026-12-20T01:05Z",
+     "status": "scheduled",
+     "a": {
+      "name": "Guillermo Gutierrez",
+      "record": null
+     },
+     "b": {
+      "name": "Jordan Roach",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/209872/guillermo-gutierrez-vs-jordan-roach"
+    }
+   ]
+  }
+ ],
+ "url": "https://boxerbook.com/schedule",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/schedule"
+ },
+ "as_of": "2026-12-14T03:31:58Z"
+}
