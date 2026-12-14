@@ -132,7 +132,7 @@ async function day(p, cfg, deps) {
  * keeps the start the schedule gave it once it has moved to the results. Fails soft: no boxing, the rest stands.
  */
 async function boxing(cfg, deps) {
-  const name = 'boxerbook/v1';
+  const name = 'boxerbook/v2'; // v2: boxers by slug
   const ttl = (body) => ((body.games || []).some((g) => g.status === 'scheduled' && Math.abs(g.start - deps.now()) < 12 * 3600 * 1000) ? 900 : cfg.slowTtl);
   const got = await cached(name, ttl, deps, async () => {
     const old = await deps.cache.match(cacheKey(name));
