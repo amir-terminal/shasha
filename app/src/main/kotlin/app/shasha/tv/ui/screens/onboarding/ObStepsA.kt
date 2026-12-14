@@ -51,7 +51,12 @@ import app.shasha.tv.platform.ClockFormat
 import app.shasha.tv.platform.FeatureFlags
 import app.shasha.tv.platform.LocaleController
 import app.shasha.tv.ui.components.ButtonKind
+import app.shasha.core.cast.FieldKind
+import app.shasha.core.cast.PhoneAction
+import app.shasha.core.cast.PhoneStatus
 import app.shasha.tv.ui.components.ChoiceDialog
+import app.shasha.tv.ui.components.PhoneQrCode
+import app.shasha.tv.ui.components.QrCode
 import app.shasha.tv.ui.components.ShashaButton
 import app.shasha.tv.ui.theme.BodyFamily
 import app.shasha.tv.ui.theme.DisplayFamily
@@ -97,6 +102,23 @@ fun LanguageStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit
         primaryLabel = stringResource(R.string.ob_continue),
         onPrimary = onNext,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = listOf(
+                phoneChoice("lang", stringResource(R.string.ob_step_language), current, LocaleController.offered.map { it to NativeNames.getValue(it) }),
+                phoneChoice(
+                    "region", stringResource(R.string.ob_region), draft.region ?: "auto",
+                    listOf("auto" to stringResource(R.string.ob_region_auto)) + countries, sub = stringResource(R.string.ob_region_sub),
+                ),
+                phoneChoice("clock", stringResource(R.string.ob_clock), draft.clock.name, ClockFormat.entries.map { it.name to clockLabels[it.ordinal] }, sub = stringResource(R.string.ob_clock_sub)),
+            ),
+            onField = { id, v ->
+                when (id) {
+                    "lang" -> if (v in LocaleController.offered && v != current) { vm.onLanguagePicked(v); LocaleController.set(context as Activity, v) }
+                    "region" -> vm.setRegion(v.takeIf { r -> r != "auto" && countries.any { it.first == r } })
+                    "clock" -> ClockFormat.entries.firstOrNull { it.name == v }?.let(vm::setClock)
+                }
+            },
+        ),
         leftExtras = {
             ValueRow(
                 stringResource(R.string.ob_region), stringResource(R.string.ob_region_sub),
@@ -191,12 +213,52 @@ fun SourcesStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit)
         onPrimary = { vm.addSource(onNext) },
         primaryEnabled = form.test != TestUi.Running,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = buildList {
+                add(
+                    phoneChoice("kind", stringResource(R.string.phone_source_kind), form.choice.name, SourceKinds.map { it.choice.name to stringResource(it.title) })
+                        .let { f -> f.copy(options = f.options.mapIndexed { n, o -> o.copy(sub = stringResource(SourceKinds[n].desc)) }) },
+                )
+                when (form.choice) {
+                    SourceChoice.XTREAM -> {
+                        add(phoneText("server", FieldKind.URL, stringResource(R.string.ob_f_server), form.server, placeholder = "http://server.example:8080"))
+                        // Logins and playlist links (which often hold a login) are never sent back to the phone.
+                        add(phoneText("username", FieldKind.TEXT, stringResource(R.string.ob_f_username), form.username, echo = false))
+                        add(phoneText("password", FieldKind.PASSWORD, stringResource(R.string.ob_f_password), form.password, echo = false))
+                    }
+                    SourceChoice.M3U -> {
+                        add(phoneText("m3u", FieldKind.URL, stringResource(R.string.ob_f_playlist), form.m3uUrl, echo = false, placeholder = "http://provider.example/playlist.m3u"))
+                        add(phoneText("epg", FieldKind.URL, stringResource(R.string.ob_f_guide), form.epgUrl, echo = false, placeholder = stringResource(R.string.ob_f_guide_ph)))
+                    }
+                    SourceChoice.STREMIO -> add(phoneNote("note", stringResource(R.string.ob_src_stremio_note)))
+                    SourceChoice.FILE -> {
+                        add(phoneNote("note", stringResource(R.string.ob_src_file_note)))
+                        add(phoneNote("file", form.fileName ?: stringResource(R.string.phone_file_on_tv)))
+                    }
+                }
+                if (draft.sources.isNotEmpty()) add(phoneNote("added", pluralStringResourceCompat(R.plurals.ob_sources_added, draft.sources.size)))
+            },
+            actions = if (form.choice == SourceChoice.STREMIO) emptyList()
+            else listOf(PhoneAction("test", stringResource(R.string.ob_test), enabled = form.test != TestUi.Running)),
+            status = form.test.phoneStatus(stringResource(kind.hint), stringResource(R.string.ob_testing)),
+            onField = { id, v ->
+                when (id) {
+                    "kind" -> SourceChoice.entries.firstOrNull { it.name == v }?.let(vm::chooseSource)
+                    "server" -> vm.editForm { it.copy(server = v) }
+                    "username" -> vm.editForm { it.copy(username = v) }
+                    "password" -> vm.editForm { it.copy(password = v) }
+                    "m3u" -> vm.editForm { it.copy(m3uUrl = v) }
+                    "epg" -> vm.editForm { it.copy(epgUrl = v) }
+                }
+            },
+            onAction = { id -> if (id == "test" && form.test != TestUi.Running) vm.testSource() },
+        ),
         leftExtras = {
             Row(
                 Modifier.fillMaxWidth().background(ShashaColors.GlassList, RoundedCornerShape(9.dp)).border(0.5.dp, ShashaColors.GlassBorder, RoundedCornerShape(9.dp)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                QrPlaceholder(66.dp)
+                PhoneQrCode(66.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(stringResource(R.string.ob_src_phone), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 9.sp))
                     Text(stringResource(R.string.ob_src_phone_d), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 7.5.sp, lineHeight = 11.25.sp))
@@ -295,6 +357,31 @@ fun StremioStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit)
         primaryLabel = stringResource(R.string.ob_continue),
         onPrimary = onNext,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = if (s.connectedEmail != null) listOf(
+                phoneNote("connected", stringResource(R.string.ob_stremio_connected, s.connectedEmail)),
+                phoneNote("addons", pluralStringResourceCompat(R.plurals.ob_addons_found, s.addons.size)),
+            ) else listOf(
+                phoneText("email", FieldKind.EMAIL, stringResource(R.string.ob_f_email), s.email, echo = false),
+                phoneText("password", FieldKind.PASSWORD, stringResource(R.string.ob_f_password), s.password, echo = false),
+                phoneNote("privacy", stringResource(R.string.ob_stremio_privacy)),
+            ),
+            actions = if (s.connectedEmail != null || !FeatureFlags.STREMIO_ACCOUNT) emptyList() else listOf(
+                PhoneAction("signin", stringResource(if (s.busy) R.string.ob_stremio_signing_in else R.string.ob_stremio_sign_in), enabled = !s.busy),
+            ),
+            status = s.error?.let { PhoneStatus(it, PhoneStatus.WARN) } ?: if (s.busy) PhoneStatus(stringResource(R.string.ob_stremio_signing_in), PhoneStatus.BUSY) else null,
+            onField = { id, v ->
+                // Typing on the phone opens the email form on the TV, so the TV follows along.
+                if (s.connectedEmail == null && FeatureFlags.STREMIO_ACCOUNT) {
+                    if (!s.showEmail) vm.showStremioEmail(true)
+                    when (id) {
+                        "email" -> vm.editStremio { it.copy(email = v) }
+                        "password" -> vm.editStremio { it.copy(password = v) }
+                    }
+                }
+            },
+            onAction = { id -> if (id == "signin" && !s.busy && s.connectedEmail == null) { if (!s.showEmail) vm.showStremioEmail(true); vm.stremioSignIn() } },
+        ),
         leftExtras = {
             listOf(R.string.ob_stremio_b1, R.string.ob_stremio_b2, R.string.ob_stremio_b3).forEach {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -314,7 +401,8 @@ fun StremioStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit)
                     Modifier.fillMaxWidth().background(ObColors.StremioPanel, RoundedCornerShape(11.dp)).border(0.5.dp, ObColors.StremioBorder, RoundedCornerShape(11.dp)).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp),
                 ) {
-                    QrPlaceholder(120.dp)
+                    // Stremio's own link code (behind FeatureFlags.STREMIO_LINK_CODE), not Shasha Connect.
+                    QrCode(null, 120.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(stringResource(R.string.ob_stremio_scan), color = ShashaColors.TextPrimary, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp))
                         Text(stringResource(R.string.ob_stremio_or_code), color = ShashaColors.TextSecondary, style = TextStyle(fontFamily = BodyFamily, fontSize = 8.5.sp))

@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import app.shasha.tv.ui.components.LocalPhoneLink
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -135,8 +138,10 @@ fun ObScaffold(
     onSkip: (() -> Unit)? = null,
     primaryEnabled: Boolean = true,
     leftExtras: @Composable ColumnScope.() -> Unit = {},
+    phone: ObPhoneSpec = ObPhoneSpec(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    ObPhone(step, kicker, title, body, primaryLabel, onBack, onPrimary, onSkip, primaryEnabled, spec = phone)
     Box(modifier.fillMaxSize().background(ShashaColors.Bg)) {
         Image(painterResource(step.backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(if (LocalLayoutDirection.current == LayoutDirection.Rtl) ScrimRtl else Scrim))
@@ -419,6 +424,11 @@ fun TvTextField(
     val interaction = remember { MutableInteractionSource() }
     val keyboard = LocalSoftwareKeyboardController.current
     val style = TextStyle(fontFamily = BodyFamily, fontSize = 9.5.sp, color = ShashaColors.TextPrimary)
+    // A paired phone's keyboard (CASTING `text`) fills this field while it has focus.
+    val phone = LocalPhoneLink.current
+    val phoneOwner = remember { Any() }
+    val latestChange by rememberUpdatedState(onValueChange)
+    DisposableEffect(phone) { onDispose { phone?.blurText(phoneOwner) } }
 
     LaunchedEffect(editing) {
         if (editing) { inner.requestFocus(); keyboard?.show() }
@@ -434,6 +444,7 @@ fun TvTextField(
         Box(
             Modifier
                 .fillMaxWidth()
+                .onFocusChanged { if (it.hasFocus) phone?.focusText(phoneOwner) { t -> latestChange(t) } else phone?.blurText(phoneOwner) }
                 .focusRequester(frame)
                 .focusRing(interaction, 6.dp)
                 .background(ObColors.InputBg, RoundedCornerShape(6.dp))
@@ -468,18 +479,6 @@ fun TvTextField(
                 },
             )
         }
-    }
-}
-
-/** QR code slot. A placeholder until the cast server can serve the phone pages (milestone 12). */
-@Composable
-fun QrPlaceholder(size: Dp, modifier: Modifier = Modifier) {
-    val desc = stringResource(R.string.a11y_qr_placeholder)
-    Box(
-        modifier.size(size).background(ShashaColors.TextPrimary, RoundedCornerShape(size / 20)).semantics { contentDescription = desc },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(stringResource(R.string.qr_placeholder), color = ShashaColors.Bg, style = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 6.5.sp))
     }
 }
 

@@ -67,7 +67,7 @@ Claude Code updates this file after each milestone.
 - App locale set to Arabic: Welcome, Home and the rail mirror correctly.
 
 **Screens vs screenshots**
-- `01-01` Welcome: matches within a few px. Title block needed a manual 20 px lift: CSS line-height .98 lets glyphs overflow the line box, Compose doesn't. QR is a placeholder (real QR with the cast server in M12). In Arabic the title wraps to three lines.
+- `01-01` Welcome: matches within a few px. Title block needed a manual 20 px lift: CSS line-height .98 lets glyphs overflow the line box, Compose doesn't. The QR and code are real since “Set up from my phone” (see that section). In Arabic the title wraps to three lines.
 - `09-01` Style guide: same grid and content, built from live components, so the “rest / focused” pairs show focus only on the item that has it; two extra buttons (Favourite, Details) demonstrate the colour keys; a Debug row and a hint bar are added. The board draws the “Hero 92” sample at 72 px; we do the same there, the real Hero style stays 92 px.
 - `09-02` Rail: avatar, item and bottom-item positions match 03-01/09-02 to ±1 px. Profile name is design sample data (`DesignData`) until profiles exist (M4).
 - `09-03` Hint bar: matches; on menu screens it starts right of the rail as in 03-01.
@@ -114,7 +114,7 @@ Claude Code updates this file after each milestone.
 - `01-01`…`01-10`, Tour `01-11`: layout, copy and focus match. Title lines needed small manual trims (CSS line boxes vs Compose).
 - `01-09` Building: the ETA line shows “Still working…” because there is no real estimate. The “Demo” button is left out because the app ships no content.
 - `02-01` Launch: one row per *job* (Live, VOD, Guide, Addons, Sports) instead of one per source, with a kind tag (XTREAM/M3U/EPG/ADDON/SPORT).
-- `07-01` Sources: matches after layout fixes. The “Health” pill has no dead-channel count and shows “arrives later” until M10. The phone code is “––––” until the cast server exists (M12). The guide row shows the programme count instead of “% matched” (matching arrives in M6).
+- `07-01` Sources: matches after layout fixes. The “Health” pill has no dead-channel count and shows “arrives later” until M10. The phone card shows the real QR and pairing code (Set up from my phone). The guide row shows the programme count instead of “% matched” (matching arrives in M6).
 
 **Deviations / decisions to confirm**
 - Remove asks for confirmation (not in the design). OK on a source row opens its options menu.
@@ -886,10 +886,49 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Deviations: no Medal alerts button (nothing to alert on without a source). Watch the final opens Live TV and Live now opens Sports: no events with channels yet. The Games row under the hero (olyRow) and following a country are not built. Only the debug demo shows it: `--es demo_hero olympics`.
 - Seen on the emulator (demo). Not checked in Arabic.
 
+## Set up from my phone · Shasha Connect, first part of M12 (2026-12-12)
+Replaces the placeholder QR on Welcome (01-01). The phone scans, pairs and then does every setup step; the TV follows along.
+
+**Built**
+- Core `qr/QrCode`: QR encoder written for Shasha (owner's choice: no QR library). Byte mode, versions 1–10, levels L/M/Q/H, mask chosen by penalty. 10 tests: the standard's Reed–Solomon example, format/version bit tables, capacities, alignment positions, and every version × level × mask read back by a small decoder in the tests. The Welcome and 01-03 codes on the emulator also decode with macOS's own barcode reader.
+- Core `cast/Pairing`: 4-digit code + a 12-character secret in the QR link (`http://<tv-ip>:<port>/pair?code=<secret>`), device token of 32 characters, only its SHA-256 kept; 5 wrong codes → new code; offers expire after 15 min; constant-time compares. Core `cast/PhoneProtocol`: the form the TV sends (`PhoneForm`: fields, actions, status, language, RTL) and the phone's messages (`field`, `action`, `text`, `key`, `hello`), size-limited. 12 tests. 321 core tests pass.
+- App `platform/cast/CastServer` (Ktor CIO + WebSockets 3.6.2, on the CLAUDE.md list, added to the catalog): port 8571 or the next free one up to 8590, runs while the app is visible (stops 8 s after the app leaves the screen, so a language change that recreates the activity keeps the phone connected). Serves `assets/web/` (four whitelisted files), `/api/hello`, `/api/pair`, `/ws`. Only requests addressed to an IP literal are served (no DNS rebinding). Logs nothing about requests. `CastDevices` keeps the token hashes. `PhoneLink` passes forms and events between the server and the screens.
+- App `ui/components/QrCode` (`QrCode`, `PhoneQrCode`, `phonePairingCode`) on Welcome (01-01), First source (01-03) and Sources (07-01); ready for the Cast hub. The Stremio step's QR stays a placeholder: it is Stremio's own link code (still off).
+- Every setup step describes itself to the phone (`ObPhone`, through `ObScaffold`): Language (language, region, clock), Sources (kind, Xtream / playlist fields, Test connection with its result), Stremio (email sign-in), Profiles (names, kids, opens on, PIN, add), Sports (only a note: teams are picked on the TV), Interests (genres, languages, the three toggles), Preferences (8 toggles), Setting up (progress), Done (Start watching, tour). Back, Skip and the primary button do what the TV's do. Welcome shows Get started.
+- Secrets are never sent back to the phone: Xtream username and password, playlist and guide links (they often hold a login) and Stremio email/password come back only as "filled".
+- A focused `TvTextField` anywhere in the app takes CASTING `text` from the phone. Screens without a form of their own show the phone a remote: arrows, OK, Back, Menu, Play and a "Type on the TV" box. MainActivity sends the phone's keys through the same key handling as the remote's.
+- Phone page `assets/web/` (HTML/CSS/JS, no build step, no outside requests): pairing (QR: confirm the code shown; typed address: enter the code), then the TV's form, drawn in the TV's language (English and Arabic, RTL). Styled after 08-03 (colours from tokens.json, device pill, rounded controls). Reconnects by itself; a forgotten phone goes back to pairing.
+- Debug only: `shasha.castHost` in `local.properties` makes the QR show another address, and `tools/cast-relay.py` relays the Mac's LAN port to the emulator (after `adb forward tcp:8571 tcp:8571`), so a real phone can reach the emulator.
+
+**Checked on the emulator** (through `adb forward`, phone page in a 390 × 844 browser)
+- Welcome shows a real QR and `[code]`; the QR decodes to the pairing link. Pair from the QR link; pair by typing the code; 5 wrong codes give a new code on the TV; a non-IP Host is refused (403); unknown files 404.
+- Get started on the phone opened Language on the TV; Arabic picked on the phone switched the TV to Arabic and the phone to Arabic / RTL without losing the connection; back to English; Continue → Sources; typing the server and username on the phone filled the TV's fields as they were typed; Test connection's "Can't reach it" showed on the phone; Skip through Stremio, Profiles, Sports, Interests (Drama toggled from the phone, on the TV too); Back from the phone all the way to Welcome. Made-up test values only; no stream opened; Finish setup not pressed.
+- Both flavors build; lint passes.
+- **Not checked:** a real phone (needs the relay, see above); the remote form (Sources and other screens after setup); Preferences, Setting up and Done from the phone (Finish setup would have completed setup on the emulator).
+
+**Phone pages, second pass (2026-12-13)**
+- Layout: a sticky top bar (Back arrow · the TV · Skip), the step, and a sticky dock with the primary button in thumb reach (Done: Take the tour beside Start watching). Step buttons (Test connection, Sign in, Add a profile) sit under their fields, with the TV's status line right after them (a spinner while it works).
+- Progress: one segment per step with "Step n of 9 · name" and "Next: …". Welcome lists the seven steps; Done shows a check.
+- Cards: fields can share a titled card (`PhoneField.group`): one card per profile, with stable labels (Name, Opens on), so typing a name no longer rebuilds the page. Choices can carry a description (`PhoneOption.sub`): the source kinds show the TV's descriptions as a radio list. Labels: "How did your provider give you access?" (new string, EN/AR).
+- Each text field shows "✓ On the TV" once the TV has it (secrets: once filled). A Paste button on empty non-password fields where the browser allows it (a secure page, so not on the plain-HTTP LAN page yet). Multi-choices are chips with a check. Pairing code shown as digit tiles, still bracketed.
+- The remote gained Home (08-03's four keys). Step changes fade in (off with reduced motion); Back flips in Arabic.
+- Fix: if the form rebuilt during a step, text typed on the phone was lost; it and the caret are now kept.
+- Core: `PhoneForm.stepLabels`, `PhoneField.group`, `PhoneOption.sub`, sent only when set. 1 test.
+- Checked in a 390 × 844 browser against a mock TV (all steps, Arabic, pairing, remote); not yet on the emulator.
+
+**Deviations / decisions to confirm**
+- No design exists for the phone's setup pages: they follow 08-03's look. Please review.
+- The code keeps the design's brackets, “[0978]” (owner's choice).
+- No approval on the TV for a new phone (CASTING: "ask with PIN" by default): during first setup there is no PIN yet, and scanning the QR proves the phone sees the screen. Approval arrives with the Cast hub and Settings.
+- The TV gives no sign that a phone is connected (not in the design). `PhoneLink.phones` has the count if a design wants it.
+- Plain HTTP on the LAN, as CASTING describes: logins typed on the phone cross the home network unencrypted.
+- Not done yet: mDNS advertising, the Cast hub, device list and revoke, Send / Now playing / desktop pages, Google Cast, DLNA.
+
 ## Decided
 - App name: **Shasha** (شاشة) — logo “Channel stack”, files in `assets/brand/`
 - `applicationId` placeholder `app.shasha.tv` until confirmed (one place, set up in M2)
 - Extra dependencies approved: kxml2 (compileOnly + tests), JUnit 5 (JUnit 6.x line)
+- M12 (2026-12-12): Ktor server (CIO, WebSockets) from the CLAUDE.md list; QR codes from our own encoder in core, no QR library; the phone mirrors each setup step's form; the pairing code keeps the design's brackets
 - M3 stack added (all on the CLAUDE.md list): Hilt, Room, DataStore, WorkManager, Coil, KSP
 - M4: one PIN per profile; Manage profiles = edit mode on Who's watching; Kids row in Edit profile; picking a profile switches to its language
 - M5: playlist logos with letter tiles as fallback; preloading only for Xtream with 2+ connections; Kids profiles see only kids groups
@@ -905,6 +944,7 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
 - Sports data (2026-12-04): **API-Football** behind the **Shasha sports proxy** (`server/sports-proxy`, a Cloudflare Worker with no dependencies). The provider key lives only on the proxy as a secret; the app holds none. This replaces the same day's "key built into the app" choice, so "secrets only in encrypted storage" holds again. The app reads the proxy address from `local.properties` (`shasha.sportsProxyUrl`, optional `shasha.sportsAppToken`). New top-level folder `server/`.
 
 ## Open questions
+- Sources (07-01) phone card says "open the local address shown here", but the design shows no address. Show `http://<ip>:<port>` under the QR?
 - Final `applicationId` (suggested `app.shasha.tv`)
 - Options menu (Hold OK) has no design — current version described under Milestone 2
 - Remaining doc conflicts:

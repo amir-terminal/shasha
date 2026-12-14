@@ -1,5 +1,7 @@
 package app.shasha.tv.ui.screens.onboarding
 
+import app.shasha.core.cast.FieldKind
+import app.shasha.core.cast.PhoneAction
 import app.shasha.tv.ui.components.ProfileColors
 
 import androidx.compose.foundation.Image
@@ -99,6 +101,29 @@ fun ProfilesStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit
         primaryLabel = stringResource(R.string.ob_continue),
         onPrimary = onNext,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = draft.profiles.flatMapIndexed { i, p ->
+                // One card per profile. Labels stay put while the name is typed, so the phone keeps its keyboard.
+                val group = stringResource(R.string.ob_profile_new, i + 1).let { if (p.owner) "$it · ${stringResource(R.string.ob_profile_owner)}" else it }
+                buildList {
+                    add(phoneText("name:$i", FieldKind.TEXT, stringResource(R.string.ob_f_name), p.name))
+                    if (!p.owner) add(phoneToggle("kids:$i", stringResource(R.string.phone_kids_profile), p.kids, sub = stringResource(R.string.ob_profile_kids_sub)))
+                    add(phoneChoice("start:$i", stringResource(R.string.phone_opens_on), p.start.name, SetupStartScreens.map { it.name to stringResource(it.label()) }))
+                    add(phoneToggle("pin:$i", stringResource(R.string.ob_profile_pin), p.pin))
+                }.map { it.copy(group = group) }
+            },
+            actions = if (draft.profiles.size < MAX_PROFILES) listOf(PhoneAction("add", stringResource(R.string.phone_add_profile))) else emptyList(),
+            onField = { id, v ->
+                val i = id.substringAfter(':').toIntOrNull()
+                if (i != null && i in draft.profiles.indices) when (id.substringBefore(':')) {
+                    "name" -> vm.editProfile(i) { it.copy(name = v.take(20)) }
+                    "kids" -> if (!draft.profiles[i].owner) vm.editProfile(i) { it.copy(kids = v == "true") }
+                    "start" -> SetupStartScreens.firstOrNull { it.name == v }?.let { st -> vm.editProfile(i) { it.copy(start = st) } }
+                    "pin" -> vm.editProfile(i) { it.copy(pin = v == "true") }
+                }
+            },
+            onAction = { id -> if (id == "add") vm.addProfile() },
+        ),
     ) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(4.dp)) {
             itemsIndexed(draft.profiles, key = { _, p -> p.key }) { i, p ->
@@ -217,6 +242,11 @@ fun SportsStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Unit) 
         runCatching { firstTile.requestFocus() }
     }
     val total = state.competitions.size + teams.picked.size
+    ObPhone(
+        ObStep.SPORTS, stringResource(R.string.follow_kicker), stringResource(R.string.follow_title), stringResource(R.string.follow_body),
+        pluralStringResource(R.plurals.follow_continue, total, total), onBack, onNext, onSkip = onNext, skipLabel = stringResource(R.string.follow_skip),
+        spec = ObPhoneSpec(fields = listOf(phoneNote("tv", stringResource(R.string.phone_sports_on_tv)))),
+    )
 
     Box(Modifier.fillMaxSize().background(ShashaColors.Bg)) {
         Image(painterResource(ObStep.SPORTS.backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(.55f))
@@ -271,6 +301,28 @@ fun InterestsStep(vm: OnboardingViewModel, onBack: () -> Unit, onNext: () -> Uni
         primaryLabel = stringResource(R.string.ob_continue),
         onPrimary = onNext,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = listOf(
+                phoneMulti("genres", stringResource(R.string.ob_taste_genres), draft.genres, SetupGenres.map { it.key to stringResource(it.label) }),
+                phoneMulti(
+                    "languages", stringResource(R.string.ob_taste_languages), draft.languages,
+                    SetupChannelLanguages.map { it to java.util.Locale.forLanguageTag(it).getDisplayLanguage(LocalLocale.current.platformLocale).replaceFirstChar { c -> c.titlecase() } },
+                ),
+                phoneToggle("adult", stringResource(R.string.ob_taste_adult), draft.hideAdult, stringResource(R.string.ob_taste_adult_d)),
+                phoneToggle("loops", stringResource(R.string.ob_taste_loops), draft.hideLoops, stringResource(R.string.ob_taste_loops_d)),
+                phoneToggle("other", stringResource(R.string.ob_taste_other), draft.hideOther, stringResource(R.string.ob_taste_other_d)),
+            ),
+            onField = { id, v ->
+                val on = v == "true"
+                when (id) {
+                    "genres" -> if (SetupGenres.any { it.key == v }) vm.update { d -> d.copy(genres = if (v in d.genres) d.genres - v else d.genres + v) }
+                    "languages" -> if (v in SetupChannelLanguages) vm.update { d -> d.copy(languages = if (v in d.languages) d.languages - v else d.languages + v) }
+                    "adult" -> vm.update { it.copy(hideAdult = on) }
+                    "loops" -> vm.update { it.copy(hideLoops = on) }
+                    "other" -> vm.update { it.copy(hideOther = on) }
+                }
+            },
+        ),
     ) {
         ObSectionLabel(stringResource(R.string.ob_taste_genres))
         SetupGenres.chunked(4).forEach { row ->
@@ -361,6 +413,13 @@ fun PrefsStep(vm: OnboardingViewModel, onBack: () -> Unit, onFinished: () -> Uni
         onPrimary = { if (!finishing) { finishing = true; vm.finish(onFinished) } },
         primaryEnabled = !finishing,
         primaryFocus = focus,
+        phone = ObPhoneSpec(
+            fields = Prefs.mapIndexed { i, p -> phoneToggle("pref:$i", stringResource(p.title), draft.prefs[i], stringResource(p.sub)) },
+            onField = { id, v ->
+                val i = id.removePrefix("pref:").toIntOrNull()
+                if (i != null && i in Prefs.indices) vm.update { d -> d.copy(prefs = d.prefs.toMutableList().also { it[i] = v == "true" }) }
+            },
+        ),
     ) {
         Prefs.chunked(2).forEachIndexed { r, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {

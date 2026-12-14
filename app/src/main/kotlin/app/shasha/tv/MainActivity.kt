@@ -7,7 +7,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import app.shasha.core.cast.PhoneEvent
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var player: PlayerController
     @Inject lateinit var multiview: app.shasha.tv.playback.MultiviewController
+    @Inject lateinit var castServer: app.shasha.tv.platform.cast.CastServer
+    @Inject lateinit var phoneLink: app.shasha.tv.platform.cast.PhoneLink
 
     private val keyRouter = KeyRouter()
     private val actions = RemoteActionHost()
@@ -39,7 +47,37 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         watchNext.value = WatchNextLink.from(intent)
         demo(intent)
-        setContent { ShashaApp(host = actions, onExit = ::finish, watchNext = watchNext.value, onWatchNextHandled = { watchNext.value = null }) }
+        setContent {
+            androidx.compose.runtime.CompositionLocalProvider(app.shasha.tv.ui.components.LocalPhoneLink provides phoneLink) {
+                ShashaApp(host = actions, onExit = ::finish, watchNext = watchNext.value, onWatchNextHandled = { watchNext.value = null })
+            }
+        }
+        // Remote keys from a paired phone go through the same handling as the remote's.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { phoneLink.keys.collect(::phoneKey) }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        castServer.start()
+    }
+
+    private fun phoneKey(key: PhoneEvent.Key) {
+        if (key.key == "back") { onBackPressedDispatcher.onBackPressed(); return }
+        val code = when (key.key) {
+            "up" -> KeyEvent.KEYCODE_DPAD_UP
+            "down" -> KeyEvent.KEYCODE_DPAD_DOWN
+            "left" -> KeyEvent.KEYCODE_DPAD_LEFT
+            "right" -> KeyEvent.KEYCODE_DPAD_RIGHT
+            "ok" -> KeyEvent.KEYCODE_DPAD_CENTER
+            "options" -> KeyEvent.KEYCODE_MENU
+            "play" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            else -> return
+        }
+        val now = SystemClock.uptimeMillis()
+        dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
+        dispatchKeyEvent(KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -57,6 +95,7 @@ class MainActivity : ComponentActivity() {
     /** Free the decoder and the stream connection in the background; screens start playback again on return. */
     override fun onStop() {
         super.onStop()
+        castServer.stop()
         player.release()
         multiview.pause()
     }

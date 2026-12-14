@@ -88,7 +88,6 @@
     <string name="src_cta_addon">تثبيت الإضافة</string>
     <string name="src_phone">اكتبه على هاتفك</string>
     <string name="src_phone_d">امسح الرمز، أو افتح العنوان المحلي الظاهر هنا وأدخل الرمز</string>
-    <string name="src_phone_later">ربط الهاتف يصل في تحديث لاحق</string>
     <string name="src_added">أُضيف %1$s — جارٍ التحديث</string>
     <string name="src_refresh_busy">هناك تحديث يعمل بالفعل</string>
     <string name="src_remove_title">إزالة %1$s؟</string>
