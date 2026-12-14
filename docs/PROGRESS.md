@@ -962,3 +962,10 @@ The owner's other app, Aurora TV, matched games to channels better; its rules ar
   - Tests: `AiringsTest`.
 - **App:** "✓ Confirmed" / "✓ مؤكَّد" on game channels.
 - **Commentary:** no usable source names commentators (see the research write-up), so they're left out. Language comes from the channel.
+
+### Boxing (Boxerbook) — 2026-12-14
+- ESPN has no boxing ("Invalid sport"), so boxing comes from **Boxerbook** (`server/sports-proxy/src/boxerbook.js`), chosen by the owner over TheSportsDB. Free for personal, non-commercial and test use; a released app needs Boxerbook's App plan ($19/month) — decide before launch.
+- Day list: televised cards only (those with a start time) and on them the main event, title fights and 10/12-rounders, as `sport: fight`, league `boxing/pro`, id `boxing/pro:<bout>`, the better-known boxer as home, broadcasters (DAZN, Prime Video, TNT Sports…) feeding the channel matching. Results from `/v1/results` turn a bout finished ("Dmitry Bivol won · UD R12"), keeping the start the schedule gave it. One cached answer (30 days ahead + 14 back) for everyone, an hour (15 min on a fight night); fails soft.
+- Follow search also asks Boxerbook (`/v2/teams?q=`): "joshua" finds Anthony Joshua (Boxing · Heavyweight). `/v2/team?id=boxing/pro:<boxer>` gives a boxer's fights from the same answer; `/v2/game?id=boxing/pro:<bout>` one bout. Core: `sportOfId("boxing/…")` = FIGHT, so boxers sit with the UFC fighters (MMA chip, Combat sports tab).
+- Deployed e58ecab5 (boxing) and 657c97a7 (search). 42 proxy tests.
+- **Open:** the `BOXERBOOK_KEY` secret is not set on the worker (works without it today; Boxerbook may limit cloud networks without a key). Boxerbook's terms ask for a credit wherever its data shows: the day list sends `credits`, the app does not show it yet (design change, waiting for the owner). No boxer photos. The emulator still runs the build without the `sportOfId` change (the owner was in setup).
