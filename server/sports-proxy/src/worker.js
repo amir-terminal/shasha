@@ -259,6 +259,7 @@ async function oneGame(p, cfg, deps) {
 /** A fighter's, player's, driver's or golfer's profile (photo, record, measures), kept a day. */
 async function athleteAsk(p, cfg, deps) {
   const id = p.get('id') || '';
+  if (/^boxing\/pro:[a-z0-9-]{1,80}$/.test(id)) return boxerAsk(id, cfg, deps);
   const path = espn.athletePath(id);
   if (!path) return bad('unknown athlete');
   return cached(`athlete2/${path}`, cfg.slowTtl, deps, async () => {
@@ -272,6 +273,26 @@ async function athleteAsk(p, cfg, deps) {
     const f = overview && espn.fightOf(overview, id.split(':')[1]);
     return { athlete: { id, ...a, ...(f?.fight ? { fight: f.fight } : {}), ...(f?.belts?.length ? { belts: f.belts } : {}) } };
   });
+}
+
+/**
+ * A boxer's profile, kept a day: the Boxerbook search by his name (record, division, country), Wikidata for his
+ * photo, age and height (the id at the end of his slug), and his fights from the boxing answer.
+ */
+async function boxerAsk(id, cfg, deps) {
+  const [fights, about] = await Promise.all([boxing(cfg, deps), cached(`boxer/${id}`, cfg.slowTtl * 24, deps, async () => {
+    const key = id.split(':').pop();
+    const qid = boxerbook.wikidataId(id);
+    const [found, wiki] = await Promise.all([
+      fetchBoxerbook(`/boxers/search?q=${encodeURIComponent(boxerbook.nameOf(id))}`, cfg, deps).then((b) => (b?.results || []).find((r) => r.slug === key) || null).catch(() => null),
+      qid ? deps.fetch(`${wikidata.API}?action=wbgetentities&ids=${qid}&props=claims&format=json`, { headers: { accept: 'application/json', 'user-agent': 'ShashaSportsProxy/2' } })
+        .then((r) => (r.ok ? r.json() : null)).then((b) => boxerbook.wikiProfile(b, qid, deps.now())).catch(() => ({})) : {},
+    ]);
+    return { found, wiki };
+  })]);
+  // His next or last fight from the current boxing answer (the profile above is kept a day).
+  const a = boxerbook.athlete(id, { ...(about.data || {}), games: fights.data?.games || [], now: deps.now() });
+  return a ? { data: { athlete: a }, stale: about.stale } : bad('unknown athlete');
 }
 
 function leagueOf(p, need) {

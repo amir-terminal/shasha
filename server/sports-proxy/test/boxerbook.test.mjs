@@ -46,3 +46,16 @@ test('division names', () => {
   assert.equal(boxerbook.division('w_fea'), "Women's featherweight");
   assert.equal(boxerbook.division('other'), undefined);
 });
+
+test('a result gives a boxer his last fight with method and round', () => {
+  const starts = { 192177: Date.parse('2026-12-12T22:00Z') };
+  const { games } = boxerbook.games({ events: [] }, fx('boxerbook-results.json'), starts);
+  const id = games[0].home.id;
+  assert.equal(id, 'boxing/pro:dmitry-bivol-q18236558');
+  assert.equal(boxerbook.wikidataId(id), 'Q18236558');
+  assert.equal(boxerbook.nameOf(id), 'Dmitry Bivol');
+  const a = boxerbook.athlete(id, { found: null, wiki: {}, games, now: Date.parse('2026-12-14T00:00Z') });
+  assert.deepEqual(a.fight, { next: false, card: 'Boxing', start: starts[192177], opponent: 'Callum Smith', opponentId: 'boxing/pro:callum-smith-q16233579', result: 'W', method: 'UD', round: 12, title: 'WBA, IBF and WBO light heavyweight titles' });
+  const smith = boxerbook.athlete('boxing/pro:callum-smith-q16233579', { games, now: Date.parse('2026-12-14T00:00Z') });
+  assert.equal(smith.fight.result, 'L');
+});

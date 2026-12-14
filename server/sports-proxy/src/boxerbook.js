@@ -24,6 +24,7 @@ const DIVISIONS = {
   cru: 'Cruiserweight', bri: 'Bridgerweight', hea: 'Heavyweight',
 };
 
+const slug = (name) => name.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const drop = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0)));
 const time = (s) => (typeof s === 'string' && s ? Date.parse(s.endsWith('Z') || /[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`) : NaN);
 
@@ -35,11 +36,14 @@ export function division(code) {
   return name ? (women ? `Women's ${name.toLowerCase()}` : name) : undefined;
 }
 
-/** One side of a bout → Team. Boxers without a page have no id: their name stands in. */
+/**
+ * One side of a bout → Team. The id is Boxerbook's slug ("anthony-joshua-q573463"): it ends with the boxer's Wikidata
+ * id, where his photo, age and height are. Boxers without a page have no slug: their name stands in.
+ */
 export function boxer(side) {
   const name = (side?.name || '').trim();
   if (!name) return undefined;
-  const key = side.id !== undefined && side.id !== null ? String(side.id) : name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  const key = typeof side.slug === 'string' && /^[a-z0-9-]{1,80}$/.test(side.slug) ? side.slug : slug(name);
   const last = name.split(/\s+/).pop() || name;
   return drop({ id: `${LEAGUE.id}:${key}`, name, short: last.slice(0, 3).toUpperCase(), names: [name] });
 }
@@ -126,7 +130,89 @@ export function games(scheduleBody, resultsBody, starts = {}) {
 /** Boxerbook's boxer search → Teams, as the follow search lists them (active boxers with a record). */
 export function search(body) {
   return (body?.results || []).map((r) => {
-    const t = boxer({ id: r.id, name: r.name });
+    const t = boxer({ slug: r.slug, name: r.name });
     return t && { ...t, league: LEAGUE.id, leagueName: [LEAGUE.name, division(r.division)].filter(Boolean).join(' · ') };
   }).filter(Boolean).slice(0, 10);
+}
+
+/** A boxer's id → the Wikidata id at the end of his slug ("anthony-joshua-q573463" → "Q573463"), or null. */
+export function wikidataId(id) {
+  const m = /-q(\d{1,12})$/.exec(String(id || '').split(':').pop());
+  return m ? `Q${m[1]}` : null;
+}
+
+/** The name in a slug, for a boxer we only know by id: "anthony-joshua-q573463" → "Anthony Joshua". */
+export function nameOf(id) {
+  return String(id || '').split(':').pop().replace(/-(q|b)\d+$/, '').split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
+
+const CM = 'http://www.wikidata.org/entity/Q174728';
+const M = 'http://www.wikidata.org/entity/Q11573';
+
+/**
+ * A Wikidata entity → the boxer's photo (Wikimedia Commons, freely licensed), age and height. [now] for the age.
+ */
+export function wikiProfile(body, qid, now) {
+  const e = body?.entities?.[qid];
+  if (!e) return {};
+  const claim = (p) => (e.claims?.[p] || []).find((c) => c.rank !== 'deprecated')?.mainsnak?.datavalue?.value;
+  const file = claim('P18');
+  const born = Date.parse(String(claim('P569')?.time || '').replace(/^\+/, ''));
+  const h = claim('P2048');
+  const cm = h ? Number(h.amount) * (h.unit === M ? 100 : h.unit === CM ? 1 : NaN) : NaN;
+  const inches = Math.round(cm / 2.54);
+  const age = Number.isFinite(born) ? Math.floor((now - born) / (365.2425 * 24 * 3600 * 1000)) : undefined;
+  return drop({
+    photo: typeof file === 'string' ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}?width=400` : undefined,
+    age: age > 0 && age < 100 ? age : undefined,
+    height: Number.isFinite(inches) && inches > 48 ? `${Math.floor(inches / 12)}'${inches % 12}"` : undefined,
+  });
+}
+
+/**
+ * A boxer's profile in the Shasha athlete format: his name, record, division and country from the search, photo,
+ * age and height from Wikidata, and his next fight (or his last one, with its result) from the boxing answer.
+ */
+export function athlete(id, { found, wiki, games = [], now }) {
+  const name = found?.name || nameOf(id);
+  if (!name) return null;
+  const mine = games.filter((g) => g.home.id === id || g.away.id === id).sort((a, b) => a.start - b.start);
+  const next = mine.find((g) => g.status === 'scheduled' && g.start > now - 6 * 3600 * 1000);
+  const last = [...mine].reverse().find((g) => g.status === 'finished');
+  const g = next || last;
+  const them = g && (g.home.id === id ? g.away : g.home);
+  // "WBA junior lightweight title" from the round's parts; a result's "… won · UD R12" gives method and round.
+  const parts = String(g?.round || '').split(' · ');
+  const title = parts.find((x) => /title/i.test(x));
+  const won = parts.find((x) => / won$/.test(x));
+  const how = parts.find((x, i) => i > 0 && parts[i - 1] === won);
+  const fight = g && drop({
+    next: !!next,
+    card: parts[0] && !/title|won$/i.test(parts[0]) && parts[0] !== 'Main event' ? parts[0] : LEAGUE.name,
+    start: g.start,
+    opponent: them?.name,
+    opponentId: them?.id,
+    result: next ? undefined : won ? (won === `${name} won` ? 'W' : 'L') : /Draw/.test(g.round || '') ? 'D' : undefined,
+    method: next || !how ? undefined : how.replace(/\s*R\d+$/, ''),
+    round: next || !how ? undefined : Number(/R(\d+)$/.exec(how)?.[1]) || undefined,
+    title,
+  });
+  return drop({
+    id,
+    name,
+    ...wiki,
+    country: countryName(found?.country),
+    division: division(found?.division),
+    record: found?.record || undefined,
+    fight,
+  });
+}
+
+function countryName(code) {
+  if (typeof code !== 'string' || !/^[A-Z]{2}$/.test(code)) return undefined;
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+  } catch {
+    return undefined;
+  }
 }

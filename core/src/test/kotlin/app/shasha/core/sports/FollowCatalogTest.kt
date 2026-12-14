@@ -66,7 +66,8 @@ class FollowCatalogTest {
     @Test
     fun `provider ids tell their sport`() {
         assertEquals(SportKind.FOOTBALL, FollowCatalog.sportOfId("soccer:359"))
-        assertEquals(SportKind.FIGHT, FollowCatalog.sportOfId("boxing/pro:13936"), "boxers sit with the fighters")
+        assertEquals(SportKind.FIGHT, FollowCatalog.sportOfId("boxing/pro:anthony-joshua-q573463"), "boxers sit with the fighters")
+        assertTrue(FollowCatalog.isPerson("boxing/pro:anthony-joshua-q573463"), "a boxer has a profile")
         assertEquals(SportKind.FOOTBALL, FollowCatalog.sportOfId("soccer/eng.1:401879212"))
         assertEquals(SportKind.ICE_HOCKEY, FollowCatalog.sportOfId("hockey/nhl:20"))
         assertEquals(SportKind.BASKETBALL, FollowCatalog.sportOfId("basketball/nba"))

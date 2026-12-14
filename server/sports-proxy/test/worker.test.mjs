@@ -39,7 +39,8 @@ function world() {
       }
       if (u.hostname === 'www.wikidata.org') {
         if (state.wikidataDown) return new Response('You are making too many requests', { status: 429 });
-        body = u.searchParams.get('action') === 'wbsearchentities'
+        if ((u.searchParams.get('props') || '') === 'claims') body = fx('wikidata-joshua.json');
+        else body = u.searchParams.get('action') === 'wbsearchentities'
           ? (u.searchParams.get('search') === 'Al Hilal' ? fx('wikidata-search-hilal.json') : '{"search":[]}')
           : fx('wikidata-labels-hilal.json');
       } else if (p.endsWith('/soccer/all/scoreboard')) body = state.premier ? premierDay() : fx('espn-soccer-all.json');
@@ -316,12 +317,35 @@ test('boxers are found by name, and a boxer\'s fights come from the boxing answe
   const w = world();
   const r = await get('/v2/teams?q=joshua', w);
   const aj = r.body.teams.find((t) => t.name === 'Anthony Joshua');
-  assert.deepEqual(aj, { id: 'boxing/pro:13936', name: 'Anthony Joshua', short: 'JOS', names: ['Anthony Joshua'], league: 'boxing/pro', leagueName: 'Boxing · Heavyweight' });
-  const ball = await get('/v2/team?id=boxing/pro:' + encodeURIComponent('1'), w);
+  assert.deepEqual(aj, { id: 'boxing/pro:anthony-joshua-q573463', name: 'Anthony Joshua', short: 'JOS', names: ['Anthony Joshua'], league: 'boxing/pro', leagueName: 'Boxing · Heavyweight' });
+  const ball = await get('/v2/team?id=boxing/pro:nobody', w);
   assert.equal(ball.status, 200);
   assert.deepEqual(ball.body.games, []);
   const day = await get('/v2/day?date=2026-12-19&tz=UTC', w);
   const home = day.body.games.find((g) => g.id === 'boxing/pro:192178').home.id;
   const team = await get(`/v2/team?id=${home}`, w);
   assert.deepEqual(team.body.games.map((g) => g.id), ['boxing/pro:192178']);
+});
+
+test('a boxer\'s profile: photo, age and height from Wikidata, record from Boxerbook, his next fight', async () => {
+  const w = world();
+  const r = await get('/v2/athlete?id=boxing/pro:anthony-joshua-q573463', w);
+  assert.equal(r.status, 200);
+  const a = r.body.athlete;
+  assert.equal(a.name, 'Anthony Joshua');
+  assert.equal(a.photo, 'https://commons.wikimedia.org/wiki/Special:FilePath/Anthony_Joshua_2017.png?width=400');
+  assert.equal(a.age, 37);
+  assert.equal(a.height, `6'7"`);
+  assert.equal(a.record, '31-4-0');
+  assert.equal(a.division, 'Heavyweight');
+  assert.equal(a.country, 'United Kingdom');
+  assert.equal(a.fight, undefined, 'nothing booked');
+  // A boxer on a card: his next fight.
+  const day = await get('/v2/day?date=2026-12-19&tz=UTC', w);
+  const g = day.body.games.find((x) => x.id === 'boxing/pro:192178');
+  const b = (await get(`/v2/athlete?id=${g.home.id}`, w)).body.athlete;
+  assert.equal(b.fight.next, true);
+  assert.equal(b.fight.opponent, 'Anthony Cacace');
+  assert.equal(b.fight.title, 'WBA junior lightweight title');
+  assert.equal(b.fight.card, 'Queensberry Promotions');
 });

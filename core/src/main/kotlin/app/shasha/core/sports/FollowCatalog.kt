@@ -103,9 +103,11 @@ object FollowCatalog {
     fun isOldId(id: String) = id.startsWith("af:") || id.startsWith("as-")
 
     private val PERSON = Regex("^(mma/ufc|tennis/atp|tennis/wta|golf|racing):\\d{1,12}$")
+    /** Boxers are known by their Boxerbook slug ("boxing/pro:anthony-joshua-q573463"). */
+    private val BOXER = Regex("^boxing/pro:[a-z0-9-]{1,80}$")
 
-    /** A fighter, tennis player, golfer or driver: they have a profile, not a team's season. */
-    fun isPerson(id: String) = PERSON.matches(id)
+    /** A fighter, boxer, tennis player, golfer or driver: they have a profile, not a team's season. */
+    fun isPerson(id: String) = PERSON.matches(id) || BOXER.matches(id)
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
 
