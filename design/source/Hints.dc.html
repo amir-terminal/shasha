@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote hint bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:100%;height:64px;box-sizing:border-box;background:{{bg}};border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:32px;padding:0 48px;font-family:Inter,system-ui,sans-serif;font-size:17px;color:#C9D2DB">
+<sc-for list="{{items}}" as="h" hint-placeholder-count="5">
+<span style="display:flex;align-items:center;gap:10px;white-space:nowrap">
+<sc-if value="{{h.ok}}" hint-placeholder-val="{{true}}"><b style="width:32px;height:32px;border-radius:16px;background:#F2F5F8;color:#05070A;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">OK</b></sc-if>
+<sc-if value="{{h.icon}}" hint-placeholder-val="{{false}}"><b style="width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{h.d}}"/></svg></b></sc-if>
+<sc-if value="{{h.colour}}" hint-placeholder-val="{{false}}"><b style="width:22px;height:22px;border-radius:6px;background:{{h.c}};display:inline-block" aria-label="{{h.cname}} key"></b></sc-if>
+<sc-if value="{{h.pill}}" hint-placeholder-val="{{false}}"><b style="padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.14);color:#F2F5F8;font-size:14px">{{h.k}}</b></sc-if>
+{{h.t}}</span>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hints":{"editor":null},"solid":{"editor":"boolean","default":true},"$preview":{"width":1824,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Android TV remote. Older screens pass controller names; they are mapped here:
+    // A → OK · B → Back · X → blue key · Y → yellow key (mic when the action is search/voice)
+    // Menu / Hold A / Hold View → Hold OK · LB RB → ◀ ▶ · LT RT → CH ± · View → ⏯
+    const BACK = 'M15 5l-7 7 7 7';
+    const MIC = 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3';
+    const COL = { blue: '#2F6FD6', yellow: '#E0B11E', red: '#C8423A', green: '#3FA34D' };
+    const map = (h) => {
+      const k = h.k, t = h.t, base = { ok: false, icon: false, colour: false, pill: false, d: '', c: '', cname: '', k, t };
+      if (k === 'A' || k === 'OK') return { ...base, ok: true };
+      if (k === 'B' || k === 'Back') return { ...base, icon: true, d: BACK };
+      if (k === 'Mic' || (k === 'Y' && /search|voice/i.test(t))) return { ...base, icon: true, d: MIC };
+      if (k === 'X' || k === 'blue') return { ...base, colour: true, c: COL.blue, cname: 'Blue' };
+      if (k === 'Y' || k === 'yellow') return { ...base, colour: true, c: COL.yellow, cname: 'Yellow' };
+      if (k === 'red' || k === 'green') return { ...base, colour: true, c: COL[k], cname: k };
+      const P = { 'Menu': 'Hold OK', 'Hold A': 'Hold OK', 'Hold View': 'Hold OK', 'LB RB': '◀ ▶', 'LT RT': 'CH ±', 'LT': 'CH −', 'RT': 'CH +', 'View': '⏯' };
+      return { ...base, pill: true, k: P[k] || k };
+    };
+    const hints = this.props.hints ?? [{ k: 'A', t: 'Select' }, { k: 'B', t: 'Back' }, { k: 'X', t: 'Favourite' }, { k: 'Y', t: 'Search' }, { k: 'Menu', t: 'Options' }];
+    return { bg: (this.props.solid ?? true) ? 'rgba(5,7,10,.92)' : 'rgba(5,7,10,.82)', items: hints.map(map) };
+  }
+}
+</script>
+</body>
+</html>

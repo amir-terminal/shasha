@@ -1,0 +1,74 @@
+{
+ "id": "org.example.fixture",
+ "version": "1.2.0",
+ "name": "[Addon A]",
+ "description": "Fixture addon",
+ "types": [
+  "movie",
+  "series"
+ ],
+ "resources": [
+  "catalog",
+  {
+   "name": "meta",
+   "types": [
+    "movie",
+    "series"
+   ],
+   "idPrefixes": [
+    "tt"
+   ]
+  },
+  {
+   "name": "stream",
+   "types": [
+    "movie",
+    "series"
+   ],
+   "idPrefixes": [
+    "tt",
+    "fx:"
+   ]
+  },
+  "subtitles"
+ ],
+ "catalogs": [
+  {
+   "type": "movie",
+   "id": "popular",
+   "name": "Popular",
+   "extra": [
+    {
+     "name": "search"
+    },
+    {
+     "name": "genre",
+     "options": [
+      "Action",
+      "Drama"
+     ]
+    },
+    {
+     "name": "skip"
+    }
+   ]
+  },
+  {
+   "type": "series",
+   "id": "needs-search",
+   "name": "Search only",
+   "extra": [
+    {
+     "name": "search",
+     "isRequired": true
+    }
+   ]
+  }
+ ],
+ "idPrefixes": [
+  "tt"
+ ],
+ "behaviorHints": {
+  "configurable": true
+ }
+}

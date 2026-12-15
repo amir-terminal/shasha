@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mv_title">عرض متعدد</string>
+    <string name="mv_grid">2 × 2</string>
+    <string name="mv_main">1 + 3</string>
+    <string name="mv_side">جنبًا إلى جنب</string>
+    <string name="mv_change">تغيير القناة</string>
+    <string name="mv_add">إضافة قناة</string>
+    <string name="mv_full">ملء الشاشة</string>
+    <string name="mv_hide">إخفاء</string>
+    <string name="mv_show">إظهار عناصر التحكم</string>
+    <string name="mv_remove">إزالة المربع</string>
+    <string name="mv_audio">الصوت</string>
+    <string name="mv_muted">صامت</string>
+    <string name="mv_loading">جارٍ التشغيل…</string>
+    <string name="mv_failed">هذه القناة لا تعمل الآن</string>
+    <string name="mv_no_decoder">لا يستطيع هذا التلفاز تشغيل فيديو آخر في الوقت نفسه</string>
+    <string name="mv_pick">اختر قناة</string>
+    <string name="mv_tile">المربع %1$d من %2$d: %3$s، %4$s</string>
+    <string name="mv_tile_empty">المربع %1$d من %2$d: فارغ. اضغط OK لإضافة قناة</string>
+    <string name="mv_limit_continue">متابعة</string>
+    <plurals name="mv_limit_title">
+        <item quantity="zero">لا يسمح حسابك %1$s بأي بث%2$.0s</item>
+        <item quantity="one">يسمح حسابك %1$s ببث واحد%2$.0s في الوقت نفسه</item>
+        <item quantity="two">يسمح حسابك %1$s ببثين%2$.0s في الوقت نفسه</item>
+        <item quantity="few">يسمح حسابك %1$s بـ %2$d بثوث في الوقت نفسه</item>
+        <item quantity="many">يسمح حسابك %1$s بـ %2$d بثًا في الوقت نفسه</item>
+        <item quantity="other">يسمح حسابك %1$s بـ %2$d بث في الوقت نفسه</item>
+    </plurals>
+    <plurals name="mv_limit_fewer">
+        <item quantity="zero">استخدام %1$d مربع</item>
+        <item quantity="one">استخدام مربع واحد%1$.0s</item>
+        <item quantity="two">استخدام مربعين%1$.0s</item>
+        <item quantity="few">استخدام %1$d مربعات</item>
+        <item quantity="many">استخدام %1$d مربعًا</item>
+        <item quantity="other">استخدام %1$d مربع</item>
+    </plurals>
+    <plurals name="mv_limit_toast">
+        <item quantity="zero">%1$s لا يسمح بأي بث%2$.0s: قد يتوقف هذا المربع.</item>
+        <item quantity="one">يسمح %1$s ببث واحد%2$.0s في الوقت نفسه: قد يتوقف هذا المربع.</item>
+        <item quantity="two">يسمح %1$s ببثين%2$.0s في الوقت نفسه: قد يتوقف هذا المربع.</item>
+        <item quantity="few">يسمح %1$s بـ %2$d بثوث في الوقت نفسه: قد يتوقف هذا المربع.</item>
+        <item quantity="many">يسمح %1$s بـ %2$d بثًا في الوقت نفسه: قد يتوقف هذا المربع.</item>
+        <item quantity="other">يسمح %1$s بـ %2$d بث في الوقت نفسه: قد يتوقف هذا المربع.</item>
+    </plurals>
+    <plurals name="mv_limit_body">
+        <item quantity="zero">لن يشغّل العرض المتعدد أي بث منه%1$.0s. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+        <item quantity="one">سيشغّل العرض المتعدد بثًا واحدًا%1$.0s منه. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+        <item quantity="two">سيشغّل العرض المتعدد بثين%1$.0s منه. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+        <item quantity="few">سيشغّل العرض المتعدد %1$d بثوث منه. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+        <item quantity="many">سيشغّل العرض المتعدد %1$d بثًا منه. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+        <item quantity="other">سيشغّل العرض المتعدد %1$d بث منه. قد تتوقف المربعات الإضافية، أو قد يحظر المزوّد الحساب لبعض الوقت.</item>
+    </plurals>
+</resources>

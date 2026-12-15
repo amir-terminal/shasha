@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Movies and series</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<img src="/_blob/6079f45302e29d1af62806fae0886026" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.95) 0%, rgba(5,7,10,0.86) 100%)"></div>
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="{{railKey}}" hint-size="96px,1080px"></dc-import></div>
+
+<main style="flex:1;min-width:0;padding:48px 96px 0 56px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:28px">
+<div role="tablist" style="display:flex;gap:6px;background:rgba(255,255,255,.07);border-radius:30px;padding:6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button role="tab" onClick="{{t.pick}}" style="padding:12px 30px;border-radius:24px;font-size:20px;font-weight:600;background:{{t.bg}};color:{{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button style="display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:rgba(255,255,255,.07);font-size:16px"><span style="color:#93A1B0">{{c.k}}</span><span style="font-weight:600">{{c.v}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</sc-for>
+</div>
+<span style="flex:1"></span>
+<span style="font-size:16px;color:#93A1B0">{{countLabel}}</span>
+</div>
+
+<section style="height:200px;display:flex;gap:30px;border-radius:22px;padding:26px 30px;box-sizing:border-box;position:relative;overflow:hidden"><img src="{{sel.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,7,10,.92) 0%, rgba(5,7,10,.55) 55%, rgba(5,7,10,.1) 100%)"></span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;justify-content:center;position:relative">
+<span style="font-size:14px;font-weight:700;letter-spacing:.1em;color:#B6C2CE">{{sel.src}}</span>
+<span style="font-family:'Space Grotesk';font-size:40px;font-weight:600">{{sel.t}}</span>
+<span style="display:flex;gap:10px;font-size:15px"><span style="padding:5px 11px;border-radius:7px;background:#0B0F14">{{sel.year}}</span><span style="padding:5px 11px;border-radius:7px;background:#0B0F14">{{sel.genre}}</span><span style="padding:5px 11px;border-radius:7px;background:#0B0F14">{{sel.q}}</span><span style="padding:5px 11px;border-radius:7px;background:#0B0F14">{{sel.len}}</span></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;justify-content:center;position:relative">
+<a href="Player.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:18px;padding:13px 30px;border-radius:12px;text-align:center">Play</a>
+<a href="Details.dc.html" style="background:#0B0F14;font-weight:600;font-size:18px;padding:13px 30px;border-radius:12px;text-align:center">Details</a>
+</div>
+</section>
+
+<div style="display:flex;gap:36px;min-height:0">
+<nav aria-label="Categories" style="width:270px;flex:none;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="10">
+<button onClick="{{c.pick}}" style="display:flex;justify-content:space-between;padding:11px 16px;border-radius:11px;font-size:17px;background:{{c.bg}};color:{{c.fg}};font-weight:{{c.w}}"><span>{{c.label}}</span><span style="font-size:14px;color:#93A1B0">{{c.n}}</span></button>
+</sc-for>
+</nav>
+<div style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:22px 20px;align-content:start">
+<sc-for list="{{items}}" as="p" hint-placeholder-count="14">
+<button onClick="{{p.pick}}" style="aspect-ratio:2/3;border-radius:14px;background:{{p.tone}};outline:{{p.ring}};outline-offset:4px;position:relative;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden">
+<img src="{{p.po}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(5,7,10,.88) 0%, rgba(5,7,10,0) 55%)"></span>
+<sc-if value="{{p.badge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#0B0F14">{{p.badge}}</span></sc-if>
+<span style="position:relative;font-size:15px;font-weight:600;line-height:1.25">{{p.t}}</span>
+<sc-if value="{{p.prog}}" hint-placeholder-val="{{false}}"><span style="position:relative;height:4px;border-radius:2px;background:#0B0F14;display:block"><span style="display:block;height:4px;border-radius:2px;width:{{p.prog}};background:#4CC2FF"></span></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</main>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:2"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'movies', cat: 0, sel: 3 }; }
+  renderVals() {
+    const { tab, cat, sel } = this.state;
+    const tones = [['#2A3B55', '#33496A', '#151F2E'], ['#4A2F45', '#5A3A55', '#2A1A27'], ['#2F4A3B', '#3A5A49', '#18281F'], ['#55402A', '#684F35', '#2E2216'], ['#33335A', '#40406E', '#1B1B33'], ['#2A4D55', '#356069', '#162A2F'], ['#4D2A2A', '#5F3535', '#2A1616']];
+    const catsM = [['All movies', 2140], ['Recently added', 86], ['4K & HDR', 120], ['Action', 310], ['Comedy', 264], ['Drama', 402], ['Family', 158], ['Documentary', 97], ['Arabic', 220], ['French', 180]];
+    const catsS = [['All series', 640], ['New episodes', 42], ['Drama', 180], ['Crime', 96], ['Comedy', 120], ['Kids', 88], ['Documentary', 54], ['Anime', 70], ['Arabic', 110], ['Reality', 38]];
+    const cats = tab === 'movies' ? catsM : catsS;
+    const genres = ['Action', 'Drama', 'Comedy', 'Thriller', 'Sci-fi', 'Family', 'Mystery'];
+    const PO = ['/_blob/0ef053755085e8e72964735fb7ae760f', '/_blob/4630845393bedfff6b3608c1f675817a', '/_blob/56e9cd22ecd6e62c4a18f4a45f74135d', '/_blob/cb3010c0e65c02200128cca3dad94f13', '/_blob/cf4c881795e99d0ce90ddb2440338585', '/_blob/bf7a125bd25c44cbe6618d5b2991703d', '/_blob/34661f8943fffbdf12a265b9da1bf16f', '/_blob/1aae10090d0ecbad82accc231d53656a', '/_blob/edb22eda16977b8630663b2c59f5b886', '/_blob/d78457dcdacb1c9876ac73da89e74663', '/_blob/6ea4e39e42feae693877caa37083977c', '/_blob/73326392ced7a76039d11a594a79a487', '/_blob/78942baaf8656d328880402b0b3ff84d', '/_blob/130260728ffc598ec32e2bd46a34afeb', '/_blob/14dc9f9a06a77ad1598496030358417a', '/_blob/47963cedeed6c6f90ac4e84df5283611', '/_blob/16f68c077e01e0d54d54a0ef46b0c636', '/_blob/51d4c439cf86f05be0966d665d5dc95c'];
+    const BD = ['/_blob/9d50b2a8eaaafe4c72359488864f36a9', '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', '/_blob/1b8097ff773bbf06137c450472351dcb', '/_blob/cae34f31b08d2d91a4112d7d625487b8', '/_blob/6079f45302e29d1af62806fae0886026', '/_blob/e12116ac11654619fe99bdff63b5533c', '/_blob/6e9efeab6b34181703f7c962146edf43', '/_blob/4e977bb3ed93f922c7d41eb88354e6da', '/_blob/932f2d9a07a9b711cce05ca8bbaa3f5b', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', '/_blob/f43d2b156085ea6c41c7841a35689c55', '/_blob/106b3a7a43f9be5538b5db8e80cff840'];
+    const items = Array.from({ length: 14 }, (_, i) => {
+      const t = tones[(i + cat) % 7];
+      return { i, po: PO[(i * 7 + cat * 3 + (tab === 'series' ? 5 : 0)) % 18], bd: BD[(i * 7 + cat * 3 + (tab === 'series' ? 5 : 0)) % 12], t: (tab === 'movies' ? '[Movie ' : '[Series ') + (i + 1 + cat * 14) + ']', tone: t[0], glow: t[1], deep: t[2],
+        badge: i % 5 === 0 ? '4K' : (i % 4 === 1 ? 'NEW' : ''), prog: i === 2 ? '40%' : (i === 9 ? '75%' : ''),
+        year: String(2018 + (i % 8)), genre: genres[i % 7], q: i % 5 === 0 ? '4K HDR' : '1080p',
+        len: tab === 'movies' ? (90 + i * 3) + ' min' : (2 + (i % 3)) + ' seasons',
+        src: i % 3 === 0 ? 'STREMIO · [ADDON A]' : (i % 3 === 1 ? 'XTREAM · VOD' : 'M3U · VOD GROUP') };
+    });
+    const s = items[Math.min(sel, items.length - 1)];
+    return {
+      railKey: tab,
+      tabs: [['movies', 'Movies'], ['series', 'Series']].map(([id, label]) => ({ label, bg: id === tab ? '#E8EDF2' : 'transparent', fg: id === tab ? '#0B0F14' : '#E8EDF2', pick: () => this.setState({ tab: id, cat: 0, sel: 0 }) })),
+      chips: [{ k: 'Source', v: 'All' }, { k: 'Genre', v: 'Any' }, { k: 'Year', v: 'Any' }, { k: 'Quality', v: 'Any' }, { k: 'Sort', v: 'Recently added' }],
+      countLabel: cats[cat][1] + ' titles',
+      cats: cats.map((c, i) => ({ label: c[0], n: c[1], bg: i === cat ? 'rgba(76,194,255,.18)' : 'transparent', fg: i === cat ? '#4CC2FF' : '#E8EDF2', w: i === cat ? 600 : 500, pick: () => this.setState({ cat: i, sel: 0 }) })),
+      items: items.map((p) => ({ ...p, ring: p.i === sel ? '4px solid #4CC2FF' : 'none', pick: () => this.setState({ sel: p.i }) })),
+      sel: s,
+      hints: [{ k: 'A', t: 'Open' }, { k: 'B', t: 'Back' }, { k: 'X', t: 'Add to My list' }, { k: 'Y', t: 'Search' }, { k: 'Menu', t: 'Filters' }, { k: 'LT RT', t: 'Page' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

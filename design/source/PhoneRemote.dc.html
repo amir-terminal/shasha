@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone remote</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;padding:0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0A0D12;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column">
+<div style="padding:56px 20px 0;display:flex;flex-direction:column;gap:16px;flex:1">
+<button style="align-self:center;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:22px;background:rgba(255,255,255,.08);font-size:15px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#7FD49B"></span>[Living room TV]<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)">
+<img src="/_blob/106b3a7a43f9be5538b5db8e80cff840" alt="" style="width:64px;height:36px;border-radius:6px;object-fit:cover">
+<span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:14px;font-weight:600">News 24 · Evening Bulletin</span><span style="font-size:12px;color:#AEB9C4">Live · on the TV</span></span>
+<a href="PhoneNow.dc.html" style="font-size:13px;font-weight:600;color:#4CC2FF">Open</a>
+</div>
+<div role="tablist" style="align-self:center;display:flex;gap:4px;padding:4px;border-radius:20px;background:rgba(255,255,255,.06)">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button role="tab" onClick="{{m.pick}}" style="padding:8px 18px;border-radius:16px;font-size:14px;font-weight:600;background:{{m.bg}};color:{{m.fg}}">{{m.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isPad}}" hint-placeholder-val="{{true}}">
+<div style="align-self:center;width:270px;height:270px;border-radius:135px;background:rgba(255,255,255,.07);position:relative">
+<button aria-label="Up" style="position:absolute;left:105px;top:14px;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+<button aria-label="Down" style="position:absolute;left:105px;bottom:14px;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button aria-label="Left" style="position:absolute;left:14px;top:105px;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+<button aria-label="Right" style="position:absolute;right:14px;top:105px;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button aria-label="OK" style="position:absolute;left:85px;top:85px;width:100px;height:100px;border-radius:50px;background:#4CC2FF;color:#05070A;font-size:20px;font-weight:700">OK</button>
+</div>
+</sc-if>
+<sc-if value="{{isTouch}}" hint-placeholder-val="{{false}}">
+<div style="height:270px;border-radius:24px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#AEB9C4;font-size:14px;text-align:center;padding:0 30px">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#AEB9C4" stroke-width="1.6" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6M13 10a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-4a1.6 1.6 0 0 1 2.5-2L7 13"/></svg>
+Swipe to move · tap to select · swipe down with two fingers to go back
+</div>
+</sc-if>
+
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="4"><button aria-label="{{k.label}}" style="height:56px;border-radius:16px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#C9D2DB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2" aria-hidden="true"><path d="{{k.d}}"/></svg>{{k.label}}</button></sc-for>
+</div>
+<div style="display:flex;gap:10px">
+<div style="flex:1;display:flex;align-items:center;justify-content:space-between;height:52px;border-radius:26px;background:rgba(255,255,255,.08);padding:0 18px;font-size:22px;font-weight:600"><button aria-label="Volume down">−</button><span style="font-size:13px;color:#AEB9C4;font-weight:500">VOL</span><button aria-label="Volume up">+</button></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:space-between;height:52px;border-radius:26px;background:rgba(255,255,255,.08);padding:0 18px;font-size:22px;font-weight:600"><button aria-label="Channel down">−</button><span style="font-size:13px;color:#AEB9C4;font-weight:500">CH</span><button aria-label="Channel up">+</button></div>
+</div>
+<div style="display:flex;gap:10px">
+<button style="flex:1;height:48px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600">Keyboard</button>
+<button style="flex:1;height:48px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600">123</button>
+<button style="flex:1;height:48px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600">Voice</button>
+</div>
+</div>
+<nav aria-label="Companion" style="height:84px;flex:none;border-top:1px solid rgba(255,255,255,.08);display:flex;padding:8px 8px 22px;box-sizing:border-box">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><a href="{{t.href}}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{t.c}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="{{t.d}}"/></svg>{{t.label}}</a></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 'pad' }; }
+  renderVals() {
+    const m = this.state.m;
+    const T = [['Remote', 'PhoneRemote.dc.html', 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v4M10 9h4'], ['Send', 'PhoneSend.dc.html', 'M4 12 20 4l-6 16-3-7z'], ['Playing', 'PhoneNow.dc.html', 'M7 4.5v15l12-7.5z']];
+    return {
+      isPad: m === 'pad', isTouch: m === 'touch',
+      modes: [['pad', 'D-pad'], ['touch', 'Touchpad']].map(([id, label]) => ({ label, bg: id === m ? '#F2F5F8' : 'transparent', fg: id === m ? '#05070A' : '#F2F5F8', pick: () => this.setState({ m: id }) })),
+      keys: [['Back', 'M15 5l-7 7 7 7'], ['Home', 'M3 10.5 12 3l9 7.5V21H3z'], ['Menu', 'M4 6h16M4 12h16M4 18h16'], ['Play', 'M7 5v14l11-7z']].map(([label, d]) => ({ label, d })),
+      tabs: T.map((t, i) => ({ label: t[0], href: t[1], d: t[2], c: i === 0 ? '#4CC2FF' : '#AEB9C4' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

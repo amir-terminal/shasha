@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+input{font:inherit;color:#F2F5F8;background:rgba(5,7,10,.6);border:2px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:600;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="{{startBd}}" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:.45">
+<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,7,10,.95) 0%, rgba(5,7,10,.85) 40%, rgba(5,7,10,.65) 100%)"></div>
+
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="settings" hint-size="96px,1080px"></dc-import></div>
+
+<section style="position:absolute;left:176px;top:96px;width:420px;display:flex;flex-direction:column;gap:26px;z-index:1">
+<span style="font-size:15px;font-weight:700;letter-spacing:.14em;color:#AEB9C4">EDIT PROFILE</span>
+<span style="width:220px;height:220px;border-radius:110px;background:{{color}};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;outline:5px solid #4CC2FF;outline-offset:8px">
+<span aria-hidden="true" style="position:absolute;width:160px;height:160px;border-radius:80px;left:-44px;bottom:-56px;background:rgba(255,255,255,.14)"></span>
+<span aria-hidden="true" style="position:absolute;width:76px;height:76px;border-radius:38px;right:26px;top:24px;background:rgba(255,255,255,.14)"></span>
+<span style="position:relative;font-family:'Space Grotesk';font-size:84px;font-weight:700">S</span>
+</span>
+<div style="display:flex;gap:12px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-label="Colour {{c.n}}" style="width:44px;height:44px;border-radius:22px;background:{{c.v}};outline:{{c.ring}};outline-offset:3px"></button></sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:16px;color:#AEB9C4">Name<input value="[Profile 2]"></label>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)">
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:18px;font-weight:600">PIN lock</span><span style="font-size:14px;color:#AEB9C4">Ask for PIN on this profile</span></span>
+<button onClick="{{togglePin}}" aria-label="PIN lock" aria-pressed="{{pinPressed}}" style="width:64px;height:36px;border-radius:18px;background:{{pinBg}};position:relative;flex:none"><span style="position:absolute;top:4px;left:{{pinKnob}};width:28px;height:28px;border-radius:14px;background:#FFFFFF"></span></button>
+</div>
+<div style="display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)">
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:18px;font-weight:600">Language</span><span style="font-size:14px;color:#AEB9C4">Menus and preferred audio</span></span>
+<span style="font-size:17px;font-weight:600;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.1)">العربية</span>
+</div>
+</div>
+</section>
+
+<section style="position:absolute;left:680px;right:96px;top:96px;display:flex;flex-direction:column;gap:24px;z-index:1">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:44px;font-weight:600">Where should this profile start?</h1>
+<span style="font-size:19px;color:#C9D2DB">Opens here every time after "Who's watching?". Press Home on the menu to get back to the main Home.</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:22px">
+<sc-for list="{{starts}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" role="radio" aria-checked="{{s.checked}}" style="display:flex;flex-direction:column;gap:12px;border-radius:18px;outline:{{s.ring}};outline-offset:6px">
+<span style="height:188px;border-radius:18px;position:relative;overflow:hidden;display:block">
+<img src="{{s.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(5,7,10,.85) 0%, rgba(5,7,10,.05) 70%)"></span>
+<span style="position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:10px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="{{s.d}}"/></svg><span style="font-size:20px;font-weight:700">{{s.label}}</span></span>
+<sc-if value="{{s.on}}" hint-placeholder-val="{{false}}"><span style="position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:18px;background:#4CC2FF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#05070A" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span></sc-if>
+</span>
+<span style="font-size:16px;color:#AEB9C4;padding:0 4px">{{s.desc}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{isGroup}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<span style="font-size:17px;color:#C9D2DB">Channel group:</span>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="5"><button onClick="{{g.pick}}" style="padding:10px 20px;border-radius:22px;font-size:16px;font-weight:600;background:{{g.bg}};color:{{g.fg}};border:1px solid rgba(255,255,255,.16)">{{g.label}}</button></sc-for>
+</div>
+</sc-if>
+<div style="display:flex;gap:14px;margin-top:4px">
+<a href="Profiles.dc.html" style="background:#F2F5F8;color:#05070A;font-weight:700;font-size:20px;padding:17px 36px;border-radius:14px">Save</a>
+<a href="Profiles.dc.html" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-weight:600;font-size:20px;padding:17px 30px;border-radius:14px">Cancel</a>
+<span style="flex:1"></span>
+<button style="background:rgba(200,66,58,.2);color:#FFB3B3;font-weight:600;font-size:18px;padding:17px 26px;border-radius:14px">Delete profile</button>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { start: 'sports', color: 1, pin: false, group: 1 }; }
+  renderVals() {
+    const st = this.state;
+    const S = [
+      ['home', 'Home', 'Continue watching and highlights', '/_blob/9d50b2a8eaaafe4c72359488864f36a9', 'M3 10.5 12 3l9 7.5V21H3z'],
+      ['live', 'Last channel', 'Starts playing the last channel full screen', '/_blob/106b3a7a43f9be5538b5db8e80cff840', 'M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 2l4 4 4-4'],
+      ['sports', 'Sports', 'Live scores and games on now', '/_blob/4e977bb3ed93f922c7d41eb88354e6da', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7l4.5 3.3-1.7 5.2H9.2l-1.7-5.2z'],
+      ['group', 'Channel group', 'Live TV opened on one group, e.g. Kids', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', 'M4 6h16M4 12h16M4 18h10'],
+      ['discover', 'Discover', 'Stremio catalogs and new releases', '/_blob/6e9efeab6b34181703f7c962146edf43', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z'],
+      ['guide', 'TV Guide', 'The grid, scrolled to now', '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M9 10v10']
+    ];
+    const cur = S.find((s) => s[0] === st.start);
+    const cols = ['#2F6FD6', '#C8423A', '#C99A1C', '#3FA34D', '#6E56CF', '#22504F'];
+    const groups = ['Favorites', 'Kids', 'Sports', 'News', 'Arabic'];
+    return {
+      startBd: cur[3], color: cols[st.color],
+      colors: cols.map((v, i) => ({ v, n: i + 1, ring: i === st.color ? '3px solid #F2F5F8' : 'none', pick: () => this.setState({ color: i }) })),
+      starts: S.map((s) => {
+        const on = s[0] === st.start;
+        return { label: s[1], desc: s[2], bd: s[3], d: s[4], on, checked: on ? 'true' : 'false', ring: on ? '4px solid #4CC2FF' : 'none', pick: () => this.setState({ start: s[0] }) };
+      }),
+      isGroup: st.start === 'group',
+      groups: groups.map((label, i) => ({ label, bg: i === st.group ? '#F2F5F8' : 'rgba(5,7,10,.5)', fg: i === st.group ? '#05070A' : '#F2F5F8', pick: () => this.setState({ group: i }) })),
+      pinPressed: st.pin ? 'true' : 'false', pinBg: st.pin ? '#4CC2FF' : '#3A4654', pinKnob: st.pin ? '32px' : '4px',
+      togglePin: () => this.setState({ pin: !st.pin }),
+      hints: [{ k: 'A', t: 'Choose' }, { k: 'B', t: 'Cancel' }, { k: 'Menu', t: 'Save' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

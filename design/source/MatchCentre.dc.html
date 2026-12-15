@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match centre in the player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#000;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<div style="position:absolute;left:0;top:0;width:1300px;height:1080px;display:flex;align-items:center;background:#000">
+<div style="width:1300px;height:731px;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+<span style="position:absolute;left:24px;top:22px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:10px;background:rgba(5,7,10,.82);font-size:18px;font-weight:700"><span style="width:12px;height:12px;border-radius:3px;background:#2F6FD6"></span>RIV 2 – 1 NOR<span style="width:12px;height:12px;border-radius:3px;background:#C8423A"></span><span style="color:#FF8A3D">67′</span></span>
+</div>
+</div>
+<div style="position:absolute;left:0;bottom:0;width:1300px;padding:0 40px 36px;box-sizing:border-box;display:flex;align-items:center;gap:16px;font-size:16px;color:#C9D2DB">
+<span>201 · Sports One</span><span style="flex:1"></span><span>Video keeps playing · <b style="color:#F2F5F8">▶</b> hide panel · <b style="color:#F2F5F8">Back</b> to return</span>
+</div>
+
+<aside aria-label="Match centre" style="position:absolute;right:0;top:0;bottom:0;width:620px;background:rgba(10,14,20,.97);padding:44px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;text-align:center"><span style="width:56px;height:56px;border-radius:28px;background:#2F6FD6"></span><span style="font-size:17px;font-weight:600">Riverside FC</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-family:'Space Grotesk';font-size:56px;font-weight:700">2 – 1</span><span style="font-size:16px;font-weight:700;color:#FF8A3D">67′ · 2nd half</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;text-align:center"><span style="width:56px;height:56px;border-radius:28px;background:#C8423A"></span><span style="font-size:17px;font-weight:600">Northgate Utd</span></div>
+</div>
+<div role="tablist" style="display:flex;gap:6px;background:rgba(255,255,255,.06);border-radius:28px;padding:5px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{t.pick}}" style="flex:1;text-align:center;padding:11px 0;border-radius:22px;font-size:17px;font-weight:600;background:{{t.bg}};color:{{t.fg}}">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isStats}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="7">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:17px"><b style="font-family:'Space Grotesk';color:{{s.lc}}">{{s.a}}</b><span style="color:#C9D2DB">{{s.label}}</span><b style="font-family:'Space Grotesk';color:{{s.rc}}">{{s.b}}</b></div>
+<div style="display:flex;gap:6px;height:8px"><span style="flex:{{s.fa}};border-radius:4px;background:#2F6FD6;display:block"></span><span style="flex:{{s.fb}};border-radius:4px;background:#C8423A;display:block"></span></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isLineups}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:20px">
+<sc-for list="{{teams}}" as="tm" hint-placeholder-count="2">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.1em;color:{{tm.c}}">{{tm.name}} · {{tm.form}}</span>
+<sc-for list="{{tm.players}}" as="p" hint-placeholder-count="11"><span style="display:flex;gap:10px;font-size:16px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b style="width:26px;color:#AEB9C4">{{p.n}}</b><span style="flex:1">[Player name]</span><span style="font-size:13px;color:{{p.mc}}">{{p.mark}}</span></span></sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isTimeline}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="7">
+<div style="display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)">
+<span style="width:46px;font-family:'Space Grotesk';font-size:18px;font-weight:700;color:#AEB9C4">{{e.min}}</span>
+<span style="width:12px;height:12px;border-radius:3px;background:{{e.team}}"></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:600">{{e.t}}</span><span style="font-size:14px;color:#AEB9C4">[Player name]</span></span>
+<sc-if value="{{e.replay}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;font-weight:700;padding:5px 10px;border-radius:7px;background:rgba(127,212,155,.16);color:#7FD49B">Watch moment</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<span style="flex:1"></span>
+<span style="font-size:13px;color:#93A1B0">Stats from [sports data feed] · may run a few seconds ahead of the stream</span>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'stats' }; }
+  renderVals() {
+    const t = this.state.tab;
+    const S = [['Possession', 58, 42, '%'], ['Shots', 11, 7, ''], ['On target', 5, 3, ''], ['Big chances', 3, 2, ''], ['Corners', 6, 2, ''], ['Fouls', 9, 13, ''], ['Yellow cards', 1, 2, '']];
+    const pl = (marks) => Array.from({ length: 11 }, (_, i) => ({ n: [1, 2, 4, 5, 3, 6, 8, 10, 7, 9, 11][i], mark: marks[i] || '', mc: (marks[i] || '').includes('⚽') ? '#7FD49B' : '#FFB547' }));
+    return {
+      tabs: [['stats', 'Stats'], ['lineups', 'Line-ups'], ['timeline', 'Timeline']].map(([id, label]) => ({ label, bg: id === t ? '#F2F5F8' : 'transparent', fg: id === t ? '#05070A' : '#F2F5F8', pick: () => this.setState({ tab: id }) })),
+      isStats: t === 'stats', isLineups: t === 'lineups', isTimeline: t === 'timeline',
+      stats: S.map((s) => ({ label: s[0], a: s[1] + s[3], b: s[2] + s[3], fa: s[1], fb: s[2], lc: s[1] >= s[2] ? '#F2F5F8' : '#AEB9C4', rc: s[2] >= s[1] ? '#F2F5F8' : '#AEB9C4' })),
+      teams: [{ name: 'RIVERSIDE', form: '4-3-3', c: '#6FA5FF', players: pl({ 7: "⚽ 12′", 9: "⚽ 51′" }) }, { name: 'NORTHGATE', form: '4-4-2', c: '#FF8A80', players: pl({ 3: 'Red 33′', 9: "⚽ 41′" }) }],
+      events: [
+        { min: "67′", t: 'Substitution', team: '#2F6FD6', replay: false },
+        { min: "51′", t: 'Goal · 2 – 1', team: '#2F6FD6', replay: true },
+        { min: "46′", t: 'Second half', team: '#AEB9C4', replay: false },
+        { min: "41′", t: 'Goal · 1 – 1', team: '#C8423A', replay: true },
+        { min: "33′", t: 'Red card', team: '#C8423A', replay: true },
+        { min: "12′", t: 'Goal · 1 – 0', team: '#2F6FD6', replay: true },
+        { min: "00′", t: 'Kick-off', team: '#AEB9C4', replay: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

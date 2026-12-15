@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Team page: "1st" (true) or "Position 1" style (false) in tm_rank. -->
+    <bool name="tm_rank_ordinal">true</bool>
+</resources>

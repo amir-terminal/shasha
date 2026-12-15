@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mv_title">MULTIVIEW</string>
+    <string name="mv_grid">2 × 2</string>
+    <string name="mv_main">1 + 3</string>
+    <string name="mv_side">Side by side</string>
+    <string name="mv_change">Change channel</string>
+    <string name="mv_add">Add a channel</string>
+    <string name="mv_full">Full screen</string>
+    <string name="mv_hide">Hide</string>
+    <string name="mv_show">Show controls</string>
+    <string name="mv_remove">Remove tile</string>
+    <string name="mv_audio">Audio</string>
+    <string name="mv_muted">Muted</string>
+    <string name="mv_loading">Starting…</string>
+    <string name="mv_failed">This channel isn\'t working right now</string>
+    <string name="mv_no_decoder">This TV can\'t play another video at the same time</string>
+    <string name="mv_pick">Choose a channel</string>
+    <string name="mv_tile">Tile %1$d of %2$d: %3$s, %4$s</string>
+    <string name="mv_tile_empty">Tile %1$d of %2$d: empty. OK to add a channel</string>
+    <string name="mv_limit_continue">Continue</string>
+    <plurals name="mv_limit_title">
+        <item quantity="one">Your %1$s account allows %2$d stream at once</item>
+        <item quantity="other">Your %1$s account allows %2$d streams at once</item>
+    </plurals>
+    <plurals name="mv_limit_fewer">
+        <item quantity="one">Use %1$d tile</item>
+        <item quantity="other">Use %1$d tiles</item>
+    </plurals>
+    <plurals name="mv_limit_toast">
+        <item quantity="one">%1$s allows %2$d stream at once: this tile may stop.</item>
+        <item quantity="other">%1$s allows %2$d streams at once: this tile may stop.</item>
+    </plurals>
+    <plurals name="mv_limit_body">
+        <item quantity="one">Multiview would play %1$d stream from it. The extra tiles may stop, or the provider may block the account for a while.</item>
+        <item quantity="other">Multiview would play %1$d streams from it. The extra tiles may stop, or the provider may block the account for a while.</item>
+    </plurals>
+</resources>

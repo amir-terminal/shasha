@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teams_searching">جارٍ البحث…</string>
+    <string name="teams_busy">الخدمة مشغولة الآن — حاول بعد دقيقة</string>
+    <string name="teams_failed">تعذّر البحث عن الفرق. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="teams_short">اكتب 3 أحرف على الأقل</string>
+    <string name="teams_loading">نبحث عن فرق قريبة منك…</string>
+    <string name="teams_popular_none">ابحث عن فريق لمتابعته</string>
+    <string name="teams_title">الرياضات التي تتابعها</string>
+    <string name="teams_body">الدوريات والفرق والبطولات. تظهر مبارياتها أولاً في الرئيسية، مع القنوات التي تعرضها.</string>
+    <string name="teams_done">تم</string>
+    <string name="teams_hint_pick">متابعة أو إلغاء المتابعة</string>
+    <string name="pe_teams">الرياضات التي تتابعها</string>
+    <string name="pe_teams_sub">تظهر مبارياتها أولاً</string>
+    <string name="pe_teams_none">لا شيء بعد</string>
+    <string name="pe_teams_more">%1$s و%2$d غيره</string>
+</resources>

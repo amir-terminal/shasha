@@ -1,0 +1,4 @@
+{"streams": [
+ {"name": "IPTV Fixture", "title": "1080p", "url": "https://live.example.invalid/news/index.m3u8", "behaviorHints": {"notWebReady": true, "proxyHeaders": {"request": {"Referer": "https://live.example.invalid/"}}}},
+ {"name": "IPTV Fixture", "title": "P2P", "infoHash": "0123456789abcdef0123456789abcdef01234567"}
+]}

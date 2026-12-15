@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv generator-info-name="fixture">
+  <channel id="news24.test">
+    <display-name lang="en">News 24</display-name>
+    <display-name>N24 HD</display-name>
+    <icon src="http://logos.example.invalid/n24.png"/>
+  </channel>
+  <channel id="sportsone.test"><display-name>Sports One</display-name></channel>
+  <channel id="arabic.test"><display-name>الأخبار</display-name></channel>
+  <channel><display-name>No id</display-name></channel>
+  <programme start="20261125013000 +0000" stop="20261125020000 +0000" channel="news24.test">
+    <title lang="en">Headlines</title>
+    <desc lang="en">Top stories &amp; weather.</desc>
+    <category lang="en">News</category>
+    <category lang="en">News</category>
+  </programme>
+  <programme start="20261125020000 +0000" stop="20261125030000 +0000" channel="news24.test">
+    <title lang="en">Evening Bulletin</title>
+    <sub-title>Part <b>one</b></sub-title>
+    <desc><![CDATA[Programme synopsis from the guide.]]></desc>
+    <episode-num system="xmltv_ns">1.4.</episode-num>
+    <icon src="http://img.example.invalid/eb.jpg"/>
+    <rating system="test"><value>PG</value></rating>
+  </programme>
+  <programme start="20261125033000 +0100" stop="20261125043000 +0100" channel="sportsone.test">
+    <title>Match Replay</title>
+    <episode-num system="onscreen">S02E05</episode-num>
+  </programme>
+  <programme start="20261201000000 +0000" stop="20261201010000 +0000" channel="sportsone.test">
+    <title>Far Future</title>
+  </programme>
+  <programme start="bogus" stop="20261125043000 +0000" channel="sportsone.test"><title>Bad time</title></programme>
+  <programme start="20261125040000 +0000" stop="20261125050000 +0000" channel="arabic.test"><title lang="ar">نشرة الأخبار</title></programme>
+</tv>

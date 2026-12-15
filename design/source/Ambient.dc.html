@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ambient mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#000;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<button onClick="{{next}}" aria-label="Next picture" style="position:absolute;inset:0;background:#000">
+<img src="{{art.bd}}" alt="" style="width:1920px;height:1080px;object-fit:cover;display:block;transform:scale(1.06)">
+</button>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(0deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 100%);pointer-events:none"></div>
+
+<section style="position:absolute;left:120px;bottom:96px;display:flex;flex-direction:column;gap:6px;pointer-events:none">
+<span style="font-family:'Space Grotesk';font-size:150px;font-weight:600;line-height:.9;letter-spacing:-.03em">02:10</span>
+<span style="font-size:26px;color:#E5EBF0">Wednesday 25 November</span>
+</section>
+
+<section style="position:absolute;right:120px;bottom:104px;display:flex;flex-direction:column;gap:12px;width:520px;pointer-events:none">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12)">
+<span style="width:10px;height:10px;border-radius:5px;background:{{c.c}};flex:none"></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:13px;font-weight:700;letter-spacing:.12em;color:{{c.c}}">{{c.k}}</span><span style="font-size:18px;font-weight:600">{{c.t}}</span><span style="font-size:14px;color:#C9D2DB">{{c.s}}</span></span>
+</div>
+</sc-for>
+</section>
+
+<span style="position:absolute;right:120px;top:72px;font-size:16px;color:#E5EBF0;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.4);pointer-events:none">Artwork · {{art.t}} · from your library</span>
+<span style="position:absolute;left:120px;top:72px;font-size:16px;color:#E5EBF0;pointer-events:none">Press any button to wake · screen dims further after 30 min</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const A = [['/_blob/f43d2b156085ea6c41c7841a35689c55', '[Series 2]'], ['/_blob/1b8097ff773bbf06137c450472351dcb', '[Movie 7]'], ['/_blob/cae34f31b08d2d91a4112d7d625487b8', '[Movie 5]'], ['/_blob/9d50b2a8eaaafe4c72359488864f36a9', '[Movie title]'], ['/_blob/932f2d9a07a9b711cce05ca8bbaa3f5b', '[Series 9]']];
+    const a = A[this.state.i % A.length];
+    return {
+      art: { bd: a[0], t: a[1] },
+      next: () => this.setState({ i: this.state.i + 1 }),
+      cards: [
+        { k: 'STARTS IN 35 MIN', t: 'Lakeside vs Old Town', s: '201 · Sports One · reminder set', c: '#FF8A3D' },
+        { k: 'NEW TONIGHT', t: '[Series title] · S2·E6', s: 'Stremio · [Addon A]', c: '#C3A8FF' },
+        { k: 'PICK UP', t: '[Movie title]', s: '48 min left', c: '#4CC2FF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+﻿#EXTINF:-1 tvg-id=unquoted.test tvg-name='Single Quoted' group-title="Kids, Family",Cartoons, Classics & More
+http://stream.example.invalid/kids/1|User-Agent=Pipe%20Agent&Referer=http://ref.example.invalid/
+
+#EXTINF:-1 tvg-id="" group-title="",No Group Title
+#EXTGRP:Music
+http://stream.example.invalid/music/2
+# a comment line
+#KODIPROP:inputstream=inputstream.adaptive
+http://stream.example.invalid/bare/3.m3u8
+#EXTINF:-1 tvg-id="series.test" group-title="Movies",Movie Channel Live
+http://stream.example.invalid/channel/4
+#EXTINF:-1,Series Episode
+http://stream.example.invalid/series/u/p/55.mp4

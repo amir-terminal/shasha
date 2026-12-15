@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+.kotlin/
+captures/
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Sports proxy (Cloudflare tooling)
+server/sports-proxy/.wrangler/
+server/sports-proxy/node_modules/
+server/sports-proxy/.dev.vars

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#0D1A26;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<button onClick="{{toggleOsd}}" aria-label="Show or hide controls" style="position:absolute;inset:0;background:#0D1A26;padding:0"><img src="/_blob/106b3a7a43f9be5538b5db8e80cff840" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>
+
+<sc-if value="{{osd}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;top:0;left:0;right:0;height:140px;background:#0B0F14;opacity:.92;display:flex;align-items:center;gap:24px;padding:0 96px">
+<a href="LiveTV.dc.html" aria-label="Back" style="width:56px;height:56px;border-radius:28px;background:#1F2A37;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="width:72px;height:72px;border-radius:14px;background:#24476B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px">N24</span>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:18px;color:#93A1B0">101 · News 24 · My M3U playlist</span>
+<span style="font-family:'Space Grotesk';font-size:34px;font-weight:600">Evening Bulletin</span>
+</div>
+<div style="flex:1"></div>
+<span style="background:#1F2A37;font-size:16px;padding:8px 14px;border-radius:8px">1080p · 5.2 Mbps</span>
+<span style="background:#1F2A37;font-size:16px;padding:8px 14px;border-radius:8px">Stereo · EN</span>
+<span style="font-size:28px;font-weight:600;margin-left:12px">02:10</span>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:#0B0F14;opacity:.94;padding:36px 96px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:22px">
+<span style="font-size:18px;color:#B6C2CE;width:60px">01:30</span>
+<div style="flex:1;height:10px;border-radius:5px;background:#26313D;position:relative">
+<div style="position:absolute;left:0;top:0;height:10px;width:78%;border-radius:5px;background:#2D4A63"></div>
+<div style="position:absolute;left:0;top:0;height:10px;width:67%;border-radius:5px;background:#4CC2FF"></div>
+<div style="position:absolute;left:67%;top:-7px;width:24px;height:24px;margin-left:-12px;border-radius:12px;background:#E8EDF2"></div>
+</div>
+<span style="font-size:18px;color:#B6C2CE;width:60px">02:30</span>
+<span style="background:#FF8A3D;color:#1A0E05;font-size:15px;font-weight:700;padding:6px 12px;border-radius:6px">−4:12 · GO LIVE</span>
+</div>
+<div style="display:flex;align-items:center;gap:18px">
+<a href="QuickZap.dc.html" aria-label="Previous channel" style="width:72px;height:72px;border-radius:36px;background:#1F2A37;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></a>
+<button aria-label="Rewind 10 seconds" style="width:72px;height:72px;border-radius:36px;background:#1F2A37;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">−10</button>
+<button onClick="{{togglePlay}}" aria-label="Play or pause" style="width:96px;height:96px;border-radius:48px;background:#E8EDF2;color:#0B0F14;display:flex;align-items:center;justify-content:center;outline:4px solid #4CC2FF;outline-offset:5px">
+<sc-if value="{{playing}}" hint-placeholder-val="{{true}}"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{false}}"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></sc-if>
+</button>
+<button aria-label="Forward 10 seconds" style="width:72px;height:72px;border-radius:36px;background:#1F2A37;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">+10</button>
+<a href="QuickZap.dc.html" aria-label="Next channel" style="width:72px;height:72px;border-radius:36px;background:#1F2A37;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></a>
+<div style="flex:1"></div>
+<button onClick="{{toggleList}}" style="height:60px;padding:0 24px;border-radius:14px;background:#1F2A37;font-size:18px;font-weight:600">Channels</button>
+<a href="Tracks.dc.html" style="height:60px;padding:0 24px;border-radius:14px;background:#1F2A37;font-size:18px;font-weight:600;display:flex;align-items:center">Audio &amp; subtitles</a>
+<a href="Tracks.dc.html" style="height:60px;padding:0 24px;border-radius:14px;background:#1F2A37;font-size:18px;font-weight:600;display:flex;align-items:center">Quality</a>
+<a href="PlayerMenu.dc.html" style="height:60px;padding:0 24px;border-radius:14px;background:#1F2A37;font-size:18px;font-weight:600;display:flex;align-items:center">More…</a>
+<a href="Multiview.dc.html" style="height:60px;padding:0 24px;border-radius:14px;background:#1F2A37;font-size:18px;font-weight:600;display:flex;align-items:center">Multiview</a>
+</div>
+<div style="display:flex;gap:28px;font-size:16px;color:#B6C2CE">
+<span>Next: Late Edition · 02:30</span><span>▲▼ / CH ± change channel</span><span>◀▶ seek</span><span>Back hides</span><span>Hold OK for options</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{list}}" hint-placeholder-val="{{false}}">
+<aside aria-label="Channel list" style="position:absolute;top:0;bottom:0;left:0;width:560px;background:#0B0F14;padding:54px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-family:'Space Grotesk';font-size:28px;font-weight:600">News</span><button onClick="{{toggleList}}" style="background:#1F2A37;padding:8px 16px;border-radius:10px;font-size:16px">Close</button></div>
+<sc-for list="{{mini}}" as="m" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:{{m.bg}};outline:{{m.ring}}">
+<span style="width:36px;color:#93A1B0;font-size:16px">{{m.num}}</span>
+<span style="width:48px;height:48px;border-radius:10px;background:{{m.tone}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">{{m.mono}}</span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:19px;font-weight:600">{{m.name}}</span><span style="font-size:15px;color:#93A1B0">{{m.now}}</span></span>
+</div>
+</sc-for>
+</aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { osd: true, playing: true, list: false }; }
+  renderVals() {
+    const m = [['101','N24','News 24','Evening Bulletin','#24476B'],['102','WRD','World Report','Global Desk','#2A4D55'],['103','BIZ','Business Now','Markets Close','#4A4424'],['104','LOC','City Local','Weather & Traffic','#2F5A3A'],['105','POL','Politics Live','Debate Hour','#5A2F3A'],['106','TEC','Tech Today','Gadget Review','#33335A'],['107','INT','Intl News','Headlines','#3B2E5A']];
+    return {
+      osd: this.state.osd,
+      playing: this.state.playing, paused: !this.state.playing,
+      list: this.state.list,
+      toggleOsd: () => this.setState({ osd: !this.state.osd }),
+      togglePlay: () => this.setState({ playing: !this.state.playing }),
+      toggleList: () => this.setState({ list: !this.state.list, osd: true }),
+      mini: m.map((r, i) => ({ num: r[0], mono: r[1], name: r[2], now: r[3], tone: r[4], bg: i === 0 ? '#1C2633' : 'transparent', ring: i === 0 ? '3px solid #4CC2FF' : 'none' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

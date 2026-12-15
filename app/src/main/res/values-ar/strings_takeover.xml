@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gt_kicker">فريقك يسجّل · %1$s</string>
+    <string name="gt_kicker_plain">فريقك يسجّل</string>
+    <string name="gt_goal">هدف!</string>
+    <string name="gt_watermark">هدف</string>
+    <string name="gt_penalty">ركلة جزاء</string>
+    <string name="gt_replay">إعادة الهدف</string>
+    <string name="gt_back_in">العودة إلى المباراة خلال %1$s · أو أي زر الآن</string>
+    <string name="gt_seconds">%1$d ث</string>
+    <string name="gt_paused">أي زر: العودة إلى المباراة</string>
+    <string name="gt_meanwhile">في الأثناء · %1$s</string>
+    <string name="gt_meanwhile_score">%1$s %2$d–%3$d %4$s · %5$s</string>
+    <string name="gt_spoken">هدف. %1$s يسجّل. %2$s %3$d، %4$s %5$d.</string>
+</resources>

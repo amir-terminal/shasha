@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.14 Match day -->
+    <string name="md_kicker">الرياضة · يوم المباريات</string>
+    <string name="md_title">لا يفوتك أي هدف</string>
+    <string name="md_sub">تابع عدة مباريات. عندما يحدث شيء كبير ينتقل التلفاز إليه ثم يعود.</string>
+    <string name="md_auto_on">التبديل التلقائي مفعّل</string>
+    <string name="md_auto_off">التبديل التلقائي متوقف</string>
+    <string name="md_auto_sub_on">تشاهد %1$d · تتابع %2$d</string>
+    <string name="md_auto_sub_off">تنبيهات فقط، دون تبديل</string>
+    <string name="md_games_label">المباريات المتابَعة · الترتيب = الأولوية</string>
+    <string name="md_games_empty">لا يلعب أي من فرقك أو دورياتك اليوم. تظهر المباريات هنا في يومها.</string>
+    <string name="md_games_loading">جارٍ البحث عن مبارياتك…</string>
+    <plurals name="md_more_games">
+        <item quantity="zero">%d مباريات متابَعة أخرى</item>
+        <item quantity="one">مباراة متابَعة أخرى</item>
+        <item quantity="two">مباراتان متابَعتان أخريان</item>
+        <item quantity="few">%d مباريات متابَعة أخرى</item>
+        <item quantity="many">%d مباراة متابَعة أخرى</item>
+        <item quantity="other">%d مباراة متابَعة أخرى</item>
+    </plurals>
+    <string name="md_tag_watching">تشاهدها</string>
+    <string name="md_tag_alerts">تنبيهات</string>
+    <string name="md_tag_starts">تبدأ %1$s</string>
+    <string name="md_tag_score_only">النتيجة فقط</string>
+    <string name="md_switch_when">بدّل عند</string>
+    <string name="md_trigger_goal">هدف</string>
+    <string name="md_trigger_red">بطاقة حمراء</string>
+    <string name="md_trigger_penalty">ركلة جزاء</string>
+    <string name="md_trigger_kickoff">انطلاق المباراة</string>
+    <string name="md_trigger_close">الدقائق الأخيرة من مباراة متقاربة</string>
+    <string name="md_go_back">العودة بعد: %1$s</string>
+    <string name="md_go_back_value">الإعادة (≈ 40 ث)</string>
+    <string name="md_never">لا تبديل أبدًا في %1$s</string>
+    <string name="md_never_value">آخر 5 دقائق من مباراة متقاربة</string>
+    <string name="md_now_watching">تشاهد الآن</string>
+    <string name="md_nothing_watching">لا مباراة متابَعة على الشاشة</string>
+    <string name="md_what_happened">ما حدث</string>
+    <string name="md_log_empty">لا شيء بعد. تظهر هنا الأهداف والبطاقات وانطلاق مبارياتك.</string>
+    <string name="md_ev_goal">هدف · %1$s</string>
+    <string name="md_ev_penalty">هدف من ركلة جزاء · %1$s</string>
+    <string name="md_ev_red">بطاقة حمراء · %1$s</string>
+    <string name="md_ev_kickoff">انطلاق · %1$s ضد %2$s</string>
+    <string name="md_ev_close">الدقائق الأخيرة · %1$s %2$d – %3$d %4$s</string>
+    <string name="md_out_switched">تم التبديل إلى %1$s</string>
+    <string name="md_out_switched_back">تم التبديل إلى %1$s لمدة %2$d ث ثم العودة</string>
+    <string name="md_out_watching">تشاهدها بالفعل</string>
+    <string name="md_out_alert">تنبيه فقط</string>
+    <string name="md_out_no_channel">تنبيه فقط · لا قناة تعرضها</string>
+    <string name="md_out_close">بقيت: الدقائق الأخيرة من مباراتك</string>
+    <string name="md_out_too_soon">تنبيه فقط · تم التبديل للتو</string>
+    <string name="md_out_too_late">وصل متأخرًا على التبديل: جاءت النتائج بعده</string>
+    <string name="md_banner_back_in">يوم المباريات · العودة إلى %1$s خلال %2$d ث</string>
+    <string name="md_banner_back">العودة إلى %1$s</string>
+    <string name="md_hint_watch">شاهد هذه المباراة</string>
+    <string name="md_not_today">ليس اليوم</string>
+    <string name="md_move_up">للأعلى</string>
+    <string name="md_move_down">للأسفل</string>
+    <string name="md_toggle">تشغيل/إيقاف التبديل التلقائي</string>
+    <string name="md_reorder">إعادة الترتيب</string>
+    <string name="md_pill_on">يوم المباريات مفعّل</string>
+    <string name="md_pill_off">يوم المباريات</string>
+    <string name="md_no_channel">لم توجد قناة لهذه المباراة</string>
+</resources>

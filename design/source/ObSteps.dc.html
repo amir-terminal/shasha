@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1600px;height:56px;display:flex;gap:10px;font-family:Inter,system-ui,sans-serif">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="9">
+<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+<span style="height:5px;border-radius:3px;background:{{s.bar}};display:block"></span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:{{s.w}};color:{{s.c}};white-space:nowrap"><span style="width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:{{s.dotBg}};color:{{s.dotFg}}">{{s.mark}}</span>{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"int","default":1,"min":1,"max":9},"$preview":{"width":1600,"height":56}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cur = Number(this.props.step ?? 1);
+    const L = ['Language', 'Sources', 'Stremio', 'Profiles', 'Sports', 'Interests', 'Preferences', 'Setting up', 'Done'];
+    return {
+      steps: L.map((label, i) => {
+        const n = i + 1, done = n < cur, on = n === cur;
+        return { label, mark: done ? '✓' : String(n),
+          bar: done ? '#4CC2FF' : (on ? '#F2F5F8' : 'rgba(255,255,255,.16)'),
+          c: on ? '#F2F5F8' : (done ? '#C9D2DB' : '#8A96A3'), w: on ? 700 : 500,
+          dotBg: done ? '#4CC2FF' : (on ? '#F2F5F8' : 'rgba(255,255,255,.12)'), dotFg: done || on ? '#05070A' : '#AEB9C4' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

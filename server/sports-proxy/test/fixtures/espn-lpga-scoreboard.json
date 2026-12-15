@@ -1,0 +1,146 @@
+{
+ "events": [
+  {
+   "id": "401835177",
+   "name": "CME Group Tour Championship",
+   "date": "2026-11-19T05:00Z",
+   "endDate": "2026-11-22T05:00Z",
+   "competitions": [
+    {
+     "id": "401835177",
+     "date": "2026-11-19T05:00Z",
+     "competitors": [
+      {
+       "id": "10982",
+       "order": 1,
+       "athlete": {
+        "displayName": "Jeeno Thitikul",
+        "shortName": "J. Thitikul",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/tha.png",
+         "alt": "Thailand",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-24"
+      },
+      {
+       "id": "5129950",
+       "order": 2,
+       "athlete": {
+        "displayName": "Aki Iwai",
+        "shortName": "A. Iwai",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
+         "alt": "Japan",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-22"
+      },
+      {
+       "id": "9012",
+       "order": 3,
+       "athlete": {
+        "displayName": "Nelly Korda",
+        "shortName": "N. Korda",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+         "alt": "USA",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-20"
+      },
+      {
+       "id": "10981",
+       "order": 4,
+       "athlete": {
+        "displayName": "Pajaree Anannarukarn",
+        "shortName": "P. Anannarukarn",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/tha.png",
+         "alt": "Thailand",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-19"
+      },
+      {
+       "id": "8898",
+       "order": 5,
+       "athlete": {
+        "displayName": "Yan Liu",
+        "shortName": "Y. Liu",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/chn.png",
+         "alt": "China",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-19"
+      },
+      {
+       "id": "8007",
+       "order": 6,
+       "athlete": {
+        "displayName": "Alison Lee",
+        "shortName": "A. Lee",
+        "flag": {
+         "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+         "alt": "USA",
+         "rel": [
+          "country-flag"
+         ]
+        }
+       },
+       "score": "-19"
+      }
+     ],
+     "status": {
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Complete"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "CNBC",
+        "NBC",
+        "Golf Chnl",
+        "Peacock"
+       ]
+      }
+     ]
+    }
+   ],
+   "status": {
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final"
+    }
+   }
+  }
+ ]
+}

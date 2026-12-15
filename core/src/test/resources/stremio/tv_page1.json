@@ -1,0 +1,4 @@
+{"metas": [
+ {"id": "tvx:1", "type": "tv", "name": "Fixture News HD", "logo": "https://img.example.invalid/1.png", "genres": ["News"]},
+ {"id": "tvx:2", "name": " Fixture Sport ", "poster": "https://img.example.invalid/2.png"}
+]}

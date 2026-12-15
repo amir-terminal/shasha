@@ -1,0 +1,49 @@
+{
+ "query": "joshua",
+ "results": [
+  {
+   "id": 13936,
+   "slug": "anthony-joshua-q573463",
+   "name": "Anthony Joshua",
+   "country": "GB",
+   "division": "hea",
+   "record": "31-4-0",
+   "url": "https://boxerbook.com/boxers/anthony-joshua-q573463"
+  },
+  {
+   "id": 4737,
+   "slug": "joshua-clottey-q1396183",
+   "name": "Joshua Clottey",
+   "country": "US",
+   "division": null,
+   "record": "41-5-0",
+   "url": "https://boxerbook.com/boxers/joshua-clottey-q1396183"
+  },
+  {
+   "id": 19304,
+   "slug": "joshua-franco-q96622424",
+   "name": "Joshua Franco",
+   "country": "US",
+   "division": "wel",
+   "record": "19-3-3",
+   "url": "https://boxerbook.com/boxers/joshua-franco-q96622424"
+  },
+  {
+   "id": 8470,
+   "slug": "josh-kelly-q20751996",
+   "name": "Josh Kelly",
+   "country": "GB",
+   "division": "swel",
+   "record": "20-1-1",
+   "url": "https://boxerbook.com/boxers/josh-kelly-q20751996"
+  }
+ ],
+ "url": "https://boxerbook.com/search?q=joshua",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/search?q=joshua"
+ },
+ "as_of": "2026-12-14T03:35:36Z"
+}

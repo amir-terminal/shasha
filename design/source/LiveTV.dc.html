@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#0B0F14;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="live" hint-size="96px,1080px"></dc-import></div>
+
+<img src="{{sel.bd}}" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:0">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:linear-gradient(90deg, rgba(5,7,10,.55) 0%, rgba(5,7,10,.2) 50%, rgba(5,7,10,0) 100%)"></div>
+
+<section aria-label="Groups" style="width:320px;flex:none;background:rgba(11,15,20,.9);padding:54px 20px 90px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1">
+<h1 style="margin:0 0 6px;font-family:'Space Grotesk';font-size:36px;font-weight:600">Live TV</h1>
+<div style="font-size:16px;color:#93A1B0;margin-bottom:18px">All sources · 3 playlists</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="9">
+<button onClick="{{g.pick}}" style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:14px;font-size:19px;font-weight:{{g.weight}};background:{{g.bg}};color:{{g.fg}}"><span>{{g.name}}</span><span style="font-size:15px;color:#93A1B0">{{g.count}}</span></button>
+</sc-for>
+</section>
+
+<section aria-label="Channels" style="width:560px;flex:none;background:rgba(11,15,20,.72);padding:54px 24px 90px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<h2 style="margin:0;font-size:26px;font-weight:600">{{groupName}}</h2>
+<span style="font-size:16px;color:#B6C2CE">Sort: Number</span>
+</div>
+<sc-for list="{{channels}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.pick}}" style="display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:16px;background:{{c.bg}};outline:{{c.ring}};outline-offset:2px">
+<span style="width:40px;font-size:17px;color:#B6C2CE;font-variant-numeric:tabular-nums">{{c.num}}</span>
+<span style="width:56px;height:56px;flex:none;border-radius:12px;background:{{c.tone}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px">{{c.mono}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:20px;font-weight:600">{{c.name}}</span>
+<span style="font-size:16px;color:#B6C2CE">{{c.now}}</span>
+<span style="height:4px;border-radius:2px;background:#26313D;display:block"><span style="display:block;width:{{c.pct}};height:4px;border-radius:2px;background:#4CC2FF"></span></span>
+</span>
+<sc-if value="{{c.fav}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFB547" aria-label="Favorite" role="img"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></sc-if>
+</button>
+</sc-for>
+</section>
+
+<section aria-label="Now playing" style="flex:1;min-width:0;padding:54px 96px 100px 48px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:1">
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px">
+<span style="background:#FF8A3D;color:#1A0E05;font-size:14px;font-weight:700;padding:6px 12px;border-radius:6px">LIVE PREVIEW</span>
+<span style="background:rgba(11,15,20,.8);font-size:14px;padding:6px 12px;border-radius:6px;color:#E8EDF2">1080p · HLS · muted</span>
+<span style="font-size:24px;font-weight:600;margin-left:8px">02:10</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px;background:rgba(11,15,20,.82);border-radius:20px;padding:28px 30px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;color:#B6C2CE">{{sel.num}} · {{sel.name}}</div>
+<div style="font-family:'Space Grotesk';font-size:34px;font-weight:600">{{sel.now}}</div>
+<div style="font-size:18px;color:#B6C2CE">01:30 – 02:30 · Program description from the XMLTV guide, two lines max.</div>
+</div>
+<div style="display:flex;flex-direction:column;border-top:1px solid #26313D">
+<div style="display:flex;gap:20px;padding:14px 0;border-bottom:1px solid #26313D;font-size:18px"><span style="color:#4CC2FF;font-weight:600;width:64px">Next</span><span style="color:#B6C2CE;width:64px">02:30</span><span>Late Edition</span></div>
+<div style="display:flex;gap:20px;padding:14px 0;font-size:18px"><span style="color:#B6C2CE;width:64px">Later</span><span style="color:#B6C2CE;width:64px">03:00</span><span>Overnight Report</span></div>
+</div>
+<div style="display:flex;gap:14px">
+<a href="Player.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:18px;padding:16px 30px;border-radius:12px">Full screen</a>
+<a href="Guide.dc.html" style="background:#1F2A37;font-weight:600;font-size:18px;padding:16px 26px;border-radius:12px">Full guide</a>
+<a href="ChannelManager.dc.html" style="background:#1F2A37;font-weight:600;font-size:18px;padding:16px 26px;border-radius:12px">Edit list</a>
+<a href="CatchUp.dc.html" style="background:#1F2A37;font-weight:600;font-size:18px;padding:16px 26px;border-radius:12px">Catch-up</a>
+</div>
+</div>
+</section>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { g: 1, c: 0 }; }
+  renderVals() {
+    const groups = [['Favorites', 12], ['News', 48], ['Sports', 96], ['Movies', 64], ['Kids', 30], ['Documentary', 41], ['Music', 22], ['Entertainment', 120], ['International', 310]];
+    const base = [
+      ['N24', 'News 24', 'Evening Bulletin', '70%', '#24476B', true],
+      ['WRD', 'World Report', 'Global Desk', '40%', '#2A4D55', false],
+      ['BIZ', 'Business Now', 'Markets Close', '85%', '#4A4424', true],
+      ['LOC', 'City Local', 'Weather & Traffic', '20%', '#2F5A3A', false],
+      ['POL', 'Politics Live', 'Debate Hour', '55%', '#5A2F3A', false],
+      ['TEC', 'Tech Today', 'Gadget Review', '10%', '#33335A', false],
+      ['INT', 'Intl News', 'Headlines', '63%', '#3B2E5A', false]
+    ];
+    const BD = ['/_blob/106b3a7a43f9be5538b5db8e80cff840', '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', '/_blob/1b8097ff773bbf06137c450472351dcb', '/_blob/e12116ac11654619fe99bdff63b5533c', '/_blob/6e9efeab6b34181703f7c962146edf43', '/_blob/f43d2b156085ea6c41c7841a35689c55'];
+    const chans = base.map((b, i) => ({
+      num: String(101 + i), bd: BD[i % 7], mono: b[0], name: b[1], now: b[2], pct: b[3], tone: b[4], fav: b[5],
+      bg: i === this.state.c ? '#1C2633' : 'transparent',
+      ring: i === this.state.c ? '4px solid #4CC2FF' : 'none',
+      pick: () => this.setState({ c: i })
+    }));
+    return { hints: [{"k": "A", "t": "Full screen"}, {"k": "B", "t": "Back"}, {"k": "X", "t": "Favorite"}, {"k": "Y", "t": "Search in group"}, {"k": "LT RT", "t": "Page up / down"}, {"k": "Menu", "t": "Sort & filter"}],
+      groups: groups.map((g, i) => ({
+        name: g[0], count: g[1],
+        bg: i === this.state.g ? '#1C2633' : 'transparent',
+        fg: i === this.state.g ? '#4CC2FF' : '#E8EDF2',
+        weight: i === this.state.g ? 600 : 500,
+        pick: () => this.setState({ g: i, c: 0 })
+      })),
+      groupName: groups[this.state.g][0],
+      channels: chans,
+      sel: chans[this.state.c]
+    };
+  }
+}
+</script>
+</body>
+</html>

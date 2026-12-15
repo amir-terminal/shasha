@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="src_subtitle">Everything the player pulls from. Refreshes on launch and every 12 hours.</string>
+    <string name="src_health">Health</string>
+    <string name="src_empty">No sources yet</string>
+    <string name="src_empty_d">Add a playlist, Xtream login, guide or Stremio addon on the right.</string>
+    <string name="src_synced">Synced</string>
+    <string name="src_updating">Updating</string>
+    <string name="src_failed">Failed</string>
+    <string name="src_active">Active</string>
+    <string name="src_refresh">Refresh source</string>
+    <string name="src_remove">Remove source</string>
+    <string name="src_hint_edit">Edit field</string>
+    <string name="src_hint_type">Source type</string>
+    <string name="src_refreshed">refreshed %1$s</string>
+    <string name="src_addon">Stremio addon</string>
+    <string name="src_addon_named">Stremio · %1$s</string>
+    <plurals name="src_live">
+        <item quantity="one">%1$s live</item>
+        <item quantity="other">%1$s live</item>
+    </plurals>
+    <plurals name="src_movies">
+        <item quantity="one">%1$s movie</item>
+        <item quantity="other">%1$s movies</item>
+    </plurals>
+    <plurals name="src_series">
+        <item quantity="one">%1$s series</item>
+        <item quantity="other">%1$s series</item>
+    </plurals>
+    <plurals name="count_guide_channels">
+        <item quantity="one">%1$d guide channel</item>
+        <item quantity="other">%1$d guide channels</item>
+    </plurals>
+    <string name="src_add_title">Add a source</string>
+    <string name="src_tab_m3u">M3U playlist</string>
+    <string name="src_tab_xtream">Xtream Codes</string>
+    <string name="src_tab_epg">EPG (XMLTV)</string>
+    <string name="src_tab_addon">Stremio addon</string>
+    <string name="src_default_m3u">My M3U playlist</string>
+    <string name="src_default_xtream">My Xtream server</string>
+    <string name="src_default_epg">Extra guide</string>
+    <string name="src_default_addon">New addon</string>
+    <string name="src_name">Name</string>
+    <string name="src_m3u_url">Playlist URL (.m3u / .m3u8)</string>
+    <string name="src_m3u_epg">EPG URL (optional — read from url-tvg if blank)</string>
+    <string name="src_user_agent">User-Agent (optional)</string>
+    <string name="src_default">Default</string>
+    <string name="src_server">Server URL</string>
+    <string name="src_xtream_note">Imports Live, Movies, Series and the server\'s EPG automatically. Live format: HLS (.m3u8), fallback MPEG-TS.</string>
+    <string name="src_epg_url">XMLTV URL (.xml or .xml.gz)</string>
+    <string name="src_shift">Time shift (hours)</string>
+    <string name="src_epg_note">Channels are matched by tvg-id, then by name. Unmatched channels can be mapped by hand.</string>
+    <string name="src_manifest">Addon manifest URL</string>
+    <string name="src_preview">Manifest preview</string>
+    <string name="src_preview_name">%1$s · v%2$s</string>
+    <plurals name="src_preview_catalogs">
+        <item quantity="one">%d catalog</item>
+        <item quantity="other">%d catalogs</item>
+    </plurals>
+    <string name="src_res_meta">Details</string>
+    <string name="src_res_stream">Streams</string>
+    <string name="src_res_subtitles">Subtitles</string>
+    <string name="src_preview_no_streams">No streams: this addon adds catalogs, details or subtitles. Install a stream addon to play titles.</string>
+    <string name="src_preview_d">Test connection checks the manifest and shows the addon\'s name here before you install.</string>
+    <string name="src_cta_m3u">Add playlist</string>
+    <string name="src_cta_xtream">Sign in &amp; import</string>
+    <string name="src_cta_epg">Add guide</string>
+    <string name="src_cta_addon">Install addon</string>
+    <string name="src_phone">Type it on your phone</string>
+    <string name="src_phone_d">Scan, or open the local address shown here and enter code</string>
+    <string name="src_added">Added %1$s — refreshing now</string>
+    <string name="src_refresh_busy">A refresh is already running</string>
+    <string name="src_remove_title">Remove %1$s?</string>
+    <string name="src_cancel">Cancel</string>
+    <string name="src_remove_body">Its channels, titles and guide disappear from this TV. Your login is deleted too.</string>
+</resources>

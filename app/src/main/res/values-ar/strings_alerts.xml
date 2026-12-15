@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_goal">هدف</string>
+    <string name="alert_full_time">نهاية المباراة</string>
+    <string name="alert_score">%1$s %2$d – %3$d %4$s</string>
+    <string name="alert_minute">%1$d′</string>
+    <string name="alert_penalty">%1$s (ركلة جزاء)</string>
+    <string name="alert_on_channel">على %1$d %2$s</string>
+    <string name="alert_no_channel">لا توجد قناة تعرضها</string>
+    <string name="alert_win">فوز %1$s</string>
+    <string name="alert_draw">تعادل</string>
+    <string name="alert_switch">انتقل</string>
+    <string name="alert_dismiss">إغلاق</string>
+    <string name="alert_sep">" · "</string>
+</resources>

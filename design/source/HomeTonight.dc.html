@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Tonight for you</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Cairo:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+
+<sc-if value="{{isFootSkin}}" hint-placeholder-val="{{true}}">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:saturate(.55) brightness(.75)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg, rgba(4,10,34,.55) 0%, rgba(4,9,30,.72) 45%, rgba(4,7,16,.97) 62%, #05070A 100%)">
+<span style="position:absolute;inset:0 0 40% 0;background-image:radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%),radial-gradient(1.2px 1.2px at 28% 8%, #cfe6ff 50%, transparent 51%),radial-gradient(1.4px 1.4px at 46% 22%, #fff 50%, transparent 51%),radial-gradient(1px 1px at 63% 12%, #fff 50%, transparent 51%),radial-gradient(1.6px 1.6px at 78% 6%, #dfefff 50%, transparent 51%),radial-gradient(1.2px 1.2px at 88% 26%, #fff 50%, transparent 51%),radial-gradient(1px 1px at 36% 32%, #fff 50%, transparent 51%),radial-gradient(1.3px 1.3px at 70% 34%, #fff 50%, transparent 51%);opacity:.75"></span>
+<span style="position:absolute;left:1180px;top:-200px;width:220px;height:1100px;background:linear-gradient(180deg, rgba(160,205,255,.32), rgba(160,205,255,0) 75%);transform:rotate(24deg);filter:blur(18px)"></span>
+<span style="position:absolute;left:1560px;top:-200px;width:180px;height:1000px;background:linear-gradient(180deg, rgba(160,205,255,.26), rgba(160,205,255,0) 75%);transform:rotate(-18deg);filter:blur(18px)"></span>
+<span style="position:absolute;left:900px;top:-120px;width:1100px;height:700px;background:radial-gradient(closest-side, rgba(70,120,255,.28), rgba(70,120,255,0));"></span>
+</div>
+</sc-if>
+
+<sc-if value="{{isFight}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-2;overflow:hidden;background:#070304">
+<span style="position:absolute;left:820px;top:-260px;width:1300px;height:1100px;background:radial-gradient(closest-side, rgba(255,60,40,.42), rgba(160,20,20,.16) 55%, rgba(0,0,0,0))"></span>
+<span style="position:absolute;left:1200px;top:-300px;width:260px;height:1100px;background:linear-gradient(180deg, rgba(255,220,180,.22), rgba(255,220,180,0) 70%);filter:blur(22px)"></span>
+<svg width="1400" height="420" viewBox="0 0 1400 420" style="position:absolute;left:640px;top:470px;opacity:.35"><path d="M330 40h740l330 160-330 200H330L0 200z" fill="none" stroke="#FF6A4D" stroke-width="3"></path><path d="M420 90h560l250 110-250 150H420L170 200z" fill="none" stroke="#FF6A4D" stroke-width="1.5" opacity=".6"></path></svg>
+<span style="position:absolute;left:700px;top:380px;width:900px;height:320px;background:radial-gradient(closest-side, rgba(255,255,255,.08), rgba(255,255,255,0));filter:blur(10px)"></span>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(7,3,4,0) 0%, rgba(7,3,4,.2) 45%, rgba(6,5,7,.97) 62%, #05070A 100%),linear-gradient(90deg, rgba(7,3,4,.85) 0%, rgba(7,3,4,.25) 55%, rgba(7,3,4,0) 100%)"></div>
+</sc-if>
+
+<sc-if value="{{isOly}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(160deg,#0A1A2E 0%,#0E2A3A 40%,#1E2A22 70%,#05070A 100%)">
+<span style="position:absolute;left:980px;top:-320px;width:1200px;height:1000px;background:radial-gradient(closest-side, rgba(255,196,90,.38), rgba(255,140,60,.12) 55%, rgba(0,0,0,0))"></span>
+<svg width="1100" height="700" viewBox="0 0 1100 700" style="position:absolute;left:860px;top:-40px;opacity:.85"><g fill="none" stroke-width="22" stroke-linecap="round"><path d="M40 520C240 300 480 240 760 300S1060 420 1100 380" stroke="#2F7DFF" opacity=".55"></path><path d="M0 600C260 380 520 330 790 390S1060 500 1100 470" stroke="#F2C14E" opacity=".55"></path><path d="M80 680C320 470 560 420 820 470S1060 580 1100 560" stroke="#3DD68C" opacity=".45"></path><path d="M120 440C330 230 560 170 800 220S1040 330 1100 300" stroke="#FF5A5A" opacity=".4"></path></g></svg>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(5,7,10,0) 0%, rgba(5,7,10,.25) 45%, rgba(5,7,10,.97) 62%, #05070A 100%),linear-gradient(90deg, rgba(5,7,10,.85) 0%, rgba(5,7,10,.2) 55%, rgba(5,7,10,0) 100%)"></div>
+</sc-if>
+
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="home" hint-size="96px,1080px"></dc-import></div>
+
+<header style="position:absolute;top:44px;left:176px;right:96px;display:flex;align-items:center;justify-content:space-between;z-index:2">
+<span style="display:flex;gap:10px">
+<sc-for list="{{slides}}" as="s" hint-placeholder-count="2">
+<button onClick="{{s.go}}" style="{{s.style}}"><span style="font-size:13px;font-weight:700;letter-spacing:.12em;color:{{s.c}}">{{s.k}}</span><span style="font-size:17px;font-weight:600">{{s.t}}</span><span style="position:absolute;left:16px;right:16px;bottom:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden"><span style="display:block;height:100%;width:{{s.p}};background:{{s.c}}"></span></span></button>
+</sc-for>
+</span>
+<span style="display:flex;align-items:center;gap:18px"><span style="font-size:15px;color:#AEB9C4">◀ ▶ on the hero to switch</span><span style="font-family:'Space Grotesk';font-size:26px;font-weight:600">20:46</span></span>
+</header>
+
+<sc-if value="{{isFoot}}" hint-placeholder-val="{{true}}">
+<section aria-label="Tonight for you" style="position:absolute;left:176px;top:150px;width:860px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<span style="display:flex;align-items:center;gap:12px"><span style="padding:7px 14px;border-radius:999px;background:rgba(242,193,78,.16);border:1px solid rgba(242,193,78,.5);color:#F2C14E;font-size:14px;font-weight:700;letter-spacing:.12em">TONIGHT FOR YOU · BOTH YOUR TEAMS</span><span style="font-size:16px;color:#C6D3E6">La Liga · Matchday 17</span></span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:104px;font-weight:700;line-height:.95;letter-spacing:-.03em">El Clásico</h1>
+<span style="font-size:24px;font-weight:600">Real Madrid <span style="color:#8FA3BF;font-weight:500">vs</span> Barcelona</span>
+<span style="display:flex;gap:28px;font-size:18px;color:#C6D3E6"><span><b style="color:#fff;font-family:'Space Grotesk';font-size:26px">21:00</b> kick-off · in 14 min</span><span>Santiago Bernabéu, Madrid</span></span>
+<span style="display:flex;gap:10px;flex-wrap:wrap">
+<span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">1st vs 2nd · 2 pts apart</span>
+<span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Last 5: RMA 2 · Draw 1 · BAR 2</span>
+<span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Line-ups out</span>
+</span>
+<span style="display:flex;gap:14px;margin-top:8px">
+<button style="display:flex;align-items:center;gap:12px;padding:18px 30px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Watch on Sport 1 HD</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">2 more channels</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Multiview with PSG</button>
+</span>
+</section>
+<div aria-hidden="true" style="position:absolute;left:1120px;top:170px;width:700px;display:flex;align-items:center;justify-content:space-between;z-index:1">
+<span style="display:flex;flex-direction:column;align-items:center;gap:14px"><svg width="200" height="224" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#F7F7F2" stroke="#D4AF37" stroke-width="2.5"></path><path d="M4 26h50" stroke="#D4AF37" stroke-width="2" opacity=".6"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#1B2A5C">RMA</text></svg><span style="font-size:20px;font-weight:700">Real Madrid</span><span style="font-size:15px;color:#C6D3E6">W W D W W</span></span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-family:'Space Grotesk';font-size:44px;font-weight:700;color:#C6D3E6">VS</span><span style="font-size:14px;letter-spacing:.14em;color:#8FA3BF">14:00 MIN</span></span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:14px"><svg width="200" height="224" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#A50044" stroke="#004D98" stroke-width="3"></path><path d="M20 6v52M38 6v52" stroke="#004D98" stroke-width="5" opacity=".9"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#FFD23F">BAR</text></svg><span style="font-size:20px;font-weight:700">Barcelona</span><span style="font-size:15px;color:#C6D3E6">W W W L W</span></span>
+</div>
+</sc-if>
+
+<sc-if value="{{isFight}}" hint-placeholder-val="{{false}}">
+<section aria-label="Tonight for you" style="position:absolute;left:176px;top:150px;width:820px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<span style="display:flex;align-items:center;gap:12px"><span style="padding:7px 14px;border-radius:999px;background:rgba(255,80,60,.16);border:1px solid rgba(255,80,60,.55);color:#FF7A5C;font-size:14px;font-weight:700;letter-spacing:.12em">TONIGHT FOR YOU · YOU FOLLOW KARIM HADDAD</span></span>
+<span style="font-size:18px;font-weight:700;letter-spacing:.16em;color:#E8C27A">FIGHT NIGHT 312 · LIGHTWEIGHT TITLE</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:84px;font-weight:700;line-height:.95;letter-spacing:-.03em">Haddad <span style="color:#FF5A3C">vs</span> Morrow</h1>
+<span style="display:flex;gap:28px;font-size:18px;color:#E5D6D2"><span>Main card <b style="color:#fff;font-family:'Space Grotesk';font-size:24px">03:00</b></span><span>Main event ≈ <b style="color:#fff;font-family:'Space Grotesk';font-size:24px">04:30</b> your time</span><span>Arena, Abu Dhabi</span></span>
+<span style="display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:10px;max-width:760px">
+<sc-for list="{{tape}}" as="r" hint-placeholder-count="4"><span style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07)"><span style="font-size:13px;letter-spacing:.12em;color:#B9A7A2">{{r.l}}</span><span style="font-size:18px;font-weight:700">{{r.a}} <span style="color:#7E6B67;font-weight:500">·</span> {{r.b}}</span></span></sc-for>
+</span>
+<span style="display:flex;gap:14px;margin-top:8px">
+<button style="display:flex;align-items:center;gap:12px;padding:18px 30px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Watch prelims now · Fight TV</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Alert me at walkouts</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Full card</button>
+</span>
+</section>
+<div aria-hidden="true" style="position:absolute;left:1080px;top:110px;width:760px;height:540px;z-index:0"><svg width="400" height="560" viewBox="0 0 400 560" style="position:absolute;left:20px;bottom:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%);mask-image:linear-gradient(180deg,#000 55%,transparent 98%)"><defs><linearGradient id="gl" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FF5A3C" stop-opacity=".55"></stop><stop offset=".3" stop-color="#1A0C0C"></stop><stop offset="1" stop-color="#050506"></stop></linearGradient></defs><path d="M200 70c44 0 72 34 72 80 0 34-14 60-34 74v22c64 10 120 36 146 80 12 22 16 60 16 100v134H0V426c0-40 4-78 16-100 26-44 82-70 146-80v-22c-20-14-34-40-34-74 0-46 28-80 72-80z" fill="url(#gl)"></path><path d="M200 70c44 0 72 34 72 80 0 34-14 60-34 74v22c64 10 120 36 146 80 12 22 16 60 16 100v134H0V426c0-40 4-78 16-100 26-44 82-70 146-80v-22c-20-14-34-40-34-74 0-46 28-80 72-80z" fill="none" stroke="#FF6A4D" stroke-width="3" opacity=".55"></path></svg><svg width="400" height="560" viewBox="0 0 400 560" style="position:absolute;right:20px;bottom:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%);mask-image:linear-gradient(180deg,#000 55%,transparent 98%)"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4C8DFF" stop-opacity=".55"></stop><stop offset=".3" stop-color="#0C1220"></stop><stop offset="1" stop-color="#050506"></stop></linearGradient></defs><path d="M200 70c44 0 72 34 72 80 0 34-14 60-34 74v22c64 10 120 36 146 80 12 22 16 60 16 100v134H0V426c0-40 4-78 16-100 26-44 82-70 146-80v-22c-20-14-34-40-34-74 0-46 28-80 72-80z" fill="url(#gr)"></path><path d="M200 70c44 0 72 34 72 80 0 34-14 60-34 74v22c64 10 120 36 146 80 12 22 16 60 16 100v134H0V426c0-40 4-78 16-100 26-44 82-70 146-80v-22c-20-14-34-40-34-74 0-46 28-80 72-80z" fill="none" stroke="#6FA3FF" stroke-width="3" opacity=".55"></path></svg><span style="position:absolute;left:322px;top:230px;font-family:'Space Grotesk';font-size:76px;font-weight:700;color:#fff;text-shadow:0 0 40px rgba(255,90,60,.8)">VS</span><span style="position:absolute;left:70px;bottom:0;font-size:14px;font-weight:700;letter-spacing:.14em;color:#FFB4A3">HADDAD · CHAMPION</span><span style="position:absolute;right:60px;bottom:0;font-size:14px;font-weight:700;letter-spacing:.14em;color:#B4CCFF">MORROW · #1 CONTENDER</span></div>
+</sc-if>
+
+<sc-if value="{{isClash}}" hint-placeholder-val="{{false}}">
+<section aria-label="Tonight for you" style="position:absolute;left:176px;top:150px;width:860px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<span style="display:flex;align-items:center;gap:12px"><span style="padding:7px 14px;border-radius:999px;background:rgba(76,194,255,.16);border:1px solid rgba(76,194,255,.55);color:#4CC2FF;font-size:14px;font-weight:700;letter-spacing:.12em">CLASH · TWO OF YOUR TEAMS AT 21:00</span></span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:88px;font-weight:700;line-height:.95;letter-spacing:-.03em">Big Saturday</h1>
+<span style="font-size:22px;line-height:1.45;color:#D5DDE5;max-width:780px">El Clásico and PSG vs Marseille kick off together. Watch both side by side; goals from the other game pop up as alerts.</span>
+<span style="display:flex;gap:10px;flex-wrap:wrap"><span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Also tonight: Al Nassr live 71'</span><span style="font-size:15px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08)">Fight Night 312 at 03:00</span></span>
+<span style="display:flex;gap:14px;margin-top:8px">
+<button style="display:flex;align-items:center;gap:12px;padding:18px 30px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"></rect><rect x="13" y="5" width="8" height="14" rx="2"></rect></svg>Watch both in Multiview</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Only El Clásico</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Pin Real Madrid</button>
+</span>
+<span style="font-size:15px;color:#93A0AE">Pinned teams always win the hero when games clash.</span>
+</section>
+<div aria-hidden="true" style="position:absolute;left:1110px;top:190px;display:flex;gap:22px;z-index:1"><span style="display:flex;flex-direction:column;gap:10px"><span style="width:330px;height:186px;border-radius:16px;background:linear-gradient(160deg,#0C1A3A,#08101F);border:3px solid #4CC2FF;display:flex;align-items:center;justify-content:center;gap:26px;position:relative"><svg width="78" height="86" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#F7F7F2" stroke="#D4AF37" stroke-width="2.5"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#1B2A5C">RMA</text></svg><span style="font-family:'Space Grotesk';font-size:22px;font-weight:700;color:#8FA3BF">vs</span><svg width="78" height="86" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#A50044" stroke="#004D98" stroke-width="3"></path><path d="M20 6v52M38 6v52" stroke="#004D98" stroke-width="5" opacity=".9"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#FFD23F">BAR</text></svg><span style="position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#4CC2FF;color:#05070A">AUDIO</span></span><span style="font-size:16px;font-weight:700">Real Madrid vs Barcelona</span><span style="font-size:13px;color:#93A0AE;margin-top:-6px">La Liga · Sport 1 HD</span></span><span style="display:flex;flex-direction:column;gap:10px"><span style="width:330px;height:186px;border-radius:16px;background:linear-gradient(160deg,#0C1A3A,#08101F);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:26px;position:relative"><svg width="78" height="86" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#004170" stroke="#DA291C" stroke-width="3"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#fff">PSG</text></svg><span style="font-family:'Space Grotesk';font-size:22px;font-weight:700;color:#8FA3BF">vs</span><svg width="78" height="86" viewBox="0 0 58 64"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#2FAEE0" stroke="#fff" stroke-width="3"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#fff">OM</text></svg></span><span style="font-size:16px;font-weight:700">PSG vs Marseille</span><span style="font-size:13px;color:#93A0AE;margin-top:-6px">Ligue 1 · Sport 2 HD</span></span></div>
+<span aria-hidden="true" style="position:absolute;left:1110px;top:470px;width:682px;z-index:1;font-size:15px;color:#C6D3E6;display:flex;justify-content:space-between"><span>Kick-off for both in 14 min</span><span>OK on a side to move the sound there</span></span>
+</sc-if>
+
+<sc-if value="{{isOly}}" hint-placeholder-val="{{false}}">
+<section aria-label="Tonight for you" style="position:absolute;left:176px;top:150px;width:860px;display:flex;flex-direction:column;gap:16px;z-index:1">
+<span style="display:flex;align-items:center;gap:12px"><span style="padding:7px 14px;border-radius:999px;background:rgba(127,212,155,.16);border:1px solid rgba(127,212,155,.55);color:#7FD49B;font-size:14px;font-weight:700;letter-spacing:.12em">THE GAMES · DAY 9 · FOLLOWING QATAR</span></span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:88px;font-weight:700;line-height:.95;letter-spacing:-.03em">Medal night</h1>
+<span style="font-size:22px;line-height:1.45;color:#D5DDE5;max-width:780px">Qatar is in the men's high jump final at <b style="color:#fff">19:40</b>, then handball quarter-final at 21:00.</span>
+<span style="display:flex;gap:14px;margin-top:8px">
+<button style="display:flex;align-items:center;gap:12px;padding:18px 30px;border-radius:16px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Watch the final</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Live now · 6</button>
+<button style="padding:18px 24px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:18px;font-weight:600">Medal alerts</button>
+</span>
+</section>
+<aside aria-label="Medal table and your schedule" style="position:absolute;left:1180px;top:150px;width:600px;display:flex;flex-direction:column;gap:14px;z-index:1">
+<span style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:20px;background:rgba(5,10,16,.72);border:1px solid rgba(255,255,255,.12)">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#F2C14E">MEDAL TABLE · YOUR COUNTRY</span>
+<span style="display:flex;align-items:center;gap:16px"><span style="font-family:'Space Grotesk';font-size:40px;font-weight:700">#31</span><span style="font-size:22px;font-weight:700;flex:1">Qatar</span><span style="display:flex;gap:10px;font-size:18px;font-weight:700"><span style="padding:6px 12px;border-radius:10px;background:rgba(242,193,78,.2);color:#F2C14E">1</span><span style="padding:6px 12px;border-radius:10px;background:rgba(200,210,220,.18);color:#D5DDE5">1</span><span style="padding:6px 12px;border-radius:10px;background:rgba(205,127,50,.2);color:#E3A36A">2</span></span></span>
+</span>
+<span style="display:flex;flex-direction:column;gap:8px;padding:18px 22px;border-radius:20px;background:rgba(5,10,16,.72);border:1px solid rgba(255,255,255,.12)">
+<span style="font-size:13px;font-weight:700;letter-spacing:.14em;color:#7FD49B">YOUR SPORTS TODAY</span>
+<sc-for list="{{olySched}}" as="o" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:14px;font-size:17px"><span style="font-family:'Space Grotesk';font-weight:700;width:60px">{{o.t}}</span><span style="flex:1;font-weight:600">{{o.e}}</span><span style="{{o.st}}">{{o.b}}</span></span></sc-for>
+</span>
+</aside>
+</sc-if>
+
+<section aria-label="Football" style="position:absolute;left:176px;right:0;top:676px;display:flex;flex-direction:column;gap:14px;z-index:1">
+<span style="display:flex;align-items:center;gap:18px">
+<span style="display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M21 10h-5M3 10h5M7 20l2.5-5.5M17 20l-2.5-5.5"></path></svg>Football</span>
+<span style="display:flex;gap:8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="8"><button onClick="{{f.go}}" style="{{f.style}}">{{f.t}}</button></sc-for>
+</span>
+</span>
+<span style="display:flex;gap:16px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="6">
+<span style="width:268px;flex:none;border-radius:16px;background:rgba(12,16,24,.9);border:1px solid rgba(255,255,255,.09);padding:14px 16px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden">
+<span style="position:absolute;left:0;top:0;bottom:0;width:4px;background:{{g.lc}}"></span>
+<span style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:700;letter-spacing:.06em;color:{{g.lc}}">{{g.l}}</span><span style="{{g.stStyle}}">{{g.st}}</span></span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:24px;height:24px;border-radius:50%;background:{{g.c1}};flex:none"></span><span style="font-size:17px;font-weight:600;flex:1">{{g.h}}</span><span style="font-family:'Space Grotesk';font-size:20px;font-weight:700">{{g.hs}}</span></span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:24px;height:24px;border-radius:50%;background:{{g.c2}};flex:none"></span><span style="font-size:17px;font-weight:600;flex:1">{{g.a}}</span><span style="font-family:'Space Grotesk';font-size:20px;font-weight:700">{{g.as}}</span></span>
+<span style="font-size:13px;color:#93A0AE">{{g.ch}}</span>
+</span>
+</sc-for>
+</span>
+</section>
+
+<sc-if value="{{notOly}}" hint-placeholder-val="{{true}}">
+<section aria-label="MMA" style="position:absolute;left:176px;right:0;top:918px;display:flex;align-items:center;gap:16px;z-index:1">
+<span style="display:flex;flex-direction:column;gap:4px;width:200px;flex:none"><span style="display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF7A5C" stroke-width="2" aria-hidden="true"><path d="M7 11V7a3 3 0 0 1 6 0v1a3 3 0 0 1 6 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 2-2z"></path></svg>MMA</span><span style="font-size:13px;color:#93A0AE">Shown this week · you follow 2 fighters</span></span>
+<sc-for list="{{fights}}" as="f" hint-placeholder-count="4">
+<span style="width:340px;flex:none;border-radius:14px;background:rgba(20,10,12,.85);border:1px solid rgba(255,110,80,.22);padding:12px 16px;box-sizing:border-box;display:flex;align-items:center;gap:14px"><span style="width:6px;align-self:stretch;border-radius:3px;background:{{f.c}}"></span><span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-size:13px;letter-spacing:.08em;color:#E8C27A">{{f.k}}</span><span style="font-size:17px;font-weight:700">{{f.t}}</span><span style="font-size:13px;color:#A8979A">{{f.s}}</span></span></span>
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="{{isOly}}" hint-placeholder-val="{{false}}">
+<section aria-label="The Games" style="position:absolute;left:176px;right:0;top:918px;display:flex;align-items:center;gap:16px;z-index:1">
+<span style="display:flex;flex-direction:column;gap:4px;width:200px;flex:none"><span style="display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FD49B" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14l-2 7 5.5-3 5.5 3-2-7"></path></svg>The Games</span><span style="font-size:13px;color:#93A0AE">Only while they're on · 6 sports</span></span>
+<sc-for list="{{olyRow}}" as="f" hint-placeholder-count="4">
+<span style="width:340px;flex:none;border-radius:14px;background:rgba(8,20,16,.85);border:1px solid rgba(127,212,155,.22);padding:12px 16px;box-sizing:border-box;display:flex;align-items:center;gap:14px"><span style="width:6px;align-self:stretch;border-radius:3px;background:{{f.c}}"></span><span style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-size:13px;letter-spacing:.08em;color:{{f.c}}">{{f.k}}</span><span style="font-size:17px;font-weight:700">{{f.t}}</span><span style="font-size:13px;color:#9AA89F">{{f.s}}</span></span></span>
+</sc-for>
+</section>
+</sc-if>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"day":{"editor":"enum","options":["saturday","clash","olympics"],"default":"saturday"},"slide":{"editor":"enum","options":["","football","fight","clash","olympics"],"default":""},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { slide: null, filter: 'All' }; }
+  renderVals() {
+    const day = this.props.day || 'saturday';
+    const DAYS = {
+      saturday: [ { k: 'FOOTBALL · 21:00', t: 'El Clásico', c: '#F2C14E', id: 'football' }, { k: 'MMA · 03:00', t: 'Haddad vs Morrow', c: '#FF7A5C', id: 'fight' } ],
+      clash: [ { k: 'CLASH · 21:00', t: 'Clásico + PSG', c: '#4CC2FF', id: 'clash' }, { k: 'MMA · 03:00', t: 'Haddad vs Morrow', c: '#FF7A5C', id: 'fight' } ],
+      olympics: [ { k: 'THE GAMES · DAY 9', t: 'Medal night', c: '#7FD49B', id: 'olympics' }, { k: 'FOOTBALL · 21:00', t: 'El Clásico', c: '#F2C14E', id: 'football' } ]
+    };
+    const slide = this.state.slide || this.props.slide || DAYS[day][0].id;
+    const foot = slide === 'football', clash = slide === 'clash', oly = day === 'olympics' && slide === 'olympics';
+    const tab = (on, c) => 'position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 16px 16px;border-radius:14px;min-width:220px;' +
+      (on ? 'background:rgba(5,7,10,.65);border:1px solid ' + c : 'background:rgba(5,7,10,.35);border:1px solid rgba(255,255,255,.1);opacity:.75');
+    const slides = DAYS[day].map(s => Object.assign({}, s)).map(s => Object.assign(s, { go: () => this.setState({ slide: s.id }), style: tab(s.id === slide, s.c), p: s.id === slide ? '62%' : '0%' }));
+    const L = { PL: ['PREMIER LEAGUE', '#B78CFF'], LL: ['LA LIGA', '#F2C14E'], BL: ['BUNDESLIGA', '#FF5A5A'], L1: ['LIGUE 1', '#5B8CFF'], SPL: ['SAUDI PRO LEAGUE', '#3DD68C'], QSL: ['QATAR STARS LEAGUE', '#C77DFF'] };
+    const all = [
+      { lg: 'SPL', h: 'Al Nassr', a: 'Al Hilal', hs: '1', as: '0', st: "LIVE 71'", live: true, mine: true, c1: '#FFD200', c2: '#1F4FD8', ch: 'Sport 3 HD' },
+      { lg: 'PL', h: 'Arsenal', a: 'Chelsea', hs: '2', as: '1', st: "LIVE 67'", live: true, c1: '#EF0107', c2: '#034694', ch: 'Premier 1' },
+      { lg: 'BL', h: 'Dortmund', a: 'Leipzig', hs: '1', as: '1', st: "LIVE 54'", live: true, c1: '#FDE100', c2: '#DD0741', ch: 'Bundesliga HD' },
+      { lg: 'LL', h: 'Real Madrid', a: 'Barcelona', hs: '', as: '', st: '21:00', mine: true, c1: '#F7F7F2', c2: '#A50044', ch: 'Sport 1 HD · El Clásico' },
+      { lg: 'L1', h: 'PSG', a: 'Marseille', hs: '', as: '', st: '21:00', mine: true, c1: '#004170', c2: '#2FAEE0', ch: 'Sport 2 HD' },
+      { lg: 'PL', h: 'Man City', a: 'Tottenham', hs: '3', as: '0', st: 'FT', c1: '#6CABDD', c2: '#132257', ch: 'Highlights ready' },
+      { lg: 'QSL', h: 'Al Sadd', a: 'Al Duhail', hs: '', as: '', st: 'Sun 18:30', c1: '#FFFFFF', c2: '#7A1E3A', ch: 'Remind me' }
+    ];
+    const f = this.state.filter;
+    const pick = all.filter(g => f === 'All' ? true : f === 'Live' ? g.live : f === 'My teams' ? g.mine : L[g.lg][0] === f.toUpperCase());
+    const games = pick.slice(0, 6).map(g => Object.assign({}, g, { l: L[g.lg][0], lc: L[g.lg][1],
+      stStyle: 'font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;' + (g.live ? 'background:#FF8A3D;color:#05070A' : 'background:rgba(255,255,255,.1);color:#D5DDE5') }));
+    const filters = ['All', 'Live', 'My teams', 'Premier League', 'La Liga', 'Bundesliga', 'Ligue 1', 'Saudi Pro League'].map(t => ({ t,
+      go: () => this.setState({ filter: t }),
+      style: 'font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;' + (t === f ? 'background:#F2F5F8;color:#05070A' : 'background:rgba(255,255,255,.1);color:#D5DDE5') }));
+    return {
+      isFoot: foot, isFight: slide === 'fight', isClash: clash, isOly: oly, isFootSkin: foot || clash, notOly: day !== 'olympics',
+      olySched: [ { t: '19:40', e: 'Athletics · High jump final', b: 'QATAR', st: 'font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#7FD49B;color:#05070A' }, { t: '21:00', e: 'Handball · Quarter-final', b: 'QATAR', st: 'font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#7FD49B;color:#05070A' }, { t: '22:15', e: 'Swimming · 100 m free final', b: 'FINAL', st: 'font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.12);color:#D5DDE5' }, { t: 'NOW', e: 'Football · Men’s semi-final', b: 'LIVE', st: 'font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#FF8A3D;color:#05070A' } ],
+      olyRow: [ { k: 'LIVE NOW · GAMES 2', t: 'Football · Semi-final', s: "2–1 · 63' · switch in one click", c: '#FF8A3D' }, { k: '19:40 · QATAR IN FINAL', t: 'Athletics · High jump', s: 'Games 1 · alert set', c: '#7FD49B' }, { k: '21:00 · QATAR', t: 'Handball · Quarter-final', s: 'Games 3', c: '#7FD49B' }, { k: 'MEDALS TODAY', t: 'Qatar: 1 silver', s: 'Replay the moment · spoiler-free', c: '#F2C14E' } ], slides, filters, games,
+      tape: [ { l: 'RECORD', a: '24-3', b: '21-4' }, { l: 'HEIGHT', a: "5'10", b: "5'11" }, { l: 'REACH', a: '72"', b: '74"' }, { l: 'STANCE', a: 'Orth.', b: 'South.' } ],
+      fights: [
+        { k: 'TONIGHT · MAIN EVENT', t: 'Haddad vs Morrow', s: 'Fight Night 312 · ≈ 04:30 · Fight TV', c: '#FF5A3C' },
+        { k: 'TONIGHT · CO-MAIN', t: 'Reyes vs Okafor', s: 'Welterweight · ≈ 04:00', c: '#E8C27A' },
+        { k: 'SAT 14 DEC · YOU FOLLOW', t: 'Silva Duarte vs Kim', s: 'Fight Night 313 · Las Vegas', c: '#6FA3FF' },
+        { k: 'RESULTS', t: 'Last week: 11 fights', s: 'Highlights · spoiler-free', c: '#7E6B67' }
+      ],
+      hints: [ { k: 'A', t: 'Watch' }, { k: 'X', t: 'Remind me' }, { k: 'Menu', t: 'Edit Home' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

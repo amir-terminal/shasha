@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.2 أسبوعك الرياضي -->
+    <string name="wk_pill">هذا الأسبوع</string>
+    <string name="wk_back">الرياضة</string>
+    <string name="wk_kicker">أسبوعك الرياضي · %1$s – %2$s</string>
+    <plurals name="wk_events">
+        <item quantity="zero">لا أحداث</item>
+        <item quantity="one">حدث واحد</item>
+        <item quantity="two">حدثان</item>
+        <item quantity="few">%d أحداث</item>
+        <item quantity="many">%d حدثًا</item>
+        <item quantity="other">%d حدث</item>
+    </plurals>
+    <plurals name="wk_clashes">
+        <item quantity="zero">لا تعارض</item>
+        <item quantity="one">تعارض واحد</item>
+        <item quantity="two">تعارضان</item>
+        <item quantity="few">%d تعارضات</item>
+        <item quantity="many">%d تعارضًا</item>
+        <item quantity="other">%d تعارض</item>
+    </plurals>
+    <string name="wk_legend_teams">فرقك</string>
+    <string name="wk_legend_leagues">الدوريات</string>
+    <string name="wk_nothing">لا شيء مما تتابعه</string>
+    <string name="wk_big">مباراة كبرى</string>
+    <string name="wk_clash_tag">تعارض</string>
+    <string name="wk_clash_on">تعارض يوم %1$s</string>
+    <string name="wk_clash_two">%1$s و%2$s تبدآن معًا الساعة %3$s.</string>
+    <string name="wk_clash_many">%1$d من مبارياتك تبدأ الساعة %2$s.</string>
+    <string name="wk_remind">ذكّرني</string>
+    <string name="wk_reminder_set">تم ضبط التذكير</string>
+    <string name="wk_msg_on">تم ضبط التذكير: يظهر قبل البداية بدقيقة ما دامت شاشة مفتوحة.</string>
+    <string name="wk_msg_off">أُزيل التذكير.</string>
+    <string name="wk_msg_no_channel">لا توجد قناة تعرض هذه المباراة بعد، فلا يمكن ضبط تذكير.</string>
+    <string name="wk_follow_nothing">تابع الفرق والدوريات في «رياضاتي» لتخطط لأسبوعك.</string>
+    <string name="wk_loading">جارٍ تحميل أسبوعك…</string>
+    <string name="wk_out_of_plan">خارج باقة الرياضة الحالية</string>
+</resources>

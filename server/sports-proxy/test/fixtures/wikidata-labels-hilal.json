@@ -1,0 +1,55 @@
+{
+ "entities": {
+  "Q73965": {
+   "id": "Q73965",
+   "labels": {
+    "ar": {
+     "language": "ar",
+     "value": "نادي الهلال"
+    },
+    "fr": {
+     "language": "fr",
+     "value": "Al-Hilal SFC"
+    },
+    "en": {
+     "language": "en",
+     "value": "Al Hilal SFC"
+    },
+    "he": {
+     "language": "he",
+     "value": "אל-הילאל"
+    }
+   },
+   "aliases": {
+    "ar": [
+     {
+      "language": "ar",
+      "value": "الهلال السعودي"
+     },
+     {
+      "language": "ar",
+      "value": "فريق الهلال سعودي"
+     },
+     {
+      "language": "ar",
+      "value": "الهلال"
+     }
+    ],
+    "en": [
+     {
+      "language": "en",
+      "value": "Al-Hilal SFC"
+     },
+     {
+      "language": "en",
+      "value": "Al Hilal"
+     },
+     {
+      "language": "en",
+      "value": "Al-Hilal"
+     }
+    ]
+   }
+  }
+ }
+}

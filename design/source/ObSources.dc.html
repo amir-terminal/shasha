@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup · sources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+input{font:inherit;color:#F2F5F8;background:rgba(5,7,10,.6);border:2px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 18px;font-size:19px;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/c713d4a52bc119d74528b1a8d7a1cdcc" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,.95) 0%, rgba(5,7,10,.84) 45%, rgba(5,7,10,.66) 100%)"></div>
+<header style="position:absolute;left:160px;right:160px;top:44px;display:flex;align-items:center;gap:14px">
+<span style="width:40px;height:40px;border-radius:12px;background:#4CC2FF;display:flex;align-items:center;justify-content:center"><svg width="31" height="31" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="10" width="76" height="52" rx="14" fill="#05070A" fill-opacity=".3"/><rect x="22" y="24" width="80" height="56" rx="15" fill="#05070A" fill-opacity=".6"/><rect x="8" y="40" width="86" height="62" rx="17" fill="#05070A"/><path d="M42 56v30l26-15z" fill="#4CC2FF"/><circle cx="102" cy="18" r="9" fill="#FF8A3D" stroke="#05070A" stroke-width="5"/></svg></span>
+<span style="font-family:'Space Grotesk';font-size:20px;font-weight:700;letter-spacing:-.01em">shasha <span style="font-family:Inter;font-weight:500;color:#AEB9C4">· Setup</span></span>
+<span style="flex:1"></span>
+<span style="font-size:15px;color:#AEB9C4">Step 2 of 9 · about 3 min left</span>
+</header>
+<div style="position:absolute;left:160px;top:110px"><dc-import name="ObSteps" step="{{stepN}}" hint-size="1600px,56px"></dc-import></div>
+<section style="position:absolute;left:160px;top:230px;width:560px;display:flex;flex-direction:column;gap:16px">
+<span style="font-size:15px;font-weight:700;letter-spacing:.14em;color:#4CC2FF">WHERE YOUR TV COMES FROM</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:52px;font-weight:600;line-height:1.08">Add your first source</h1>
+<p style="margin:0;font-size:20px;line-height:1.55;color:#C9D2DB">Pick how your provider gave you access. You can add as many sources as you like later — the app merges them.</p>
+<div style="display:flex;gap:20px;align-items:center;padding:20px;border-radius:18px;background:rgba(8,11,16,.72);border:1px solid rgba(255,255,255,.08);margin-top:10px">
+<div aria-label="QR code placeholder" role="img" style="width:132px;height:132px;flex:none;border-radius:12px;background:#F2F5F8;color:#05070A;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">QR CODE</div>
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:18px;font-weight:700">Type it on your phone</span><span style="font-size:15px;color:#C9D2DB;line-height:1.5">Scan, paste the link or login on your phone, and it fills in here. Much faster than the controller.</span></span>
+</div>
+</section>
+<main style="position:absolute;left:800px;right:160px;top:230px;bottom:150px;display:flex;flex-direction:column;gap:18px">
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
+<button onClick="{{k.pick}}" role="radio" aria-checked="{{k.checked}}" style="display:flex;gap:18px;align-items:flex-start;padding:22px;border-radius:18px;background:{{k.bg}};outline:{{k.ring}};outline-offset:4px">
+<span style="width:56px;height:56px;flex:none;border-radius:14px;background:{{k.tone}};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#05070A">{{k.tag}}</span>
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:21px;font-weight:700">{{k.t}}</span><span style="font-size:15px;color:#C9D2DB;line-height:1.45">{{k.d}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:18px;background:rgba(8,11,16,.75);border:1px solid rgba(255,255,255,.08)">
+<sc-if value="{{isX}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#AEB9C4">Server<input placeholder="http://server.example:8080"></label>
+<div style="display:flex;gap:14px"><label style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:15px;color:#AEB9C4">Username<input></label><label style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:15px;color:#AEB9C4">Password<input type="password"></label></div>
+</div>
+</sc-if>
+<sc-if value="{{isM}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#AEB9C4">Playlist link (.m3u / .m3u8)<input placeholder="http://provider.example/playlist.m3u"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:15px;color:#AEB9C4">Guide link (optional)<input placeholder="Read from the playlist if empty"></label>
+</div>
+</sc-if>
+<sc-if value="{{isS}}" hint-placeholder-val="{{false}}"><span style="font-size:17px;color:#C9D2DB;line-height:1.5">Next step signs you in to Stremio and brings every addon in your account — nothing to type here.</span></sc-if>
+<sc-if value="{{isF}}" hint-placeholder-val="{{false}}"><span style="font-size:17px;color:#C9D2DB;line-height:1.5">Pick a playlist file from a USB drive. The file is copied, so you can unplug the drive afterwards.</span></sc-if>
+<div style="display:flex;align-items:center;gap:12px"><button style="padding:13px 22px;border-radius:12px;background:rgba(255,255,255,.14);font-size:17px;font-weight:600">Test connection</button><span style="font-size:15px;color:#AEB9C4">{{hint}}</span></div>
+</div>
+</main>
+<footer style="position:absolute;left:160px;right:160px;bottom:52px;display:flex;align-items:center;gap:14px">
+<a href="ObLanguage.dc.html" style="display:flex;align-items:center;gap:10px;padding:16px 26px;border-radius:14px;background:rgba(255,255,255,.1);font-size:19px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:10px;font-size:16px;color:#AEB9C4;margin-right:12px"><b style="width:30px;height:30px;border-radius:15px;background:#F2F5F8;color:#05070A;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">OK</b>choose <b style="width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;margin-left:10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F2F5F8" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></b>back</span>
+<a href="ObStremio.dc.html" style="padding:16px 22px;border-radius:14px;font-size:18px;font-weight:600;color:#C9D2DB">Skip for now</a>
+<a href="ObStremio.dc.html" style="display:flex;align-items:center;gap:10px;padding:16px 36px;border-radius:14px;background:#F2F5F8;color:#05070A;font-size:20px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:5px">Add & continue<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const sw = (on) => ({ tbg: on ? '#4CC2FF' : '#3A4654', knob: on ? '32px' : '4px', pressed: on ? 'true' : 'false' });
+    const chip = (on) => ({ bg: on ? '#F2F5F8' : 'rgba(255,255,255,.1)', fg: on ? '#05070A' : '#F2F5F8', mark: on ? '✓' : '' });
+    const card = (on) => ({ bg: on ? 'rgba(76,194,255,.16)' : 'rgba(255,255,255,.07)', ring: on ? '4px solid #4CC2FF' : 'none' });
+    const K = [['XTREAM', '#4CC2FF', 'Xtream Codes login', 'Server, username and password. Brings live TV, movies, series and the guide.', 'Most providers give this'], ['M3U', '#FFB547', 'Playlist link', 'An .m3u or .m3u8 link, with an optional guide link.', 'Works with any playlist'], ['STREMIO', '#C3A8FF', 'Only Stremio addons', 'No IPTV provider? Movies and series from your addons.', 'Sign in on the next step'], ['USB', '#7FD49B', 'Playlist file', 'An .m3u file on a USB drive.', 'Offline playlists']];
+    return { stepN: 2, isX: st.k === 0, isM: st.k === 1, isS: st.k === 2, isF: st.k === 3, hint: K[st.k][4],
+      kinds: K.map((k, i) => ({ tag: k[0], tone: k[1], t: k[2], d: k[3], checked: i === st.k ? 'true' : 'false', ...card(i === st.k), pick: () => this.setState({ k: i }) })) };
+  }
+}
+</script>
+</body>
+</html>

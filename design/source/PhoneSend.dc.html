@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone send to TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;padding:0;text-align:left}
+textarea{font:inherit;color:#F2F5F8;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;font-size:15px;box-sizing:border-box;width:100%;resize:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0A0D12;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column">
+<div style="padding:56px 20px 0;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;align-items:center;justify-content:space-between"><h1 style="margin:0;font-family:'Space Grotesk';font-size:28px;font-weight:600">Send to TV</h1><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#AEB9C4"><span style="width:8px;height:8px;border-radius:4px;background:#7FD49B"></span>[Living room TV]</span></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#AEB9C4">Paste a link, playlist, addon or login
+<textarea rows="3" style="border-color:#4CC2FF">{{text}}</textarea></label>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="4"><button onClick="{{k.pick}}" style="padding:7px 12px;border-radius:16px;font-size:12px;font-weight:600;background:{{k.bg}};color:{{k.fg}}">{{k.label}}</button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(76,194,255,.12)">
+<span style="width:40px;height:40px;border-radius:12px;background:{{cur.c}};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#05070A">{{cur.tag}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{cur.what}}</span><span style="font-size:12px;color:#C9D2DB">{{cur.hint}}</span></span>
+</div>
+<a href="PhoneNow.dc.html" style="height:52px;border-radius:16px;background:#F2F5F8;color:#05070A;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center">{{cur.cta}}</a>
+
+<span style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#AEB9C4;margin-top:6px">FROM THIS PHONE</span>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<button style="height:72px;border-radius:16px;background:rgba(255,255,255,.07);padding:12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3A8FF" stroke-width="2" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/></svg><span style="font-size:13px;font-weight:600">Photos &amp; videos</span></button>
+<button style="height:72px;border-radius:16px;background:rgba(255,255,255,.07);padding:12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2" aria-hidden="true"><path d="M4 4h7l2 3h7v13H4z"/></svg><span style="font-size:13px;font-weight:600">Files</span></button>
+</div>
+<div style="font-size:12px;color:#AEB9C4;line-height:1.5;padding:12px;border-radius:14px;background:rgba(255,255,255,.04)">Tip: in any app, tap <b style="color:#F2F5F8">Share → Shasha</b> to send a link straight to the TV.</div>
+
+<span style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#AEB9C4;margin-top:4px">RECENT</span>
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:8px;height:8px;border-radius:4px;background:{{r.c}}"></span><span style="flex:1">{{r.t}}</span><span style="color:#AEB9C4">{{r.w}}</span></div>
+</sc-for>
+</div>
+<nav aria-label="Companion" style="height:84px;flex:none;border-top:1px solid rgba(255,255,255,.08);display:flex;padding:8px 8px 22px;box-sizing:border-box">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><a href="{{t.href}}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{t.c}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="{{t.d}}"/></svg>{{t.label}}</a></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 0 }; }
+  renderVals() {
+    const K = [
+      ['Video link', 'https://example.com/video/stream.m3u8', 'VIDEO', '#4CC2FF', 'Video stream (HLS)', 'Plays now · TV asks first', 'Play on TV'],
+      ['Playlist', 'http://provider.example/get.php?…&type=m3u', 'M3U', '#FFB547', 'M3U playlist · 1,204 channels', 'Adds a new source on the TV', 'Add as source'],
+      ['Addon', 'stremio://addon.example/manifest.json', 'ADDON', '#C3A8FF', 'Stremio addon · [Addon D]', 'Streams · movies & series', 'Install on TV'],
+      ['Xtream login', 'server.example:8080 · user · ••••', 'XTREAM', '#7FD49B', 'Xtream server', 'Password goes only to the TV', 'Add server']
+    ];
+    const c = K[this.state.k];
+    const T = [['Remote', 'PhoneRemote.dc.html', 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 7v4M10 9h4'], ['Send', 'PhoneSend.dc.html', 'M4 12 20 4l-6 16-3-7z'], ['Playing', 'PhoneNow.dc.html', 'M7 4.5v15l12-7.5z']];
+    return {
+      bd: '#4CC2FF', text: c[1],
+      kinds: K.map((k, i) => ({ label: k[0], bg: i === this.state.k ? '#F2F5F8' : 'rgba(255,255,255,.08)', fg: i === this.state.k ? '#05070A' : '#F2F5F8', pick: () => this.setState({ k: i }) })),
+      cur: { tag: c[2], c: c[3], what: c[4], hint: c[5], cta: c[6] },
+      recent: [{ t: '[Movie 3] · played', w: '2 min', c: '#4CC2FF' }, { t: '[Addon A] · installed', w: 'Mon', c: '#C3A8FF' }],
+      tabs: T.map((t, i) => ({ label: t[0], href: t[1], d: t[2], c: i === 1 ? '#4CC2FF' : '#AEB9C4' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

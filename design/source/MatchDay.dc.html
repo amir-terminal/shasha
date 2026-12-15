@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match day auto-switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,.92) 0%, rgba(5,7,10,.78) 60%, rgba(5,7,10,.7) 100%)"></div>
+<div style="position:absolute;left:0;top:0;bottom:0;z-index:6"><dc-import name="Rail" active="sports" hint-size="96px,1080px"></dc-import></div>
+
+<main style="position:absolute;left:152px;right:64px;top:48px;bottom:84px;display:flex;gap:32px">
+<section style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:center;gap:20px">
+<div style="display:flex;flex-direction:column;gap:4px;flex:1">
+<span style="font-size:14px;font-weight:700;letter-spacing:.14em;color:#7FD49B">SPORTS · MATCH DAY</span>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:44px;font-weight:600">Never miss a goal</h1>
+<span style="font-size:18px;color:#C9D2DB">Follow several games. When something big happens, the TV jumps to it, then back.</span>
+</div>
+<button onClick="{{toggleAuto}}" aria-pressed="{{autoPressed}}" style="display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:16px;background:{{autoBg}};outline:4px solid #4CC2FF;outline-offset:4px">
+<span style="width:64px;height:36px;border-radius:18px;background:{{autoTrack}};position:relative;flex:none"><span style="position:absolute;top:4px;left:{{autoKnob}};width:28px;height:28px;border-radius:14px;background:#FFFFFF"></span></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:19px;font-weight:700">Auto-switch {{autoLabel}}</span><span style="font-size:14px;color:#C9D2DB">{{autoSub}}</span></span>
+</button>
+</div>
+
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#AEB9C4">FOLLOWED GAMES · ORDER = PRIORITY</span>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="5">
+<button onClick="{{g.pick}}" style="display:flex;align-items:center;gap:18px;padding:14px 20px;border-radius:16px;background:{{g.bg}};outline:{{g.ring}};outline-offset:2px">
+<span style="width:34px;height:34px;border-radius:17px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none">{{g.n}}</span>
+<span style="width:12px;height:40px;border-radius:4px;background:{{g.hc}};flex:none"></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:19px;font-weight:600">{{g.home}} <span style="font-family:'Space Grotesk';color:#F2F5F8">{{g.score}}</span> {{g.away}}</span><span style="font-size:14px;color:#AEB9C4">{{g.comp}} · {{g.chan}}</span></span>
+<span style="font-size:15px;font-weight:700;color:{{g.cc}};width:90px;text-align:right">{{g.clock}}</span>
+<span style="display:flex;gap:6px"><sc-for list="{{g.tags}}" as="t" hint-placeholder-count="2"><span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.1);color:#C9D2DB">{{t}}</span></sc-for></span>
+</button>
+</sc-for>
+</div>
+
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#AEB9C4;margin-top:4px">SWITCH WHEN</span>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="6"><button onClick="{{r.toggle}}" aria-pressed="{{r.pressed}}" style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:24px;font-size:16px;font-weight:600;background:{{r.bg}};color:{{r.fg}}"><span style="width:18px;height:18px;border-radius:5px;border:2px solid {{r.fg}};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px">{{r.mark}}</span>{{r.t}}</button></sc-for>
+</div>
+<div style="display:flex;gap:16px;font-size:16px;color:#C9D2DB">
+<span style="padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.06)">Go back after: <b style="color:#F2F5F8">the replay (≈ 40 s)</b></span>
+<span style="padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.06)">Never switch away in the <b style="color:#F2F5F8">last 5 min of a close game</b></span>
+</div>
+</section>
+
+<aside style="width:520px;flex:none;border-radius:22px;background:rgba(8,11,16,.82);border:1px solid rgba(255,255,255,.08);padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#AEB9C4">NOW WATCHING</span>
+<a href="MatchCentre.dc.html" style="height:250px;border-radius:16px;position:relative;overflow:hidden;display:block">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span style="position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:8px;background:rgba(5,7,10,.8);font-size:14px;font-weight:700"><span style="color:#FF8A3D">LIVE</span> {{watch}}</span>
+</a>
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#AEB9C4;margin-top:4px">WHAT HAPPENED</span>
+<div style="display:flex;flex-direction:column;gap:0">
+<sc-for list="{{feed}}" as="f" hint-placeholder-count="5">
+<div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+<span style="width:46px;font-family:'Space Grotesk';font-size:17px;font-weight:700;color:{{f.c}}">{{f.min}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">{{f.t}}</span><span style="font-size:13px;color:#AEB9C4">{{f.s}}</span></span>
+</div>
+</sc-for>
+</div>
+</aside>
+</main>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { auto: true, g: 0, rules: [true, true, true, false, false, true] }; }
+  renderVals() {
+    const st = this.state;
+    const G = [
+      ['Riverside FC', '2 – 1', 'Northgate Utd', '[League] · Matchday 14', '201 Sports One', "67′", '#2F6FD6', ['WATCHING']],
+      ['Lakeside', '0 – 0', 'Old Town', '[Cup] · Round of 16', '202 Sports Two', "12′", '#FFB547', ['ALERTS']],
+      ['Eastport', '1 – 1', 'Valley Rovers', '[League]', '210 Sports Extra', "HT", '#3FA34D', ['ALERTS']],
+      ['Westfield', '–', 'Southbank', '[League]', '220 Arena HD', '03:00', '#C8423A', ['STARTS 03:00']],
+      ['Harbor City', '88 – 91', 'Mountain Hawks', 'Basketball', '202 Sports Two', 'Q4', '#C99A1C', ['SCORE ONLY']]
+    ];
+    const R = ['Goal', 'Red card', 'Penalty', 'Big chance', 'Kick-off', 'Final minutes of a close game'];
+    const on = st.auto;
+    return {
+      autoLabel: on ? 'on' : 'off', autoSub: on ? 'Watching 1 · following 4' : 'Alerts only, no switching',
+      autoBg: on ? 'rgba(127,212,155,.16)' : 'rgba(255,255,255,.08)', autoTrack: on ? '#7FD49B' : '#3A4654', autoKnob: on ? '32px' : '4px', autoPressed: on ? 'true' : 'false',
+      toggleAuto: () => this.setState({ auto: !on }),
+      games: G.map((g, i) => ({ n: i + 1, home: g[0], score: g[1], away: g[2], comp: g[3], chan: g[4], clock: g[5], hc: g[6], tags: g[7],
+        cc: /′|Q/.test(g[5]) ? '#FF8A3D' : '#AEB9C4', bg: i === st.g ? 'rgba(76,194,255,.16)' : 'rgba(255,255,255,.06)', ring: i === st.g ? '3px solid #4CC2FF' : 'none',
+        pick: () => this.setState({ g: i }) })),
+      rules: R.map((t, i) => { const v = st.rules[i]; return { t, mark: v ? '✓' : '', pressed: v ? 'true' : 'false', bg: v ? '#F2F5F8' : 'rgba(255,255,255,.1)', fg: v ? '#05070A' : '#F2F5F8',
+        toggle: () => { const r = st.rules.slice(); r[i] = !r[i]; this.setState({ rules: r }); } }; }),
+      watch: G[st.g][0] + ' ' + G[st.g][1] + ' ' + G[st.g][2],
+      feed: [
+        { min: "67′", t: 'GOAL · Riverside FC', s: 'Already watching · replay shown', c: '#7FD49B' },
+        { min: "45′", t: 'Half-time · Eastport 1 – 1 Valley', s: 'Alert only', c: '#AEB9C4' },
+        { min: "41′", t: 'GOAL · Valley Rovers', s: 'Switched to 210 for 38 s, then back', c: '#7FD49B' },
+        { min: "33′", t: 'Red card · Northgate Utd', s: 'Shown as a banner', c: '#FF7A6E' },
+        { min: "00′", t: 'Kick-off · Lakeside vs Old Town', s: 'Alert only', c: '#AEB9C4' }
+      ],
+      hints: [{ k: 'A', t: 'Watch this game' }, { k: 'B', t: 'Back' }, { k: 'X', t: 'Unfollow' }, { k: 'Hold A', t: 'Reorder' }, { k: 'Y', t: 'Auto-switch on/off' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

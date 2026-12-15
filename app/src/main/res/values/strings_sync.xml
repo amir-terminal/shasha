@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 01-09 Building your TV -->
+    <string name="ob_build_kicker">ALMOST THERE</string>
+    <string name="ob_build_title">Building your TV</string>
+    <string name="ob_build_body">Importing channels, matching the guide and applying your choices. You can start watching now — the rest finishes in the background.</string>
+    <string name="ob_build_ready">Ready to watch</string>
+    <string name="ob_build_eta">Still working…</string>
+
+    <!-- Sync job rows -->
+    <string name="job_live">Live channels</string>
+    <string name="job_vod">Movies &amp; series</string>
+    <string name="job_guide">TV guide</string>
+    <string name="job_addons">Stremio addons</string>
+    <string name="job_choices">Your choices</string>
+    <string name="job_sports">Sports</string>
+    <string name="job_dead">Dead channel check</string>
+    <string name="job_waiting">Waiting</string>
+    <string name="job_working">Working…</string>
+    <string name="job_failed">Couldn\'t refresh — kept the last list</string>
+    <string name="job_sports_later">Arrives with the Sports update</string>
+    <string name="job_dead_tonight">Runs tonight</string>
+    <string name="job_off">Off</string>
+    <string name="job_nothing">Nothing to do</string>
+    <string name="job_done">Done</string>
+    <string name="job_nothing_hidden">Nothing hidden</string>
+    <plurals name="job_found">
+        <item quantity="one">%1$d found</item>
+        <item quantity="other">%1$d found</item>
+    </plurals>
+    <plurals name="job_programmes">
+        <item quantity="one">%1$d programme</item>
+        <item quantity="other">%1$d programmes</item>
+    </plurals>
+    <plurals name="job_installed">
+        <item quantity="one">%1$d installed</item>
+        <item quantity="other">%1$d installed</item>
+    </plurals>
+    <plurals name="job_tidied">
+        <item quantity="one">%1$d channel tidied away</item>
+        <item quantity="other">%1$d channels tidied away</item>
+    </plurals>
+    <plurals name="job_sources_failed">
+        <item quantity="one">%1$d source failed</item>
+        <item quantity="other">%1$d sources failed</item>
+    </plurals>
+
+    <!-- 01-10 All set -->
+    <string name="ob_done_title">You\'re all set</string>
+    <string name="ob_done_body">Everything is ready on this TV. The guide keeps filling in for a few minutes, and you can change any of this in Settings.</string>
+    <string name="ob_done_start">Start watching</string>
+    <string name="ob_done_tour">Take the 30-second tour</string>
+    <string name="ob_done_tips">GOOD TO KNOW</string>
+    <string name="ob_tip_menu">Menu on the left</string>
+    <string name="ob_tip_menu_d">Press left from anywhere to open it</string>
+    <string name="ob_tip_key_mic">Mic</string>
+    <string name="ob_tip_search">Search anything</string>
+    <string name="ob_tip_search_d">Press the mic button on your remote and speak</string>
+    <string name="ob_tip_options">Options while watching</string>
+    <string name="ob_tip_options_d">Multiview, sleep timer, audio and more</string>
+    <string name="ob_tip_phone">Phone as a remote</string>
+    <string name="ob_tip_phone_d">Settings › Cast &amp; devices</string>
+    <plurals name="sum_sources">
+        <item quantity="one">source</item>
+        <item quantity="other">sources</item>
+    </plurals>
+    <plurals name="sum_channels">
+        <item quantity="one">channel</item>
+        <item quantity="other">channels</item>
+    </plurals>
+    <string name="sum_titles">movies &amp; series</string>
+    <plurals name="sum_addons">
+        <item quantity="one">addon</item>
+        <item quantity="other">addons</item>
+    </plurals>
+    <plurals name="sum_profiles">
+        <item quantity="one">profile</item>
+        <item quantity="other">profiles</item>
+    </plurals>
+    <plurals name="sum_teams">
+        <item quantity="one">team followed</item>
+        <item quantity="other">teams followed</item>
+    </plurals>
+
+    <!-- 01-11 Tour -->
+    <string name="tour_tip_of">TIP %1$d OF %2$d</string>
+    <string name="tour_1_t">The menu lives on the left</string>
+    <string name="tour_1_s">Press left from anywhere and it opens with labels. Your profile is at the top — select it to switch person.</string>
+    <string name="tour_2_t">Pick up where you left off</string>
+    <string name="tour_2_s">OK resumes. The blue key adds to My list. The backdrop and details follow whatever you select below.</string>
+    <string name="tour_3_t">Your rows, your order</string>
+    <string name="tour_3_s">Continue watching comes first. Finish something and the next episode takes its place automatically.</string>
+    <string name="tour_4_t">Your teams, live</string>
+    <string name="tour_4_s">Games with the teams you follow show first, with the score. Press OK to watch on the best channel.</string>
+    <string name="tour_skip">Skip tour</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_got_it">Got it</string>
+
+    <!-- 02-01 Launch & sync -->
+    <string name="launch_tagline">Live TV, movies, series and Stremio addons in one player built for your remote.</string>
+    <string name="launch_getting_ready">Getting your channels ready…</string>
+    <string name="launch_skip">Skip — use last sync</string>
+    <string name="launch_tip_label">TIP</string>
+    <string name="launch_tip">%1$s while watching for Multiview, the sleep timer and more.</string>
+    <string name="launch_row_guide">TV guide · 7 days</string>
+    <string name="launch_row_sports">Live scores</string>
+    <string name="launch_downloading">Downloading</string>
+    <string name="kind_xtream" translatable="false">XTREAM</string>
+    <string name="kind_m3u" translatable="false">M3U</string>
+    <string name="kind_epg" translatable="false">EPG</string>
+    <string name="kind_addon" translatable="false">ADDON</string>
+    <string name="kind_sport" translatable="false">SPORT</string>
+    <string name="a11y_sync_progress">Sync progress</string>
+</resources>

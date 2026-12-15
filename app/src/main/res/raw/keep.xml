@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand drawables used by screens in later milestones (splash 02-01, light surfaces). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/shasha_icon,@drawable/shasha_mark,@drawable/shasha_mark_on_light" />

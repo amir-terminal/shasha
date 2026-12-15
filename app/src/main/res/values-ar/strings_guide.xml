@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_watch">شاهد</string>
+    <string name="guide_play_from_start">شغّل من البداية</string>
+    <string name="guide_remind_me">ذكّرني</string>
+    <string name="guide_reminder_on">التذكير مفعّل</string>
+    <string name="guide_no_info">لا معلومات</string>
+    <plurals name="guide_catchup_days">
+        <item quantity="zero">إعادة المشاهدة %d يوم</item>
+        <item quantity="one">إعادة المشاهدة يوم واحد</item>
+        <item quantity="two">إعادة المشاهدة يومان</item>
+        <item quantity="few">إعادة المشاهدة %d أيام</item>
+        <item quantity="many">إعادة المشاهدة %d يومًا</item>
+        <item quantity="other">إعادة المشاهدة %d يوم</item>
+    </plurals>
+    <string name="guide_season_episode">م%1$d ح%2$d</string>
+    <string name="guide_episode">الحلقة %d</string>
+    <string name="guide_today">اليوم</string>
+    <string name="guide_tomorrow">غدًا</string>
+    <string name="guide_yesterday">أمس</string>
+    <string name="guide_day">%1$s، %2$s</string>
+    <string name="guide_hint_watch">شاهد / التفاصيل</string>
+    <string name="guide_hint_remind">ذكّرني</string>
+    <string name="guide_hint_now">انتقل إلى الآن</string>
+    <string name="guide_hint_day">±24 ساعة</string>
+    <string name="guide_hint_group">غيّر المجموعة</string>
+    <string name="guide_next_day">اليوم التالي</string>
+    <string name="guide_prev_day">اليوم السابق</string>
+    <string name="guide_next_group">المجموعة التالية</string>
+    <string name="guide_prev_group">المجموعة السابقة</string>
+    <string name="guide_end_of_guide">لا يمتد الدليل أبعد من ذلك.</string>
+    <string name="guide_start_of_guide">لا يعود الدليل أبعد من ذلك.</string>
+    <string name="guide_no_replay">لا يمكن إعادة مشاهدة هذا البرنامج.</string>
+    <string name="guide_remind_future_only">التذكيرات للبرامج التي لم تبدأ بعد.</string>
+    <string name="guide_reminder_set">سنذكّرك قبل البدء بدقيقة.</string>
+    <string name="guide_reminder_removed">أُزيل التذكير.</string>
+
+    <string name="catchup_title">إعادة المشاهدة</string>
+    <string name="catchup_subtitle">قنوات تحتفظ بالبرامج السابقة</string>
+    <plurals name="catchup_days_back">
+        <item quantity="zero">%d يوم للخلف</item>
+        <item quantity="one">يوم واحد للخلف</item>
+        <item quantity="two">يومان للخلف</item>
+        <item quantity="few">%d أيام للخلف</item>
+        <item quantity="many">%d يومًا للخلف</item>
+        <item quantity="other">%d يوم للخلف</item>
+    </plurals>
+    <string name="catchup_today">اليوم</string>
+    <string name="catchup_replay">إعادة</string>
+    <string name="catchup_watched">شوهد</string>
+    <string name="catchup_percent_watched">شوهد %d٪</string>
+    <string name="catchup_on_now">يُعرض الآن</string>
+    <string name="catchup_later">لاحقًا</string>
+    <string name="catchup_not_available">غير متاح</string>
+    <string name="catchup_minutes">%d د</string>
+    <string name="catchup_add_to_list">أضف إلى قائمتي</string>
+    <string name="catchup_in_list">في قائمتي</string>
+    <string name="catchup_saved">حُفظ في قائمتي.</string>
+    <string name="catchup_unsaved">أُزيل من قائمتي.</string>
+    <string name="catchup_watch_live">شاهد مباشرة</string>
+    <string name="catchup_badge">إعادة</string>
+    <string name="catchup_hint_play">شغّل</string>
+    <string name="catchup_hint_day">اليوم السابق / التالي</string>
+    <string name="catchup_hint_channel">غيّر القناة</string>
+    <string name="catchup_empty_title">لا إعادة مشاهدة بعد</string>
+    <string name="catchup_empty_body">لا توجد قناة لديك تحتفظ بالبرامج السابقة. المزوّدون الذين يتيحون إعادة المشاهدة يذكرون ذلك في القائمة أو على خادم Xtream.</string>
+    <string name="catchup_no_guide">لا يوجد دليل لهذا اليوم.</string>
+    <string name="catchup_day_beyond">%s، خارج الأرشيف</string>
+    <string name="catchup_prev_channel">القناة السابقة</string>
+    <string name="catchup_next_channel">القناة التالية</string>
+
+    <string name="reminder_title">يبدأ خلال دقيقة</string>
+    <string name="reminder_body">%1$s على %2$s</string>
+    <string name="reminder_watch">شاهد</string>
+    <string name="reminder_dismiss">تجاهل</string>
+    <string name="player_replay">إعادة</string>
+    <string name="player_watch_live">شاهد مباشرة</string>
+    <string name="player_full_guide">الدليل الكامل</string>
+    <string name="err_title_replay_not_found">هذا التسجيل غير موجود على الخادم</string>
+    <string name="err_body_replay_not_found">أرشيف المزوّد لا يحتوي على هذا البرنامج. ربما يكون أقدم مما يحتفظ به الأرشيف.</string>
+</resources>

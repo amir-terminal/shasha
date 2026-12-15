@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.1 Sports screen -->
+    <string name="sp_for_you">لك</string>
+    <string name="sp_yesterday">أمس</string>
+    <string name="sp_today">اليوم</string>
+    <string name="sp_tomorrow">غدًا</string>
+    <string name="sp_live_title">مباشر الآن لك</string>
+    <string name="sp_live_note">فرقك أولًا، ثم الدوريات التي تتابعها</string>
+    <string name="sp_live_title_sport">مباشر الآن</string>
+    <string name="sp_live_note_sport">فرقك ودورياتك أولًا</string>
+    <string name="sp_live_none">لا شيء مباشر لك الآن</string>
+    <string name="sp_live_none_note">تظهر هنا المباريات التي تتابعها عند انطلاقها</string>
+    <string name="sp_list_title">%1$s · %2$s</string>
+    <string name="sp_list_note">ما تتابعه فقط · حسب موعد الانطلاق</string>
+    <string name="sp_list_note_sport">حسب موعد الانطلاق</string>
+    <string name="sp_list_empty">لا شيء في هذا اليوم</string>
+    <string name="sp_list_empty_follow">لا شيء مما تتابعه في هذا اليوم. تعرض تبويبات الرياضات كل المباريات.</string>
+    <string name="sp_list_loading">جارٍ تحميل اليوم…</string>
+    <string name="sp_your_team">فريقك</string>
+    <string name="sp_act_watch">شاهد</string>
+    <string name="sp_act_details">التفاصيل</string>
+    <string name="sp_why_team">فريقك</string>
+    <string name="sp_why_league">دوري تتابعه</string>
+    <string name="sp_why_big">مباراة كبيرة</string>
+    <plurals name="sp_more_channels">
+        <item quantity="zero">+%d أخرى</item>
+        <item quantity="one">+%d أخرى</item>
+        <item quantity="two">+%d أخريان</item>
+        <item quantity="few">+%d أخرى</item>
+        <item quantity="many">+%d أخرى</item>
+        <item quantity="other">+%d أخرى</item>
+    </plurals>
+    <string name="sp_yours">فرقك</string>
+    <string name="sp_yours_empty">تابع فرقًا في ملفك الشخصي لترى مبارياتها القادمة هنا.</string>
+    <string name="sp_my_sports">رياضاتي</string>
+    <string name="sp_row_vs">ضد</string>
+    <string name="sp_vs">ضد %1$s</string>
+    <string name="sp_at">في ملعب %1$s</string>
+    <string name="sp_team_live">%1$s · %2$s %3$s</string>
+    <string name="sp_team_today">اليوم %1$s · %2$s</string>
+    <string name="sp_team_tomorrow">غدًا %1$s · %2$s</string>
+    <string name="sp_team_ft">انتهت %1$s · %2$s</string>
+    <string name="sp_team_none">لا مباراة اليوم أو غدًا</string>
+    <string name="sp_kids">لا تظهر الرياضة في ملفات الأطفال.</string>
+    <string name="sp_no_games">لا مباريات بعد. النتائج والمواعيد تأتي من مزوّد الرياضة.</string>
+</resources>

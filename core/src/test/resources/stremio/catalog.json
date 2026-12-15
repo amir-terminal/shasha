@@ -1,0 +1,1 @@
+{"metas": [{"id": "tt0000001", "type": "movie", "name": "[Movie 1]", "poster": "http://img.example.invalid/p1.jpg", "releaseInfo": "2019", "genres": ["Sci-fi"]}, {"type": "movie", "name": "no id"}, {"id": "tt0000002", "type": "movie", "name": "[Movie 2]", "genre": ["Drama"]}]}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- League page -->
+    <string name="lg_matchday_of">Matchday %1$d of %2$d</string>
+    <string name="lg_follow">Follow</string>
+    <string name="lg_following">Following · %1$s</string>
+    <string name="lg_mode_all">all games</string>
+    <string name="lg_mode_big">big games only</string>
+    <string name="lg_mode_mine">my teams only</string>
+    <string name="lg_mode_all_opt">Follow all games</string>
+    <string name="lg_mode_big_opt">Follow big games only</string>
+    <string name="lg_mode_mine_opt">Follow my teams only</string>
+    <string name="lg_stop">Stop following</string>
+    <string name="lg_col_team">TEAM</string>
+    <string name="lg_col_p">P</string>
+    <string name="lg_col_w">W</string>
+    <string name="lg_col_d">D</string>
+    <string name="lg_col_l">L</string>
+    <string name="lg_col_gd">GD</string>
+    <string name="lg_col_pts">PTS</string>
+    <string name="lg_col_form">FORM</string>
+    <string name="lg_yours">YOURS</string>
+    <string name="lg_row_desc">Position %1$d, %2$s, played: %3$d, points: %4$d, goal difference %5$s, form %6$s</string>
+    <string name="lg_zone_champions">Champions League</string>
+    <string name="lg_zone_europa">Europa League</string>
+    <string name="lg_zone_conference">Conference League</string>
+    <string name="lg_zone_promotion">Promotion</string>
+    <string name="lg_zone_relegation">Relegation</string>
+    <string name="lg_zone_other">Play-offs</string>
+    <string name="lg_showing">Showing %1$d–%2$d of %3$d · ▼ for more</string>
+    <string name="lg_table_loading">Getting the table…</string>
+    <string name="lg_table_unavailable">Couldn\'t get the table just now. Shasha tries again in a minute.</string>
+    <string name="lg_table_none">There\'s no table for this competition here.</string>
+    <string name="lg_table_empty">No table yet for this season.</string>
+    <string name="lg_not_in_plan_title">Not in your sports plan yet</string>
+    <string name="lg_table_not_in_plan">The %1$s %2$s table, matchdays and scorers aren\'t in your sports plan yet (it has seasons %3$d to %4$d). The games from yesterday to tomorrow are on the right.</string>
+    <string name="lg_table_not_in_plan_plain">The %1$s %2$s table, matchdays and scorers aren\'t in your sports plan yet. The games from yesterday to tomorrow are on the right.</string>
+    <string name="lg_not_in_plan_short">Not in your sports plan yet</string>
+    <string name="lg_matchday_kicker">MATCHDAY %1$d</string>
+    <string name="lg_recent_kicker">YESTERDAY TO TOMORROW</string>
+    <string name="lg_fixtures_loading">Getting the games…</string>
+    <string name="lg_no_fixtures">No games in this matchday.</string>
+    <string name="lg_no_recent">No games yesterday, today or tomorrow.</string>
+    <string name="lg_no_fixtures_mode">None of these games are in “%1$s”.</string>
+    <string name="lg_scorers">TOP SCORERS</string>
+    <string name="lg_scorers_loading">Getting the scorers…</string>
+    <string name="lg_scorers_unavailable">Scorers aren\'t available just now.</string>
+    <string name="lg_scorers_none">No goals yet this season.</string>
+    <string name="lg_hint_matchday">Matchday</string>
+    <string name="lg_hint_follow">Follow settings</string>
+    <string name="lg_prev">Previous matchday</string>
+    <string name="lg_next">Next matchday</string>
+    <string name="lg_open">Open the %1$s page</string>
+</resources>

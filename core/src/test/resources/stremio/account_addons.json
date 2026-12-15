@@ -1,0 +1,5 @@
+{"result": {"addons": [
+  {"transportUrl": "https://addon-a.example.invalid/manifest.json", "manifest": {"id": "a", "name": "[Addon A]"}},
+  {"transportUrl": "https://addon-b.example.invalid/manifest.json", "manifest": {"id": "b", "name": "[Addon B]"}},
+  {"manifest": {"id": "broken"}}
+]}}

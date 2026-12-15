@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player · Goal takeover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070A}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#F2F5F8;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+<img src="/_blob/4e977bb3ed93f922c7d41eb88354e6da" alt="" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;filter:saturate(1.1) brightness(1.05)">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg, rgba(247,247,242,.96) 0%, rgba(247,247,242,.9) 34%, rgba(212,175,55,.85) 34.2%, rgba(212,175,55,.85) 37%, rgba(27,42,92,.88) 37.2%, rgba(27,42,92,.55) 62%, rgba(27,42,92,0) 85%)"></div>
+<span aria-hidden="true" style="position:absolute;left:-120px;top:120px;font-family:'Space Grotesk';font-size:520px;font-weight:700;letter-spacing:-.06em;line-height:.8;color:rgba(27,42,92,.07)">GOAL</span>
+<div style="position:absolute;left:150px;top:190px;display:flex;flex-direction:column;gap:22px;z-index:1;color:#0E1838">
+<span style="display:flex;align-items:center;gap:16px"><span style="font-size:18px;font-weight:700;letter-spacing:.2em;color:#9A7A1E">YOUR TEAM SCORES · 34'</span></span>
+<span style="font-family:'Space Grotesk';font-size:220px;font-weight:700;letter-spacing:-.05em;line-height:.82">GOAL!</span>
+<span style="display:flex;align-items:center;gap:22px"><svg width="96" height="105" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#F7F7F2" stroke="#D4AF37" stroke-width="2.5"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#1B2A5C">RMA</text></svg><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:40px;font-weight:700">M. Reyes</span><span style="font-size:22px;color:#3A4A78">Assist L. Ortega · 9th this season</span></span></span>
+</div>
+<div style="position:absolute;right:150px;top:300px;display:flex;flex-direction:column;align-items:center;gap:18px;z-index:1">
+<span style="display:flex;align-items:center;gap:34px;padding:30px 44px;border-radius:28px;background:rgba(5,7,10,.82);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.45)">
+<svg width="110" height="121" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#F7F7F2" stroke="#D4AF37" stroke-width="2.5"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#1B2A5C">RMA</text></svg><span style="display:flex;align-items:baseline;gap:18px;font-family:'Space Grotesk';font-weight:700"><span style="font-size:150px;line-height:1;color:#F2C14E">1</span><span style="font-size:80px;color:#8FA3BF">–</span><span style="font-size:150px;line-height:1">0</span></span><svg width="110" height="121" viewBox="0 0 58 64" aria-hidden="true"><path d="M29 2 54 10v20c0 16-11 27-25 32C15 57 4 46 4 30V10z" fill="#A50044" stroke="#004D98" stroke-width="3"></path><path d="M20 6v52M38 6v52" stroke="#004D98" stroke-width="5" opacity=".9"></path><text x="29" y="44" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="14" fill="#FFD23F">BAR</text></svg>
+</span>
+<span style="font-size:20px;color:#F2F5F8;padding:10px 18px;border-radius:12px;background:rgba(5,7,10,.6)">Real Madrid now 5 points clear at the top</span>
+</div>
+<div style="position:absolute;left:150px;right:150px;bottom:70px;display:flex;align-items:center;justify-content:space-between;z-index:1">
+<span style="display:flex;gap:12px">
+<button style="display:flex;align-items:center;gap:10px;padding:16px 26px;border-radius:14px;background:#0E1838;color:#fff;font-size:19px;font-weight:700;outline:4px solid #4CC2FF;outline-offset:4px">Replay goal</button>
+<button style="padding:16px 24px;border-radius:14px;background:rgba(5,7,10,.55);color:#fff;font-size:18px;font-weight:600">Other angles</button>
+</span>
+<span style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;background:rgba(5,7,10,.7);font-size:18px"><span style="width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden"><span style="display:block;width:62%;height:100%;background:#F2C14E"></span></span>Back to the game in 2 s · any key now</span>
+</div>
+<div style="position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(14,24,56,.9);color:#fff;font-size:15px;font-weight:600;z-index:2"><span style="width:10px;height:10px;border-radius:50%;background:#FF8A3D"></span>Goal takeover · 3 s · team colours</div>
+<aside style="position:absolute;right:64px;top:52px;width:360px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(5,7,10,.82);border:1px solid rgba(255,255,255,.12);z-index:2"><span style="width:6px;align-self:stretch;border-radius:3px;background:#5B8CFF"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:700;letter-spacing:.1em;color:#8FA3BF">MEANWHILE · LIGUE 1</span><span style="font-size:16px;font-weight:600">PSG 0–0 Marseille · 33'</span></span></aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

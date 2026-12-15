@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PIN lock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#070A0E;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+
+<div aria-hidden="true" style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:24px;padding:80px;opacity:.22;filter:blur(3px)">
+<sc-for list="{{ghost}}" as="g" hint-placeholder-count="18"><img src="{{g}}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px;display:block"></sc-for>
+</div>
+
+<section role="dialog" aria-label="Enter PIN" style="position:relative;width:640px;border-radius:30px;background:rgba(10,14,20,.94);border:1px solid rgba(255,255,255,.08);padding:48px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:26px">
+<span style="width:84px;height:84px;border-radius:42px;background:{{iconBg}};display:flex;align-items:center;justify-content:center">
+<sc-if value="{{locked}}" hint-placeholder-val="{{true}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#E8EDF2" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></sc-if>
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0B0F14" stroke-width="2.4" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg></sc-if>
+</span>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:34px;font-weight:600">{{title}}</h1>
+<span style="font-size:18px;color:#B6C2CE">{{sub}}</span>
+</div>
+<div style="display:flex;gap:22px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><span style="width:26px;height:26px;border-radius:13px;border:3px solid {{d.bd}};background:{{d.bg}};box-sizing:border-box"></span></sc-for>
+</div>
+<sc-if value="{{locked}}" hint-placeholder-val="{{true}}">
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:12px;width:400px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<button onClick="{{k.press}}" aria-label="{{k.aria}}" style="height:76px;border-radius:16px;background:{{k.bg}};outline:{{k.ring}};outline-offset:3px;font-family:'Space Grotesk';font-size:{{k.fs}};font-weight:600">{{k.c}}</button>
+</sc-for>
+</div>
+<span style="font-size:15px;color:#93A1B0">Forgot it? The owner profile can reset the PIN in Settings › Parental controls.</span>
+</sc-if>
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:12px">
+<a href="Main.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:19px;padding:16px 36px;border-radius:12px;outline:4px solid #4CC2FF;outline-offset:4px">Continue</a>
+<button onClick="{{reset}}" style="background:#1F2A37;font-weight:600;font-size:19px;padding:16px 28px;border-radius:12px">Lock again</button>
+</div>
+<span style="font-size:15px;color:#93A1B0">Stays unlocked for 4 hours or until the console sleeps.</span>
+</sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pin: '' }; }
+  renderVals() {
+    const pin = this.state.pin, open = pin.length >= 4;
+    const add = (c) => { if (pin.length < 4) this.setState({ pin: pin + c }); };
+    const K = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', '⌫'];
+    return {
+      locked: !open, open,
+      iconBg: open ? '#7FD49B' : '#1F2A37',
+      title: open ? 'Unlocked' : 'Enter PIN',
+      sub: open ? 'Welcome back, [Profile 1].' : '[Profile 1] is protected. Use the number pad or the D-pad.',
+      dots: [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#4CC2FF' : 'transparent', bd: i < pin.length ? '#4CC2FF' : '#3A4654' })),
+      keys: K.map((c, i) => ({ c, aria: c === '⌫' ? 'Delete' : c, fs: c.length > 1 ? '18px' : '30px',
+        bg: i === 4 ? '#1C2633' : '#1A222C', ring: i === 4 ? '3px solid #4CC2FF' : 'none',
+        press: c === 'Clear' ? () => this.setState({ pin: '' }) : (c === '⌫' ? () => this.setState({ pin: pin.slice(0, -1) }) : () => add(c)) })),
+      reset: () => this.setState({ pin: '' }),
+      ghost: ['/_blob/0ef053755085e8e72964735fb7ae760f', '/_blob/4630845393bedfff6b3608c1f675817a', '/_blob/56e9cd22ecd6e62c4a18f4a45f74135d', '/_blob/cb3010c0e65c02200128cca3dad94f13', '/_blob/cf4c881795e99d0ce90ddb2440338585', '/_blob/bf7a125bd25c44cbe6618d5b2991703d', '/_blob/34661f8943fffbdf12a265b9da1bf16f', '/_blob/1aae10090d0ecbad82accc231d53656a', '/_blob/edb22eda16977b8630663b2c59f5b886', '/_blob/d78457dcdacb1c9876ac73da89e74663', '/_blob/6ea4e39e42feae693877caa37083977c', '/_blob/73326392ced7a76039d11a594a79a487', '/_blob/78942baaf8656d328880402b0b3ff84d', '/_blob/130260728ffc598ec32e2bd46a34afeb', '/_blob/14dc9f9a06a77ad1598496030358417a', '/_blob/47963cedeed6c6f90ac4e84df5283611', '/_blob/16f68c077e01e0d54d54a0ef46b0c636', '/_blob/51d4c439cf86f05be0966d665d5dc95c']
+    };
+  }
+}
+</script>
+</body>
+</html>

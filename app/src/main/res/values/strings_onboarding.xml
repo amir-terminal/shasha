@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Setup (01-02 … 01-11) copy from design/source/Ob*.dc.html. -->
+<resources>
+    <string name="ob_wordmark" translatable="false">shasha</string>
+    <string name="ob_setup">· Setup</string>
+    <string name="ob_step_of">Step %1$d of %2$d · %3$s</string>
+    <string name="ob_minutes_left">about %1$d min left</string>
+    <string name="ob_under_a_minute">under a minute left</string>
+    <string name="ob_step_language">Language</string>
+    <string name="ob_step_sources">Sources</string>
+    <string name="ob_step_stremio">Stremio</string>
+    <string name="ob_step_profiles">Profiles</string>
+    <string name="ob_step_sports">Sports</string>
+    <string name="ob_step_interests">Interests</string>
+    <string name="ob_step_preferences">Preferences</string>
+    <string name="ob_step_building">Setting up</string>
+    <string name="ob_step_done">Done</string>
+    <string name="ob_continue">Continue</string>
+    <string name="ob_add_continue">Add &amp; continue</string>
+    <string name="ob_finish">Finish setup</string>
+    <string name="ob_skip">Skip for now</string>
+    <string name="ob_hint_choose">choose</string>
+    <string name="ob_hint_back">back</string>
+    <string name="ob_save">Save</string>
+    <string name="ob_cancel">Cancel</string>
+
+    <string name="ob_lang_kicker">Language &amp; region</string>
+    <string name="ob_lang_title">Choose your language</string>
+    <string name="ob_lang_body">Menus, the guide and the on-screen keyboard follow this. Arabic switches the whole layout to right-to-left.</string>
+    <string name="ob_lang_rtl">RTL</string>
+    <string name="ob_lang_english_for_now">English for now</string>
+    <string name="ob_lang_more">More languages…</string>
+    <plurals name="ob_lang_more_count">
+        <item quantity="one">%1$d more</item>
+        <item quantity="other">%1$d more</item>
+    </plurals>
+    <string name="ob_lang_more_later">More languages arrive in a later update</string>
+    <string name="ob_region">Region</string>
+    <string name="ob_region_sub">Sports, dates and catalogs</string>
+    <string name="ob_region_auto">Detected automatically</string>
+    <string name="ob_clock">Clock</string>
+    <string name="ob_clock_sub">Used in the guide and player</string>
+    <string name="ob_clock_auto">Automatic (%1$s)</string>
+    <string name="ob_clock_12">12-hour</string>
+    <string name="ob_clock_24">24-hour</string>
+
+    <string name="ob_src_kicker">Where your TV comes from</string>
+    <string name="ob_src_title">Add your first source</string>
+    <string name="ob_src_body">Pick how your provider gave you access. You can add as many sources as you like later — the app merges them.</string>
+    <string name="ob_src_phone">Type it on your phone</string>
+    <string name="ob_src_phone_d">Scan, paste the link or login on your phone, and it fills in here. Much faster than the controller.</string>
+    <string name="ob_src_xtream">Xtream Codes login</string>
+    <string name="ob_src_xtream_d">Server, username and password. Brings live TV, movies, series and the guide.</string>
+    <string name="ob_src_xtream_h">Most providers give this</string>
+    <string name="ob_src_m3u">Playlist link</string>
+    <string name="ob_src_m3u_d">An .m3u or .m3u8 link, with an optional guide link.</string>
+    <string name="ob_src_m3u_h">Works with any playlist</string>
+    <string name="ob_src_stremio">Only Stremio addons</string>
+    <string name="ob_src_stremio_d">No IPTV provider? Movies and series from your addons.</string>
+    <string name="ob_src_stremio_h">Sign in on the next step</string>
+    <string name="ob_src_file">Playlist file</string>
+    <string name="ob_src_file_d">An .m3u file on a USB drive.</string>
+    <string name="ob_src_file_h">Offline playlists</string>
+    <string name="ob_src_stremio_note">Next step signs you in to Stremio and brings every addon in your account — nothing to type here.</string>
+    <string name="ob_src_file_note">Pick a playlist file from a USB drive. The file is copied, so you can unplug the drive afterwards.</string>
+    <string name="ob_f_server">Server</string>
+    <string name="ob_f_username">Username</string>
+    <string name="ob_f_password">Password</string>
+    <string name="ob_f_playlist">Playlist link (.m3u / .m3u8)</string>
+    <string name="ob_f_guide">Guide link (optional)</string>
+    <string name="ob_f_guide_ph">Read from the playlist if empty</string>
+    <string name="ob_f_email">Email</string>
+    <string name="ob_f_name">Name</string>
+    <string name="ob_choose_file">Choose file</string>
+    <string name="ob_no_file_picker">This TV has no file picker. Add the playlist as a link, or from your phone later.</string>
+    <string name="ob_file_unreadable">That file couldn\'t be read</string>
+    <string name="ob_pick_file_first">Choose a playlist file first</string>
+    <string name="ob_fill_fields">Fill in the fields first</string>
+    <string name="ob_test">Test connection</string>
+    <string name="ob_testing">Testing…</string>
+    <string name="ob_test_ok">Connected</string>
+    <string name="ob_test_expires">expires %1$s</string>
+    <string name="ob_test_auth">The server didn\'t accept this username or password</string>
+    <string name="ob_test_unreachable">Can\'t reach it. Check the link and your connection.</string>
+    <string name="ob_test_invalid">That doesn\'t look like a playlist or guide</string>
+    <string name="ob_source_default_name">My TV</string>
+    <plurals name="ob_sources_added">
+        <item quantity="one">%1$d source added · add another or continue</item>
+        <item quantity="other">%1$d sources added · add another or continue</item>
+    </plurals>
+    <plurals name="count_channels">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <plurals name="count_titles">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
+
+    <string name="ob_stremio_kicker">Stremio · optional</string>
+    <string name="ob_stremio_title">Bring your Stremio account</string>
+    <string name="ob_stremio_body">Your library, watch progress and every addon you installed — on this TV in one step. Skip if you don’t use Stremio.</string>
+    <string name="ob_stremio_b1">All your addons, in your order</string>
+    <string name="ob_stremio_b2">Library and continue watching</string>
+    <string name="ob_stremio_b3">Progress synced with your phone</string>
+    <string name="ob_stremio_scan">Scan to approve on your phone</string>
+    <string name="ob_stremio_or_code">Or open the Stremio link page and enter</string>
+    <string name="ob_stremio_waiting">Waiting for approval…</string>
+    <string name="ob_stremio_link_later">Phone approval arrives in a later update</string>
+    <string name="ob_stremio_email_link">Sign in with email and password instead ›</string>
+    <string name="ob_stremio_email_title">Sign in to Stremio</string>
+    <string name="ob_stremio_sign_in">Sign in</string>
+    <string name="ob_stremio_signing_in">Signing in…</string>
+    <string name="ob_stremio_privacy">Your password is sent only to Stremio. Shasha keeps the sign-in key, encrypted on this TV.</string>
+    <string name="ob_stremio_wrong">Stremio didn\'t accept this email or password</string>
+    <string name="ob_stremio_failed">Couldn\'t sign in: %1$s</string>
+    <string name="ob_stremio_connected">Connected as %1$s</string>
+    <plurals name="ob_addons_found">
+        <item quantity="one">%1$d addon found</item>
+        <item quantity="other">%1$d addons found</item>
+    </plurals>
+    <string name="ob_stremio_will_install">Will install</string>
+    <plurals name="ob_stremio_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <string name="ob_stremio_addon">Stremio addon</string>
+
+    <string name="ob_prof_kicker">Who watches this TV</string>
+    <string name="ob_prof_title">Set up profiles</string>
+    <string name="ob_prof_body">Each person gets their own favourites, history and start screen. Kids profiles only see kids groups and ratings you allow.</string>
+    <string name="ob_profile_you">You</string>
+    <string name="ob_profile_new">Profile %1$d</string>
+    <string name="ob_profile_owner">Owner</string>
+    <string name="ob_profile_member">Hold OK to rename</string>
+    <string name="ob_profile_kids_sub">Up to 12+</string>
+    <string name="ob_profile_opens_on">opens on %1$s</string>
+    <string name="ob_profile_opens_on_label">%1$s · opens on</string>
+    <string name="ob_profile_add">Add</string>
+    <plurals name="ob_profile_max">
+        <item quantity="one">Up to %1$d profile</item>
+        <item quantity="other">Up to %1$d profiles</item>
+    </plurals>
+    <string name="ob_profile_pin">Protect with a PIN</string>
+    <string name="ob_profile_rename">Rename</string>
+    <string name="ob_profile_kids_on">Make it a kids profile</string>
+    <string name="ob_profile_kids_off">Not a kids profile</string>
+    <string name="ob_profile_remove">Remove profile</string>
+    <string name="ob_kids_badge">KIDS</string>
+    <string name="start_home">Home</string>
+    <string name="start_last_channel">Last channel</string>
+    <string name="start_sports">Sports</string>
+    <string name="start_kids">Kids channels</string>
+    <string name="start_discover">Discover</string>
+    <string name="start_group">Channel group</string>
+    <string name="start_guide">TV Guide</string>
+
+    <string name="ob_sports_none">No team matches that search</string>
+    <string name="sport_football">Football</string>
+    <string name="sport_basketball">Basketball</string>
+    <string name="sport_tennis">Tennis</string>
+    <string name="sport_motorsport">Motorsport</string>
+    <string name="sport_combat">Combat sports</string>
+
+    <string name="ob_taste_kicker">What you like</string>
+    <string name="ob_taste_title">Tune what you see</string>
+    <string name="ob_taste_body">We use this to order Home and Discover, and to tidy big playlists. Nothing is deleted — hidden groups stay one click away.</string>
+    <string name="ob_taste_genres">Genres you enjoy</string>
+    <string name="ob_taste_languages">Channel languages to keep</string>
+    <string name="ob_taste_adult">Hide adult groups</string>
+    <string name="ob_taste_adult_d">Also locks them behind your PIN</string>
+    <string name="ob_taste_loops">Hide 24/7 loop channels</string>
+    <string name="ob_taste_loops_d">Endless reruns of one show</string>
+    <string name="ob_taste_other">Hide channels in other languages</string>
+    <string name="ob_taste_other_d">Based on the list above</string>
+    <string name="genre_action">Action</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_scifi">Sci-fi</string>
+    <string name="genre_comedy">Comedy</string>
+    <string name="genre_documentary">Documentary</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_family">Family</string>
+    <string name="genre_anime">Anime</string>
+
+    <string name="ob_prefs_kicker">How it behaves</string>
+    <string name="ob_prefs_title">A few preferences</string>
+    <string name="ob_prefs_body">Sensible choices are already on. Flip anything you like — every one of these lives in Settings too.</string>
+    <string name="ob_pref_autoplay">Auto-play next episode</string>
+    <string name="ob_pref_autoplay_d">Countdown before it starts</string>
+    <string name="ob_pref_instant">Instant channel switching</string>
+    <string name="ob_pref_instant_d">Pre-loads the channels next to yours</string>
+    <string name="ob_pref_framerate">Match TV frame rate</string>
+    <string name="ob_pref_framerate_d">Smoother films and sport</string>
+    <string name="ob_pref_cast">Casting to this TV</string>
+    <string name="ob_pref_cast_d">From phones, computers and DLNA apps</string>
+    <string name="ob_pref_ask">Ask before playing a cast</string>
+    <string name="ob_pref_ask_d">Never interrupt what is on</string>
+    <string name="ob_pref_ambient">Ambient mode when idle</string>
+    <string name="ob_pref_ambient_d">Artwork and a clock instead of a dark screen</string>
+    <string name="ob_pref_dead">Check for dead channels nightly</string>
+    <string name="ob_pref_dead_d">Hides channels that stopped working</string>
+    <string name="ob_pref_crash">Send anonymous crash reports</string>
+    <string name="ob_pref_crash_d">Helps fix playback problems</string>
+
+    <string name="a11y_selected">Selected</string>
+    <string name="a11y_on">On</string>
+    <string name="a11y_off">Off</string>
+    <string name="a11y_qr_placeholder">QR code placeholder</string>
+    <!-- Set up from my phone (CastServer, phone companion) -->
+    <string name="a11y_qr_phone">QR code: scan with your phone to set up from it</string>
+    <string name="a11y_pairing_code">Pairing code %1$s</string>
+    <string name="phone_file_on_tv">Choose the file with the TV remote</string>
+    <string name="phone_kids_profile">Kids profile</string>
+    <string name="phone_add_profile">Add a profile</string>
+    <string name="phone_opens_on">Opens on</string>
+    <string name="phone_source_kind">How did your provider give you access?</string>
+    <string name="phone_sports_on_tv">Pick leagues and teams on the TV — this list needs the big screen.</string>
+    <string name="sport_golf">Golf</string>
+</resources>

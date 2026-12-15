@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- صفحة الدوري -->
+    <string name="lg_matchday_of">الجولة %1$d من %2$d</string>
+    <string name="lg_follow">متابعة</string>
+    <string name="lg_following">متابَع · %1$s</string>
+    <string name="lg_mode_all">كل المباريات</string>
+    <string name="lg_mode_big">المباريات الكبرى فقط</string>
+    <string name="lg_mode_mine">فرقي فقط</string>
+    <string name="lg_mode_all_opt">متابعة كل المباريات</string>
+    <string name="lg_mode_big_opt">متابعة المباريات الكبرى فقط</string>
+    <string name="lg_mode_mine_opt">متابعة فرقي فقط</string>
+    <string name="lg_stop">إلغاء المتابعة</string>
+    <string name="lg_col_team">الفريق</string>
+    <string name="lg_col_p">ل</string>
+    <string name="lg_col_w">ف</string>
+    <string name="lg_col_d">ت</string>
+    <string name="lg_col_l">خ</string>
+    <string name="lg_col_gd">±</string>
+    <string name="lg_col_pts">ن</string>
+    <string name="lg_col_form">آخر النتائج</string>
+    <string name="lg_yours">فريقك</string>
+    <string name="lg_row_desc">%1$d، %2$s، لعب %3$d، %4$d نقطة، فارق الأهداف %5$s، آخر النتائج %6$s</string>
+    <string name="lg_zone_champions">دوري أبطال أوروبا</string>
+    <string name="lg_zone_europa">الدوري الأوروبي</string>
+    <string name="lg_zone_conference">دوري المؤتمر</string>
+    <string name="lg_zone_promotion">الصعود</string>
+    <string name="lg_zone_relegation">الهبوط</string>
+    <string name="lg_zone_other">الملحق</string>
+    <string name="lg_showing">من %1$d إلى %2$d من %3$d · ▼ للمزيد</string>
+    <string name="lg_table_loading">جارٍ جلب الترتيب…</string>
+    <string name="lg_table_unavailable">تعذّر جلب الترتيب الآن. ستحاول شاشة مجددًا بعد دقيقة.</string>
+    <string name="lg_table_none">لا يوجد ترتيب لهذه البطولة هنا.</string>
+    <string name="lg_table_empty">لا يوجد ترتيب بعد لهذا الموسم.</string>
+    <string name="lg_not_in_plan_title">ليس ضمن باقتك الرياضية بعد</string>
+    <string name="lg_table_not_in_plan">ترتيب %1$s %2$s وجولاته وهدّافوه ليست ضمن باقتك الرياضية بعد (تشمل مواسم %3$d إلى %4$d). مباريات الأمس واليوم والغد على اليسار.</string>
+    <string name="lg_table_not_in_plan_plain">ترتيب %1$s %2$s وجولاته وهدّافوه ليست ضمن باقتك الرياضية بعد. مباريات الأمس واليوم والغد على اليسار.</string>
+    <string name="lg_not_in_plan_short">ليس ضمن باقتك الرياضية بعد</string>
+    <string name="lg_matchday_kicker">الجولة %1$d</string>
+    <string name="lg_recent_kicker">من الأمس إلى الغد</string>
+    <string name="lg_fixtures_loading">جارٍ جلب المباريات…</string>
+    <string name="lg_no_fixtures">لا مباريات في هذه الجولة.</string>
+    <string name="lg_no_recent">لا مباريات أمس أو اليوم أو غدًا.</string>
+    <string name="lg_no_fixtures_mode">لا شيء من هذه المباريات ضمن «%1$s».</string>
+    <string name="lg_scorers">الهدّافون</string>
+    <string name="lg_scorers_loading">جارٍ جلب الهدّافين…</string>
+    <string name="lg_scorers_unavailable">الهدّافون غير متاحين الآن.</string>
+    <string name="lg_scorers_none">لا أهداف بعد هذا الموسم.</string>
+    <string name="lg_hint_matchday">الجولة</string>
+    <string name="lg_hint_follow">إعدادات المتابعة</string>
+    <string name="lg_prev">الجولة السابقة</string>
+    <string name="lg_next">الجولة التالية</string>
+    <string name="lg_open">فتح صفحة %1$s</string>
+</resources>

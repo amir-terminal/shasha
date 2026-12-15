@@ -1,0 +1,1 @@
+{"id": "org.example.legacy", "version": "0.1.0", "name": "Legacy", "types": ["tv"], "resources": ["catalog", "stream"], "catalogs": [{"type": "tv", "id": "channels", "extraSupported": ["search", "genre"], "extraRequired": ["genre"]}]}

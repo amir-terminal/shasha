@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 10.5 Edit Home -->
+    <string name="eh_kicker">YOUR PROFILE</string>
+    <string name="eh_title">Edit Home</string>
+    <string name="eh_intro">One row per sport. Move rows, choose when they show, and decide what takes the hero.</string>
+    <string name="eh_reset">Reset</string>
+    <string name="eh_done">Done</string>
+    <string name="eh_hero_row">Hero · Tonight for you</string>
+    <string name="eh_hero_row_line">Always on top · big nights from any sport you follow</string>
+    <string name="eh_fixed">FIXED</string>
+    <string name="eh_main_sport">MAIN SPORT</string>
+    <string name="eh_mode_always">Always</string>
+    <string name="eh_mode_when_on">When something’s on</string>
+    <string name="eh_mode_during">During the event</string>
+    <string name="eh_mode_hidden">Hidden</string>
+    <string name="eh_the_hero">THE HERO</string>
+    <string name="eh_auto">Switch automatically on big nights</string>
+    <string name="eh_auto_line">The hero changes to the biggest event for you, in its own style</string>
+    <string name="eh_intro_sweep">Event intro</string>
+    <string name="eh_intro_sweep_line">A 2-second light sweep the first time you open the app on a big night</string>
+    <string name="eh_tint">Team colours on matchday</string>
+    <string name="eh_tint_line">Focus and buttons take your team’s colours</string>
+    <string name="eh_spoil">Hide scores</string>
+    <string name="eh_spoil_line">For games you’ll watch later · results stay hidden until you watch</string>
+    <string name="eh_pinned">Pinned team</string>
+    <string name="eh_pinned_line">Wins the hero when your games clash</string>
+    <string name="eh_pinned_none">None</string>
+    <string name="eh_footer">Hold OK on a row, then ▲ ▼ to move it · OK on a row changes when it shows · Menu › My sports to add follows</string>
+    <string name="eh_moving">▲ ▼ to move · OK when it’s in place</string>
+    <string name="eh_move">Move</string>
+    <string name="eh_no_follows">No follows yet</string>
+    <string name="eh_follows_all_games">%1$s · all games</string>
+    <plurals name="eh_more_teams">
+        <item quantity="one">%1$s + %2$d team</item>
+        <item quantity="other">%1$s + %2$d teams</item>
+    </plurals>
+    <plurals name="eh_teams">
+        <item quantity="one">%d team</item>
+        <item quantity="other">%d teams</item>
+    </plurals>
+    <string name="eh_row_continue">Continue watching</string>
+    <string name="eh_row_continue_line">Films, series and catch-up</string>
+    <string name="eh_row_live">Your channels</string>
+    <string name="eh_row_live_line">Favourites with live previews</string>
+    <string name="eh_row_movies">Films for you</string>
+    <string name="eh_row_movies_line">From your sources and addons</string>
+    <string name="eh_row_series">Series for you</string>
+    <string name="eh_row_series_line">New episodes and seasons</string>
+    <string name="eh_row_popular">Top 10</string>
+    <string name="eh_row_popular_line">Best rated in your sources</string>
+    <string name="eh_row_addons">From your addons</string>
+    <string name="eh_row_addons_line">Stremio catalogs</string>
+    <string name="eh_row_kids">For kids</string>
+    <string name="eh_row_kids_line">Within this profile’s age limit</string>
+    <string name="home_opt_edit_home">Edit Home</string>
+    <string name="home_hint_hold_ok">Hold OK</string>
+</resources>

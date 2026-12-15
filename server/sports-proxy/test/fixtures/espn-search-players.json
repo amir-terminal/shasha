@@ -1,0 +1,108 @@
+{
+ "items": [
+  {
+   "id": "3332412",
+   "displayName": "Islam Makhachev",
+   "shortName": "I. Makhachev",
+   "type": "player",
+   "sport": "mma",
+   "defaultLeagueSlug": "mma",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
+    "alt": "Russia",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3623",
+   "displayName": "Jannik Sinner",
+   "shortName": "J. Sinner",
+   "type": "player",
+   "sport": "tennis",
+   "league": "atp",
+   "defaultLeagueSlug": "atp",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+    "alt": "Italy",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "326515",
+   "displayName": "Fr\u00e4nz Sinner",
+   "shortName": "F. Sinner",
+   "type": "player",
+   "sport": "soccer",
+   "league": "club.friendly",
+   "defaultLeagueSlug": "CLUB.FRIENDLY",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/lux.png",
+    "alt": "Luxembourg",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "4665",
+   "displayName": "Max Verstappen",
+   "shortName": "M. Verstappen",
+   "type": "player",
+   "sport": "racing",
+   "league": "f1",
+   "defaultLeagueSlug": "f1",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+    "alt": "Netherlands",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3137231",
+   "displayName": "Storm Verstappen",
+   "shortName": "S. Verstappen",
+   "type": "player",
+   "sport": "soccer",
+   "league": "ned.cup",
+   "defaultLeagueSlug": "NED.CUP",
+   "isRetired": false
+  },
+  {
+   "id": "9478",
+   "displayName": "Scottie Scheffler",
+   "shortName": "S. Scheffler",
+   "type": "player",
+   "sport": "golf",
+   "league": "pga",
+   "defaultLeagueSlug": "pga",
+   "isRetired": false,
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   }
+  },
+  {
+   "id": "3116147",
+   "displayName": "Ian Werner Scheffler",
+   "shortName": "I. Scheffler",
+   "type": "player",
+   "sport": "soccer",
+   "league": "club.friendly",
+   "defaultLeagueSlug": "CLUB.FRIENDLY",
+   "isRetired": false
+  }
+ ]
+}

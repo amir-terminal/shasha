@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 6.2 Your week in sport -->
+    <string name="wk_pill">This week</string>
+    <string name="wk_back">Sports</string>
+    <string name="wk_kicker">YOUR WEEK IN SPORT · %1$s – %2$s</string>
+    <plurals name="wk_events">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <plurals name="wk_clashes">
+        <item quantity="one">%d clash</item>
+        <item quantity="other">%d clashes</item>
+    </plurals>
+    <string name="wk_legend_teams">Your teams</string>
+    <string name="wk_legend_leagues">Leagues</string>
+    <string name="wk_nothing">Nothing you follow</string>
+    <string name="wk_big">big game</string>
+    <string name="wk_clash_tag">CLASH</string>
+    <string name="wk_clash_on">CLASH ON %1$s</string>
+    <string name="wk_clash_two">%1$s and %2$s both start at %3$s.</string>
+    <string name="wk_clash_many">%1$d of your games start at %2$s.</string>
+    <string name="wk_remind">Remind me</string>
+    <string name="wk_reminder_set">Reminder set</string>
+    <string name="wk_msg_on">Reminder set: it shows a minute before kick-off while Shasha is open.</string>
+    <string name="wk_msg_off">Reminder removed.</string>
+    <string name="wk_msg_no_channel">No channel shows this game yet, so there is nothing to remind you on.</string>
+    <string name="wk_follow_nothing">Follow teams and leagues in My sports to plan your week.</string>
+    <string name="wk_loading">Loading your week…</string>
+    <string name="wk_out_of_plan">Not in your sports plan yet</string>
+</resources>

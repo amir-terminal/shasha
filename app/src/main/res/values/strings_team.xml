@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Team page -->
+    <string name="tm_yours">YOUR TEAM</string>
+    <string name="tm_yours_pinned">YOUR TEAM · PINNED</string>
+    <string name="tm_rank">%1$s</string>
+    <plurals name="tm_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
+    <string name="tm_follow">Follow</string>
+    <string name="tm_following">Following · %1$s</string>
+    <string name="tm_alerts_goals">all games · goal alerts</string>
+    <string name="tm_alerts_ft">all games · full time only</string>
+    <string name="tm_alerts_off">all games · no alerts</string>
+    <string name="tm_alerts_goals_opt">Goal alerts</string>
+    <string name="tm_alerts_ft_opt">Full-time result only</string>
+    <string name="tm_alerts_off_opt">No alerts</string>
+    <string name="tm_pin">Pin to Home</string>
+    <string name="tm_unpin">Unpin from Home</string>
+    <string name="tm_unfollow">Stop following</string>
+    <string name="tm_alert_settings">Alert settings</string>
+    <string name="tm_next">Next</string>
+    <string name="tm_tonight">Tonight</string>
+    <string name="tm_tomorrow">Tomorrow</string>
+    <plurals name="tm_in_min">
+        <item quantity="one">in %d min</item>
+        <item quantity="other">in %d min</item>
+    </plurals>
+    <string name="tm_vs">vs %1$s</string>
+    <string name="tm_at">at %1$s</string>
+    <string name="tm_tag_derby">Derby</string>
+    <string name="tm_tag_final">Final</string>
+    <string name="tm_tag_title">Title decider</string>
+    <string name="tm_tag_knockout">Knockout</string>
+    <string name="tm_loading">Getting the games…</string>
+    <string name="tm_no_next">No game coming up that Shasha knows of.</string>
+    <string name="tm_coming_up">COMING UP</string>
+    <string name="tm_coming_none">Nothing else scheduled yet.</string>
+    <string name="tm_coming_plan">Later games aren\'t in your sports plan yet.</string>
+    <string name="tm_recent">Recent results</string>
+    <string name="tm_recent_plan">This season isn\'t in your sports plan yet (it has seasons %1$d to %2$d): yesterday to tomorrow only.</string>
+    <string name="tm_recent_plan_plain">This season isn\'t in your sports plan yet: yesterday to tomorrow only.</string>
+    <string name="tm_recent_partial">Yesterday to tomorrow for now. The rest of the season comes in a minute.</string>
+    <string name="tm_no_results">No results yet.</string>
+    <string name="tm_w">W</string>
+    <string name="tm_d">D</string>
+    <string name="tm_l">L</string>
+    <string name="tm_stat_form">FORM</string>
+    <string name="tm_stat_scorer">TOP SCORER</string>
+    <string name="tm_stat_goals">GOALS</string>
+    <string name="tm_stat_watched">YOU WATCHED</string>
+    <string name="tm_form_sub">Last five games</string>
+    <plurals name="tm_streak_wins">
+        <item quantity="one">Won the last game</item>
+        <item quantity="other">Won the last %d</item>
+    </plurals>
+    <plurals name="tm_streak_unbeaten">
+        <item quantity="one">Unbeaten in %d</item>
+        <item quantity="other">Unbeaten in %d</item>
+    </plurals>
+    <plurals name="tm_streak_losses">
+        <item quantity="one">Lost the last game</item>
+        <item quantity="other">Lost the last %d</item>
+    </plurals>
+    <plurals name="tm_streak_winless">
+        <item quantity="one">No win in %d</item>
+        <item quantity="other">No win in %d</item>
+    </plurals>
+    <string name="tm_scorer_sub">League goals</string>
+    <string name="tm_scorer_none">None in the league\'s top scorers</string>
+    <string name="tm_scorer_unknown">Comes with the league table</string>
+    <string name="tm_goals_sub">Scored · conceded</string>
+    <string name="tm_goals_sub_recent">Scored · conceded, recent games</string>
+    <plurals name="tm_watched">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <string name="tm_watched_sub">This season on Shasha</string>
+    <string name="tm_hint_alerts">Alerts</string>
+    <string name="tm_open_game">Open the game</string>
+</resources>

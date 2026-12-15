@@ -1,0 +1,125 @@
+package app.shasha.tv.ui.screens.onboarding
+
+import app.shasha.tv.ui.components.ProfileColors
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+import app.shasha.core.client.StremioAccountAddon
+import app.shasha.core.model.SourceConfig
+import app.shasha.tv.R
+import app.shasha.tv.data.db.StartScreen
+import app.shasha.tv.platform.ClockFormat
+
+/** The 9 setup steps (ObSteps 09-04). */
+enum class ObStep(@StringRes val label: Int, @DrawableRes val backdrop: Int, val minutesLeft: Int) {
+    LANGUAGE(R.string.ob_step_language, R.drawable.backdrop_dunes, 3),
+    SOURCES(R.string.ob_step_sources, R.drawable.backdrop_city, 3),
+    STREMIO(R.string.ob_step_stremio, R.drawable.backdrop_space, 2),
+    PROFILES(R.string.ob_step_profiles, R.drawable.backdrop_ocean, 2),
+    SPORTS(R.string.ob_step_sports, R.drawable.backdrop_stadium, 1),
+    INTERESTS(R.string.ob_step_interests, R.drawable.backdrop_aurora, 1),
+    PREFERENCES(R.string.ob_step_preferences, R.drawable.backdrop_alps, 1),
+    BUILDING(R.string.ob_step_building, R.drawable.backdrop_aurora, 0),
+    DONE(R.string.ob_step_done, R.drawable.backdrop_dunes, 0);
+
+    val number: Int get() = ordinal + 1
+}
+
+enum class SourceChoice { XTREAM, M3U, STREMIO, FILE }
+
+/** Result of Test connection, already worded for the screen. */
+sealed interface TestUi {
+    data object Running : TestUi
+    data class Ok(val text: String) : TestUi
+    data class Failed(val text: String) : TestUi
+}
+
+data class SourceForm(
+    val choice: SourceChoice = SourceChoice.XTREAM,
+    /** Id of the source being added; a picked file is copied under this id. */
+    val id: String,
+    val server: String = "",
+    val username: String = "",
+    val password: String = "",
+    val m3uUrl: String = "",
+    val epgUrl: String = "",
+    /** file:// copy of the picked playlist. */
+    val fileLocation: String? = null,
+    val fileName: String? = null,
+    val test: TestUi? = null,
+)
+
+data class StremioUi(
+    val showEmail: Boolean = false,
+    val email: String = "",
+    val password: String = "",
+    val busy: Boolean = false,
+    val error: String? = null,
+    val connectedEmail: String? = null,
+    val addons: List<StremioAccountAddon> = emptyList(),
+)
+
+data class DraftProfile(
+    val key: Int,
+    val name: String,
+    val colorIndex: Int,
+    val kids: Boolean = false,
+    val start: StartScreen = StartScreen.HOME,
+    val pin: Boolean = false,
+    val owner: Boolean = false,
+)
+
+/** Everything picked in setup; applied in one go by Finish setup (01-08). */
+data class OnboardingDraft(
+    val region: String? = null,
+    val clock: ClockFormat = ClockFormat.AUTO,
+    val form: SourceForm,
+    val sources: List<SourceConfig> = emptyList(),
+    val stremio: StremioUi = StremioUi(),
+    val profiles: List<DraftProfile>,
+    val selectedProfile: Int = 0,
+    val sports: Set<String> = setOf("football"),
+    val goalAlerts: Boolean = true,
+    val matchDay: Boolean = false,
+    val genres: Set<String> = emptySet(),
+    val languages: Set<String>,
+    val hideAdult: Boolean = true,
+    val hideLoops: Boolean = true,
+    val hideOther: Boolean = true,
+    /** 01-08 toggles in design order. */
+    val prefs: List<Boolean> = listOf(true, true, true, true, true, false, true, false),
+)
+
+const val MAX_PROFILES = 8
+
+/** Start screens offered in 01-05 (02-03 adds Channel group and TV Guide). */
+val SetupStartScreens = listOf(StartScreen.HOME, StartScreen.LAST_CHANNEL, StartScreen.SPORTS, StartScreen.KIDS_CHANNELS, StartScreen.DISCOVER)
+
+@StringRes
+fun StartScreen.label(): Int = when (this) {
+    StartScreen.HOME -> R.string.start_home
+    StartScreen.LAST_CHANNEL -> R.string.start_last_channel
+    StartScreen.SPORTS -> R.string.start_sports
+    StartScreen.KIDS_CHANNELS -> R.string.start_kids
+    StartScreen.DISCOVER -> R.string.start_discover
+    StartScreen.CHANNEL_GROUP -> R.string.start_group
+    StartScreen.TV_GUIDE -> R.string.start_guide
+}
+
+
+data class GenreChoice(val key: String, @StringRes val label: Int, @DrawableRes val art: Int)
+
+val SetupGenres = listOf(
+    GenreChoice("action", R.string.genre_action, R.drawable.backdrop_canyon),
+    GenreChoice("drama", R.string.genre_drama, R.drawable.backdrop_rain),
+    GenreChoice("scifi", R.string.genre_scifi, R.drawable.backdrop_space),
+    GenreChoice("comedy", R.string.genre_comedy, R.drawable.backdrop_dunes),
+    GenreChoice("documentary", R.string.genre_documentary, R.drawable.backdrop_forest),
+    GenreChoice("thriller", R.string.genre_thriller, R.drawable.backdrop_city),
+    GenreChoice("family", R.string.genre_family, R.drawable.backdrop_ocean),
+    GenreChoice("anime", R.string.genre_anime, R.drawable.backdrop_neon),
+)
+
+/** Channel languages offered in 01-07 (ISO 639-1), design order. */
+val SetupChannelLanguages = listOf("ar", "fr", "en", "es", "tr", "de")

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TV Guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+button{background:transparent;font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;display:flex;position:relative;overflow:hidden">
+<img src="/_blob/106b3a7a43f9be5538b5db8e80cff840" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.90) 0%, rgba(5,7,10,0.80) 100%)"></div>
+
+<div style="flex:none;width:96px;position:relative;z-index:6"><dc-import name="Rail" active="guide" hint-size="96px,1080px"></dc-import></div>
+
+<main style="flex:1;min-width:0;padding:54px 96px 0 56px;display:flex;flex-direction:column;gap:24px">
+<section style="display:flex;gap:32px;height:240px">
+<div style="width:427px;height:240px;flex:none;border-radius:18px;background:{{sel.tone}};display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><img src="{{sel.bd}}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:absolute;top:14px;left:14px;background:#FF8A3D;color:#1A0E05;font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px">LIVE</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center">
+<div style="font-size:17px;color:#93A1B0">{{sel.chan}} · {{sel.time}}</div>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:40px;font-weight:600">{{sel.title}}</h1>
+<div style="font-size:18px;color:#B6C2CE;max-width:820px">Program synopsis from the XMLTV feed. Genre, rating and episode number show as chips below.</div>
+<div style="display:flex;gap:10px;margin-top:6px">
+<span style="background:rgba(255,255,255,.13);font-size:15px;padding:6px 12px;border-radius:8px">News</span>
+<span style="background:rgba(255,255,255,.13);font-size:15px;padding:6px 12px;border-radius:8px">HD</span>
+<span style="background:rgba(255,255,255,.13);font-size:15px;padding:6px 12px;border-radius:8px">Catch-up 7 days</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+<a href="Player.dc.html" style="background:#E8EDF2;color:#0B0F14;font-weight:700;font-size:18px;padding:14px 28px;border-radius:12px;text-align:center">Watch</a>
+<button style="background:rgba(255,255,255,.13);font-weight:600;font-size:18px;padding:14px 28px;border-radius:12px;text-align:center">Remind me</button>
+</div>
+</section>
+
+<section aria-label="Program grid" style="display:flex;flex-direction:column;position:relative">
+<div style="display:flex;height:44px;align-items:center;border-bottom:1px solid #1F2934">
+<div style="width:280px;flex:none;font-size:17px;font-weight:600">Today, Wed 25 Nov</div>
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="5"><div style="width:272px;flex:none;font-size:17px;color:#93A1B0">{{s}}</div></sc-for>
+</div>
+<div aria-hidden="true" style="position:absolute;top:36px;bottom:0;left:642px;width:3px;background:#FF8A3D;border-radius:2px;z-index:2"></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div style="display:flex;height:78px;border-bottom:1px solid #161D26">
+<div style="width:280px;flex:none;display:flex;align-items:center;gap:14px;padding-right:16px;box-sizing:border-box">
+<span style="width:36px;font-size:16px;color:#93A1B0">{{r.num}}</span>
+<span style="width:48px;height:48px;border-radius:10px;background:{{r.tone}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">{{r.mono}}</span>
+<span style="font-size:18px;font-weight:600">{{r.name}}</span>
+</div>
+<div style="display:flex;flex:1;min-width:0;overflow:hidden;padding:6px 0;gap:0">
+<sc-for list="{{r.progs}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.pick}}" style="width:{{p.w}};flex:none;box-sizing:border-box;margin-right:4px;border-radius:10px;padding:0 16px;background:{{p.bg}};outline:{{p.ring}};outline-offset:-3px;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden;white-space:nowrap">
+<span style="font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis">{{p.t}}</span>
+<span style="font-size:14px;color:#93A1B0">{{p.time}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+</main>
+
+<div style="position:absolute;left:96px;right:0;bottom:0;z-index:3"><dc-import name="Hints" hints="{{hints}}" solid="{{false}}" hint-size="100%,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: '0-1' }; }
+  renderVals() {
+    const fmt = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+    const chans = [
+      ['101', 'N24', 'News 24', '#24476B', [['Headlines', 30], ['Evening Bulletin', 60], ['Late Edition', 30], ['Overnight Report', 60]]],
+      ['102', 'WRD', 'World Report', '#2A4D55', [['Global Desk', 90], ['Asia Today', 60], ['Europe Live', 60]]],
+      ['201', 'SP1', 'Sports One', '#2F5A3A', [['Match Replay', 120], ['Sports Center', 60], ['Highlights', 30]]],
+      ['202', 'SP2', 'Sports Two', '#3F4A2A', [['Motor Weekly', 60], ['Tennis Classics', 90], ['Fight Night', 60]]],
+      ['301', 'CIN', 'Cinema HD', '#5A2F3A', [['Late Movie', 150], ['Short Films', 60]]],
+      ['401', 'DOC', 'Doc World', '#4A4424', [['Ocean Life', 60], ['Wild Planet', 60], ['History Files', 90]]],
+      ['501', 'KID', 'Kids Zone', '#3B2E5A', [['Cartoons', 30], ['Cartoons', 30], ['Story Time', 60], ['Cartoons', 90]]],
+      ['601', 'MUS', 'Music Live', '#22504F', [['Top 40', 60], ['Live Sessions', 120]]]
+    ];
+    const BD = ['/_blob/106b3a7a43f9be5538b5db8e80cff840', '/_blob/c713d4a52bc119d74528b1a8d7a1cdcc', '/_blob/4e977bb3ed93f922c7d41eb88354e6da', '/_blob/e12116ac11654619fe99bdff63b5533c', '/_blob/4dadbbe1c9a63923d8b922ac498491d8', '/_blob/cae34f31b08d2d91a4112d7d625487b8', '/_blob/1b8097ff773bbf06137c450472351dcb', '/_blob/f43d2b156085ea6c41c7841a35689c55'];
+    const start = 90, now = 130;
+    let selInfo = null;
+    const rows = chans.map((c, ri) => {
+      let t = start;
+      const progs = c[4].map((p, pi) => {
+        const id = ri + '-' + pi, s = t; t += p[1];
+        const on = id === this.state.sel, live = s <= now && now < t;
+        const time = fmt(s) + ' – ' + fmt(t);
+        if (on) selInfo = { title: p[0], time, chan: c[0] + ' · ' + c[2], mono: c[1], tone: c[3], bd: BD[ri % 8] };
+        return { t: p[0], time, w: (p[1] / 30 * 272 - 4) + 'px',
+          bg: on ? '#1C3A52' : (live ? '#18222D' : 'rgba(8,11,16,.66)'),
+          ring: on ? '3px solid #4CC2FF' : 'none',
+          pick: () => this.setState({ sel: id }) };
+      });
+      return { num: c[0], mono: c[1], name: c[2], tone: c[3], progs };
+    });
+    return { hints: [{"k": "A", "t": "Watch / details"}, {"k": "B", "t": "Back"}, {"k": "X", "t": "Remind / record"}, {"k": "Y", "t": "Jump to now"}, {"k": "LT RT", "t": "±24 hours"}, {"k": "LB RB", "t": "Change group"}], rows, sel: selInfo || { title: '', time: '', chan: '', mono: '', tone: 'rgba(255,255,255,.07)', bd: BD[0] }, slots: [90, 120, 150, 180, 210].map(fmt) };
+  }
+}
+</script>
+</body>
+</html>

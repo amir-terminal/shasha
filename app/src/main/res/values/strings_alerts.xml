@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Score toast (05-04): goal and full-time alerts for followed teams and leagues. -->
+    <string name="alert_goal">GOAL</string>
+    <string name="alert_full_time">FULL TIME</string>
+    <string name="alert_score">%1$s %2$d – %3$d %4$s</string>
+    <string name="alert_minute">%1$d′</string>
+    <string name="alert_penalty">%1$s (pen.)</string>
+    <string name="alert_on_channel">on %1$d %2$s</string>
+    <string name="alert_no_channel">no channel shows it</string>
+    <string name="alert_win">%1$s win</string>
+    <string name="alert_draw">Draw</string>
+    <string name="alert_switch">Switch</string>
+    <string name="alert_dismiss">Dismiss</string>
+    <string name="alert_sep">" · "</string>
+</resources>

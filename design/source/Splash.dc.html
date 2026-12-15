@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launch and sync</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:inherit;text-decoration:none}a:hover{color:#4CC2FF}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;background:#05070A;isolation:isolate;color:#E8EDF2;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;align-items:center;padding:0 160px;gap:140px">
+<img src="/_blob/f43d2b156085ea6c41c7841a35689c55" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:-2;opacity:1">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,7,10,0.60) 0%, rgba(5,7,10,0.50) 100%)"></div>
+
+<div aria-hidden="true" style="position:absolute;right:-220px;top:-260px;width:760px;height:760px;border-radius:380px;border:2px solid #17212C"></div>
+<div aria-hidden="true" style="position:absolute;right:-120px;top:-160px;width:560px;height:560px;border-radius:280px;border:2px solid #17212C"></div>
+<div aria-hidden="true" style="position:absolute;left:-180px;bottom:-300px;width:640px;height:640px;border-radius:320px;background:rgba(8,11,16,.72)"></div>
+
+<section style="flex:1;display:flex;flex-direction:column;gap:30px;position:relative">
+<div style="width:150px;height:150px;border-radius:40px;background:#4CC2FF;position:relative;display:flex;align-items:center;justify-content:center">
+<svg width="117" height="117" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="10" width="76" height="52" rx="14" fill="#05070A" fill-opacity=".3"/><rect x="22" y="24" width="80" height="56" rx="15" fill="#05070A" fill-opacity=".6"/><rect x="8" y="40" width="86" height="62" rx="17" fill="#05070A"/><path d="M42 56v30l26-15z" fill="#4CC2FF"/><circle cx="102" cy="18" r="9" fill="#FF8A3D" stroke="#05070A" stroke-width="5"/></svg>
+</div>
+<h1 style="margin:0;font-family:'Space Grotesk';font-size:88px;font-weight:700;letter-spacing:-.03em">shasha <span style="font-family:Cairo,'Noto Kufi Arabic',sans-serif;font-size:64px;font-weight:700;color:#4CC2FF;letter-spacing:0">شاشة</span></h1>
+<p style="margin:0;font-size:26px;color:#B6C2CE;max-width:640px;line-height:1.45">Live TV, movies, series and Stremio addons in one player built for your remote.</p>
+<div style="display:flex;align-items:center;gap:18px;margin-top:18px">
+<span style="width:44px;height:44px;border-radius:22px;border:5px solid rgba(255,255,255,.13);border-top-color:#4CC2FF;box-sizing:border-box"></span>
+<span style="font-size:22px;font-weight:600">Getting your channels ready…</span>
+</div>
+</section>
+
+<section aria-label="Sync progress" style="width:640px;flex:none;display:flex;flex-direction:column;gap:14px;position:relative">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:18px;background:rgba(8,11,16,.66)">
+<span style="width:64px;flex:none;text-align:center;font-size:12px;font-weight:700;letter-spacing:.06em;padding:7px 0;border-radius:8px;background:{{r.kbg}};color:#0B0F14">{{r.kind}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+<span style="display:flex;justify-content:space-between;font-size:19px"><span style="font-weight:600">{{r.name}}</span><span style="color:{{r.sc}};font-size:16px;font-weight:600">{{r.status}}</span></span>
+<span style="height:6px;border-radius:3px;background:rgba(255,255,255,.13);display:block"><span style="display:block;height:6px;border-radius:3px;width:{{r.pct}};background:{{r.bar}}"></span></span>
+</span>
+</div>
+</sc-for>
+<a href="Profiles.dc.html" style="align-self:flex-end;margin-top:10px;font-size:18px;font-weight:600;padding:14px 26px;border-radius:12px;background:rgba(255,255,255,.13);outline:4px solid #4CC2FF;outline-offset:4px">Skip — use last sync</a>
+</section>
+
+<div style="position:absolute;left:160px;right:160px;bottom:64px;display:flex;align-items:center;gap:18px;padding:20px 26px;border-radius:16px;background:rgba(8,11,16,.66);font-size:19px">
+<span style="font-size:14px;font-weight:700;letter-spacing:.12em;color:#FFB547">TIP</span>
+<span style="color:#B6C2CE"><b style="padding:3px 9px;border-radius:6px;background:#26313D;color:#E8EDF2;font-size:15px">Hold OK</b> while watching for Multiview, the sleep timer and more.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { sc: '#7FD49B', bar: '#7FD49B', pct: '100%' };
+    return {
+      rows: [
+        { kind: 'XTREAM', kbg: '#4CC2FF', name: 'Live channels', status: 'Done', ...done },
+        { kind: 'XTREAM', kbg: '#4CC2FF', name: 'Movies & series', status: '64%', sc: '#4CC2FF', bar: '#4CC2FF', pct: '64%' },
+        { kind: 'M3U', kbg: '#FFB547', name: 'My M3U playlist', status: 'Done', ...done },
+        { kind: 'EPG', kbg: '#B6C2CE', name: 'TV guide · 7 days', status: 'Downloading', sc: '#4CC2FF', bar: '#4CC2FF', pct: '30%' },
+        { kind: 'ADDON', kbg: '#C3A8FF', name: 'Stremio addons', status: 'Done', ...done },
+        { kind: 'SPORT', kbg: '#7FD49B', name: 'Live scores', status: 'Waiting', sc: '#93A1B0', bar: '#26313D', pct: '0%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

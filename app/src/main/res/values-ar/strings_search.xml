@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">قنوات، برامج، أفلام…</string>
+    <string name="search_space">مسافة</string>
+    <string name="search_delete">حذف</string>
+    <string name="search_clear">مسح</string>
+    <string name="search_voice_hint">اضغط زر الميكروفون وتحدّث، أو اكتب من هاتفك</string>
+    <string name="search_recent">عمليات بحث سابقة</string>
+    <string name="search_start">ابدأ الكتابة للبحث</string>
+    <string name="search_results">نتائج «%1$s»</string>
+    <plurals name="search_scope">
+        <item quantity="zero">البحث في كل المصادر</item>
+        <item quantity="one">البحث في كل المصادر وإضافة واحدة</item>
+        <item quantity="two">البحث في كل المصادر وإضافتين</item>
+        <item quantity="few">البحث في كل المصادر و%1$d إضافات</item>
+        <item quantity="many">البحث في كل المصادر و%1$d إضافة</item>
+        <item quantity="other">البحث في كل المصادر و%1$d إضافة</item>
+    </plurals>
+    <string name="search_scope_sources">البحث في كل المصادر</string>
+    <string name="search_channels">القنوات · %1$d</string>
+    <string name="search_no_channels">لا توجد قنوات مطابقة.</string>
+    <string name="search_shows">على التلفاز الآن ولاحقًا · %1$d</string>
+    <string name="search_now">الآن</string>
+    <string name="search_titles">أفلام ومسلسلات</string>
+    <string name="search_live">%1$s · مباشر</string>
+    <string name="search_xtream">Xtream VOD</string>
+    <string name="search_m3u">M3U VOD</string>
+    <string name="search_stremio">Stremio · %1$s</string>
+    <plurals name="search_addon_results">
+        <item quantity="zero">%1$s · لا نتائج</item>
+        <item quantity="one">%1$s · نتيجة واحدة</item>
+        <item quantity="two">%1$s · نتيجتان</item>
+        <item quantity="few">%1$s · %2$d نتائج</item>
+        <item quantity="many">%1$s · %2$d نتيجة</item>
+        <item quantity="other">%1$s · %2$d نتيجة</item>
+    </plurals>
+    <string name="search_addon_searching">%1$s · جارٍ البحث…</string>
+    <string name="search_addon_failed">%1$s · لم تُجب</string>
+    <string name="search_nothing">لا نتائج لـ«%1$s»</string>
+    <string name="search_nothing_body">جرّب كتابة أخرى، أو كلمات أقل، أو رقم القناة.</string>
+    <string name="search_no_sources">أضف مصدرًا للبحث</string>
+    <string name="search_no_sources_body">يبحث البحث في قوائم التشغيل وخوادم Xtream وإضافات Stremio.</string>
+    <string name="search_add_source">إضافة مصدر</string>
+    <string name="search_hint_type">كتابة / فتح</string>
+    <string name="search_hint_voice">صوت</string>
+    <string name="search_hint_jump">الانتقال إلى النتائج</string>
+    <string name="search_to_keyboard">العودة إلى لوحة المفاتيح</string>
+    <string name="search_reminder">تم ضبط التذكير</string>
+    <string name="search_voice_listening">أستمع… قل اسم قناة أو برنامج أو فيلم</string>
+    <string name="search_voice_unavailable">البحث الصوتي غير متاح على هذا التلفاز. اكتب، أو استخدم هاتفك.</string>
+    <string name="search_voice_denied">يحتاج «شاشة» إلى الميكروفون للبحث الصوتي. اسمح به من إعدادات النظام، أو اكتب بدلًا من ذلك.</string>
+    <string name="search_voice_not_heard">لم أفهم. اضغط زر الميكروفون وحاول مرة أخرى.</string>
+</resources>
